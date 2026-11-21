@@ -2,7 +2,8 @@
 
 > **Status:** living document. This is the canonical reference for the Idan.Lab project.
 > Update it whenever a durable fact changes. If something here conflicts with a chat,
-> THIS FILE WINS. Volatile work lives in `ROADMAP.md`; rationale lives in `DECISIONS.md`.
+> THIS FILE WINS. Volatile work lives in `ROADMAP.md`; rationale lives in the decisions ledger,
+> `docs/decisions/`.
 > Last updated: 2026-11-21 (one glyph family, drawn for the site, for the five callouts, two environment chips and the goal label: binoculars, a gem, an info mark, a bug and a half-filled shield replace Starlight's icons, Standalone's halo is redrawn at the family weight, an org chart replaces the Amido Active Directory mark and its credit, and the goal label shows the Dart; earlier the same day, the lead quote reads Goal or Overview from the page (a sixth remark plugin), the TOC's first entry follows (PageSidebar), and the lead icons move into tokens, the goal's a placeholder; on 2026-11-20, on light the intel, defense and vuln callout labels and sudo move one step deeper, so every label clears 4.5:1 on a grain dot and every light code role clears 5:1; the light reading line takes the h2 rule's own pair, so the two read as one gradient in both themes; a HackTheBox or VulnHub writeup's lead quote opens with an `Overview` label, which tells it from the section intros; the machine overview's label takes the callout's open-book icon and its card a lime edge, and the section intros stay as they are; on 2026-11-19, on paper the phone strip names its section in the ink on purpose, as the owner's brief asked, and the notes that gave it the TOC's colour there now say so; on 2026-11-18, the light `open` / `Enabled` code role shares the string green, the code colour figures sit on the code frame, an upgrade checks that every code character still takes a role, and the colour passes' rejections are recorded here; on dark the TOC's current h3 entry follows the soft h3 on desktop, in the phone panel and strip and in its focus ring, while paper keeps the deeper cyan ink; code blocks share one colour system: every token takes a role from its theme colour pair, a transcript reads as prompt, commands found by position and plain output with only its evidence coloured, the privilege group keeps the vuln magenta, and the category rules leave the unlayered tail, 17 rules to 8; writeup prose lowers its energy: the h3 reads a soft cyan of its own, the lede's bar fades between two opaque greens over a lighter wash, and inline code turns ice; Expand all and Collapse all keep the reader's line in place: every toggle above the first line under the header opens or closes out of view, and on Collapse all a toggle the reader was inside lands where a TOC click lands a heading; on 2026-10-25, the glass's ramp animates one number, `--tp-frost`, so no theme value sits in its keyframes, where WebKit had left the glass transparent after a theme switch or a return to Safari on iOS, and it now holds on the owner's iPhone; the bar's glass is thinner and stronger and frosts over in 36px, its values tokens; everything on the glass but the name reads full contrast, so a screenshot under the bar no longer drowns the search, the icons or the phone strip; on 2026-10-24, the phone "On this page" is the Quiet strip: 38px, the current entry named in its heading's colour, the panel numbered on the page colour with a rail on the current entry; page titles balance their lines; the search box's key chips hide where nothing can hover; Chrome for Android's status bar takes the theme's page colour on a phone in light mode; on a phone: on iOS Safari the strip above the bar is the page colour, not the page scrolling, the bar now giving Safari a colour and the film grain lying off its top edge; the reading hairline hides under the open menu and, beside the sidebar from 50rem, spans only the strip; the bar keeps its room for the menu button after an image zoom; the flag's "Copied!" pill takes the label's row, clear of a wrapped flag; on 2026-10-23, Starlight's header is the quiet bar: the HUD's height, clear at the top and frosted once scrolled, the name in Syne at 21px, every other word in the HUD's mono capitals, the search in Starlight's own place on the article column's edge, GitHub and a one-click theme button at the right, the one replacing override; the reading hairline fills on writeups only, from a typed component; home's masthead lockup sits on the bar's centre; on 2026-10-17, writeup screenshots take the code frames' edge, the difficulty chip answers the pointer, About's bar links CONTACT, and identity links tie the site to the owner's profiles; on 2026-10-05, the landing hero's glow stays in its own pane on a desktop and shows no hard edge at any width; callouts are no longer unnamed landmarks; landing card titles sit one level under the page title; the mobile "On this page" check wears its entry's colour; site search keeps no image as a field and ranks each Bandit page first however it is typed, bar two routes and two logins that Pagefind cannot tell from other levels; on 2026-10-03, site search no longer indexes the flags and passwords the pages hide; the decode headlines give a screen reader the settled word; the current "On this page" entry keeps its colour under the pointer on desktop and mobile; Syne's fallback is one face per weight, so the headline no longer jumps when the font arrives; a captured flag's spent button and the toggle-all control announce the truth; reduced motion stops the marketing pages' smooth scroll; the pressed filter pill's focus ring stands apart; the secret terminal's dim labels reach AA; dead CSS deleted and stale counts refreshed; on 2026-10-02, tool output in the writeups no longer dates the runs; on 2026-10-01, decorative characters keep their look and say only what they mean, and a build guard checks part of it; About is in site search for its owner, not for the writeups' topics; the marketing pages gain a skip link, a main landmark and `color-scheme`, and About's theme toggle reports its state; the writeup badge row names each fact for a screen reader; on 2026-09-30, sidebar entries that name what each platform holds, and About's practice cards split 2 + 2).
 
 ---
@@ -36,9 +37,9 @@
   plain push), so the two branches name the same commit and `dev` never trails `main` by its merge
   commits (owner, 2026-11-09; until then it had trailed by 18). A pull request mints a permanent
   `refs/pull/N/head` and the web UI authors under a second identity, which is why both are excluded:
-  DECISIONS 2026-08-06 · Merges to `main` run from the command line, not through a pull request.
+  D102.
   Reasoning for the 2026-07-26 hold and its lift:
-  DECISIONS 2026-07-27 · The release hold is lifted and `dev` ships to production.
+  D093.
 - **robots.txt:** managed in-repo at `public/robots.txt` (served at `/robots.txt`). The in-repo file
   holds the easter-egg breadcrumb comment + a `Sitemap:` line. On deploy, Cloudflare composes its own
   managed block (the Content-Signals header plus the managed bot disallow list: Amazonbot,
@@ -64,8 +65,8 @@
   and About's effects ship as script files since 2026-10-02; counted by SHA-256 over every inline script
   body in the deployable pages of `dist/`, parsed as HTML so script text inside a copy button's attribute
   is not counted, 2026-10-24; 20 on 2026-10-03, 21 on 2026-09-13) and a hash would disable `'unsafe-inline'` and block the rest; `'wasm-unsafe-eval'`
-  because Starlight search (Pagefind) instantiates WebAssembly in a Web Worker, which CSP blocks without it
-  (see DECISIONS). No third-party script origin, so `script-src 'self'` is honest: the site loads only
+  because Starlight search (Pagefind) instantiates WebAssembly in a Web Worker, which CSP blocks without
+  it (see D044). No third-party script origin, so `script-src 'self'` is honest: the site loads only
   same-origin scripts (see the Web Analytics bullet below). No reporting endpoint (report-to / report-uri)
   by design. The CSP must NOT use Trusted Types (the SecretTerminal renders via `innerHTML`). The
   `Permissions-Policy` was pruned of six tokens current browsers no longer recognize (ambient-light-sensor,
@@ -82,8 +83,7 @@
 ### Social and SEO metadata
 
 - **Every page carries Open Graph and Twitter Card tags,** so a link shared to LinkedIn, WhatsApp or
-  Slack renders a card. Reasoning, including the debugging that shaped it: DECISIONS 2026-08-25 · Open
-  Graph and Twitter Cards on both surfaces, from a static card and an additive Head override.
+  Slack renders a card. Reasoning, including the debugging that shaped it: D104.
 - **Two emitters, one per surface.** Starlight already emits `og:title`, `og:type`, `og:url`,
   `og:locale`, `og:description`, `og:site_name` and `twitter:card` per doc page. Everything it omits
   comes from `src/components/overrides/Head.astro` (`author`, `og:image`, `og:image:secure_url`,
@@ -132,8 +132,7 @@
   section.
 - **The license files and the README section exist:** `LICENSE` (MIT) and `LICENSE-CONTENT` (CC BY-NC-SA
   4.0) at the repository root, and the README's License section naming the paths each covers (checked
-  in the tree 2026-10-03). See DECISIONS 2026-08-01 · Dual licensing: MIT for code, CC BY-NC-SA 4.0 for
-  content, because licenses cover FILES.
+  in the tree 2026-10-03). See D096.
 - **Retired machines only:** a writeup is published only for a retired machine. Writeups for active
   machines violate platform terms.
 - **Published flag and password values are deliberate content, not secrets.** On a retired machine whose
@@ -143,9 +142,8 @@
 ## 3. Tech Stack (pinned)
 
 Current as of the Astro 7 upgrade, 2026-08-29, plus a lockfile-only security refresh on 2026-10-24.
-Reasoning for the upgrade: DECISIONS 2026-08-29 · Astro 6 to 7 and Starlight 0.39 to 0.41, upgraded
-in phases against a byte-reproducible build. Reasoning for the refresh:
-DECISIONS 2026-10-24 · Dependabot alerts cleared by a lockfile-only refresh, vite held at 8.2.4.
+Reasoning for the upgrade: D106. Reasoning for the refresh:
+D148.
 
 **Declared in `package.json`.** The RANGE FORM is a decision, not a formatting choice; see below.
 
@@ -163,7 +161,7 @@ DECISIONS 2026-10-24 · Dependabot alerts cleared by a lockfile-only refresh, vi
 and `@expressive-code/core` 0.44.1 (themes `tokyo-night` dark / `one-light` light; the custom EC
 plugin `src/lib/ec-terminal.mjs` gives every code token a colour role, see §6 "Code-block colour roles"), `pagefind` 1.5.2,
 `vite` 8.2.4, `zod` 4.6.7 (the strict frontmatter enums in `src/content.config.ts` run on it;
-DECISIONS 2026-10-24 · zod 4.5.1 to 4.6.7 by a lockfile-only refresh, checked with a negative frontmatter probe).
+D149).
 
 **The vite hold lives only in the lockfile:** `astro` accepts `vite ^8.0.13`, vite 8.2.4 accepts
 `rolldown ~1.2.4` and Starlight accepts `astro-expressive-code ^0.44.0`, so a targeted
@@ -214,8 +212,7 @@ the minifier or the transformer.
 Consequences worth knowing before reading a diff: the Rust compiler generates different scoped-class
 hashes and preserves attribute value casing, and Rolldown inlines small CSS and JS chunks instead of
 emitting separate files. Lightning CSS resolves static `color-mix()` at build time, which makes CSS
-bytes depend on the build machine, see DECISIONS 2026-08-29 · Lightning CSS evaluates `color-mix()`
-at build time, so CSS bytes vary by build machine.
+bytes depend on the build machine, see D105.
 
 **The browser floor, to re-read at each Vite major (recorded 2026-09-18, re-read 2026-10-24).**
 `build.target` is not pinned, so the lowering target is Vite's default `baseline-widely-available`, which on Vite 8.2.4
@@ -278,7 +275,7 @@ each Vite major; recorded, not pinned.
   safe-area rules after it, for the zoomed image's close control and caption, answer 0.15.0's own
   styles and are measured again on the move (§6 "Safe areas"). Whether and when to make that move is
   not decided; see
-  DECISIONS 2026-10-24 · Dependabot alerts cleared by a lockfile-only refresh, vite held at 8.2.4.
+  D148.
 - **A phone held sideways mirrors Starlight 0.41.10's breakpoint rules.** chrome.css "A phone held
   sideways" puts back, on a phone held sideways, the value each of Starlight's 50rem rules has below
   50rem (props, utilities, PageFrame, Header, MobileMenuToggle, SidebarSublist, Search, CardGrid, Hero,
@@ -296,18 +293,17 @@ each Vite major; recorded, not pinned.
   `TwoColumnContent` only test that a TOC exists) and that the TOC's first item is still the `_top` link:
   the Goal label in the TOC depends on both. If a TOC moves out, move the rename into a Starlight route
   data middleware (`routeMiddleware`), which runs before any component and gave identical pages when
-  measured (DECISIONS 2026-11-21 · The lead quote reads Goal or Overview from the page, and the TOC's
-  first entry follows).
+  measured (D166).
 - After a zod change, rerun the negative frontmatter probe as well as the byte comparison: an identical
   build proves valid frontmatter still parses the same, not that invalid frontmatter still fails. The
   probe and its expected failure are in
-  DECISIONS 2026-10-24 · zod 4.5.1 to 4.6.7 by a lockfile-only refresh, checked with a negative frontmatter probe.
+  D149.
 
 ## 4. Repository Map
 
 ```
 C:\dev\idanlab\                       # chosen to avoid Hebrew chars in the Windows user profile path
-├─ astro.config.mjs                   # Starlight config: site, sidebar, customCss[layers.css, fonts.css, then the eight theme modules tokens/base/prose/chrome/components/pages/utilities/overrides, in that order], EC themes + pluginPrivCommand, an empty head array (no font preloads, see DECISIONS 2026-07-07; the reading-progress script became a component 2026-10-18), image-zoom, vite alias, components overrides (PageSidebar + MarkdownContent + Head, and the replacing ThemeSelect), pagefind ranking weights for the search fields, markdown remarkPlugins (content-taxonomy validation guard, PasswordReveal import injection, WriteupMeta injection, recon-rail transform, search-field injection) + rehypePlugins (content image loading, inline-chip grouping)
+├─ astro.config.mjs                   # Starlight config: site, sidebar, customCss[layers.css, fonts.css, then the eight theme modules tokens/base/prose/chrome/components/pages/utilities/overrides, in that order], EC themes + pluginPrivCommand, an empty head array (no font preloads, see D047; the reading-progress script became a component 2026-10-18), image-zoom, vite alias, components overrides (PageSidebar + MarkdownContent + Head, and the replacing ThemeSelect), pagefind ranking weights for the search fields, markdown remarkPlugins (content-taxonomy validation guard, PasswordReveal import injection, WriteupMeta injection, recon-rail transform, search-field injection) + rehypePlugins (content image loading, inline-chip grouping)
 ├─ src/
 │  ├─ content.config.ts               # docs collection (gatedDocsLoader, a wrapper that delegates to Starlight's docsLoader and then refuses any non-index file under the four platform directories that is not .mdx, so a .md writeup fails the content sync before any page builds, 2026-09-14; + docsSchema) + the writeup metadata schema (§7)
 │  ├─ pages/
@@ -328,7 +324,7 @@ C:\dev\idanlab\                       # chosen to avoid Hebrew chars in the Wind
 │  │  ├─ TocTracking.astro            # script only, no markup: which "On this page" entry is current (end zone, short-section takeover, click hold), written through Starlight's own setter; rendered by the PageSidebar override at every width, see §5 "Starlight Component Overrides"
 │  │  ├─ ReadingProgress.astro        # script only, typed: the reading hairline over the header's bottom border, writeups only (the badge row is the signal), scaled as the page scrolls; rendered by the PageSidebar override, see §6 "Signature effects"
 │  │  ├─ ThemeColor.astro             # <meta name="theme-color"> plus an inline watcher of html[data-theme]: Chrome for Android's status bar and toolbar take the page colour of the theme shown; rendered in every <head> (the Head override, index.astro, about.astro), see §6 "Starlight's header is the quiet bar"
-│  │  ├─ AttackPath.astro             # guided infographic for a LINEAR priv-esc chain (ascending escalating path, SVG connectors, Next-step progression, one-time gold flourish); data-driven from a nodes[] prop, scoped styles, not-content. See DECISIONS 2026-07-19
+│  │  ├─ AttackPath.astro             # guided infographic for a LINEAR priv-esc chain (ascending escalating path, SVG connectors, Next-step progression, one-time gold flourish); data-driven from a nodes[] prop, scoped styles, not-content. See D078 and D079
 │  │  ├─ Callout.astro                # icon-based tagged callout (recon/loot/intel/vuln/defense); .cl styles in components.css
 │  │  ├─ Principle.astro              # closing epigraph (aside.principle, prop: text): centered italic mono maxim + dinkus + PRINCIPLE label; no card/border/bg; .principle styles in components.css; HackTheBox writeups only, appended from frontmatter by overrides/MarkdownContent.astro
 │  │  ├─ WriteupCard.astro            # presentational writeup card (props only, reusable for a future /writeups index): one meta line (group glyph + word, then the facts that vary), title, description, affordance
@@ -558,9 +554,7 @@ The theme pass is organised into declared cascade layers, one module per layer, 
   the field without "bandit" (the one-digit levels then need level at 300 to win "bandit 1" and "bandit
   2"); the field without the one-digit next number (the typed title "Bandit 2 → 3" and "2 3" then list
   3-4 first); the login inside the level field (19-20 then takes "bandit" from the hub, even at
-  wargame 30); and `termSimilarity` at 200, which overflows Pagefind's scores to NaN. See DECISIONS
-  2026-10-05 · Site search keeps no image as a field, and each wargame level carries level and login
-  fields.
+  wargame 30); and `termSimilarity` at 200, which overflows Pagefind's scores to NaN. See D134.
 - **Sidebar shape:** every platform group is a manual structure in `astro.config.mjs`, never an
   autogenerate over the whole platform directory, which labels the tier groups with their raw lowercase
   directory names and lists the landing a second time under the group's own name. Each group opens on
@@ -572,8 +566,7 @@ The theme pass is organised into declared cascade layers, one module per layer, 
   group stays commented until its directory holds a writeup, because a missing `autogenerate.directory`
   fails the build: today HackTheBox Hard, PicoCTF Reverse Engineering and all three VulnHub tiers (there
   are no VulnHub writeups yet). A writeup in a commented tier still builds and shows on its landing, but
-  never in the sidebar. See DECISIONS 2026-09-30 · Each sidebar group opens on what it holds, and
-  VulnHub's is built by hand.
+  never in the sidebar. See D129.
 
 ## 6. Design System — "Decrypted"
 
@@ -593,8 +586,8 @@ The theme pass is organised into declared cascade layers, one module per layer, 
 - **Fonts:** display = **Syne** (600/700/800); code/chrome/UI = **JetBrains Mono** (400/500/700, plus italic
   400/500 for the Principle coda maxim); **writeup prose = Geist** (400/600/700 plus a true drawn italic 400).
   Self-hosted as subset WOFF2 in public/fonts/ (see src/styles/fonts.css), with metric-matched
-  size-adjust fallbacks so the font swap moves as little as it can; no Google Fonts origin. See DECISIONS
-  2026-07-04 (self-hosting) and 2026-07-25 (the Geist prose face and the prose/chrome split below).
+  size-adjust fallbacks so the font swap moves as little as it can; no Google Fonts origin. See D040
+  (self-hosting) and D084 (the Geist prose face and the prose/chrome split below).
 - **Syne's fallback is one face per weight (2026-10-03).** `Syne Fallback` declares 600, 700 and 800,
   each over Arial Bold (DejaVu Sans Bold and Liberation Sans Bold on Linux) with its own size-adjust
   (106.17%, 115.66%, 164.37%) and Syne's 0.925 / 0.275 em ascent and descent carried through it. One
@@ -612,7 +605,7 @@ The theme pass is organised into declared cascade layers, one module per layer, 
   Fallback`, is the old face unchanged: it draws what Syne's subset lacks, today the "→" in every Bandit
   title, exactly as before, so pages render identically once the fonts load. The three stacks naming it
   are `--tp-display` in `tokens.css` and `--display` in the token blocks of `index.astro` and
-  `about.astro`. See DECISIONS 2026-10-03 · Syne's fallback is one face per weight, over Arial Bold.
+  `about.astro`. See D131.
 - **`fonts.css` ships as its own stylesheet (2026-10-03).** Astro inlines a stylesheet under Vite's
   4,096-byte limit into the page; with 19 faces the minified file is 4,229 bytes, so it is now one
   stylesheet link on every page (650 bytes gzipped, cached immutably), where the 16 faces used to sit
@@ -634,8 +627,7 @@ Writeup PROSE is Geist; everything else on a content page stays JetBrains Mono. 
 safe: **`--sl-font` / `--sl-font-mono` are deliberately NOT changed.** Geist is applied by a scoped rule,
 so every surface not named in it (sidebar, TOC, breadcrumbs, pager, code frames, badges, headings in Syne)
 is unchanged by construction rather than by exclusion. The tokens live in `tokens.css` and the rules in
-`prose.css`. See DECISIONS
-2026-07-25.
+`prose.css`. See D084.
 
 - **What Geist takes:** `.sl-markdown-content :is(p, li, blockquote, td, strong, em)`. `em` renders Geist's
   real drawn italic (italic angle -12, distinct letterforms), not a synthetic slant.
@@ -685,19 +677,15 @@ is unchanged by construction rather than by exclusion. The tokens live in `token
   first block only (§7), so the section intros, which wear the same card, never carry it and stay as they
   are. The same verdict names the TOC's first entry (`PageSidebar`, see "Starlight Component Overrides").
   A screen reader reads the word as the quote's first word, and the plugin removed the literal `Goal:`,
-  so nothing is read twice; the icon stays silent. See DECISIONS 2026-11-20 · Second-pass colour
-  follow-ups: light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the
-  machine overview names itself; DECISIONS 2026-11-20 · The machine overview takes the callout header and
-  a lime edge, and the section intros stay as they are; and DECISIONS 2026-11-21 · The lead quote reads
-  Goal or Overview from the page, and the TOC's first entry follows.
+  so nothing is read twice; the icon stays silent. See D163; D164; and D166.
 
 ### Focus ring system (keyboard accessibility)
 
 The site's keyboard focus indicator. One token drives every ring COLOR; one shared rule draws every ring.
 The token lives in `tokens.css` and the shared rule is the only rule in `base.css` (the sideways-scroll clip pairs live in `pages.css` since 2026-09-07, see the §4 tree). This is an accessibility
 feature first: it is how a keyboard
-user knows where they are, so it is never removed, only aimed. See DECISIONS 2026-07-13 (the token system)
-and 2026-07-17 (the geometry fixes).
+user knows where they are, so it is never removed, only aimed. See D064 (the token system) and D070, D071
+(the geometry fixes).
 
 **The token.** `--focus-ring` defaults on `:root` to the theme-aware site accent
 `var(--sl-color-text-accent)` (lime `#b6ff3c` dark / `#4d7c0f` light). Nothing else needs to know a color.
@@ -744,8 +732,7 @@ ring echoes what the element is rather than inventing an identity. Everything el
 take the same carve-out on light since 2026-09-28, reading `--fc-val` at full strength (user `#7a5a12`,
 root `#6b4e0e`): their 65% and 60% gold mixes had read 1.53 and 1.47:1 against paper, now 4.98, 5.97 and
 4.87:1 (Busqueda at DPR 2, painted pixels with the grain on, model C). Dark keeps the softened mixes, which
-read 5.42, 5.99 and 4.54:1 against the page. See DECISIONS 2026-09-28 · Focus rings the reader can see on
-the flag buttons and the image zoom control.
+read 5.42, 5.99 and 4.54:1 against the page. See D126.
 
 **Geometry: the ring is drawn on the focused element, with two deliberate exceptions.**
 
@@ -797,8 +784,8 @@ token is an open ROADMAP item, not a bug.
 
 ### Signature effects
 - Interactive **constellation canvas** (nodes drift, react to cursor) in heroes. Its `draw()` loop pauses
-  off-screen via an `IntersectionObserver` (perf-only; no visual change while visible, reduced-motion gate
-  intact). See DECISIONS 2026-07-11.
+  off-screen via an `IntersectionObserver` (perf-only; no visual change while visible, reduced-motion
+  gate intact). See D059.
 - **Decode/scramble** text animation on one headline keyword.
 - **Count-up** stats, **3D-tilt cards** with cursor-tracking glare, **magnetic buttons**.
 - **Scroll-reveal** (IntersectionObserver), film **grain** overlay, atmospheric **glows**.
@@ -816,8 +803,8 @@ token is an open ROADMAP item, not a bug.
   `ReadingProgress.astro`, script only and typed, creates it and is rendered by the PageSidebar override:
   a passive scroll listener batched through `requestAnimationFrame`, recomputed on resize and on any
   change of the page's height (a `ResizeObserver` on `body`, so a spoiler or ToggleAll moves it). It
-  replaced a 2px bar along the top of every Starlight page, sized by an inline `head` script. See DECISIONS
-  2026-10-18 · The reading hairline fills on writeups only, from a typed component. **No frame writes
+  replaced a 2px bar along the top of every Starlight page, sized by an inline `head` script. See D145.
+  **No frame writes
   an attribute** (2026-11-01): the scale is a paused animation's time, not the line's inline style.
   Chrome restyled the whole page when an attribute that a `:has()` argument names changed anywhere in
   it: the phone strip's rules in `chrome.css` name `style`, `href` and `aria-current`, and Starlight's
@@ -856,8 +843,9 @@ token is an open ROADMAP item, not a bug.
   which pointed at the one page that has this bar, so a click could only reload it. No HUD item is
   marked current, and the bar stays one line down to 320px. Home's masthead lockup sits on the bar's
   centre: above 720px the HUD is a `1fr auto 1fr` grid (the lockup had sat 25.57px right of centre at 768
-  to 1440, SESSION ACTIVE being wider than the 80px spacer; DECISIONS 2026-10-18 · Home's masthead lockup
-  sits on the bar's centre); below that the spacer hides and the row keeps its flex layout. The three top bars are one family since 2026-10-23: home and About keep their HUDs, and
+  to 1440, SESSION ACTIVE being wider than the 80px spacer; D144); below that the spacer hides and the
+  row keeps its flex layout. The three top bars are one family since 2026-10-23: home and About keep
+  their HUDs, and
   Starlight's header puts on the HUD (next bullet).
 - **Starlight's header is the quiet bar** (2026-10-18; the name's size and the search's place
   2026-10-23; `chrome.css`, its tokens in `tokens.css`), the HUD's voice on the 65 Starlight pages:
@@ -926,8 +914,7 @@ token is an open ROADMAP item, not a bug.
     lowest), icons 6.23:1 or more, at 390, 800, 1000, 1024, 1100, 1280 and 1440px. On dark the strip's name rungs read lime 6.11,
     the h3's soft cyan 5.10 (5.28 in the link cyan until 2026-11-18) and the flag's gold 4.59 (gray-2, for depths the TOC never reaches, 4.19); on paper the
     coloured inks would have read 2.20 to 4.09. In the phone menu's footer, on the menu's own opaque
-    panel, GitHub and the theme stay muted. See DECISIONS 2026-10-25 · The bar's glass thins and frosts
-    over, and what sits on it turns full contrast.
+    panel, GitHub and the theme stay muted. See D155.
   - **The strip above it on iOS** (2026-10-24): Safari 26 paints the strip under the status bar and the
     address pill in the background colour of the fixed element it hit-tests 4px below the top edge
     (WebKit's `LocalFrameView::fixedContainerEdges`), counting a pseudo-element as its host, and shows
@@ -941,7 +928,7 @@ token is an open ROADMAP item, not a bug.
     because a `backdrop-filter` on the bar itself makes Safari give up on one colour. The bottom edge is
     unchanged: its probe still meets `<body>`, as before. Verified by replaying WebKit's algorithm in
     Chrome on the built site, not yet on an iPhone (ROADMAP). Keep anything full-screen off the bar's top
-    edge. See DECISIONS 2026-10-24 · Safari's strip above the bar takes the bar's colour.
+    edge. See D153.
   - **The name:** "Idan.Lab" in Syne 700 at `--tp-name-size`, 21px, and 20px on a phone (it was 24px
     and 20px as Starlight's h4), with a fade: the start colour holds for the first quarter, then travels
     75% of the way to `--tp-name-to` (`#e9f1ee` to `#9fef00` on dark, the editorial ink to `#62a011` on
@@ -963,8 +950,7 @@ token is an open ROADMAP item, not a bug.
     the 404, which has no sidebar, the search sits right after the name. Where nothing can hover
     (`any-hover: none`: tablets, where the box shows from 50em; a phone held sideways keeps the magnifier) the key chips
     hide, since a touch screen has no Ctrl or Cmd to press (owner, 2026-10-24); a tablet with a trackpad
-    keeps them, one with a keyboard alone loses them. See DECISIONS 2026-10-24 · Page titles balance their
-    lines, and the search's key chips hide where nothing hovers.
+    keeps them, one with a keyboard alone loses them. See D150.
   - **The right-hand end:** GitHub (16px, in the ink) then the theme button ("Starlight Component
     Overrides" below), 1.4rem apart, no separator. On a phone both live in the menu's footer, muted on
     its opaque panel, and the menu button is a quiet icon in the ink, lime while the menu is open. The
@@ -991,11 +977,9 @@ token is an open ROADMAP item, not a bug.
     painted its own white above the dark theme, and the theme button changes it at once. On a phone in
     dark mode Chrome ignores it and keeps its own dark bar (`#0d0e12`), above paper too; nothing a page
     sets reaches that bar. Measured on the Android emulator (Chrome 149) in all four combinations of phone
-    and site theme. Safari 26 ignores it (the strip above the bar, above). See DECISIONS 2026-10-24 · The
-    browser's own colour follows the theme.
+    and site theme. Safari 26 ignores it (the strip above the bar, above). See D152.
   - Tab order: skip link, name, search, GitHub, theme; on a splash page below 50rem, skip link, name,
-    search, theme. See DECISIONS 2026-10-23 · The quiet bar:
-    Starlight's header puts on the HUD.
+    search, theme. See D147.
   - **The skip link** sits in the bar while it holds focus, over the name, in the HUD's capitals, its
     top computed from `--sl-nav-height` (§5 "On focus the skip link is one of the bar's words",
     2026-11-16). The quiet bar had left it at Starlight's size, so it ran past the hairline.
@@ -1022,13 +1006,11 @@ token is an open ROADMAP item, not a bug.
     4.81:1). Muted words and numbers read 5.20:1 on dark and 5.72:1 on paper (all model B).
   - Chosen over a "Section rail" (the hairline split into one segment per section, with the section's
     number in the strip) and over colouring Starlight's label alone; the strip stays put while reading
-    rather than sliding away (owner, 2026-10-24). See DECISIONS 2026-10-24 · The phone "On this page" is
-    the Quiet strip.
+    rather than sliding away (owner, 2026-10-24). See D154.
 - **Page titles balance their lines** (`text-wrap: balance` on `h1#_top`, owner, 2026-10-24), so a number
   keeps its word when a title wraps: at 360px "Bandit 12 → 13" breaks as "Bandit" over "12 → 13" and
   "Rust fixme 3" as "Rust" over "fixme 3", where they had broken before the "13" and the "3". Chrome 114,
-  Safari 17.5 and Firefox 121 balance; older engines wrap as before. See DECISIONS 2026-10-24 · Page
-  titles balance their lines, and the search's key chips hide where nothing hovers.
+  Safari 17.5 and Firefox 121 balance; older engines wrap as before. See D150.
 - Starlight: themed headings (Syne + lime `#` marker, silent to screen readers, §8 "Decoration says
   nothing to a screen reader"), lead blockquote, code frames,
   Toggle, metadata badges, sidebar dots, and screenshots with an edge (2026-10-17, `prose.css`): every
@@ -1121,8 +1103,8 @@ token is an open ROADMAP item, not a bug.
   under `## Summary` (2026-09-12), no longer an Active Directory device, see §8. Live on Forest (6 hops),
   Return (4 hops), Busqueda (4 hops) and Unified (4 hops); Forest and Return keep their BloodHound graph
   above as evidence, Busqueda and Unified carry none, and Busqueda is the reference for that case. See
-  DECISIONS 2026-07-19 (original build + native-fabric rework), 2026-07-20 (production-polish pass +
-  Return instance; edge-mask gutter; production-readiness audit) and 2026-11-20 (polish pass)),
+  D078, D079 (original build + native-fabric rework), D081, D082, D083 (production-polish pass + Return
+  instance; edge-mask gutter; production-readiness audit) and D165 (polish pass)),
   `badges/WriteupMeta` (navigational
   Platform / Category (PicoCTF, directory-derived) / OS / Environment chip row + a trailing neutral Difficulty
   chip whose filled pips take the level hue, under a writeup title;
@@ -1150,8 +1132,8 @@ token is an open ROADMAP item, not a bug.
   injector from the directory and is not a frontmatter field; `os` / `environment` / `difficulty` come
   from frontmatter and are validated as strict enums by `content.config.ts`. The component's own runtime
   guard still throws on an unknown axis, so a bad value fails at the schema, and again at render.
-  See DECISIONS 2026-07-20 (injection + validation consolidation), 2026-07-19 (optional difficulty + the
-  34-page Bandit migration), 2026-07-17 (the three badge entries plus the testbed-drop entry) and 2026-07-10.
+  See D080 (injection + validation consolidation), D076 (optional difficulty + the 34-page Bandit
+  migration), D072, D073, D074 and D075 (the three badge entries plus the testbed-drop entry) and D050.
 - Chrome (Starlight override): `ToggleAll` (Expand/Collapse-all control) auto-injected into the right
   "On this page" sidebar by `overrides/PageSidebar.astro` (renders `<Default/>` then the control), which
   also renders the script-only `TocTracking` and `ReadingProgress` at every width (see "Starlight
@@ -1170,7 +1152,7 @@ token is an open ROADMAP item, not a bug.
   `Head.astro` (appends only what Starlight omits: the Open Graph and Twitter Card tags, see §2 "Social
   and SEO metadata", and `ThemeColor`, since 2026-10-24).
   `MarkdownContent` replaced a `Footer` override on 2026-09-03 (that seam suppressed the pager beneath
-  the coda, see DECISIONS 2026-09-03) and is the newest of the additive three.
+  the coda, see D107) and is the newest of the additive three.
 - **`ThemeSelect.astro` is the one REPLACING override** (owner, 2026-10-18): Starlight's Dark/Light/Auto
   select becomes About's single-click toggle wherever Starlight renders it, the header and the phone
   menu's footer. It is a real `<button type="button">` named "Light theme", with `aria-pressed` true on
@@ -1180,7 +1162,7 @@ token is an open ROADMAP item, not a bug.
   ThemeProvider still sets the theme before first paint, and with nothing stored the page follows the
   system scheme live. It imports nothing from Starlight. It is the exception the rules at the end of
   this section allow: nothing additive turns a select into a button, and the owner approved it. See
-  DECISIONS 2026-10-18 · The theme switch is one button on every page, as on About.
+  D146.
 - **Every override imports from the documented `@astrojs/starlight/components/*` entrypoints and
   none reaches into Starlight internals.** That is the constraint that keeps an override additive
   rather than a fork: a deep import into an internal path would bind to a private module that
@@ -1195,7 +1177,7 @@ token is an open ROADMAP item, not a bug.
   after a click, a deep link or back and forward. Every write still goes through Starlight's setter, so
   each TOC keeps one current entry and the mobile label follows. Re-check the setter and the band on every
   Starlight upgrade: a lost hook leaves the TOC stock and logs a `[TocTracking]` warning in dev. See
-  DECISIONS 2026-09-29 · The "On this page" TOC gives every entry a turn, and a clicked entry stays current.
+  D128.
 - **A user override SILENCES a plugin's override of the same component, and nothing warns.** A Starlight
   plugin claims a component in its `config:setup` hook, and a well-behaved one yields to the site:
   `starlight-image-zoom` runs `if (!config.components?.MarkdownContent)` before assigning its own. So
@@ -1214,8 +1196,7 @@ token is an open ROADMAP item, not a bug.
     overrides were safe and the third was not. `ThemeSelect` is unclaimed too (checked 2026-10-18).
     No build guard is possible or planned, because a plugin's
     claims live inside its own hook and nothing exposes the overrides it WOULD have taken.
-  - See DECISIONS 2026-09-03 · A component override in `astro.config.mjs` silently disables a Starlight
-    plugin's override of the same component.
+  - See D108.
 - Starlight Component Overrides: Additive Starlight component overrides are an approved architectural pattern alongside the `src/styles/` theme modules and custom components.
 - Override Strategy: Overrides should wrap and render `<Default />` (or the upstream component) and layer behavior, styling, or markup on top rather than copying or replacing upstream implementations.
 - No Forking by Default Forking, duplicating, or fully replacing Starlight components is discouraged and should only be considered when the desired result cannot be achieved through an additive override.
@@ -1231,12 +1212,11 @@ lime on dark), with light values solved by the badge-pass method, hue held: acce
 amber stayed with PasswordReveal (see "Password waypoint amber" below). The sidebar dot is `#f2e300` in
 both themes, like every dot, and reads 1.15:1 on the light rail (model A; HackTheBox's lime reads
 1.04), a known trade-off of one literal per dot. The About page's OSINT & Recon skill card shares the
-OverTheWire practice card's class, so it wears Canary too. See DECISIONS 2026-09-28 · OverTheWire moves
-to Canary yellow, and the amber stays with PasswordReveal. The old badge set (blue /
+OverTheWire practice card's class, so it wears Canary too. See D127. The old badge set (blue /
 cyan / violet / orange) is retired, and so is the legacy `.meta-badge` family it lived in (2026-09-07):
 the landing cards render through the WriteupMeta chip model and the taxonomy palettes (below), which
 contain no green, so the Easy-versus-lime collision that a leading glow dot on the `.platform-*` badges
-once patched no longer exists and the dot is gone with the badge. (See DECISIONS 2026-06-01 and DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.)
+once patched no longer exists and the dot is gone with the badge. (See D011 and D110.)
 
 ### Platform ink family (`--pf-ink`, 2026-07-31)
 
@@ -1284,7 +1264,7 @@ token (unlike `--flag-gold` / `--flag-gold-val`): everything `--wm-c` paints wan
   untouched. **Yellow and amber are the structural worst cases:** their sRGB gamut collapses as they
   darken, so the OverTheWire chip keeps 84% of its chroma at AA (Canary `#5f5800`; the amber it replaced
   on 2026-09-28 kept 79%) vs 88 to 100% for the other platform hues; that loss is the price of AA itself,
-  not a solver limit. See DECISIONS 2026-07-17.
+  not a solver limit. See D073.
 - **`--wm-glow`** is set only where it earns its keep: the DARK `pf-htb --wm-glow` (`#9fef00`) holds HTB's
   true brand green while the label carries palette lime. No light `--wm-glow` exists (the light glows read
   `--wm-c` directly, so one would never render).
@@ -1313,7 +1293,7 @@ token (unlike `--flag-gold` / `--flag-gold-val`): everything `--wm-c` paints wan
   true composite, every platform-index eyebrow failed on paper, HackTheBox 3.36, VulnHub 3.05, PicoCTF
   3.59 and OverTheWire 4.79 (the last passing only after the wash moved). PicoCTF had been recorded
   three times as passing at 4.86. All four now read a per-platform `--pf-ink` at 5.75 to 5.76. See the
-  "Platform ink family" block above and DECISIONS 2026-07-31.
+  "Platform ink family" block above and D094.
   **OverTheWire's display type** (`.pi-name`, `.pi-num`) keeps the accent deliberately, at the 3:1
   large-text bar. The amber read 3.41 and 3.50 there after the wash move; the Canary accent reads 3.92
   to 4.11 and 4.05 to 4.11 on the hero composite (model B, measured 2026-09-28), with per-pixel floors
@@ -1330,7 +1310,7 @@ with no middle directory, and on a writeups-mode platform with no axis: there is
 anywhere. The injector derives PicoCTF's `category` from the directory exactly as it derives platform
 (never a frontmatter field) and cross-checks HackTheBox and VulnHub `difficulty` against the tier
 directory, so the card (directory) and the writeup row (frontmatter) can never disagree. Reasoning:
-DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model
+D110
 (the first cut had both vocabularies read one ring; the owner's review the same day gave difficulty
 its own arc).
 
@@ -1476,8 +1456,7 @@ gutter, so no ring or shadow reaches the cut: on all four landings at 800 to 256
 full-page pixels change only in the header band, the glow's own area and the sidebar's text. That last
 is the one side effect, measured in headless and in a windowed Chrome: the sidebar's text on a landing
 drew with subpixel antialiasing only while the glow ran under it, and now draws grayscale, as it does
-on the Bandit hub. See DECISIONS 2026-10-04 · The landing glow holds its pools whole, and a landing
-keeps to its own pane on a desktop. Since the sidebar went clear (2026-10-30, §6 "Sidebar (chrome)") the
+on the Bandit hub. See D133. Since the sidebar went clear (2026-10-30, §6 "Sidebar (chrome)") the
 cut at its border shows: the hero glow stops at the sidebar's hairline as it stops at the bar's, framed
 by the two lines, and the owner kept it so (2026-10-30).
 
@@ -1497,7 +1476,7 @@ clips nothing itself. `clip` and not `hidden`: `hidden` coerces the paired `over
 makes the box a scroll container, which on body would put every sticky descendant in a scrollport that
 never scrolls. Scoped with `:has()`, so no writeup page is in either selector. A script can scroll a
 clipped box either way, so this is tested with a real wheel gesture and never with `scrollTo`. See
-DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
+D110.
 A second pair, `html:has(.hero)` and `body:has(.hero)`, clips the splash hero's glow (`.hero::before`,
 inset `-10%` on both sides) the same way: the 404 page scrolled 19px at 375, 13 at 320 and 8 at 1280
 until 2026-09-14. Scoped on the hero rather than the route, so any future splash hero is
@@ -1548,8 +1527,7 @@ what is kept was measured at 100% or on the device (2026-09-19, Chrome 149 on th
   and the column is 272px at 320, 1132px at the home page's desktop cap and 1052px at About's, level
   with each page's HUD. The home headline's rem floor moved with it, from 2.6rem, which had been
   derived against a column that was the whole viewport and does not fit 272px (284.59px of
-  "Curiosity"), to 2.3rem. See DECISIONS 2026-09-18 · The marketing pages keep `.wrap`'s gutter, and
-  the home headline floor is derived against the 272px column.
+  "Curiosity"), to 2.3rem. See D120.
 - **Two floors were chosen against their column: the platform name and, since the gutter, the home
   headline.** `.pi-name` is `clamp(min(2.2rem, 7.5vw), 5.5vw,
   3.6rem)`, because 2.2rem does not fit "OverTheWire" at 320 even at normal size (364.3px in a 288px
@@ -1600,8 +1578,7 @@ what is kept was measured at 100% or on the device (2026-09-19, Chrome 149 on th
   card or more and only 320 shows four to nine fewer. No phone-specific clamp. Under page zoom the
   description narrows from 278px at 360 to 230px at 288 and holds there, because the card stops at its
   280px minimum and the landing's clip cuts the rest; that is the 320px floor, not a clamp question, and
-  the text-scaling item is retired (DECISIONS 2026-09-19 · The text-scaling backlog is retired: thirteen simulated findings,
-  four re-filed by width).
+  the text-scaling item is retired (D122).
 - **The contact address breaks at its `@`** (`<wbr>` in the label; `data-copy` still carries it whole,
   so the clipboard never sees the break), because `contact@idanlab.dev` was the button's min-content.
 - **Below the 320px floor, measured on the device under Chrome page zoom (2026-09-19; CSS px on a 360
@@ -1633,8 +1610,7 @@ what is kept was measured at 100% or on the device (2026-09-19, Chrome 149 on th
   written: no text is clipped by its own card; at 180px the hero button, the headed panel and the
   pipeline titles stay inside the viewport (they pass it only at 119), the contact button overhangs by
   about 1px, and the practice, platform and skill cards are cut whole by the body clip above. Only the
-  landings' clip is inside scope (DECISIONS 2026-09-19 · The supported floor is a 320px viewport, and the
-  landings' clip is the one exception). About and home were found to cut the same way after that
+  landings' clip is inside scope (D121). About and home were found to cut the same way after that
   exception was drawn; whether they join it is open in ROADMAP. The terminal bar and the wordmark are
   cuts of decoration, a status badge and a logo that stays recognisable, and stay out.
 
@@ -1674,8 +1650,7 @@ on writeups). Recorded so nobody re-derives it.
   8px into their column's gutter at 320, as they always have: a 280px card in a 272px column.)
 - **Supported floor.** The site is supported to a 320px viewport, verified at 100 percent in both
   themes; page zoom beyond roughly 110 percent on a 360 phone (125 on a 411) puts the viewport below 320
-  and is out of scope, with one named exception, the landings' silent clip (DECISIONS 2026-09-19 · The
-  supported floor is a 320px viewport, and the landings' clip is the one exception). About and home
+  and is out of scope, with one named exception, the landings' silent clip (D121). About and home
   were found to cut silently the same way after that exception was drawn (their `body` is
   `overflow-x: hidden`), and whether they join it is open in ROADMAP. On a 1280 tablet even 300 percent
   keeps 426px and nothing breaks at any level measured.
@@ -1684,8 +1659,7 @@ on writeups). Recorded so nobody re-derives it.
   engine the retired findings would be real again; nothing here says how this site behaves there.
 - **Harness lesson.** Phone enlargement is modelled as a narrower viewport (device width divided by
   zoom), which the existing measurement harness can already set, never as a raised root font size. The
-  root-200% simulation is retired (DECISIONS 2026-09-19 · Android text enlargement is Chrome page zoom,
-  not a root font scale).
+  root-200% simulation is retired (D123).
 
 ### Safe areas: a phone held sideways (2026-11-06)
 
@@ -1757,7 +1731,7 @@ section):
   the page under the gesture bar (24px taller, a 24px bottom inset), which its foot already clears.
 
 Not yet seen on an iPhone (ROADMAP Now). See
-DECISIONS 2026-11-06 · Every page covers the screen, and its text keeps to the safe area.
+D160.
 
 ### A phone held sideways keeps the phone layout (2026-11-09)
 
@@ -1817,7 +1791,7 @@ change, in headless Chrome 153 with emulated insets and touch (`hover: none`):
   phase differs between any two loads.
 
 Not yet seen on an iPhone (ROADMAP Now). See
-DECISIONS 2026-11-06 · Every page covers the screen, and its text keeps to the safe area.
+D160.
 
 ### Light-mode identity (paper-native "risograph")
 Light is art-directed on its own terms (dark is unchanged). All rules scoped to
@@ -1850,7 +1824,7 @@ Light is art-directed on its own terms (dark is unchanged). All rules scoped to
 - **Crisp badges:** solid (no-glow) platform dots and bolder flat fills; per-badge text inks
   deepened so every pill clears WCAG AA on its own fill (a bright hue cannot clear AA on a light
   same-hue fill, so inspect-style inks go deep).
-- A risograph title-misregistration (offset ghost) effect was tried and REJECTED (see DECISIONS).
+- A risograph title-misregistration (offset ghost) effect was tried and REJECTED (see D017).
 
 ### Sidebar (chrome)
 Taller rows via larger block padding + line-height on `nav.sidebar a, nav.sidebar summary`
@@ -1909,8 +1883,7 @@ are tinted by the difficulty arc or the category ring as the cards' bars, border
 `src/lib/ec-terminal.mjs`, an Expressive Code plugin on `postprocessRenderedLine`, gives every code token
 a role class, and `chrome.css` colours each role per theme in `@layer chrome`, without `!important`, so a
 keyword, a string or a flag reads the same in Bash, PowerShell, cmd, Python, Rust, JavaScript, HTML and
-PHP (DECISIONS 2026-11-18 · Code blocks share one colour system: token roles in every language,
-commands by position).
+PHP (D162).
 - **Token roles by colour pair.** Expressive Code writes a token's theme colours as inline custom
   properties (`--0` tokyo-night, `--1` one-light) and paints them through
   `:where(span[style^='--']:not([class]))`, so a classed span takes its role colour instead. It
@@ -1946,11 +1919,8 @@ commands by position).
   5.11; prompt `#c0caf5` / `#3a4687` 6.58, Kali's brackets `#89ddff` 11.27, Kali's path `#a9b1d6`;
   commands (bold) `oklch(0.745 0.045 60)` 7.45 / `#6f5644` 5.12; privilege (bold) `#ff4d9d` 5.53 /
   `#b00061` 5.24.
-  - Every light role clears 5:1. The privilege magenta is the vuln label's own ink (DECISIONS
-    2026-10-11 · Sudo's light magenta is the vuln callout's ink, and the light command figures are
-    re-measured), deepened with it on 2026-11-20 (DECISIONS 2026-11-20 · Second-pass colour follow-ups:
-    light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the machine
-    overview names itself). One-light's own flag, argument and comment inks had read 4.39 to 4.41:1 on
+  - Every light role clears 5:1. The privilege magenta is the vuln label's own ink (D136), deepened with
+    it on 2026-11-20 (D163). One-light's own flag, argument and comment inks had read 4.39 to 4.41:1 on
     this frame.
   - Marked lines (the tint over the frame, model B: dark `#2a3228`, light `#d8d9b7`): every role that
     sits on a marked line today clears 4.5:1 (lowest: dark punctuation 5.05, light functions and URLs
@@ -1975,8 +1945,7 @@ commands by position).
   against the frame `#1a1b26` and 10.95:1 against the tint on dark, 3.76:1 against the frame `#e6dfd0`
   and 3.45:1 against the tint on light (model B); the light decorative lime would read 2.05:1, so it
   stays in the tint. The `chrome` layer outranks every `starlight.*` sublayer, so the tint and the bar's
-  colour override EC's defaults cleanly (no `styleOverrides`). See DECISIONS 2026-07-04, and 2026-10-11 · A
-  marked code line shows one lime bar: Expressive Code's own, recoloured.
+  colour override EC's defaults cleanly (no `styleOverrides`). See D038, and D139.
 
 ### Tagged callouts (icon-based, `Callout.astro` + `.cl*` in `components.css`)
 Five semantic writeup callouts, each a 3px accent left border + faint tint + a header (icon + UPPERCASE
@@ -2000,7 +1969,7 @@ info mark), vuln (magenta `#ff4d9d`, a bug), defense (green `#22c55e`, a half-fi
   note by design, so Reader View still drops the coda. Not `role="note"` (announced inconsistently),
   not `role="group"` (adds "grouping" to every box), and not `aria-labelledby` on an aside, which reads
   the label twice. The recon rail transform matches the MDX component by name, not the element. See
-  DECISIONS 2026-10-04 · Callouts are divs, not asides.
+  D132.
 - **Five voices (2026-09-28).** A callout wears a colour the page already owns only when it means the
   same thing there, never a platform's identity. Recon takes the site's cyan secondary (links, port
   chips, and in a softer tint the h3; the About sidebar dot inherits it too), loot the flag gold (credentials are loot), vuln the magenta
@@ -2027,8 +1996,8 @@ One gold signal across the flag's states via the `--flag-gold` token (`#ffc23d` 
 the body heading (gold, with a flag-SVG mask icon, on the `.task-title` span the heading wraps its words
 in, which has no colour of its own: its old Notion brown never showed and was deleted 2026-10-03) and the TOC entry
 (a quieter gold at rest, `--flag-gold-current` on hover and when current; non-flag TOC entries follow the
-active-color ladder below). The TOC treatment applies on both the desktop right column and the mobile dropdown (mobile added
-DECISIONS 2026-07-10).
+active-color ladder below). The TOC treatment applies on both the desktop right column and the mobile
+dropdown (mobile added D051).
 
 **Words and shapes read different golds (2026-10-11).** On ink `--flag-gold` is AA as text (12.39:1 on
 the page `#07090a`, model B); on paper it is 2.00:1 (page `#ece9e0`, model B), so there it paints SHAPES
@@ -2042,13 +2011,12 @@ exactly as before. The glyph is one mask, `--flag-glyph` in `tokens.css`, read b
 heading's `::before` and the TOC entries' `::before` alike, always filled with `--flag-gold`. Flag
 headings have no dedicated class yet, so the CSS targets the slug ids
 `#user-flag` / `#root-flag` (interim; a `.flag-title` from the pipeline is the clean hook). The same two
-slug ids are what the active-color ladder excludes, so flags keep gold instead of going cyan. See
-DECISIONS 2026-06-20.
+slug ids are what the active-color ladder excludes, so flags keep gold instead of going cyan. See D027.
 
 The unredacted value lives in exactly one place, the visually hidden `.flagcap-real`, which is both the
 screen-reader source and what the copy button reads. It carries `user-select: none` and there is no
-`data-flag` attribute, because both routes put the flag on the clipboard on a plain Ctrl+A
-(DECISIONS 2026-09-12). It also carries `data-pagefind-ignore` (2026-10-03), as do the cipher and the
+`data-flag` attribute, because both routes put the flag on the clipboard on a plain Ctrl+A (D114). It
+also carries `data-pagefind-ignore` (2026-10-03), as do the cipher and the
 "Copied!" pill, so site search never indexes the flag or its stand-ins (§8).
 
 **After capture the decrypt button is spent (2026-10-03).** It is named for its state, "User flag,
@@ -2103,8 +2071,7 @@ on dark. OverTheWire moved to Canary yellow literals (see "Platform palette" abo
 here with its exact values, so PasswordReveal is the pair's only reader, on OverTheWire and PicoCTF pages
 alike. On a Bandit page the platform and the waypoint now sit dEOK 0.091 apart on dark; on paper the
 two accents sit 0.081 apart and the platform chip's label 0.056 from the button ink, where the old chip
-had been 0.008 from it. See DECISIONS 2026-09-28 · OverTheWire moves to Canary yellow, and the amber
-stays with PasswordReveal.
+had been 0.008 from it. See D127.
 
 The inline mode, unchanged, in detail:
 
@@ -2136,12 +2103,12 @@ ink is accent, reads 8.41:1 hovered and 11.06:1 at rest (model B, measured 2026-
 neutral/near-black box in practice), deliberately NOT `--flag-gold`. The only motion is the blur-to-clear
 filter transition, gated behind `prefers-reduced-motion: no-preference`; the value's `:hover` rule
 deliberately does NOT declare `filter` at all (an earlier `filter: inherit` attempt resolved to the
-parent's "none" and silently un-blurred the still-locked password on hover, see DECISIONS). Styled in
+parent's "none" and silently un-blurred the still-locked password on hover, see D041). Styled in
 `components.css` immediately after the `.pwreveal-block` rules; the shared `.sr-only` utility it relies on
 lives in `utilities.css`.
 Inline mode is live on 32 of the 34 Bandit level pages (rollout completed 2026-07-11); of the two
 exceptions, `16-17.mdx` is now BLOCK mode (its RSA private key) and one level has no password to reveal.
-See DECISIONS 2026-07-05 (inline) and 2026-07-25 (block mode + the shared amber).
+See D041 (inline) and D085 (block mode + the shared amber).
 
 ### TOC active-entry color ladder
 The "On this page" entry the reader is currently on (`aria-current="true"`) takes the hue of the heading
@@ -2205,11 +2172,11 @@ on hover, Starlight's), and on the phone panel the text colour for the title and
 2026-10-04; on light a current flag's rail is `--flag-gold-current`, 9.71:1 on the page against a 3:1
 bar. Focus rings follow the heading the entry points to (flags `--flag-gold-val`, h3 cyan, title, h2 and
 h4+ the lime default) on both surfaces.
-Which entry is current is `TocTracking.astro`'s job (§6 "Starlight Component Overrides"). See DECISIONS
-2026-06-29, 2026-07-10, 2026-07-11.
+Which entry is current is `TocTracking.astro`'s job (§6 "Starlight Component Overrides"). See D031, D051,
+D054.
 
-The flag VALUE is now the **FlagCapture** "Decrypt to Capture" control under the heading (DECISIONS
-2026-06-27), which supersedes the old `.toggle-flag` reveal. The heading + gold TOC entry are unchanged;
+The flag VALUE is now the **FlagCapture** "Decrypt to Capture" control under the heading (D029), which
+supersedes the old `.toggle-flag` reveal. The heading + gold TOC entry are unchanged;
 FlagCapture renders below them and never repeats the flag name OR its glyph (it carries one neutral
 lock-to-check icon, never a flag/crown). It adds tiers on top of `--flag-gold`: `--flag-gold-root`
 (richer gold for ROOT, the only user-vs-root signal, color not glyph) and AA-grade value golds
@@ -2329,7 +2296,7 @@ unset option back to the shared top-level value and all three already sit at the
   `FlagCapture` type `user|root`), with a "did you mean" suggestion where a family is live. **Its
   allow-lists are the single source of truth**, and it is the deliberate alternative to `astro check`. It
   does not validate frontmatter: strict Zod enums in `content.config.ts` do that, and the path-dependent
-  rules live in the injector. See DECISIONS 2026-07-12 and 2026-07-20.
+  rules live in the injector. See D060 and D080.
 
 **The guard structurally cannot see an underscore-prefixed file.** Astro silently excludes
 `_name.mdx` from a content collection, so such a file never enters the pipeline and no remark plugin
@@ -2366,8 +2333,7 @@ decoding on each content `<img>`; the other groups the inline-code chips:
   **Toggle labels** reach the page through `set:html`, so the plugin never sees them. `Toggle.astro` runs
   the same module's `groupLabelHtml` over the label string first. It supports exactly the markup labels
   use (text, character references and a bare `<code>`) and fails the build on anything else, naming the
-  file and the label. See DECISIONS 2026-11-01 · An inline-code chip splits only when its group is
-  longer than the line.
+  file and the label. See D158.
 
 **One guard runs after the build instead of over the source.** `validate-decorative-glyphs.mjs` is an
 integration, listed after `starlight()` in `astro.config.mjs` `integrations`, whose `astro:build:done`
@@ -2418,13 +2384,12 @@ against any build directory.
     at the next full sync, not on the spot.
 - **Principle coda:** `principle: "..."` on HackTheBox writeups only, optional. Renders inside the content
   as the last element, with the default Prev/Next pager beneath it. Anywhere else, or empty, the build
-  fails (`plugins/remark-inject-writeupmeta.mjs`). See DECISIONS 2026-09-03.
+  fails (`plugins/remark-inject-writeupmeta.mjs`). See D107.
 - Long/indented code → wrapped in `<Toggle>`; all code blocks get `frame="code"` + a
   language `title` so bash and python look identical.
 - Output pasted with no prompt goes in a `text` fence, where it renders plain. A shell-language fence
   (bash, sh, zsh, powershell, cmd and the like) with no prompt line reads as a script, so the first word
-  of each line would render as a command (DECISIONS 2026-11-18 · Code blocks share one colour system:
-  token roles in every language, commands by position).
+  of each line would render as a command (D162).
 - **Tool output never dates the run (2026-10-02, the owner's):** no writeup shows when its machine was
   worked, so the order the machines were done in cannot be read off the site. Trim nmap's banner to
   `Starting Nmap <version> ( https://nmap.org )`, as Bandit 16-17 always had it; drop Kerberos's
@@ -2445,7 +2410,7 @@ against any build directory.
   `<FlagCapture type="user" flag="..." />` (or `type="root"`), and add
   `import FlagCapture from '@components/FlagCapture.astro'`. This replaces the old heading + duplicate
   `<Toggle flag>` + `:::tip[Answer]`. Handle user-only and root-only writeups (emit only the flag that
-  exists). See DECISIONS 2026-06-27.
+  exists). See D029.
   **`FlagCapture` is RESERVED for those two platforms (2026-09-03, owner instruction).** A simple
   challenge (OverTheWire Bandit, PicoCTF) uses `PasswordReveal` instead, per the bullet below. The split
   is not password vs flag, it is CHALLENGE vs MACHINE: a Bandit level and a PicoCTF challenge are a few
@@ -2471,18 +2436,17 @@ against any build directory.
   injects `import PasswordReveal from '@components/PasswordReveal.astro'`, only in files that actually use
   the component and only if they have not already imported it. It matches `mdxJsxFlowElement` by name, so a
   block-mode tag WITH children is detected exactly like a self-closing inline one. Supersedes the manual
-  per-file import used when PasswordReveal first shipped on `overthewire/bandit/0-1.mdx`.
-  See DECISIONS 2026-07-05 and 2026-07-25.
+  per-file import used when PasswordReveal first shipped on `overthewire/bandit/0-1.mdx`. See D042 and D085.
 - `**Port 80**` → a cyan mono `.port-label` tag (was red; harmonizes with the recon callout, out-ranks
-  inline code by weight, see DECISIONS 2026-07-04). **Inside `<Callout type="recon">` a plain markdown
+  inline code by weight, see D036). **Inside `<Callout type="recon">` a plain markdown
   list is converted at build time into the findings rail** by `plugins/remark-transform-recon-rail.mjs`,
   which emits the chip for each row, so `.port-label` is hand-written only for a port mentioned inline in
   prose. The concluding paragraph keeps the `Assessment` hairline + eyebrow, keyed off `:has(.findings)`.
   The rail is a two-column grid whose chip track is `max-content` PLUS a gutter: `.findings` declares
   `--findings-gutter` (0.8rem) and `--findings-rule-width` (2px), `column-gap` reads the gutter and the
   `dt` takes `padding-right: calc(gutter + rule width)`, so the column rule sits IN a gutter with the same
-  space on both sides at every token length, and still no literal about port widths exists anywhere.
-  See DECISIONS 2026-07-27. The description track is `minmax(0, 1fr)`, so one unbreakable token
+  space on both sides at every token length, and still no literal about port widths exists anywhere. See
+  D092. The description track is `minmax(0, 1fr)`, so one unbreakable token
   cannot widen it past its share, and the callout that carries a rail is a named inline-size container
   (`recon-rail`): below 12rem of rail width the rail stacks to one column, chip above description,
   column rule hidden. No normal-size layout reaches 12rem (the narrowest rail is 15.7rem at 320); Chrome
@@ -2493,8 +2457,7 @@ against any build directory.
   light `#1d5a5e` on its paper fill `#e5e0d4`, 6.0:1, model B; the fill and border stay neutral), its
   own object (readability-first, theme-tuned, deliberately distinct from the sharp code blocks);
   inside a colored callout it instead harmonizes with that callout's accent (reads `--acc` / `--cl-ink`,
-  generic per type); see DECISIONS 2026-06-29 and 2026-11-18 · Prose colours lower their energy: soft h3,
-  smooth lede fade, ice inline code.
+  generic per type); see D033, D034 and D161.
   A chip never splits across two lines unless its group (the chip plus the characters glued to it) is
   longer than the line: `plugins/rehype-group-inline-chips.mjs` wraps each group in `.chip-unit` at
   build time (§7 "Build-time plugins"). `.chip-unit` is generated, never hand-authored.
@@ -2700,7 +2663,7 @@ than the challenge is worse than one without it. Reference file:
   was measured at zero anchored tokens first (anchor on a quote or whitespace: `\bos-linux\b` also
   matches `wm-os-linux`), the whole block was deleted from `components.css`, and the taxonomy guard now
   hard-fails any hand-authored token in those families. The 2026-06-01 glow dot went with it: the ring
-  neither palette contains green, so a platform badge can no longer read as Easy. See DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
+  neither palette contains green, so a platform badge can no longer read as Easy. See D110.
 - **Frontmatter metadata (updated 2026-07-20):** `content.config.ts` extends `docsSchema` with strict
   optional enums for `os` (`Linux | Windows`), `environment` and `difficulty`, plus an optional `badges`
   boolean, `tags`, and `principle` (HackTheBox-only, guarded at the remark stage; see §7). Since the
@@ -2712,8 +2675,8 @@ than the challenge is worse than one without it. Reference file:
 
 ### Badge system (WriteupMeta): icon sourcing, geometry, a11y
 
-Icon sourcing splits by **POLYCHROME vs MONOCHROME**, not logo vs glyph (corrected 2026-07-17; see
-DECISIONS). `src/components/badges/icons.ts` is the single source of truth mapping each enum value to one
+Icon sourcing splits by **POLYCHROME vs MONOCHROME**, not logo vs glyph (corrected 2026-07-17; see D072).
+`src/components/badges/icons.ts` is the single source of truth mapping each enum value to one
 icon.
 - **Polychrome marks** (VulnHub, PicoCTF, OverTheWire, Linux): native-color `<img>` via hashed `?url`
   import. They carry 3 to 16 fills (Linux is Tux plus gradients), so `currentColor` would flatten them.
@@ -2784,7 +2747,7 @@ icon.
 - **Type-safe scripts:** all TS inside `.astro` `<script>` uses explicit assertions
   (`as NodeListOf<HTMLElement>`, `as HTMLElement | null`, `!`, `?? ''`) → zero VS Code problems.
 - **Code blocks:** every block has a language label; bash and python render identically; EC frames are
-  square-cornered (sharp) in both themes (DECISIONS 2026-06-29).
+  square-cornered (sharp) in both themes (D032).
 - **Icons:** SVG for logos/icons; PNG acceptable only for detailed illustrations.
 - **Landing is dark-only**; content pages keep the toggle.
 - **Never rebuild Starlight**; content pages are themed via the `src/styles/` modules only.
@@ -2800,14 +2763,12 @@ icon.
   our own Astro-scoped component styles, all of which sit above every layer), or it carries `!important`.
   Every tail rule carries a comment naming what it beats. The tail is 8 rules today (the nine `.ec-cmd-*`
   rules left it on 2026-11-18, once a build test settled that nothing else colours a classed code span,
-  DECISIONS 2026-11-18 · Code blocks share one colour system: token roles in every language, commands
-  by position): the two `.pi-index .reveal`
+  D162): the two `.pi-index .reveal`
   transition rules and the V3 light card shadow (they beat WriteupCard's and PlatformIndex's own scoped
   styles), the `.flagcap` reduced-motion kill, and the bar's phone padding (2026-10-24, `!important`
   against an inline style: `starlight-image-zoom` 0.15.0 leaves Starlight's desktop padding on
   `<header>` when a zoom closes, which put the search icon on the menu icon below 50rem until the next
-  page load; the plugin's 0.16.2 fixes it and needs Starlight 0.42, "Upgrade path" above; see DECISIONS
-  2026-10-24 · The bar keeps its phone padding against the image-zoom plugin until Starlight 0.42; it
+  page load; the plugin's 0.16.2 fixes it and needs Starlight 0.42, "Upgrade path" above; see D151; it
   holds on a phone held sideways too since 2026-11-09), the zoomed image's close control and caption
   (2026-11-06, no `!important`: they keep inside the safe area against the same plugin's own unlayered
   styles, which a layered copy measurably loses to; §6 "Safe areas"), and the content start of a phone
@@ -2843,7 +2804,7 @@ fill, a state tint, and sometimes a repeating texture.
 **Every ratio written into these docs, into a CSS comment, or into a commit message names its
 backdrop.** Where a surface is layered, name the model. (This convention exists because the project
 shipped a wrong number twice by measuring against a simpler surface than the one that renders; see
-DECISIONS 2026-07-31 · The platform ink family, and the wash that was causing the failure it hid.)
+D094.)
 
 - **Model A, bare.** Page background plus solid ancestor fills only. Useful as a ceiling, never as a
   verdict for an element that has anything painted over it.
@@ -2867,8 +2828,7 @@ gradient, whose start stop would have vanished on paper had it used the token.
 A rule that matches live elements but always LOSES is dead in effect. It is deleted, never migrated: a
 cascade reordering can silently revive it, so carrying it into a new layer structure converts a harmless
 no-op into a live regression. Deadness is established by measurement (does it win anywhere, on any real
-page, in either theme), not by reading the selector. See DECISIONS 2026-07-26 · The theme pass moves to
-declared cascade layers and splits into per-layer modules.
+page, in either theme), not by reading the selector. See D086.
 
 ### Selector weight, and the flatten that is not happening
 
@@ -2936,8 +2896,7 @@ tracks its local font size. That question answers yes in every instance of this 
 catch one. It is insufficient, not wrong.
 
 **One instance is still open:** the `46ch` Principle cap, which measures 36.97 characters rather than 46.
-See ROADMAP. The two resolved instances and the full audit are in DECISIONS 2026-07-27 · The context law:
-a font-relative length that governs another context is wrong.
+See ROADMAP. The two resolved instances and the full audit are in D090.
 
 ### Prefer computed relationships to declared ones
 
@@ -2961,8 +2920,7 @@ tree in every content file.
 
 **When a build-time transform can produce the same structure from data the author already writes, prefer
 the transform.** The worked example, including the component attempt that passed the old test and failed
-its purpose, is in DECISIONS 2026-07-27 · The recon rail, in three attempts: grid on the list, two
-components, then a remark transform.
+its purpose, is in D091.
 
 **The residue, and why it is acceptable:** the ` : ` survives in source. It is not a rendered glyph, it is
 a parse delimiter consumed at build time, and it is the least ambiguous way to mark where the port token
@@ -3008,9 +2966,7 @@ Test with a RICH TEXT paste target and read `text/html` from a real paste event.
 exposes `text/plain`, which Blink fixed in Chrome 97, and `getSelection().toString()` was not fixed until
 144, so both report false passes. Every measurement needs a control that MOVES (neutralise the rule
 through the CSSOM and watch the sentinel come back) and a poisoned clipboard proved to have landed, or a
-copy that silently does nothing reads as a clean pass off stale contents. See DECISIONS 2026-09-12 · A
-closed toggle leaks into the clipboard two ways, and only one is a stylesheet's problem, and 2026-09-12 ·
-The flag is visually hidden, not hidden: clip-rect text and a data attribute both reach the clipboard.
+copy that silently does nothing reads as a clean pass off stale contents. See D115, and D114.
 
 ### Decoration says nothing to a screen reader
 
@@ -3022,8 +2978,7 @@ silent; one that stands for something is read as what it stands for. "// SECURIT
 content keep their voice: code (a Kali prompt in a code block is read as written), notation in writeup
 prose (`22/tcp`, a URL, a file name), `©`, `&`, the `@` in an address, `50+`, `∞`. Every character of
 this kind, existing or added later, is checked before it ships, in Chrome's accessibility tree; the
-build checks part of it (below). See DECISIONS 2026-10-01 · Decorative characters keep their look and
-say only what they mean.
+build checks part of it (below). See D130.
 
 **Generated content** is part of an element's accessible name, so a decorative glyph drawn with
 `content` is read aloud with the text it decorates. Until 2026-09-28 every h2 was announced as "# Recon"
@@ -3112,8 +3067,7 @@ is absolute and unchanged. It does **not** govern our own content components. Wh
 needs structure the content does not have, **add the structure**, in a component or in a build-time
 transform, rather than encoding it as literals in CSS. **Where that structure is added is a separate
 question from whether to add it**, and the rule above answers it: a transform, when the data is already
-there. Worked example in DECISIONS 2026-07-27 · The recon rail, in three attempts: grid on the list, two
-components, then a remark transform.
+there. Worked example in D091.
 
 ## 9. Environment & Tooling
 
@@ -3134,105 +3088,105 @@ components, then a remark transform.
 ## 11. Rejected and settled
 
 Things considered and decided against, where the rejection still stands. The fact only: the reasoning lives
-in `DECISIONS.md` under the entry named on each line. One rejection per line, unwrapped, so a grep returns
+in the ledger entry named on each line. One rejection per line, unwrapped, so a grep returns
 whole records.
 
-- Upgrading dependencies outside a stable checkpoint, and hand-bumping versions: rejected. See DECISIONS 2026-05-31 · Stay on current package versions (no upgrade).
-- Forking or rebuilding any Starlight component: rejected; the one component replaced rather than wrapped is ThemeSelect, an approved exception. See DECISIONS 2026-05-31 · Writeup theme pass is CSS-only, and 2026-10-18 · The theme switch is one button on every page, as on About.
-- Emoji sidebar markers: rejected. See DECISIONS 2026-05-31 · Sidebar markers: CSS colored dots, not emojis.
-- Em dashes in site copy: rejected. See DECISIONS (earlier) · No em dashes in site copy.
-- The blue / cyan / violet / orange writeup badge palette: rejected. See DECISIONS 2026-06-01 · Canonical platform palette: lime / red / purple / amber.
-- A cross-page global model for the Expand/Collapse-all control: rejected. See DECISIONS 2026-06-20 · ToggleAll control: sidebar placement, scroll anchoring, native-anchor fix.
-- The risograph title-misregistration effect on light: rejected. See DECISIONS 2026-06-14 · Light-mode art-direction: paper-native "risograph".
-- "Co-Authored-By: Claude" and "Generated with Claude Code" trailers: rejected. See DECISIONS 2026-06-14 · Git hygiene: no Claude attribution; trailer scrubbed from history.
-- Redacting a published private key to a placeholder: rejected. See DECISIONS 2026-06-26 · Truncate embedded private keys in writeups (GitHub push protection).
-- GitHub's allow-secret bypass URL for a real key: rejected. See DECISIONS 2026-06-26 · Truncate embedded private keys in writeups (GitHub push protection).
-- Colocated per-writeup folders, and hand-listing writeups in `astro.config.mjs`: rejected. See DECISIONS 2026-06-30 · Content images and writeup structure: flat files + parallel src/assets (supersedes colocated index.mdx).
-- Reusing FlagCapture for wargame passwords: rejected. See DECISIONS 2026-07-05 · PasswordReveal: a dedicated amber component for wargame passwords (not a FlagCapture reuse).
-- Trusted Types in the CSP: rejected, breaks SecretTerminal. See DECISIONS 2026-07-05 · Application-layer security headers via public/_headers; CSP Report-Only as a staging step toward enforcement.
-- HSTS in `public/_headers`: rejected, the Cloudflare zone owns it. See DECISIONS 2026-07-05 · Application-layer security headers via public/_headers; CSP Report-Only as a staging step toward enforcement.
-- Enumerating inline-script hashes to drop `script-src 'unsafe-inline'`: rejected. See DECISIONS 2026-07-05 · Application-layer security headers via public/_headers; CSP Report-Only as a staging step toward enforcement.
-- Any third-party analytics beacon, including a manual Cloudflare install: rejected. See DECISIONS 2026-07-06 · Cloudflare Web Analytics disabled; CSP stays script-src 'self' (no third-party beacon).
-- A script as the content-pipeline mechanism, including `notion_cleaner.py`: rejected. See DECISIONS 2026-07-11 · Content pipeline is manual editorial polish, not a script (retires notion_cleaner.py).
-- `astro check`, and the `@astrojs/check` plus `typescript` dependencies it needs: rejected. See DECISIONS 2026-07-12 · Build-time content-taxonomy guard (remark plugin) as the ruled-out astro check alternative.
-- Deleting the `platform-*` badge rules WHILE `WriteupCard` still emitted them: rejected (2026-07-19), and the rejection stands as a rule about live emitters. Its premise ended 2026-09-07 when the card moved to the taxonomy vocabulary, and the whole legacy badge family was then deleted with `dist` measured at zero tokens first. See DECISIONS 2026-07-19 · `.machine-meta` deleted; the REST of the badge family is not dead (corrects the entry below), and DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
-- A `misc` fallback tier in `PlatformIndex` for an unknown middle directory: rejected, the build fails naming the allowed directories. See DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
-- Gold or amber as a difficulty or category hue: rejected, gold is the flag-loot signal and amber the PasswordReveal waypoint (the OverTheWire identity until 2026-09-28). See DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
-- One shared ring for difficulty and the categories: rejected on the owner's review the same day (2026-09-07). A rating wore a category's hue, and four hues spread around the wheel read as labels rather than as a scale; difficulty now reads its own four-step arc (`--tier-*`, sky, violet, magenta, orange, cold to hot) and the ring is PicoCTF-only. Single-hue ramps, a yellow or amber seat (the flag gold, the Linux chip and, since 2026-09-28, OverTheWire's Canary own it in both themes) and HackTheBox's own green, yellow, red, purple scale were measured and rejected on the way. See DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
-- The platform accent as the landing card's lead colour (bar, hover border, glare, focus ring): replaced on the owner's review (2026-09-07) by the card's group hue, after a measured study of both rules on both platforms; the platform keeps the hero, the name, the stat, the glow, the wargame card and the footer pagination ring. A bar-only half measure was measured and rejected: the card snapped from its group to the platform on hover. See DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
-- Platform colour on the ALL filter pill: rejected, ALL is a neutral control. See DECISIONS 2026-09-07 · Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model.
+- Upgrading dependencies outside a stable checkpoint, and hand-bumping versions: rejected. See D008.
+- Forking or rebuilding any Starlight component: rejected; the one component replaced rather than wrapped is ThemeSelect, an approved exception. See D007, and D146.
+- Emoji sidebar markers: rejected. See D009.
+- Em dashes in site copy: rejected. See D002.
+- The blue / cyan / violet / orange writeup badge palette: rejected. See D011.
+- A cross-page global model for the Expand/Collapse-all control: rejected. See D022.
+- The risograph title-misregistration effect on light: rejected. See D017.
+- "Co-Authored-By: Claude" and "Generated with Claude Code" trailers: rejected. See D013.
+- Redacting a published private key to a placeholder: rejected. See D028.
+- GitHub's allow-secret bypass URL for a real key: rejected. See D028.
+- Colocated per-writeup folders, and hand-listing writeups in `astro.config.mjs`: rejected. See D035.
+- Reusing FlagCapture for wargame passwords: rejected. See D041.
+- Trusted Types in the CSP: rejected, breaks SecretTerminal. See D044.
+- HSTS in `public/_headers`: rejected, the Cloudflare zone owns it. See D044.
+- Enumerating inline-script hashes to drop `script-src 'unsafe-inline'`: rejected. See D044.
+- Any third-party analytics beacon, including a manual Cloudflare install: rejected. See D045.
+- A script as the content-pipeline mechanism, including `notion_cleaner.py`: rejected. See D057.
+- `astro check`, and the `@astrojs/check` plus `typescript` dependencies it needs: rejected. See D060.
+- Deleting the `platform-*` badge rules WHILE `WriteupCard` still emitted them: rejected (2026-07-19), and the rejection stands as a rule about live emitters. Its premise ended 2026-09-07 when the card moved to the taxonomy vocabulary, and the whole legacy badge family was then deleted with `dist` measured at zero tokens first. See D077, and D110.
+- A `misc` fallback tier in `PlatformIndex` for an unknown middle directory: rejected, the build fails naming the allowed directories. See D110.
+- Gold or amber as a difficulty or category hue: rejected, gold is the flag-loot signal and amber the PasswordReveal waypoint (the OverTheWire identity until 2026-09-28). See D110.
+- One shared ring for difficulty and the categories: rejected on the owner's review the same day (2026-09-07). A rating wore a category's hue, and four hues spread around the wheel read as labels rather than as a scale; difficulty now reads its own four-step arc (`--tier-*`, sky, violet, magenta, orange, cold to hot) and the ring is PicoCTF-only. Single-hue ramps, a yellow or amber seat (the flag gold, the Linux chip and, since 2026-09-28, OverTheWire's Canary own it in both themes) and HackTheBox's own green, yellow, red, purple scale were measured and rejected on the way. See D110.
+- The platform accent as the landing card's lead colour (bar, hover border, glare, focus ring): replaced on the owner's review (2026-09-07) by the card's group hue, after a measured study of both rules on both platforms; the platform keeps the hero, the name, the stat, the glow, the wargame card and the footer pagination ring. A bar-only half measure was measured and rejected: the card snapped from its group to the platform on hover. See D110.
+- Platform colour on the ALL filter pill: rejected, ALL is a neutral control. See D110.
 - `html { overflow-x: hidden }` (or `clip`) ALONE to stop the landing's sideways scroll: shipped once and measured to do nothing at all, because the root's value propagates to the viewport and the root then clips nothing itself. A rule on `body` alone fails identically while the root is `visible`. It takes the pair, and `clip` rather than `hidden` so body never becomes a scroll container. §6 "No sideways scroll on a landing" carries the readings. Do not re-try the single rule.
-- Grading all 34 Bandit levels, and giving `difficulty` a fallback value: rejected. See DECISIONS 2026-07-19 · WriteupMeta difficulty becomes optional; Bandit's 34 pages migrate off `.machine-meta` (retiring it site-wide).
-- `platform` as a frontmatter field with a missing-key guard: rejected. See DECISIONS 2026-07-20 · WriteupMeta is injected from frontmatter, platform is derived from the directory.
-- Grid on the recon markdown list, and the `<Findings>` / `<Finding>` component pair: rejected. See DECISIONS 2026-07-27 · The recon rail, in three attempts: grid on the list, two components, then a remark transform.
-- Cherry-picking the CSS refactor to `main` ahead of the retune: rejected. See DECISIONS 2026-07-27 · The release hold is lifted and `dev` ships to production.
-- Solving the platform eyebrow inks without moving the hero wash: rejected. See DECISIONS 2026-07-31 · The platform ink family, and the wash that was causing the failure it hid.
-- Dimming the platform hero wash for contrast: rejected, no alpha reaches AA. See DECISIONS 2026-07-31 · The platform ink family, and the wash that was causing the failure it hid.
-- A Principle coda on Bandit, or on any page outside hackthebox/: rejected. See DECISIONS 2026-09-03 · The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard.
-- Suppressing the Prev/Next pager beneath the Principle coda ("the silence"): rejected. See DECISIONS 2026-09-03 · The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard.
-- Simulating Android text scaling as a doubled root font size on an unchanged viewport: rejected, Chrome for Android has no such state (it ignores the OS font size for web content and its zoom narrows the viewport). Model phone enlargement as a narrower viewport. See DECISIONS 2026-09-19 · Android text enlargement is Chrome page zoom, not a root font scale.
-- A layout for viewports below 320px (Chrome page zoom past about 110 percent on a 360 phone, 125 on a 411): out of scope, not attempted, with the landings' silent clip the one exception kept in ROADMAP (About and home, which cut the same way, are an open question there). See DECISIONS 2026-09-19 · The supported floor is a 320px viewport, and the landings' clip is the one exception.
-- Grey callouts with only vuln coloured: rejected, the reading column loses its voice and the warning red would still be VulnHub's. See DECISIONS 2026-09-28 · Callouts speak in five voices, and light mode gets its own border and label.
-- A new hue for every callout type: rejected, every warning red sits within 0.08 of VulnHub's, and what the wheel had left sat by the code-frame command colours of the time (teal 0.034 from `curl`, brass 0.050 from `nmap`, retired 2026-11-18). See DECISIONS 2026-09-28 · Callouts speak in five voices, and light mode gets its own border and label.
-- Intel sharing recon's cyan: rejected, the two sit together in nearly every writeup and read as one box. See DECISIONS 2026-09-28 · Callouts speak in five voices, and light mode gets its own border and label.
-- A warmer or darker yellow for OverTheWire, Mustard `#f3c500` among them: rejected, every one lands 0.02 to 0.06 from the flag gold, the collision the move exists to end. See DECISIONS 2026-09-28 · OverTheWire moves to Canary yellow, and the amber stays with PasswordReveal.
-- Citrine `#dfdd00` for OverTheWire: rejected, it leans green, toward HackTheBox's lime. See DECISIONS 2026-09-28 · OverTheWire moves to Canary yellow, and the amber stays with PasswordReveal.
-- Orange `#fb7e22` for OverTheWire: tested and rejected. See DECISIONS 2026-09-28 · OverTheWire moves to Canary yellow, and the amber stays with PasswordReveal.
-- Moving PasswordReveal's amber or the flag gold along with OverTheWire: rejected, the waypoint and the trophy share one idea and one goal, a secret or reward the reader captures, and keep their values. See DECISIONS 2026-09-28 · OverTheWire moves to Canary yellow, and the amber stays with PasswordReveal.
-- The spec's takeover rule for every "On this page" heading, so each switches at mid-screen after a long section: rejected, it switches exactly where a click lands, so a just-clicked entry flips to the one above on a 10px upward scroll, and it changes the feel of every page; the takeover stays for sections shorter than half a screen. See DECISIONS 2026-09-29 · The "On this page" TOC gives every entry a turn, and a clicked entry stays current.
-- Per-device or per-browser tuning of which "On this page" entry is current: rejected, the rules are fractions of the screen and scale with it (owner call). See DECISIONS 2026-09-29 · The "On this page" TOC gives every entry a turn, and a clicked entry stays current.
-- Labelling a platform landing's sidebar entry Overview, README or with the platform's own name: rejected, the group heading directly above already names the platform, and each label is also the pager's link text, so the five stay distinct and name what the page holds. See DECISIONS 2026-09-30 · Each sidebar group opens on what it holds, and VulnHub's is built by hand.
-- Changing a decorative character's look so a screen reader handles it, or leaving one for a screen reader to read as itself: rejected, it keeps its look and is silent or read as what it means. See DECISIONS 2026-10-01 · Decorative characters keep their look and say only what they mean.
-- One Syne fallback face for every weight, a single 800 face, regular Arial declared at 600 and up, Arial Black, or fallback metrics from arithmetic: rejected, each misfits a weight or loses the bold, and only one face per weight, tuned on the site's own headings, holds all three. See DECISIONS 2026-10-03 · Syne's fallback is one face per weight, over Arial Bold.
-- Callouts as asides, named with `aria-labelledby`, or given `role="note"` or `role="group"`: rejected, a named aside reads its label twice and stays a landmark, `note` is announced inconsistently and `group` adds "grouping" to every box. See DECISIONS 2026-10-04 · Callouts are divs, not asides.
-- An opaque header to hide the landing glow, or the glow clipped to the hero: rejected, the header stays translucent (owner) and a clip at the hero is a hard edge again. See DECISIONS 2026-10-04 · The landing glow holds its pools whole, and a landing keeps to its own pane on a desktop.
-- Search fields with the route kept hyphenated, without the wargame's name, without the one-digit next number, or with the login inside the level field, and a wider lead for the Bandit hub: rejected, each, measured on the built index, loses levels or hands the hub "bandit <word>" queries. See DECISIONS 2026-10-05 · Site search keeps no image as a field, and each wargame level carries level and login fields.
-- Image alt text in site search, indexed on its own through Pagefind's `data-pagefind-index-attrs`: rejected, the owner's call (2026-10-07); an alt text is what gave Forest its lead for "bloodhound" over Return, whose own text names the tool more often. See DECISIONS 2026-10-05 · Site search keeps no image as a field, and each wargame level carries level and login fields.
-- Accent-high (`#2f4d09`) for all small lime text on paper: rejected, the highlight words go near-black and AttackPath's lit run sinks to its own caption's lightness; accent-high stays for lime text on a lime tint. See DECISIONS 2026-10-11 · One lime ink for small text on paper, and About's light inks clear its glows.
-- `#447000` or `#426d00` as the light lime ink: rejected, the first reads 4.35:1 on the darkest grid dot and the second sits 0.020 OKLab from `#3e6700`, a near-duplicate. See DECISIONS 2026-10-11 · One lime ink for small text on paper, and About's light inks clear its glows.
-- The small-text gold ink on the flag headings, the 70% gray mix on a light TOC flag at rest, and a gilded fill on the current flag entry: rejected. See DECISIONS 2026-10-11 · Flag golds: a display gold for the headings, the AA golds for small words, and the glyph in the TOC.
-- A cyan bar on a marked code line, or the line's own border kept beside Expressive Code's: rejected, cyan puts a second hue back on a lime-tinted line and already means a port in code, and the line's border is what pushed the marked line's text 2px right. See DECISIONS 2026-10-11 · A marked code line shows one lime bar: Expressive Code's own, recoloured.
-- The root tier's ink as the light current flag entry, or a brighter current gold on dark: rejected, the first is an OKLab step of 0.046 from the resting gold, and past `#ffc23d` gold turns cream, near the white every other entry turns under the pointer. See DECISIONS 2026-10-11 · Flag golds: a display gold for the headings, the AA golds for small words, and the glyph in the TOC.
-- Light sudo kept inside the fixed anchor: rejected, the 5.4:1 that justified it described a background no frame paints; the anchor is the dark `#ff4d9d`. See DECISIONS 2026-10-11 · Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured.
-- The PasswordReveal block's chevron in the amber accent at full strength: rejected, it would be the one chevron not drawn in its own label's ink. See DECISIONS 2026-10-11 · The PasswordReveal block's chevron sits at 0.8 on paper.
-- Deleting the toggle marker's "▶ " content and its size: rejected, the glyph the mask hides still shades 1 to 14 of the chevron's edge pixels. See DECISIONS 2026-10-11 · The PasswordReveal block's chevron sits at 0.8 on paper.
-- Rounded screenshots, a mat around them, `--sl-color-hairline` as their edge on dark, dimming the white captures on dark, and a "tap to enlarge" mark: rejected; the edge is the code frames' own, square, and the zoom adds 9 percent on a portrait phone. See DECISIONS 2026-10-17 · Screenshots take the code frames' edge, and the white captures keep their glare.
-- Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See DECISIONS 2026-10-17 · The difficulty chip answers the pointer in its level's colour.
-- ABOUT in About's own bar, as a link to the page or marked current without one: rejected, the first only reloads the page and the second is the one item in the bar that does nothing. See DECISIONS 2026-10-17 · About's top bar links Contact, not itself.
-- Home and About adopting the writeup header to unify the top bars, links in home's bar, search on home or About, and a GitHub mark on every bar: rejected, it takes the marketing pages' design with it and repeats home's hero buttons on the same screen. See DECISIONS 2026-10-17 · Home and About keep their own bars.
-- "// SECURITY NOTES" in the Starlight bar, a ◂ or a dot before its name, and the name in the HUD's mono capitals: rejected, the tag stays on home and About, the bar does not send the reader home on every page, and the name keeps Syne. See DECISIONS 2026-10-23 · The quiet bar: Starlight's header puts on the HUD.
-- The search at the bar's right-hand end, a "Search writeups" label, and Starlight's own column template on pages with a contents column: rejected, the box sits on the article column's edge under Starlight's own label. See DECISIONS 2026-10-23 · The quiet bar: Starlight's header puts on the HUD.
-- Starlight's theme select restyled as an icon: rejected, one click switches the theme, as on About. See DECISIONS 2026-10-18 · The theme switch is one button on every page, as on About.
-- A section rail for the phone "On this page" (the hairline split into one segment per section, the section's number in the strip), and colouring Starlight's label alone: rejected, the strip is the Quiet strip. See DECISIONS 2026-10-24 · The phone "On this page" is the Quiet strip.
-- A phone "On this page" strip that slides away while scrolling down: rejected, it stays put. See DECISIONS 2026-10-24 · The phone "On this page" is the Quiet strip.
-- For Safari's strip above the bar: the film grain as one element over the whole screen, the grain left off the bar, and an opaque bar: rejected, the grain lies in two layers and the bar carries a 1% wash. See DECISIONS 2026-10-24 · Safari's strip above the bar takes the bar's colour.
-- Two `theme-color` metas keyed to `prefers-color-scheme`: rejected, they follow the phone's scheme, not the theme the site shows. See DECISIONS 2026-10-24 · The browser's own colour follows the theme.
-- A thicker glass tint (80% on dark, 73% on paper) to keep the bar's muted grey at 3:1, and GitHub and the theme left muted or inked only below 72rem: rejected, the glass stays thin and everything on it but the name reads the ink at every width. See DECISIONS 2026-10-25 · The bar's glass thins and frosts over, and what sits on it turns full contrast.
-- The phone strip's section name on paper in its TOC rung (the lime ink, cyan ink and deep gold the panel shows), or in deeper inks that hold 4.5:1 there (`#1f3800`, `#013741`, `#422e00`): rejected (owner, 2026-10-24, kept 2026-11-19), on paper it reads the ink; with a black terminal under the glass the rung inks read 2.20 to 4.09:1. See DECISIONS 2026-10-25 · The bar's glass thins and frosts over, and what sits on it turns full contrast.
+- Grading all 34 Bandit levels, and giving `difficulty` a fallback value: rejected. See D076.
+- `platform` as a frontmatter field with a missing-key guard: rejected. See D080.
+- Grid on the recon markdown list, and the `<Findings>` / `<Finding>` component pair: rejected. See D091.
+- Cherry-picking the CSS refactor to `main` ahead of the retune: rejected. See D093.
+- Solving the platform eyebrow inks without moving the hero wash: rejected. See D094.
+- Dimming the platform hero wash for contrast: rejected, no alpha reaches AA. See D094.
+- A Principle coda on Bandit, or on any page outside hackthebox/: rejected. See D107.
+- Suppressing the Prev/Next pager beneath the Principle coda ("the silence"): rejected. See D107.
+- Simulating Android text scaling as a doubled root font size on an unchanged viewport: rejected, Chrome for Android has no such state (it ignores the OS font size for web content and its zoom narrows the viewport). Model phone enlargement as a narrower viewport. See D123.
+- A layout for viewports below 320px (Chrome page zoom past about 110 percent on a 360 phone, 125 on a 411): out of scope, not attempted, with the landings' silent clip the one exception kept in ROADMAP (About and home, which cut the same way, are an open question there). See D121.
+- Grey callouts with only vuln coloured: rejected, the reading column loses its voice and the warning red would still be VulnHub's. See D125.
+- A new hue for every callout type: rejected, every warning red sits within 0.08 of VulnHub's, and what the wheel had left sat by the code-frame command colours of the time (teal 0.034 from `curl`, brass 0.050 from `nmap`, retired 2026-11-18). See D125.
+- Intel sharing recon's cyan: rejected, the two sit together in nearly every writeup and read as one box. See D125.
+- A warmer or darker yellow for OverTheWire, Mustard `#f3c500` among them: rejected, every one lands 0.02 to 0.06 from the flag gold, the collision the move exists to end. See D127.
+- Citrine `#dfdd00` for OverTheWire: rejected, it leans green, toward HackTheBox's lime. See D127.
+- Orange `#fb7e22` for OverTheWire: tested and rejected. See D127.
+- Moving PasswordReveal's amber or the flag gold along with OverTheWire: rejected, the waypoint and the trophy share one idea and one goal, a secret or reward the reader captures, and keep their values. See D127.
+- The spec's takeover rule for every "On this page" heading, so each switches at mid-screen after a long section: rejected, it switches exactly where a click lands, so a just-clicked entry flips to the one above on a 10px upward scroll, and it changes the feel of every page; the takeover stays for sections shorter than half a screen. See D128.
+- Per-device or per-browser tuning of which "On this page" entry is current: rejected, the rules are fractions of the screen and scale with it (owner call). See D128.
+- Labelling a platform landing's sidebar entry Overview, README or with the platform's own name: rejected, the group heading directly above already names the platform, and each label is also the pager's link text, so the five stay distinct and name what the page holds. See D129.
+- Changing a decorative character's look so a screen reader handles it, or leaving one for a screen reader to read as itself: rejected, it keeps its look and is silent or read as what it means. See D130.
+- One Syne fallback face for every weight, a single 800 face, regular Arial declared at 600 and up, Arial Black, or fallback metrics from arithmetic: rejected, each misfits a weight or loses the bold, and only one face per weight, tuned on the site's own headings, holds all three. See D131.
+- Callouts as asides, named with `aria-labelledby`, or given `role="note"` or `role="group"`: rejected, a named aside reads its label twice and stays a landmark, `note` is announced inconsistently and `group` adds "grouping" to every box. See D132.
+- An opaque header to hide the landing glow, or the glow clipped to the hero: rejected, the header stays translucent (owner) and a clip at the hero is a hard edge again. See D133.
+- Search fields with the route kept hyphenated, without the wargame's name, without the one-digit next number, or with the login inside the level field, and a wider lead for the Bandit hub: rejected, each, measured on the built index, loses levels or hands the hub "bandit <word>" queries. See D134.
+- Image alt text in site search, indexed on its own through Pagefind's `data-pagefind-index-attrs`: rejected, the owner's call (2026-10-07); an alt text is what gave Forest its lead for "bloodhound" over Return, whose own text names the tool more often. See D134.
+- Accent-high (`#2f4d09`) for all small lime text on paper: rejected, the highlight words go near-black and AttackPath's lit run sinks to its own caption's lightness; accent-high stays for lime text on a lime tint. See D138.
+- `#447000` or `#426d00` as the light lime ink: rejected, the first reads 4.35:1 on the darkest grid dot and the second sits 0.020 OKLab from `#3e6700`, a near-duplicate. See D138.
+- The small-text gold ink on the flag headings, the 70% gray mix on a light TOC flag at rest, and a gilded fill on the current flag entry: rejected. See D137.
+- A cyan bar on a marked code line, or the line's own border kept beside Expressive Code's: rejected, cyan puts a second hue back on a lime-tinted line and already means a port in code, and the line's border is what pushed the marked line's text 2px right. See D139.
+- The root tier's ink as the light current flag entry, or a brighter current gold on dark: rejected, the first is an OKLab step of 0.046 from the resting gold, and past `#ffc23d` gold turns cream, near the white every other entry turns under the pointer. See D137.
+- Light sudo kept inside the fixed anchor: rejected, the 5.4:1 that justified it described a background no frame paints; the anchor is the dark `#ff4d9d`. See D136.
+- The PasswordReveal block's chevron in the amber accent at full strength: rejected, it would be the one chevron not drawn in its own label's ink. See D135.
+- Deleting the toggle marker's "▶ " content and its size: rejected, the glyph the mask hides still shades 1 to 14 of the chevron's edge pixels. See D135.
+- Rounded screenshots, a mat around them, `--sl-color-hairline` as their edge on dark, dimming the white captures on dark, and a "tap to enlarge" mark: rejected; the edge is the code frames' own, square, and the zoom adds 9 percent on a portrait phone. See D140.
+- Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See D141.
+- ABOUT in About's own bar, as a link to the page or marked current without one: rejected, the first only reloads the page and the second is the one item in the bar that does nothing. See D142.
+- Home and About adopting the writeup header to unify the top bars, links in home's bar, search on home or About, and a GitHub mark on every bar: rejected, it takes the marketing pages' design with it and repeats home's hero buttons on the same screen. See D143.
+- "// SECURITY NOTES" in the Starlight bar, a ◂ or a dot before its name, and the name in the HUD's mono capitals: rejected, the tag stays on home and About, the bar does not send the reader home on every page, and the name keeps Syne. See D147.
+- The search at the bar's right-hand end, a "Search writeups" label, and Starlight's own column template on pages with a contents column: rejected, the box sits on the article column's edge under Starlight's own label. See D147.
+- Starlight's theme select restyled as an icon: rejected, one click switches the theme, as on About. See D146.
+- A section rail for the phone "On this page" (the hairline split into one segment per section, the section's number in the strip), and colouring Starlight's label alone: rejected, the strip is the Quiet strip. See D154.
+- A phone "On this page" strip that slides away while scrolling down: rejected, it stays put. See D154.
+- For Safari's strip above the bar: the film grain as one element over the whole screen, the grain left off the bar, and an opaque bar: rejected, the grain lies in two layers and the bar carries a 1% wash. See D153.
+- Two `theme-color` metas keyed to `prefers-color-scheme`: rejected, they follow the phone's scheme, not the theme the site shows. See D152.
+- A thicker glass tint (80% on dark, 73% on paper) to keep the bar's muted grey at 3:1, and GitHub and the theme left muted or inked only below 72rem: rejected, the glass stays thin and everything on it but the name reads the ink at every width. See D155.
+- The phone strip's section name on paper in its TOC rung (the lime ink, cyan ink and deep gold the panel shows), or in deeper inks that hold 4.5:1 there (`#1f3800`, `#013741`, `#422e00`): rejected (owner, 2026-10-24, kept 2026-11-19), on paper it reads the ink; with a black terminal under the glass the rung inks read 2.20 to 4.09:1. See D155.
 - `--tp-frost` set once on `:root` for everything to inherit, or written there by a scroll script: rejected (owner, 2026-10-31); each surface that wears the glass runs the same scroll-timeline ramp itself, so nothing inherits an animated value and no script runs. §6 "Starlight's header is the quiet bar", "Adaptive glass", carries the readings.
 - A series of glows repeating down the page's left edge, under the sidebar: shipped and removed the same day (owner, 2026-10-31), for a calmer page. §6 "Sidebar (chrome)".
-- The sidebar lit by the article's coloured blocks beside it (callouts, quote boxes, flags and images, each in its own colour): built and turned down before it shipped (owner, 2026-11-01); it lagged the scroll, broke under fast scrolling and does not fit the site's design, and the sidebar keeps its plain tint. See DECISIONS 2026-11-01 · The sidebar keeps its plain tint: no light from the content.
-- A way to hide a revealed PasswordReveal value again: rejected (owner, 2026-11-06); the reveal is one-way by design, and from then on the same button copies. §6 "Password waypoint amber (PasswordReveal)". See DECISIONS 2026-11-06 · PasswordReveal stays one-way.
-- Safari's letterboxing of a phone held sideways, the page colour filling the safe area's sides: replaced (owner, 2026-11-06); every page covers the screen and keeps its text inside the safe area. §6 "Safe areas". See DECISIONS 2026-11-06 · Every page covers the screen, and its text keeps to the safe area.
-- A phone held sideways laid out as a desktop from 800px, the sidebar taking 310 of its 874px and the titles grown with the whole width (home's headline 61.2px for 52.5): shipped with the full screen on 2026-11-07 and corrected (owner, 2026-11-09); a phone held sideways keeps the phone layout. §6 "A phone held sideways keeps the phone layout". See DECISIONS 2026-11-06 · Every page covers the screen, and its text keeps to the safe area.
-- Grey inline code, or a heading hierarchy carried by weight alone: rejected, the page loses its voice. See DECISIONS 2026-11-18 · Prose colours lower their energy: soft h3, smooth lede fade, ice inline code.
-- Lime inline code, a `##` marker on the h3, and a dimmed solid lede bar: rejected. See DECISIONS 2026-11-18 · Prose colours lower their energy: soft h3, smooth lede fade, ice inline code.
-- The heading's `#2a6e7b` as the light TOC h3 rung: rejected, 4.32:1 as 13px text on the darkest grid dot (model C), so paper keeps `--tp-cyan-ink`. See DECISIONS 2026-11-18 · Prose colours lower their energy: soft h3, smooth lede fade, ice inline code.
-- Command colours by name-list category (privilege, recon, network, inspection): rejected, an unlisted tool fell through and every list needed upkeep; commands are found by position and share one style, and only the privilege group keeps a name. See DECISIONS 2026-11-18 · Code blocks share one colour system: token roles in every language, commands by position.
-- sudo in the command sand: rejected, privilege keeps the vuln callout's magenta. See DECISIONS 2026-11-18 · Code blocks share one colour system: token roles in every language, commands by position.
-- Full shell syntax colour on output lines, or one dim colour for all output: rejected, the first is noise and the second reads as a comment; output is plain ink with its entities coloured. See DECISIONS 2026-11-18 · Code blocks share one colour system: token roles in every language, commands by position.
-- Light prompts in `#4d5888` or `#353f66`: rejected, too tinted and too close to the body ink. See DECISIONS 2026-11-18 · Code blocks share one colour system: token roles in every language, commands by position.
-- The code role rules in the unlayered tail with `!important`: rejected, the layered rules compute identically on every code span. See DECISIONS 2026-11-18 · Code blocks share one colour system: token roles in every language, commands by position.
-- `open` and `Enabled` in the code output ink: rejected by the owner, they keep the string green. See DECISIONS 2026-11-20 · Second-pass colour follow-ups: light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the machine overview names itself.
-- Light callout tints at 7% or 9%: rejected by the owner, 11% stays. See DECISIONS 2026-11-20 · Second-pass colour follow-ups: light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the machine overview names itself.
-- The dark h2 rule's cyan stop in the h3's soft `#9de2ea`: rejected by the owner, the neon sits better with the cyan link icon. See DECISIONS 2026-11-20 · Second-pass colour follow-ups: light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the machine overview names itself.
-- Section intros told from the lead by a quiet card (a neutral bar, no wash), the lime bar alone, a wash that fades across the line, or a `>` marker in a softer ink, and a larger lead: rejected by the owner, the first reads dull, the second too slight, the fade does not hold on paper, the marker does not work as design, and a larger lead reads as a sizing bug. See DECISIONS 2026-11-20 · Second-pass colour follow-ups: light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the machine overview names itself.
-- The lead's card taking in the badge row (the dossier), the badges under the `Overview` label: rejected by the owner, the badge row stays above the card; on a phone that card stacked the label, three rows of badges and four lines of text. See DECISIONS 2026-11-20 · The machine overview takes the callout header and a lime edge, and the section intros stay as they are.
-- Section intros told from the lead by an outlined (ghost) card or by corner brackets: rejected by the owner, the intros stay as they are, and a ghost card breaks the visual language the filled callouts set. See DECISIONS 2026-11-20 · The machine overview takes the callout header and a lime edge, and the section intros stay as they are.
-- An overview-first AttackPath that shows the whole chain at once: rejected (owner, 2026-11-20); the whole chain at once reads as dense and overwhelming, and the component's point is one step at a time. See DECISIONS 2026-11-20 · AttackPath polish: one clock for the climb, one tab stop per chain, one dossier vocabulary.
-- A Replay control that plays the AttackPath chain end to end: rejected (owner, 2026-11-20); it runs the whole chain in about a second without opening a step or letting the reader go at their own pace. See DECISIONS 2026-11-20 · AttackPath polish: one clock for the climb, one tab stop per chain, one dossier vocabulary.
-- MITRE ATT&CK ids and defence notes in the AttackPath dossier: rejected (owner, 2026-11-20); they add data to every panel and make the chain harder to follow. See DECISIONS 2026-11-20 · AttackPath polish: one clock for the climb, one tab stop per chain, one dossier vocabulary.
-- The lead's kind declared in frontmatter (the goal text as a field rendered by a component, or a `lead: goal` flag beside the quote): rejected, the kind is derived from the page's first block. See DECISIONS 2026-11-21 · The lead quote reads Goal or Overview from the page, and the TOC's first entry follows.
-- A Starlight route data middleware for the TOC's first entry: rejected while `PageSidebar` prints all TOC text, since the existing override gives identical pages; it is the fallback (Upgrade path). See DECISIONS 2026-11-21 · The lead quote reads Goal or Overview from the page, and the TOC's first entry follows.
-- `## Goal` as a heading: rejected, it duplicates the TOC's top link and Approach stops opening the page. See DECISIONS 2026-11-21 · The lead quote reads Goal or Overview from the page, and the TOC's first entry follows.
-- A build check that every Bandit level and PicoCTF writeup opens with a goal: rejected, a page without one reads Overview, the default. See DECISIONS 2026-11-21 · The lead quote reads Goal or Overview from the page, and the TOC's first entry follows.
+- The sidebar lit by the article's coloured blocks beside it (callouts, quote boxes, flags and images, each in its own colour): built and turned down before it shipped (owner, 2026-11-01); it lagged the scroll, broke under fast scrolling and does not fit the site's design, and the sidebar keeps its plain tint. See D156.
+- A way to hide a revealed PasswordReveal value again: rejected (owner, 2026-11-06); the reveal is one-way by design, and from then on the same button copies. §6 "Password waypoint amber (PasswordReveal)". See D159.
+- Safari's letterboxing of a phone held sideways, the page colour filling the safe area's sides: replaced (owner, 2026-11-06); every page covers the screen and keeps its text inside the safe area. §6 "Safe areas". See D160.
+- A phone held sideways laid out as a desktop from 800px, the sidebar taking 310 of its 874px and the titles grown with the whole width (home's headline 61.2px for 52.5): shipped with the full screen on 2026-11-07 and corrected (owner, 2026-11-09); a phone held sideways keeps the phone layout. §6 "A phone held sideways keeps the phone layout". See D160.
+- Grey inline code, or a heading hierarchy carried by weight alone: rejected, the page loses its voice. See D161.
+- Lime inline code, a `##` marker on the h3, and a dimmed solid lede bar: rejected. See D161.
+- The heading's `#2a6e7b` as the light TOC h3 rung: rejected, 4.32:1 as 13px text on the darkest grid dot (model C), so paper keeps `--tp-cyan-ink`. See D161.
+- Command colours by name-list category (privilege, recon, network, inspection): rejected, an unlisted tool fell through and every list needed upkeep; commands are found by position and share one style, and only the privilege group keeps a name. See D162.
+- sudo in the command sand: rejected, privilege keeps the vuln callout's magenta. See D162.
+- Full shell syntax colour on output lines, or one dim colour for all output: rejected, the first is noise and the second reads as a comment; output is plain ink with its entities coloured. See D162.
+- Light prompts in `#4d5888` or `#353f66`: rejected, too tinted and too close to the body ink. See D162.
+- The code role rules in the unlayered tail with `!important`: rejected, the layered rules compute identically on every code span. See D162.
+- `open` and `Enabled` in the code output ink: rejected by the owner, they keep the string green. See D163.
+- Light callout tints at 7% or 9%: rejected by the owner, 11% stays. See D163.
+- The dark h2 rule's cyan stop in the h3's soft `#9de2ea`: rejected by the owner, the neon sits better with the cyan link icon. See D163.
+- Section intros told from the lead by a quiet card (a neutral bar, no wash), the lime bar alone, a wash that fades across the line, or a `>` marker in a softer ink, and a larger lead: rejected by the owner, the first reads dull, the second too slight, the fade does not hold on paper, the marker does not work as design, and a larger lead reads as a sizing bug. See D163.
+- The lead's card taking in the badge row (the dossier), the badges under the `Overview` label: rejected by the owner, the badge row stays above the card; on a phone that card stacked the label, three rows of badges and four lines of text. See D164.
+- Section intros told from the lead by an outlined (ghost) card or by corner brackets: rejected by the owner, the intros stay as they are, and a ghost card breaks the visual language the filled callouts set. See D164.
+- An overview-first AttackPath that shows the whole chain at once: rejected (owner, 2026-11-20); the whole chain at once reads as dense and overwhelming, and the component's point is one step at a time. See D165.
+- A Replay control that plays the AttackPath chain end to end: rejected (owner, 2026-11-20); it runs the whole chain in about a second without opening a step or letting the reader go at their own pace. See D165.
+- MITRE ATT&CK ids and defence notes in the AttackPath dossier: rejected (owner, 2026-11-20); they add data to every panel and make the chain harder to follow. See D165.
+- The lead's kind declared in frontmatter (the goal text as a field rendered by a component, or a `lead: goal` flag beside the quote): rejected, the kind is derived from the page's first block. See D166.
+- A Starlight route data middleware for the TOC's first entry: rejected while `PageSidebar` prints all TOC text, since the existing override gives identical pages; it is the fallback (Upgrade path). See D166.
+- `## Goal` as a heading: rejected, it duplicates the TOC's top link and Approach stops opening the page. See D166.
+- A build check that every Bandit level and PicoCTF writeup opens with a goal: rejected, a page without one reads Overview, the default. See D166.

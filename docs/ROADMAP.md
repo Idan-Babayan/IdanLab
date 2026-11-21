@@ -3,7 +3,7 @@
 > Volatile by design. Groom this often. Format: **Now** (active), **Next** (committed,
 > not started), **Later** (parked). Completed items are DELETED from this file on
 > completion, not archived here. Their shipped state lives in CORE_SPEC and their
-> rationale, if any, in DECISIONS. This file is forward-looking only.
+> rationale, if any, in the decisions ledger. This file is forward-looking only.
 > Each item: `[area] description - owner-note`. Areas: DESIGN, CONTENT, ENG, PRODUCT.
 
 ## Now (in progress)
@@ -14,7 +14,7 @@
   still open below is chrome or component internals rather than the body face. **The clusters below are
   now POST-MERGE work and each ships to `main` on its own**, by a `git merge --no-ff dev` run locally
   rather than a pull request, instead of accumulating on `dev` waiting for one release. Nothing here blocks a deploy any more; what ships knowingly unfixed is
-  listed in DECISIONS 2026-07-27. See DECISIONS 2026-07-26 for the original gate and why splitting the
+  listed in D093. See D088 for the original gate and why splitting the
   refactor from the retune was rejected at the time.
 
   What the retune inherits, and why it should be a values exercise rather than an archaeology one: the
@@ -33,7 +33,7 @@
      under `--prose-paragraph-gap` at every level). Also confirm italic prose renders Geist's drawn italic
      rather than a slant. Both themes, wide and 375px.
      Note `--prose-heading-gap` no longer exists: it was retired 2026-07-27 as an instance of the context
-     law (see DECISIONS), and `--blockquote-pad-x` is deliberately rem, not em.
+     law (see D089 and D090), and `--blockquote-pad-x` is deliberately rem, not em.
   2. **The rest of the design against the new body face.** Geist changed the body but the surfaces around
      it were tuned for mono: the measure, the vertical rhythm between prose and components, and how the
      mono chrome (badges, callout labels, code frames, the Principle coda) now reads BESIDE a proportional
@@ -46,11 +46,11 @@
      `--findings-gutter` (0.8rem) so the column rule has equal clearance on both sides, which narrowed the
      description column by 14.80px and pushed one Forest row from two lines to three on a phone. Nothing is
      broken (no horizontal overflow, continuation error still 0.00), but whether a narrow screen wants the
-     same gutter as a wide one is a taste call, and it is a one-token change. See DECISIONS 2026-07-27.
+     same gutter as a wide one is a taste call, and it is a one-token change. See D092.
      Below a viewport of about 260px (Chrome page zoom from 150 percent on a 360 phone) the rail stacks to
      one column (CORE_SPEC §6 "Narrow-width containment"), so this is about normal size only.
 
-  Record each settled value in DECISIONS as its cluster lands, and delete the dial from this item once it
+  Record each settled value in the ledger as its cluster lands, and delete the dial from this item once it
   is settled. Each cluster merges to `main` on its own now, so there is no longer one release holding
   everything back.
 
@@ -62,7 +62,7 @@
 - [DESIGN] Confirm the quiet bar where headless Chrome cannot: a real Windows contrast theme (the name
   falls back to the system text colour and the frost to system colours, checked so far under emulation
   only), and Firefox and Safari, where a missing scroll timeline should leave the bar fully frosted from
-  the top. See DECISIONS 2026-10-23 · The quiet bar: Starlight's header puts on the HUD.
+  the top. See D147.
   **On the owner's iPhone (iOS 26 Safari), first:** scrolled down a writeup, the strip under the status
   bar and the address pill should now be the page colour, with no page showing above the bar, in both
   themes and in the Top, Bottom and Compact tab layouts. Fixed 2026-10-24 from WebKit's own source and
@@ -114,14 +114,13 @@
   history carrying the old author address, and they are not writable by push. GitHub's documented policy
   is that Support removes sensitive data only where the risk cannot be mitigated by rotating credentials,
   and an email address is not a credential. Track the outcome; if declined, the residual is permanent and
-  should be recorded as accepted rather than re-attempted. See DECISIONS 2026-08-01 · One identity across
-  all history: the repository is rewritten and force-pushed.
+  should be recorded as accepted rather than re-attempted. See D098.
 
 ## Next (committed)
 - [ENG/DESIGN] Unify the two marketing pages (home, about) under the `--focus-ring` token established for
-  content pages (CORE_SPEC §6 "Focus ring system"; DECISIONS 2026-07-13). This is now the LAST gap in the
+  content pages (CORE_SPEC §6 "Focus ring system"; D064). This is now the LAST gap in the
   token system: every content-page ring flows through `--focus-ring` (ToggleAll was the final holdout and
-  landed 2026-07-17, see DECISIONS), so the marketing pages are the only place a ring color is still
+  landed 2026-07-17, see D069), so the marketing pages are the only place a ring color is still
   hardcoded. The token system is content-only by decision; this second step folds their inline
   `:focus-visible` rings (currently `outline: 2px solid var(--lime)` + per-card `outline-color:
   var(--accent)` from the 2026-07-13 focus-states work) into the same model: an inline
@@ -129,9 +128,9 @@
   on the platform cards, in EACH page's `<style is:global>` (they do not load the theme-pass modules). Net: no ring
   color hardcoded anywhere. Keep both themes, `:focus-visible` only, no motion. Note the marketing pages
   have no Starlight `markdown.css` under them, so the orphaned-margin geometry bug fixed on content toggles
-  (DECISIONS 2026-07-17) does not apply there.
+  (D070) does not apply there.
 - [CONTENT] Mass-import ~50 existing writeups via the pipeline (HTB / VulnHub / PicoCTF / OTW), each as a
-  flat `.mdx` with images under the parallel `src/assets` tree (DECISIONS 2026-06-30). Once the HTB
+  flat `.mdx` with images under the parallel `src/assets` tree (D035). Once the HTB
   Hard folder has content, uncomment its (lowercase) sidebar group in `astro.config.mjs`. VulnHub's
   Easy, Medium and Hard groups are written there too, all commented because there are no VulnHub
   writeups yet: uncomment each with its tier's first writeup, which otherwise builds and shows on the
@@ -148,9 +147,7 @@
 
 ## Later (parked)
 - [DESIGN] A redesign of home and About, the face of the site, is being weighed (owner, 2026-10-17):
-  the newest UI for the wow. Each keeps its own bar, and the Starlight bar follows the HUD (DECISIONS
-  2026-10-17 · Home and About keep their own bars; 2026-10-23 · The quiet bar: Starlight's header puts
-  on the HUD).
+  the newest UI for the wow. Each keeps its own bar, and the Starlight bar follows the HUD (D143; D147).
 - [CONTENT] Revisit a scripted content-cleaning pass only if manual polish proves to not scale; deliberately deferred, not abandoned.
 - [CONTENT] Surface topic tags as a browsable index (filter writeups by technique). DEFERRED by decision,
   not abandoned: a canonical tag taxonomy is drafted and parked as a spelling reference, but tags stay out
@@ -175,14 +172,14 @@
 - [ENG] Extract repeated UI into reusable Astro components (cards, badges, buttons, hero FX).
 - [ENG] CI on push: type-check, build, link-check, (later) visual-regression screenshots.
 - [ENG] Content-taxonomy build guard (`plugins/remark-validate-content-taxonomy.mjs`) shipped as the
-  astro-check alternative (DECISIONS 2026-07-12). Both original follow-ups are now CLOSED. The
+  astro-check alternative (D060). Both original follow-ups are now CLOSED. The
   "narrow or remove the class families" half: `machine-` was removed 2026-07-19, and the rest of the
   legacy badge family went on 2026-09-07, once `WriteupCard` stopped emitting it; the guard now fails the
   build on any hand-authored token in those families (CORE_SPEC §7). The "extend it to frontmatter"
   half: frontmatter metadata is now validated by strict Zod enums in `content.config.ts` instead, which is
   the better home for it (the remark stage does not see frontmatter cleanly, and Zod gives editor support),
   so the guard keeps its hand-authored-markup boundary and its WriteupMeta prop checks were retired
-  (DECISIONS 2026-07-20). Only `tags` remains unvalidated, and it is deliberately unused for now.
+  (D080). Only `tags` remains unvalidated, and it is deliberately unused for now.
 - [CONTENT] Writeup `_template.mdx` so every new writeup starts consistent.
 - [ENV] Change Windows username from Hebrew to English (new admin account).
 - [ENG] Real platform-logo SVGs in sidebar via a Starlight Sidebar component override
@@ -207,7 +204,7 @@
     strip's label rewrite walks regardless.
 
 - [DESIGN] **The `46ch` Principle cap is the third instance of the context law and is deliberately NOT
-  fixed** (CORE_SPEC section 8, DECISIONS 2026-07-27). `.sl-markdown-content .principle` declares
+  fixed** (CORE_SPEC section 8, D090). `.sl-markdown-content .principle` declares
   `max-width: 46ch`, and `ch` resolves on the ASIDE (18px JetBrains Mono, 1ch = 10.80px) giving 496.80px,
   while the text it caps is `p.principle-text` at 22.4px (1ch = 13.44px). The maxim therefore measures
   **36.97 characters, not 46**, and never has measured 46: 38.3 at authoring (16px context, 1.2rem maxim),
@@ -232,7 +229,7 @@
 
 - [DESIGN] Flag-gold targets the slug ids `#user-flag` / `#root-flag` as an interim (no `.flag-title`
   class exists; flag headings reuse `.task-title`, which has no colour of its own since 2026-10-03 and
-  no carrier but the six flag headings). The TOC active-color ladder (DECISIONS 2026-06-29)
+  no carrier but the six flag headings). The TOC active-color ladder (D031)
   also excludes flags by those same two slug ids so they stay gold instead of going cyan, so it shares the
   fragility. Breaks if those headings are renamed or another page reuses the slugs. Clean fix: add a
   `.flag-title` class to flag headings during authoring, used by both the gold rule and the cyan exclusion.
@@ -261,8 +258,7 @@
   at 200 while the name text still fits, and nothing scrolls (measured on the device 2026-09-19, both
   phones agree at equal widths). This is the
   one below-320 failure inside scope, because silent truncation is a different category from scrolling
-  (DECISIONS 2026-09-19 · The supported floor is a 320px viewport, and the landings' clip is the one
-  exception). Fix shape: move the clip off `body` onto whatever wraps the glow, or let the card grid go
+  (D121). Fix shape: move the clip off `body` onto whatever wraps the glow, or let the card grid go
   below its 280px minimum first; either needs the 320, 375 and 1280 measurement the clip pair got.
   **Open, owner to decide: do About and home join this exception?** They cut silently too, found after
   the exception was drawn. The marketing pages' `body { overflow-x: hidden }`, with `html` visible,
