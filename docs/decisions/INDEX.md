@@ -101,11 +101,11 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D096 | 2026-08-01 | infra | Dual licensing: MIT for code, CC BY-NC-SA 4.0 for content, because licenses cover FILES | active |
 | D097 | 2026-08-01 | infra | Secrets audit: clean, and the scoping is what made it meaningful | active |
 | D098 | 2026-08-01 | process | One identity across all history: the repository is rewritten and force-pushed | active |
-| D099 | 2026-08-01 | docs | Cross-references use date and title, never a hash and never a position | active |
-| D100 | 2026-08-01 | docs | DECISIONS splits by STATUS, and entries move at the moment of supersession | active |
-| D101 | 2026-08-01 | docs | Four documents, four jobs: DECISIONS leaves the default context set | active |
+| D099 | 2026-08-01 | docs | Cross-references use date and title, never a hash and never a position | amended by D167 |
+| D100 | 2026-08-01 | docs | DECISIONS splits by STATUS, and entries move at the moment of supersession | superseded by D167 |
+| D101 | 2026-08-01 | docs | Four documents, four jobs: DECISIONS leaves the default context set | amended by D167 |
 | D102 | 2026-08-06 | process | Merges to `main` run from the command line, not through a pull request | active |
-| D103 | 2026-08-06 | docs | Supersession has two forms: `Supersedes:` archives, `Supersedes in part:` does not | active |
+| D103 | 2026-08-06 | docs | Supersession has two forms: `Supersedes:` archives, `Supersedes in part:` does not | superseded by D167 |
 | D104 | 2026-08-25 | infra | Open Graph and Twitter Cards on both surfaces, from a static card and an additive Head override | active |
 | D105 | 2026-08-29 | infra | Lightning CSS evaluates `color-mix()` at build time, so CSS bytes vary by build machine | active |
 | D106 | 2026-08-29 | infra | Astro 6 to 7 and Starlight 0.39 to 0.41, upgraded in phases against a byte-reproducible build | amended by D162 |
@@ -169,3 +169,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D164 | 2026-11-20 | design | The machine overview takes the callout header and a lime edge, and the section intros stay as they are | amended by D166 |
 | D165 | 2026-11-20 | components | AttackPath polish: one clock for the climb, one tab stop per chain, one dossier vocabulary | active |
 | D166 | 2026-11-21 | content | The lead quote reads Goal or Overview from the page, and the TOC's first entry follows | active |
+| D167 | 2026-11-21 | docs | The docs split into state and log: path-loaded spec modules and an append-only ledger | active |
