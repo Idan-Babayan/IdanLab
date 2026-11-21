@@ -11,60 +11,20 @@ Router for this repository. It tells a session how to operate and what to load. 
 | `CLAUDE.md` | ROUTER. How to operate, what to load. | always |
 | `docs/CORE_SPEC.md` | CURRENT STATE. What is true now, what is forbidden, and `Rejected and settled` for what was already decided against. | always |
 | `docs/ROADMAP.md` | THE FUTURE. Planned, in progress, deliberately deferred. Forward-looking only. | always |
-| `docs/DECISIONS.md` and `docs/DECISIONS-ARCHIVE.md` | THE WHY. Reasoning, rejected alternatives, evidence. | on demand only |
+| `docs/decisions/` | THE WHY. The decisions ledger: `INDEX.md` plus one append-only file per quarter. Reasoning, rejected alternatives, evidence. | on demand only |
 
 **Default context set: `CLAUDE.md` + `docs/CORE_SPEC.md` + `docs/ROADMAP.md`.** That is the whole default load.
 
-**`docs/DECISIONS.md` and `docs/DECISIONS-ARCHIVE.md` exist, are current, and are maintained.** They are excluded from the default load ON PURPOSE, to keep session context affordable. Their absence is the architecture, not an oversight and not a missing file. Do not add them to the default set.
+**The ledger in `docs/decisions/` exists, is current, and is maintained.** It is excluded from the default load ON PURPOSE, to keep session context affordable. Its absence is the architecture, not an oversight and not a missing file. Do not add it to the default set.
 
 If CORE_SPEC conflicts with a chat, CORE_SPEC wins.
 
-## When to read DECISIONS
+## The docs system
 
-A session needs three things: what is true, what is forbidden, and what was already decided against. CORE_SPEC carries all three, the third in its `Rejected and settled` section. So read DECISIONS only when:
+How every doc here is written (state documents and the decisions log, writing and reading a decision, the entry template, references by ID, the ROADMAP rule) is in `.claude/rules/docs-system.md`, which loads when a file under `docs/` is opened.
 
-- writing a new entry (protocol below);
-- a specific "why was this decided this way" question arises that CORE_SPEC does not answer;
-- checking whether something has been proposed before, and `Rejected and settled` does not settle it.
-
-Read `DECISIONS-ARCHIVE.md` only when tracing a superseded decision's history. That is rare. Search both, never browse them.
-
-## Writing to DECISIONS
-
-- **Never write to `docs/DECISIONS.md` or `docs/DECISIONS-ARCHIVE.md` unless I explicitly ask.** Propose the entry in chat, wait for approval, then write.
-- DECISIONS is loaded ON DEMAND AT THE MOMENT OF WRITING, never as persistent session context. A well-formed entry has to know what is already there (a `Supersedes:` line needs the prior entry's exact date and title), so the load happens once, at the point of writing, and only when a decision was actually made.
-
-### The supersession check, part of every write
-
-Before writing an entry, check whether it supersedes an in-force decision. If it does, pick the form first, then do the move in the SAME edit.
-
-**`Supersedes:` is WHOLESALE.** The old entry is entirely replaced:
-
-1. Move the superseded entry from `DECISIONS.md` to `DECISIONS-ARCHIVE.md`.
-2. The moved entry gains, at its top: `Superseded by: <date> · <title>`.
-3. The new entry gains: `Supersedes: <date> · <title>`.
-4. Both references use date and title.
-
-**`Supersedes in part:` is PARTIAL.** Only some of the old entry is replaced. Name the specific bullet or claim that dies. The old entry STAYS LIVE in `DECISIONS.md`, is NOT archived, and gains NO `Superseded by:` line, because it is not superseded.
-
-**`Partly superseded by:` is the RECIPROCAL of `Supersedes in part:`,** and both halves of a partial pair should exist. The live entry gains `Partly superseded by: <date> · <title>`, naming what specifically is stale, placed AT THE AFFECTED BULLET rather than at the top: a reader meets the caveat where the stale claim is, instead of carrying a top-of-entry warning through the whole entry. It stays live and is NOT archived. Do not confuse it with `Superseded by:`, which appears ONLY on an archived entry and ONLY at its top.
-
-When unsure which applies, use `Supersedes in part:` and name what is replaced. The two errors are not symmetric: archiving a live entry silently removes content from the default context, while leaving a partly-stale entry live is merely untidy.
-
-Entries move at the moment of supersession, never on a periodic cleanup pass. Miss this and the superseded entry stays live while a newer one contradicts it, and the structure rots silently.
-
-### Cross-reference convention (standing rule)
-
-Reference a DECISIONS entry by **DATE AND TITLE**.
-
-- Never by git hash. A hash points at history that may be rewritten.
-- Never by positional language: "the entry above", "the entry below", "the top entry", "the previous entry". This is the worse defect of the two. A broken hash fails to resolve and is detectable; a stale positional reference silently resolves to the WRONG entry. In a newest-first log, "the top entry" decays on its own every time an entry is prepended, with no migration needed to break it. Found live in three entries that had been pointing at the wrong decision for weeks.
-
-## ROADMAP rule
-
-Completed items are **deleted** from ROADMAP on completion. Not archived, not moved to a "Shipped" list. They leave at completion, not on a periodic audit. ROADMAP describes the future; a shipped plan is superseded by reality, its state lives in CORE_SPEC and its rationale in DECISIONS.
-
-This is deliberately the OPPOSITE of the DECISIONS rule, which never deletes, because provenance is what DECISIONS is for.
+- **Never write to `docs/decisions/` unless I explicitly ask.** Propose the entry in chat, wait for approval, then write.
+- Read the ledger only for a "why" that CORE_SPEC does not answer, or to check whether something was proposed before when `Rejected and settled` does not settle it. Search `docs/decisions/INDEX.md` first; never browse.
 
 ## Commands
 
