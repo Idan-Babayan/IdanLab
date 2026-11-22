@@ -118,7 +118,7 @@
 
 ## Next (committed)
 - [ENG/DESIGN] Unify the two marketing pages (home, about) under the `--focus-ring` token established for
-  content pages (CORE_SPEC §6 "Focus ring system"; D064). This is now the LAST gap in the
+  content pages (`.claude/rules/spec/design.md`, "Focus rings, the skip link and the main landmark"; D064). This is now the LAST gap in the
   token system: every content-page ring flows through `--focus-ring` (ToggleAll was the final holdout and
   landed 2026-07-17, see D069), so the marketing pages are the only place a ring color is still
   hardcoded. The token system is content-only by decision; this second step folds their inline
