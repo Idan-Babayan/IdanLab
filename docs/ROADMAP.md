@@ -99,8 +99,8 @@
   text clear of the Dynamic Island and the corners; the open menu and search filling the screen; a
   zoomed image's close button easy to reach; and upright, the bar where it was, below the status bar,
   and the open menu's footer and search clear of the home indicator. Checked in headless Chrome with
-  emulated insets, never on an iPhone (CORE_SPEC §6, "Safe areas" and "A phone held sideways keeps the
-  phone layout"). If text sits under the island, record the model and the iOS version before changing
+  emulated insets, never on an iPhone (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and
+  "A phone held sideways stays a phone"). If text sits under the island, record the model and the iOS version before changing
   anything.
 - [ENG] WriteupMeta filter routes: `/platform`, `/os` and `/environment` do not exist, so the three
   navigational chips render as non-interactive `<span>` rather than `<a>`. When the routes land, restore
@@ -155,7 +155,7 @@
   one or two writeups and a filter returns a dead end, so it is pure invisible metadata for now. When it
   activates, tag emission + validation ride the import pipeline (see the content-taxonomy guard follow-up
   in this section) so there is no separate backfill.
-- [A11Y] **The decoration guard's blind spots** (CORE_SPEC §8 "Decoration says nothing to a screen
+- [A11Y] **The decoration guard's blind spots** (`.claude/rules/spec/css.md`, "Decoration says nothing to a screen
   reader", "The check"). Each passes the build today and is checked by hand in the accessibility tree:
   - Component chrome inside a writeup (a `Callout` label, a `Toggle` summary, `FlagCapture`,
     `PasswordReveal`, `Principle`, the recon rail) sits under `.sl-markdown-content`, so the guard skips
@@ -191,7 +191,7 @@
 ## Open bugs / known issues
 
 - [ENG] **Starlight's list rule turns Chrome's `:has()` invalidation into whole-subtree restyles**
-  (upstream; CORE_SPEC §8 "`:has()` on `<html>` or `<body>` only as the subject"). The site's side is
+  (upstream; `.claude/rules/spec/css.md`, "`:has()` on `<html>` or `<body>` only as the subject"). The site's side is
   fixed (2026-11-01: `pages.css` keeps `<body>` the subject, and a table-of-contents change touches 8
   elements where it touched 1,056). Still open, all measured, none urgent:
   - An issue for withastro/starlight is drafted with a standalone repro, NOT filed. The owner files it;
@@ -204,7 +204,7 @@
     strip's label rewrite walks regardless.
 
 - [DESIGN] **The `46ch` Principle cap is the third instance of the context law and is deliberately NOT
-  fixed** (CORE_SPEC section 8, D090). `.sl-markdown-content .principle` declares
+  fixed** (`.claude/rules/spec/css.md`, "The context law"; D090). `.sl-markdown-content .principle` declares
   `max-width: 46ch`, and `ch` resolves on the ASIDE (18px JetBrains Mono, 1ch = 10.80px) giving 496.80px,
   while the text it caps is `p.principle-text` at 22.4px (1ch = 13.44px). The maxim therefore measures
   **36.97 characters, not 46**, and never has measured 46: 38.3 at authoring (16px context, 1.2rem maxim),
@@ -220,7 +220,7 @@
   coupling. Decide the character count first, then derive; do not carry 496.80px across.
 
 - [ENG] **Inline code is the last consumer of `--mono-chrome-size` that does not pin its leading**
-  (CORE_SPEC section 8, "a pinned size implies a pinned leading"). `:not(pre) > code` reads the pinned
+  (`.claude/rules/spec/css.md`, "A pinned size implies a pinned leading"). `:not(pre) > code` reads the pinned
   14px but still inherits `--prose-leading`, so half its metrics track prose. Deliberately out of scope so
   far, and the reason is real rather than lazy: inline code sits INSIDE running paragraphs, so pinning its
   leading changes prose line boxes. That makes it a reading-surface decision, which belongs to the Geist

@@ -62,6 +62,7 @@ Search INDEX first: a grep returns whole rows. Then read only the entries you ne
 - Present tense. Replace rather than append.
 - No dates, no "until / since / was", no owner stamps. No readings unless the number is the requirement (the 320px floor, 4.5:1 on model B).
 - Point to values that live in code instead of restating them.
+- A contrast ratio, in the spec or a commit message, names its backdrop and model (`css.md`, "Contrast models").
 - Keep facts that live nowhere else, such as Cloudflare dashboard settings and external service state.
 - One fact, one home.
 - Each module ends with a "Settled, do not re-propose" list: one line per rejected idea, with its ID.

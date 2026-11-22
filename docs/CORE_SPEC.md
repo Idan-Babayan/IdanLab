@@ -152,57 +152,12 @@ C:\dev\idanlab\                       # chosen to avoid Hebrew chars in the Wind
 
 ## 5. Architecture Model — "One bespoke page, everything else Starlight"
 
-Two surfaces, deliberately different:
-
-| Surface | Tech | Behavior | Why |
-|---|---|---|---|
-| **Marketing pages** (home, about) | Standalone `.astro` in `src/pages/` | Immersive, full creative control, own `<head>` | Starlight's splash can't do the hero/constellation |
-| **Content pages** (all writeups + platform landings) | Starlight in `src/content/docs/` | Themed via CSS only; keeps sidebar, search, TOC, EC, a11y, toggle | Never rebuild Starlight's machinery |
-
-- **The "theme pass"** = the CSS-only module set in `src/styles/` that overrides Starlight's design
-  tokens so docs match the marketing pages. It does NOT touch Starlight functionality.
+Moved to `.claude/rules/spec/css.md`.
 
 ### The layer contract
 
-The theme pass is organised into declared cascade layers, one module per layer, wired in
-`astro.config.mjs` in this order: `layers.css`, `fonts.css`, then `tokens`, `base`, `prose`, `chrome`,
-`components`, `pages`, `utilities`, `overrides`.
+Partly moved to `.claude/rules/spec/css.md`.
 
-- **`layers.css` declares the order:** `@layer starlight, tokens, base, prose, chrome, components,
-  pages, utilities;`. `starlight` is named FIRST so Starlight's own `starlight.*` sublayers sit below
-  every layer of ours, which is what replaced the old "we are unlayered, so we win" posture.
-- **Every module repeats that statement on its first line** (all except `fonts.css`), so any bundler
-  chunk order still establishes the same order. Repeats after the first occurrence are no-ops.
-  **What ships is not the statement (read from the build, 2026-09-13):** Lightning CSS collapses the repeats,
-  and the built `common.css` opens with a bare `@layer starlight;` followed by the layer blocks in
-  module order, so the effective order rides on block order (tokens, base, prose, chrome, components,
-  pages, utilities, then the `starlight.*` sublayers), which matches the statement today because every
-  layered rule lives in `common.css` in module order. The condition that would break it: a layered rule
-  authored in a component `<style>` or in any stylesheet emitted as a separate chunk, declaring a layer
-  block out of that order. Astro scoped styles are unlayered, so none does today.
-- **Layer order decides precedence, not file order and not selector weight.** Selector weight only
-  orders ties WITHIN a layer. A rule does not need to out-specify a rule in an earlier layer, which is
-  why the specificity armor the theme pass used to carry (stacked `html[data-theme]` prefixes and the
-  like) was retired rather than migrated.
-- **`overrides.css` is the only unlayered surface.** See §8 "The layer law" for what may live there.
-- **Theme behavior:** homepage is **dark-only** (identical on every device). About + all
-  writeups support **light/dark**, synced via Starlight's `localStorage['starlight-theme']`
-  key + `data-theme` on `<html>` after an explicit light or dark choice. Both switch it with one
-  button: About's own, and on the Starlight pages the ThemeSelect override (2026-10-18, §6 "Starlight
-  Component Overrides"), which replaced Starlight's Dark/Light/Auto select, so there is no Auto choice
-  any more and a first click stores `light` or `dark`. On a Starlight page the button sits in the bar
-  from 50rem and in the phone menu's footer below it; the two splash pages, the 404 and `/secret`, have
-  no sidebar and so no menu, and keep it in the bar at every width (2026-10-30, §6 "Starlight's header
-  is the quiet bar"). About **defaults to dark**
-  (light is opt-in), and deliberately so before any choice: a reader who has never touched a toggle,
-  or who picked Auto under the old select (Starlight stored an empty string for it, which still reads as
-  no choice), gets dark on About and the OS scheme on a writeup, because About's bootstrap falls through
-  to dark while Starlight's falls through to `prefers-color-scheme` (measured 2026-09-13; recorded as
-  intended 2026-09-18). With nothing stored, a Starlight page follows the OS scheme live until the first
-  click.
-  Both marketing pages declare `color-scheme` as Starlight does (2026-09-30): `dark` in the token
-  block's `:root`, and `light` in About's light block, so the browser draws its own scrollbar and
-  controls to match the page. Without it they followed the OS: on a light Windows the homepage wore a
   white scrollbar. About's toggle is named for the theme it turns on, "Light theme", and carries its
   state in `aria-pressed` (2026-09-30), as `PlatformIndex`'s filter pills do.
 - **Skip link and main landmark (2026-09-30):** Starlight gives every doc both, so the two marketing
@@ -234,15 +189,6 @@ The theme pass is organised into declared cascade layers, one module per layer, 
   the accessible name: Chrome's accessibility tree names the link "SKIP TO CONTENT", where it was "Skip
   to content", as it already named About's nav "WRITEUPS"; Starlight's link could keep its case only
   through an `aria-label`, which means forking `SkipLink`.
-- **Content-embedded components:** platform landings, the 404, and `/secret` are Starlight docs
-  that embed scoped Astro components via MDX (`PlatformIndex`, `NotFound`, `SecretTerminal`). They
-  carry Starlight's `not-content` class so prose styling skips them; most of our prose rules in
-  `prose.css` are guarded with `:not(:where(.not-content *))`, the h2 weight and "# " marker rules
-  since 2026-10-04: until then no h2 sat in a component, and the landing card titles' move to h2 would
-  have drawn a lime "# " before every card title. Astro scopes component styles with
-  `:where()` (zero specificity), so component CSS never out-ranks a global rule on selector weight.
-  What actually protects a component subtree is that an Astro scoped style is UNLAYERED, and unlayered
-  author CSS beats every layered rule regardless of weight. See §8 "The two instruments".
 - **Hiding a page from nav:** the sidebar is hand-curated in `astro.config.mjs`, so a new doc is
   hidden by simply not listing it (e.g. `/secret`); add `pagefind:false` + a noindex `head` meta
   to keep it out of search.
@@ -556,6 +502,9 @@ their own equivalent inline rings (`var(--lime)` + per-card `var(--accent)`); fo
 token is an open ROADMAP item, not a bug.
 
 ### Signature effects
+
+Partly moved to `.claude/rules/spec/css.md`.
+
 - Interactive **constellation canvas** (nodes drift, react to cursor) in heroes. Its `draw()` loop pauses
   off-screen via an `IntersectionObserver` (perf-only; no visual change while visible, reduced-motion
   gate intact). See D059.
@@ -577,25 +526,6 @@ token is an open ROADMAP item, not a bug.
   a passive scroll listener batched through `requestAnimationFrame`, recomputed on resize and on any
   change of the page's height (a `ResizeObserver` on `body`, so a spoiler or ToggleAll moves it). It
   replaced a 2px bar along the top of every Starlight page, sized by an inline `head` script. See D145.
-  **No frame writes
-  an attribute** (2026-11-01): the scale is a paused animation's time, not the line's inline style.
-  Chrome restyled the whole page when an attribute that a `:has()` argument names changed anywhere in
-  it: the phone strip's rules in `chrome.css` name `style`, `href` and `aria-current`, and Starlight's
-  list rule in `style/markdown.css` carried the restyle to the whole page through `<body>`, where
-  `pages.css` then anchored `:has()` rules (§8 "`:has()` on `<html>` or `<body>` only as the
-  subject"), so the inline transform written on every frame did that on every scrolled frame, 1,056
-  elements on Busqueda. A `data-*` attribute, `aria-label` or `title` costs one element or none; with
-  the strip's five rules deleted in the page an inline-style write touched 1 element, with Starlight's
-  rule deleted 67, and since the same day, with `pages.css` keeping `<body>` the subject, 5 (traced in
-  headless Chrome). Scrolling Busqueda top to bottom at 1440x900, 24px a frame: 0.4ms of style a frame
-  against 6.6 to 7.5 before, and with the CPU slowed four times 10 to 12 long animation frames against
-  261, each one left the table of contents changing its current entry; the `pages.css` change took
-  those to none in an untraced run (§8).
-  Anything a script moves every frame goes through an animation's time or inside a shadow root, never
-  through the page's own attributes or inline styles. The line fills exactly as before (the same
-  computed scale at 0, 25, 50 and 100% at 1440 and 375, and the bar pixel-identical at 1440); on a
-  phone (375, DPR 2) the animated line moves the anti-aliasing of the menu button's icon ends, 52
-  pixels by up to 42 levels of 255, and its own pixels by 2 at most, nothing that shows.
 - All effects are **`prefers-reduced-motion` aware**. Reading content stays calm
   (NO tilt/scroll-reveal on writeup body text). That includes the marketing pages' smooth scroll since
   2026-10-03: each page's reduced-motion block names `html, *`, because the smooth rule names `html`
@@ -1258,40 +1188,8 @@ never load this module.
 
 ### Narrow-width containment (2026-09-18, mechanism corrected 2026-09-19)
 
-One class of defect, repaired in one pass (2026-09-16 to 2026-09-18): a hard
-minimum that does not know the width of the box it sits in. Flex items whose `min-width: auto` is an
-unbreakable headline, `clamp()` floors in rem that hold their pixel size while the viewport narrows,
-grid tracks whose automatic minimum is one long token, and one-word labels with no break opportunity.
-Every change below was measured for zero diff at 100% with full-page element rect fingerprints on
-isolated builds before it landed. **The mechanism first recorded here was wrong.** The repairs were
-derived from a simulation that doubled the root font size on an unchanged viewport, a state Chrome for
-Android cannot produce (see "What Android does with text" below): Chrome ignores the OS font size for
-web content, and its own enlargement is a page zoom that narrows the CSS viewport while rem stays 16px.
-Every repair still does real work under that mechanism: a vw floor yields, `min-width: 0` lets a flex
-item collapse, and the rail's container query fires and stacks, all because the viewport narrows and
-never because text scales. Numbers that came only from the simulation are retired rather than restated;
-what is kept was measured at 100% or on the device (2026-09-19, Chrome 149 on the Android 17 emulator,
-360, 411 and 1280 CSS px, dark throughout and light on both phones).
+Partly moved to `.claude/rules/spec/css.md`.
 
-- **Display-type floors are the rem floor evaluated at 320px, never fitted to the word.** A `clamp()`
-  floor on an unbreakable display word is written `min(<rem floor>, <rem floor × 5>vw)`: the home
-  headline `min(2.3rem, 11.5vw)`, the About headline `min(2.4rem, 12vw)`, both footer headings
-  `min(2rem, 10vw)`. The vw term never binds at or above 320, so normal-size rendering is unchanged by
-  construction, and below 320, which page zoom reaches from 125 percent on a 360 phone, it lets the
-  floor yield with the viewport instead of holding a pixel size the screen no longer has, so a word
-  that fits at 320 stays inside the VIEWPORT at every narrower width. That guarantee is the viewport,
-  not the column: `.wrap`'s gutter is 24px whatever the viewport, so a zoomed phone's headline crosses
-  into the gutter while staying on screen. Measured on the device: the home headline sits inside the
-  viewport at every zoom measured on all three profiles, down to a 119px viewport; the About headline
-  does too except at 119px, where its centred line passes both edges (4.8px right, 3.9px left). The two
-  footer headings, read from the full overflow inventory, keep their boxes inside the viewport on every
-  run; their text overflows the box only at 137 and 119 (4px and 9px).
-  Headroom wherever the floor binds at normal size: 20.25px for "Curiosity" in the 272px column at 320
-  (7.4%, under a character, accepted because the column is fixed and the copy is the owner's), 54.5px
-  for "Let's connect." (20%). A floor fitted to the word (the first pass shipped 14.6vw and 14.7vw)
-  leaves a fraction of a pixel and breaks on one character of copy. Flex items around these headlines
-  carry `min-width: 0`, because their automatic minimum was the headline's longest word and a flex
-  item must be allowed to shrink with its container.
 - **The marketing sections keep `.wrap`'s gutter (2026-09-18).** `.sec`, `.footcta` and the home
   `.hero-inner` are `.wrap` too, and their `padding` shorthands, written after `.wrap { padding: 0
   1.5rem }`, zeroed its side padding on source order, so every section on both pages ran edge to edge
@@ -1354,105 +1252,14 @@ what is kept was measured at 100% or on the device (2026-09-19, Chrome 149 on th
   the text-scaling item is retired (D122).
 - **The contact address breaks at its `@`** (`<wbr>` in the label; `data-copy` still carries it whole,
   so the clipboard never sees the break), because `contact@idanlab.dev` was the button's min-content.
-- **Below the 320px floor, measured on the device under Chrome page zoom (2026-09-19; CSS px on a 360
-  phone unless said) and recorded in ROADMAP.** Three behaviours, and the difference between them is
-  the point.
-  **Silent cuts, where the reader cannot pan to what is lost.** The landings' writeup cards, cut by the
-  `body:has(.pi-index)` clip pair: 8px at 288 (125 percent), 25 at 271, 56 at 240, 91 at 205 and 116 at
-  180; the platform-name box by 5 at 271, 36 at 240, 71 at 205 and 96 at 180, while the name text still
-  fits. About's skill cards and home's platform cards, cut by the marketing pages'
-  `body { overflow-x: hidden }`: with `html` visible it propagates to the viewport, which clips and
-  offers no scroll. About loses 16px at 288, 33 at 271, 64 at 240, 99 at 205 and 124 at 180 (the 280px
-  `minmax(280px, 1fr)` skill cards; the practice cards follow from 271); home loses 3px at 271, 34 at
-  240, 69 at 205 and 94 at 180. The `/secret` terminal's title bar, cut by the terminal's own
-  `overflow-x: hidden`: its contents overflow the bar by 8px at 288, 26 at 271, 56 at 240, 91 at 205
-  and 116 at 180, the ONLINE badge going first and the title text from 205 (25.5px of it hidden, 51 at
-  180). The header wordmark: from 205 its box shrinks below its text (`min-width: 0` allows it) and the
-  span's `overflow: hidden` with `text-overflow: clip` cuts the glyphs, with no ellipsis, 18px at 205 and
-  44 at 180 on the Bandit pages, the HackTheBox writeups and the landings (none on `/secret` above 160).
-  **Real sideways scroll, on the Starlight pages, whose `body` is `visible`.** The HackTheBox writeups
-  no longer scroll at 205 or 180 and behave like the Bandit pages, measured in headless Chrome: the
-  AttackPath meter's bar that set their scroll width to 220px was removed (2026-11-20). The mobile
-  table-of-contents toggle spans the header and stays within 1px of the viewport on both until the page
-  itself scrolls at 119 (26px on the Bandit pages, 19 on Forest and 23 on Busqueda).
-  **Degradation without overflow.** The inline PasswordReveal value column shrinks from 142px at 360 to
-  71px at 288 (four lines), 23px at 240 (two glyphs per line) and 0 from 205 (one glyph per line, 788px
-  tall), because its 55px label and 84px Reveal button are fixed.
-  Nothing the simulation predicted for the About practice card names, the hero and contact buttons, the
-  headed panel, the platform card names, the pipeline titles or the skill card words reproduced as
-  written: no text is clipped by its own card; at 180px the hero button, the headed panel and the
-  pipeline titles stay inside the viewport (they pass it only at 119), the contact button overhangs by
-  about 1px, and the practice, platform and skill cards are cut whole by the body clip above. Only the
-  landings' clip is inside scope (D121). About and home were found to cut the same way after that
-  exception was drawn; whether they join it is open in ROADMAP. The terminal bar and the wordmark are
-  cuts of decoration, a status badge and a logo that stays recognisable, and stay out.
 
 ### What Android does with text (2026-09-19)
 
-Measured on the Android 17 emulator (API 37 Google Play image), Chrome 149.0.7827.5, on phones of
-360x640 and 411x915 CSS px and a 1280x800 tablet, against an isolated build of `e0ed5d6`, on nine
-routes, dark on every run and light on both phones (the theme changes only the 1px code-frame border
-on writeups). Recorded so nobody re-derives it.
-
-- **Chrome ignores the OS font size for web content.** Android's Font size slider has seven notches
-  (0.85, 1.0, 1.15, 1.3, 1.5, 1.8, 2.0) and the OS applies them to its own apps, but at 2.0 every route
-  measured renders exactly as at 1.0: root `16px`, 256 of 256 rects identical in a full census of
-  the 360 phone in both themes, identical probe and page readings on the 411 phone and the tablet, and
-  a Chrome profile created fresh while the OS was already at 2.0 behaves the same. Nothing in
-  `chrome://flags` ties web content to the OS font size.
-- **Chrome's own enlargement is a page zoom, a viewport divisor.** Settings > Accessibility > Default
-  zoom offers 100, 110, 125, 133, 150, 175, 200, 250 and 300 percent (on the tablet the app menu also
-  carries a per-site Zoom row). The layout viewport becomes width divided by zoom, rem stays 16px, media
-  queries and container queries follow the shrunken viewport, and two devices at the same resulting
-  width lay out the same horizontally (at 205px: identical scroll widths on all nine routes, every edge
-  within 0.3px), though a line can wrap differently at the other pixel density. On a 360 phone, all
-  measured: 327px at 110, 288 at 125, 271 at
-  133, 240 at 150, 205 at 175, 180 at 200, 119 at 300. The same divisor gives 374, 329, 309, 274, 235,
-  205 and 137 on a 411 phone (205 and 137 measured) and 1164, 1024, 962, 854, 731, 640 and 426 on a
-  1280 tablet (854, 640 and 426 measured).
-- **Both raised is zoom alone.** The whole 360-phone zoom ladder was run with the OS at 2.0 and matches
-  width divided by zoom with rem at 16px; the 411 phone at 200 percent with the OS at 1.0 lays out like
-  the 360 phone at 175 with the OS at 2.0 (both 205px); and with the OS at 2.0 the Default zoom screen
-  still reads 100 percent.
-- **Font boosting is off**, because every page declares `width=device-width, initial-scale=1`; verified
-  by probe (the same document without the meta lays out at 980 CSS px instead).
-- **The device's own largest display size is a real 320px viewport.** The Display size slider has one
-  step up on the 360 phone (density 320 to 360), giving 320x465 CSS px at DPR 2.25, and there nothing
-  misbehaves at zoom 100: every route 320/320 in both themes, every element inside the viewport and
-  every measured element inside its own box, the rail two-column at 252px. (The About skill cards sit
-  8px into their column's gutter at 320, as they always have: a 280px card in a 272px column.)
-- **Supported floor.** The site is supported to a 320px viewport, verified at 100 percent in both
-  themes; page zoom beyond roughly 110 percent on a 360 phone (125 on a 411) puts the viewport below 320
-  and is out of scope, with one named exception, the landings' silent clip (D121). About and home
-  were found to cut silently the same way after that exception was drawn (their `body` is
-  `overflow-x: hidden`), and whether they join it is open in ROADMAP. On a 1280 tablet even 300 percent
-  keeps 426px and nothing breaks at any level measured.
-- **Known unknowns.** Samsung Internet and Firefox for Android were not tested. Firefox's text size
-  setting scales text without scaling the viewport (its known behaviour, not measured here), so on that
-  engine the retired findings would be real again; nothing here says how this site behaves there.
-- **Harness lesson.** Phone enlargement is modelled as a narrower viewport (device width divided by
-  zoom), which the existing measurement harness can already set, never as a raised root font size. The
-  root-200% simulation is retired (D123).
+Moved to `.claude/rules/spec/css.md`.
 
 ### Safe areas: a phone held sideways (2026-11-06)
 
-**Every page covers the screen.** Every page declares `viewport-fit=cover`: Starlight's through the one
-tag in `astro.config.mjs` `head` (Starlight's head merge replaces its own viewport tag with it, so each
-page carries one), home and About in their own `<head>`. Without it iOS Safari lays a page out inside
-the safe area when the phone is held sideways and fills the strips beside it with the page colour: on
-the owner's iPhone 17 Pro, a 62pt black bar at each side of every page (reported 2026-11-06). The insets
-(`env(safe-area-inset-*)`, read through `--tp-safe-left`, `--tp-safe-right` and `--tp-safe-bottom` in
-`tokens.css`) are how far the Dynamic Island, a camera cutout, the rounded corners and the home indicator
-reach in: 62px left and right and 21px at the bottom on an iPhone 17 Pro held sideways, 59 on an iPhone
-16, 50 on a 13 mini, 0 at the sides upright, 0 everywhere on a desktop.
-
-**Backgrounds run to the edges; text and controls keep inside.** A gutter at a screen edge is the larger
-of its own width and the inset, as apple.com's are, so where the insets are 0 every value is the one it
-was. To the edges: the page colour, the grid and the glows, the bar with its glass and hairline, the
-phone "On this page" strip and its open panel, the open menu, the reading hairline, home's and About's
-HUD and footer lines and the constellation. Inside: every line of text, every link and
-button. The rules are chrome.css "Safe areas" for Starlight's pages and the `.wrap`, `.hud`, `.footbar`
-and `.skip-link` rules on home and About:
+Partly moved to `.claude/rules/spec/css.md`.
 
 - **Two offsets, because Starlight's gutters step apart.** The bar's padding is 1.5rem from 50em and the
   page's only from 72rem (1rem below). The bar's content (`div.header`), the menu button and, from
@@ -1508,23 +1315,7 @@ D160.
 
 ### A phone held sideways keeps the phone layout (2026-11-09)
 
-**A phone stays a phone.** A screen 30rem tall or less whose main input cannot hover is a phone held
-sideways, and it keeps the phone layout at any width: Starlight's menu button and magnifier, no sidebar,
-the phone's heading sizes, the "On this page" strip across the screen, search filling it. Every phone
-qualifies (the tallest is about 440px sideways); a 7-inch tablet does not (its page is about 520px
-tall), and nor does a short desktop window, which hovers. Covering the screen (previous section) had made
-an iPhone 17 Pro 874px wide where Safari's safe area made it 750, so from 50rem it took the desktop
-layout: the sidebar taking 310 of the 874px, the bar's search box, and every title that grows with the
-width 16.5% larger. The owner turned that down on the device (2026-11-09). A 17 Pro Max
-(832px inside its safe area) and Android phones (915px) had the desktop layout held sideways before the
-cover change too; they keep the phone layout now.
-
-**"From 50rem" means a taller screen or one that hovers.** Throughout this document a rule from 50rem
-holds on a screen taller than 30rem or one that hovers, and below 50rem includes a phone held sideways.
-Every such query in the theme modules, AttackPath and About's stacked hero says so:
-
-- desktop: `(min-width: 50rem) and (height > 30rem), (min-width: 50rem) and (hover: hover)`
-- phone: `(width < 50rem), (height <= 30rem) and (hover: none)`
+Partly moved to `.claude/rules/spec/css.md`.
 
 Starlight's own 50rem rules cannot be rewritten, so chrome.css "A phone held sideways" puts each back,
 under `(min-width: 50rem) and (height <= 30rem) and (hover: none)`, to its value below 50rem:
@@ -1534,37 +1325,6 @@ COUPLED, see "Upgrade path"). Properties the modules already set at every width 
 such rule outside Starlight's layers, Page.astro's `--sl-content-inline-start`, is unset by a tail rule
 (§8): a layered copy loses to it, and the article then starts at 334px, beside an empty column, instead
 of 62 (measured).
-
-**Titles keep the size the safe area gave them.** Type that grows with the width grows with the safe
-area's width: `--tp-safe-vw` (tokens.css) on Starlight's pages and `--safe-vw` on home and About are a vw
-of the safe area, 1vw exactly with no side inset. Held sideways on an iPhone 17 Pro, home's headline is
-52.5px, About's 45, a landing's name 41.25 and the 404's title 41.5, each what Safari's 750px safe area
-gave it (the whole 874px made them 61.2, 52.4, 48.1 and 47.7). The 404's title and tagline restate
-Starlight's own Hero formulas with it (pages.css, COUPLED to Hero.astro). About's stacked hero (its
-780px rule) holds on a phone held sideways, as it did at 750.
-
-**Measured 2026-11-09** on isolated builds of `cd5e680` (before the cover change), `5bb6d9b` and of the
-change, in headless Chrome 153 with emulated insets and touch (`hover: none`):
-
-- Held sideways on an iPhone 17 Pro (874x330, insets 62, 62 and 21), every element of all 67 routes
-  computes the same display, visibility, position, type, alignment, overflow, borders, colours and grid
-  as the phone layout at 750x330, of this build and of `cd5e680`, which is what Safari's safe area
-  showed: only padding and widths differ (the page is 874px, its gutters the insets).
-- No text or control in an inset and nothing scrolling sideways on any route; the sidebar hidden and
-  the menu button shown wherever they exist; the page starting at the screen's edge. The one control
-  that crosses a safe edge is a theme button's invisible 24px target, by 4px, its icon inside, where the
-  theme button sits in the bar: About's HUD and the splash pages, the 404 and `/secret`.
-- The same on 13 routes at iPhone 16 (852, insets 59), 13 mini (812, 50) and 17 Pro Max (956, 62)
-  sizes, and with an Android cutout of 48px on either side at 915px.
-- The menu opens over the whole screen, its text clear of both insets, and holds the page still;
-  search fills the screen, its frame clear of the insets.
-- Nothing else moves: every element's rect matches `5bb6d9b`'s build on 13 routes at 1280x800, 1440x900,
-  a short desktop window with a mouse (1280x450, 874x330), touch tablets (1024x768, 1024x600, 768x1024)
-  and phones without insets (375x812, 750x330), apart from home's and About's pulsing live dots, whose
-  phase differs between any two loads.
-
-Not yet seen on an iPhone (ROADMAP Now). See
-D160.
 
 ### Light-mode identity (paper-native "risograph")
 Light is art-directed on its own terms (dark is unchanged). All rules scoped to
@@ -2528,155 +2288,39 @@ icon.
 
 ### The layer law
 
-- **No `!important` inside a layer.** `!important` reverses layer order, so an important declaration in a
-  late layer is WEAKER than one in an early layer. That inversion is a trap, so the theme pass keeps
-  important declarations out of the layered modules entirely.
-- **The tail contract.** `overrides.css` is the only unlayered surface, and a rule earns a place there on
-  exactly one of two grounds: it must beat unlayered CSS (a vendor stylesheet, an inline style, or one of
-  our own Astro-scoped component styles, all of which sit above every layer), or it carries `!important`.
-  Every tail rule carries a comment naming what it beats. The tail is 8 rules today (the nine `.ec-cmd-*`
-  rules left it on 2026-11-18, once a build test settled that nothing else colours a classed code span,
-  D162): the two `.pi-index .reveal`
-  transition rules and the V3 light card shadow (they beat WriteupCard's and PlatformIndex's own scoped
-  styles), the `.flagcap` reduced-motion kill, and the bar's phone padding (2026-10-24, `!important`
-  against an inline style: `starlight-image-zoom` 0.15.0 leaves Starlight's desktop padding on
-  `<header>` when a zoom closes, which put the search icon on the menu icon below 50rem until the next
-  page load; the plugin's 0.16.2 fixes it and needs Starlight 0.42, "Upgrade path" above; see D151; it
-  holds on a phone held sideways too since 2026-11-09), the zoomed image's close control and caption
-  (2026-11-06, no `!important`: they keep inside the safe area against the same plugin's own unlayered
-  styles, which a layered copy measurably loses to; §6 "Safe areas"), and the content start of a phone
-  held sideways (2026-11-09, no `!important`: it unsets `--sl-content-inline-start` against Page.astro's
-  unlayered rule from 50em, which a layered copy measurably loses to, the article then starting at 334px
-  for 62; §6 "A phone held sideways keeps the phone layout").
-- **Growing the tail is a decision, not a convenience.** Reach for a layer first; the tail is for cases
-  where layering provably cannot work, and "provably" means measured in a browser, not argued.
+Moved to `.claude/rules/spec/css.md`.
 
 ### The two instruments
 
-Reach and precedence are separate mechanisms and are routinely confused:
-
-- **`.not-content` governs REACH.** It is a scoping guard on our prose selectors, written
-  `:not(:where(.not-content *))`. Matching Starlight's own convention, it excludes DESCENDANTS of a
-  `.not-content` element, not the element itself. So a component root that carries the class is still
-  matched by a rule that names it, and such self-carriers are resolved by precedence, never by the guard.
-  A rule that carries no guard (the bare `:not(pre) > code` inline-code chip, for one) reaches into every
-  component subtree regardless of `.not-content`.
-- **Layer order governs PRECEDENCE, and components win where they speak.** An Astro scoped style is
-  unlayered, so it beats every layered rule of ours at any selector weight. That is the real reason a
-  component's own styling holds inside its subtree, and it is the mechanism to cite, not the guard.
-- Consequence: to override a component from the theme pass, a layered rule is not enough. It takes a tail
-  rule, under the contract above.
+Moved to `.claude/rules/spec/css.md`.
 
 ### A contrast figure is meaningless without its composite
 
-**Record the surface a ratio was measured against, or the ratio is unverified.** A contrast number is a
-statement about a PAIR, and the backdrop half of that pair is the half this project keeps getting
-wrong. Text rarely sits on a token: it sits on a stack of a page background, a wash, a translucent
-fill, a state tint, and sometimes a repeating texture.
-
-**Every ratio written into these docs, into a CSS comment, or into a commit message names its
-backdrop.** Where a surface is layered, name the model. (This convention exists because the project
-shipped a wrong number twice by measuring against a simpler surface than the one that renders; see
-D094.)
-
-- **Model A, bare.** Page background plus solid ancestor fills only. Useful as a ceiling, never as a
-  verdict for an element that has anything painted over it.
-- **Model B, the composite (AUTHORITATIVE).** Everything continuously painted behind the glyphs:
-  washes, gradients, translucent fills, state tints. This is what "the contrast" means.
-- **Model C, the per-pixel floor.** Model B plus repeating texture (the light dot grid). Report it, and
-  know its limit: a grid sampler can MISS a 2px dot on a 22px pitch and silently return model B, so a
-  model C figure that equals its model B figure is a sampling miss, not a clean surface. Compute the
-  floor analytically when it matters.
+Moved to `.claude/rules/spec/css.md`.
 
 ### The `--sl-color-white` inversion rule
 
-Starlight's `--sl-color-white` and `--sl-color-black` INVERT per theme: white resolves to the page's
-foreground, which is near-black on the light paper. A theme-agnostic declaration that reads one of them
-therefore flips meaning between themes. Any such use must be deliberate and must carry a warning comment
-saying so; if the intent is a literal colour, write the literal. This already bit the light `h1#_top`
-gradient, whose start stop would have vanished on paper had it used the token.
+Moved to `.claude/rules/spec/css.md`.
 
 ### Dead in effect, not just unreferenced
 
-A rule that matches live elements but always LOSES is dead in effect. It is deleted, never migrated: a
-cascade reordering can silently revive it, so carrying it into a new layer structure converts a harmless
-no-op into a live regression. Deadness is established by measurement (does it win anywhere, on any real
-page, in either theme), not by reading the selector. See D086.
+Moved to `.claude/rules/spec/css.md`.
 
 ### Selector weight, and the flatten that is not happening
 
-Inside a layer, selector weight still orders ties, so it remains a legitimate tool for expressing "this
-specific case beats that general one" within a single concern. What it is no longer used for is
-out-ranking another layer. **Selector flattening is formally dropped from this workstream**, in this and
-any future phase: the remaining multi-part selectors either express real precedence within their layer or
-are load-bearing against unlayered CSS, and flattening them buys tidiness at the cost of the behavior the
-layer contract just made legible. Unit conversions are likewise deferred to the retune (see the unit rule
-in `layers.css`).
+Moved to `.claude/rules/spec/css.md`.
 
 ### `:has()` on `<html>` or `<body>` only as the subject
 
-**Never write `body:has(x) y` or `html:has(x) y`**: a `:has()` placed on the root or on `<body>` keeps that
-element as the rule's subject (2026-11-01). Chrome keeps one invalidation set for every `:has()` outside a
-subject compound, and Starlight's list rule in `style/markdown.css` (`:is(ol, ul):has(> li > …) > li >
-:is(…)`, unchanged through 0.42.8) leaves that set nothing to key on, so it invalidates whole subtrees: an
-element that anchors such a `:has()` is restyled with everything under it whenever Chrome walks up to it.
-Chrome walks for a write to any attribute a `:has()` argument names, anywhere on the page (the phone
-strip's rules in `chrome.css` name `style`, `href` and `aria-current`), for any element added or removed
-(the `:not()` inside Starlight's `:has()` makes every insertion count), and for a `textContent` rewrite,
-which `<mobile-starlight-toc>` makes on every change of the current entry, at every width, shown or hidden.
-Until 2026-11-01 `pages.css` keyed its landing rules as `body:has(.pi-index…) x`, so `<body>` was that
-anchor and each of those changes restyled the whole page: a table-of-contents change touched 1,056 of
-Busqueda's elements (1,067 on a phone), 5 to 6ms and 42 to 50ms with the CPU slowed four times, and a
-scroll of the page at 4x had 11 long animation frames at 1440 and 17 to 19 at 375, one per change. The
-landing rules now lift the accent onto `<body>` as the subject (`--pf-landing-accent`, which
-`.pagination-links` reads) and key the title and the hero panel on Starlight's ContentPanels. They render
-identically (the four landings, the 404, Busqueda and Bandit 12-13, both themes, 1440 and 375: every
-element's box and the values the rules set), and a TOC change touches 8 elements (68 on a phone, the
-strip's own subtree), 0.5ms (1.8 for the phone's strip) and 4 to 8ms at 4x, with no long animation frame
-left in an untraced 4x scroll at either width (headless Chrome 156, isolated builds of HEAD and of HEAD
-with the change).
-
-- **What is left, measured and accepted.** A subject `:has()` with a descendant argument on `<html>` or
-  `<body>` (the `overflow-x: clip` pairs, the 80rem cap) spreads nothing, but it puts every element on
-  Chrome's walk, and each walk recalculates `<html>` and `<body>` and repeats their whole-page searches:
-  about 0.5ms a change and 3 to 5ms at 4x, measured by taking them away as well. Moving them off
-  `:has()`, and the multiplier itself, which is Starlight's, are ROADMAP's "Open bugs".
-- **Probe it with the stylesheet rewritten before the page loads, never by deleting rules through the
-  CSSOM.** Chrome's `:has()` flags on an element outlive the rule that set them: on HEAD, the 11 old
-  `body:has()` rules deleted in the page still left an inline-style write on `#tp-progress` restyling
-  1,056 elements, where the build without them restyles 5.
-- **Starlight 0.42 suggests the wrong shape**: its release notes migrate `[data-mobile-menu-expanded]
-  header` to `body:has(sl-sidebar-pane:popover-open) header`. See §3 "Upgrade path".
+Moved to `.claude/rules/spec/css.md`.
 
 ### The context law
 
-**A font-relative length resolves against the element it is declared on. If its purpose is to size,
-align, or space content that lives in a DIFFERENT font-size context, it is wrong, even when it correctly
-tracks the local font size.** That last clause is the whole point: every instance below passed the older
-test and still failed, because "does this `em` track its local font size" is a question the broken
-declaration answers yes to.
-
-**Remedies, in strict order. Reach for the first one that applies.**
-
-1. **Delete the number.** Let a layout primitive compute the relationship. A grid track sized
-   `max-content` cannot drift from the thing it measures, because it has no value of its own.
-2. **Declare it in the governed element's own context.** If the number must exist, put it where the
-   `em` resolves against the text it actually governs.
-3. **Use `rem` or `px` so both sides agree,** with a comment naming the coupling it holds.
-
-**This supersedes the narrower unit rule in the `layers.css` header,** which asks only whether an `em`
-tracks its local font size. That question answers yes in every instance of this defect, so it cannot
-catch one. It is insufficient, not wrong.
-
-**One instance is still open:** the `46ch` Principle cap, which measures 36.97 characters rather than 46.
-See ROADMAP. The two resolved instances and the full audit are in D090.
+Moved to `.claude/rules/spec/css.md`.
 
 ### Prefer computed relationships to declared ones
 
-If two elements must align, express it with a layout primitive rather than a number. **A declared
-relationship is a standing promise to re-derive it every time a font, a size, or a token moves, and this
-project has already failed that promise across two font changes with no build ever going red.** A
-computed relationship removes the promise instead of documenting it.
+Moved to `.claude/rules/spec/css.md`.
 
 ### Content carries data, never presentation
 
@@ -2743,104 +2387,15 @@ copy that silently does nothing reads as a clean pass off stale contents. See D1
 
 ### Decoration says nothing to a screen reader
 
-**The rule (2026-10-01, the owner's):** a character that is on the page for its look (the `//` before a
-label, the `#` before a heading, an arrow on a link, a dot between two words, the `~` in a command)
-stays exactly as it looks, and a screen reader never gets it as itself. One that only decorates is
-silent; one that stands for something is read as what it stands for. "// SECURITY NOTES" is read
-"SECURITY NOTES", "# Recon" is read "Recon", and the 404's "cd ~" is read "cd home". Characters that are
-content keep their voice: code (a Kali prompt in a code block is read as written), notation in writeup
-prose (`22/tcp`, a URL, a file name), `©`, `&`, the `@` in an address, `50+`, `∞`. Every character of
-this kind, existing or added later, is checked before it ships, in Chrome's accessibility tree; the
-build checks part of it (below). See D130.
-
-**Generated content** is part of an element's accessible name, so a decorative glyph drawn with
-`content` is read aloud with the text it decorates. Until 2026-09-28 every h2 was announced as "# Recon"
-and every toggle as "▶ Host reachability ping". A decorative `content` carries empty alternative text,
-and the plain declaration goes FIRST as the fallback:
-
-```css
-content: "# ";
-content: "# " / "";
-```
-
-A browser that cannot parse the alt form drops that whole declaration, and the build targets browsers
-that predate it (§3, Safari 16.4 and Firefox 114), so without the fallback they would lose the glyph
-instead of keeping it. Lightning CSS keeps both declarations in the build (checked 2026-09-28). The
-heading `#` and the toggle `▶` in `prose.css` follow this, and so do the arrows between the homepage's
-methodology phases; the look is unchanged, pixel for pixel. The toggle's marker is not the `▶` a reader
-sees, though: what renders is Starlight's own chevron (`markdown.css`), a 1.25rem box filled with
-`currentColor` and masked, and the `▶` is drawn inside it, hidden by the mask. Deleting the `▶` and its
-size still moved 1 to 14 of the chevron's edge pixels by up to 3 levels (measured 2026-10-11), so both
-stay.
-
-**A glyph written as text** sits in an `aria-hidden` span that holds the glyph alone, with the spaces
-around it left outside, so the words on either side are not run together. Inside a flex container (the
-marketing pages' section labels and eyebrows, the landings' eyebrow, the homepage cards' "Enter →") the
-label's text is wrapped in one more span, so it stays a single flex item and the space after the glyph
-still renders. The split can land a letter up to 0.05px from where it was, which moves no box and only
-re-rasterises glyph edges: about a hundred pixels on the homepage and twenty on About (measured
-2026-10-01). `WriteupCard`, `PlatformIndex`, `Principle` and AttackPath's title (its " · " is split out
-by the component) work this way, as do the marketing pages' `//`, `·`, `/` and arrows and the `#`
-opening the 404's line. Pagefind indexes `aria-hidden` text, so where the span sits in indexed content
-(About's `<main>`, a landing, a writeup) it also carries `data-pagefind-ignore`, or the search excerpt
-shows the glyph again.
-
-**A glyph with a meaning** is hidden the same way and its meaning given in words: as `.sr-only` text
-(the `/secret` title bar reads "home/secret"; the marketing pages carry the class too since
-2026-10-03, in both inline style blocks, unselectable like the content pages' rule), or as
-the control's `aria-label`, keeping its visible words: the 404's "cd ~" is `aria-label: "cd home"`.
-Each Bandit level's sidebar entry is named "0 to 1" the same way, through `sidebar.attrs`. Such a link
-carries no `title`: Chrome reads a title after the name, as a description.
-
-**Text a script writes** follows the rule too: the copy button's "✓" and the `/secret` prompt, on its
-input line and in every echoed command, are `aria-hidden`. So are the four decode animations (the
-homepage's "exploit", About's "Idan", each landing's platform name, the 404's "secrets"), which write a
-scramble into their own text for up to 1.8 seconds (2026-10-03, FlagCapture's pattern): the animated
-span is `aria-hidden`, and a visually hidden copy of the word sits in FRONT of it, because a copy placed
-between the word and the full stop after it split the text run and cost the "t." kern, moving the stop
-1.8px. Where the line is indexed (About's `<main>`, the landings) the animated span also carries
-`data-pagefind-ignore`, so the index holds the word once, from the copy. Measured mid-animation in
-Chrome's accessibility tree (800ms and 1.5s after load): each line reads the settled word throughout,
-and a copied headline holds the word once.
-
-**The check:** `plugins/validate-decorative-glyphs.mjs` (§7 "Build-time plugins") fails the build when
-a character on its list reaches a screen reader. The list: arrows, triangles, bullets and dots,
-box-drawing and block characters, symbols, dingbats and emoji, guillemets, the pipe and the tilde,
-anywhere; a `//`, `/`, `#`, `$`, `>`, `>_` or `[+]` standing as a word; and an ASCII arrow (`->`, `<-`,
-`=>`). It looks in text, in an `aria-label`, `alt` or `title`, in `list-style` strings, and in generated
-content, where a rule's effective `content` needs its alternative (empty, or in words) after its plain
-fallback. Outside its scope: writeup prose and the component chrome inside it (a `Callout` label, a
-`Toggle` summary, `FlagCapture`, `PasswordReveal`, `Principle`, the recon rail), code, the `<head>`,
-anything `aria-hidden`, and the content of a link or button named by its own `aria-label` (it checks the
-label). Beyond its reach, so checked by hand in Chrome's accessibility tree: that component chrome, a
-character off its list, a search excerpt, and text written at run time. Its one allowance is a level
-title ("Bandit 0 → 1"), in the h1 and the pager's link titles only, so a level whose sidebar entry lacks
-its spoken form fails the build. A character that is content in chrome text ("CVSS > 9") fails it too
-and is reworded: there is no per-element allowance yet (ROADMAP).
-
-**Known and accepted:** Bandit's page titles keep "→" in the h1, the pager and the browser tab:
-Starlight renders a title as plain text there, so a spoken form would mean changing what the page shows
-or rebuilding a Starlight component (§5). Every tab title keeps its " | " (About's own included): the
-delimiter is a Starlight setting (`titleDelimiter`), but a title is plain text, so another character
-would only change what the tab shows.
+Moved to `.claude/rules/spec/css.md`.
 
 ### A pinned size implies a pinned leading
 
-A component that pins `font-size` off the prose scale must pin `line-height` too, or half its metrics
-still track prose and its box keeps growing whenever the body does even though its glyphs do not.
-`--mono-chrome-leading` (1.4) is the pinned partner to `--mono-chrome-size`.
-**Known remaining consumer: inline code** (`:not(pre) > code`) reads `--mono-chrome-size` but still
-inherits prose leading. Left deliberately, because inline code sits inside running paragraphs, so pinning
-its leading changes prose line boxes: a reading-surface decision, not a component one.
+Moved to `.claude/rules/spec/css.md`.
 
 ### CSS-only is a scope boundary, not a universal law
 
-"CSS-only" governs **the theme pass over Starlight**, where the rule against forking Starlight components
-is absolute and unchanged. It does **not** govern our own content components. When a presentation problem
-needs structure the content does not have, **add the structure**, in a component or in a build-time
-transform, rather than encoding it as literals in CSS. **Where that structure is added is a separate
-question from whether to add it**, and the rule above answers it: a transform, when the data is already
-there. Worked example in D091.
+Moved to `.claude/rules/spec/css.md`.
 
 ## 9. Environment & Tooling
 
@@ -2880,7 +2435,6 @@ whole records.
 - Reusing FlagCapture for wargame passwords: rejected. See D041.
 - A script as the content-pipeline mechanism, including `notion_cleaner.py`: rejected. See D057.
 - `astro check`, and the `@astrojs/check` plus `typescript` dependencies it needs: rejected. See D060.
-- Deleting the `platform-*` badge rules WHILE `WriteupCard` still emitted them: rejected (2026-07-19), and the rejection stands as a rule about live emitters. Its premise ended 2026-09-07 when the card moved to the taxonomy vocabulary, and the whole legacy badge family was then deleted with `dist` measured at zero tokens first. See D077, and D110.
 - A `misc` fallback tier in `PlatformIndex` for an unknown middle directory: rejected, the build fails naming the allowed directories. See D110.
 - Gold or amber as a difficulty or category hue: rejected, gold is the flag-loot signal and amber the PasswordReveal waypoint (the OverTheWire identity until 2026-09-28). See D110.
 - One shared ring for difficulty and the categories: rejected on the owner's review the same day (2026-09-07). A rating wore a category's hue, and four hues spread around the wheel read as labels rather than as a scale; difficulty now reads its own four-step arc (`--tier-*`, sky, violet, magenta, orange, cold to hot) and the ring is PicoCTF-only. Single-hue ramps, a yellow or amber seat (the flag gold, the Linux chip and, since 2026-09-28, OverTheWire's Canary own it in both themes) and HackTheBox's own green, yellow, red, purple scale were measured and rejected on the way. See D110.
@@ -2895,8 +2449,6 @@ whole records.
 - Dimming the platform hero wash for contrast: rejected, no alpha reaches AA. See D094.
 - A Principle coda on Bandit, or on any page outside hackthebox/: rejected. See D107.
 - Suppressing the Prev/Next pager beneath the Principle coda ("the silence"): rejected. See D107.
-- Simulating Android text scaling as a doubled root font size on an unchanged viewport: rejected, Chrome for Android has no such state (it ignores the OS font size for web content and its zoom narrows the viewport). Model phone enlargement as a narrower viewport. See D123.
-- A layout for viewports below 320px (Chrome page zoom past about 110 percent on a 360 phone, 125 on a 411): out of scope, not attempted, with the landings' silent clip the one exception kept in ROADMAP (About and home, which cut the same way, are an open question there). See D121.
 - Grey callouts with only vuln coloured: rejected, the reading column loses its voice and the warning red would still be VulnHub's. See D125.
 - A new hue for every callout type: rejected, every warning red sits within 0.08 of VulnHub's, and what the wheel had left sat by the code-frame command colours of the time (teal 0.034 from `curl`, brass 0.050 from `nmap`, retired 2026-11-18). See D125.
 - Intel sharing recon's cyan: rejected, the two sit together in nearly every writeup and read as one box. See D125.
@@ -2907,7 +2459,6 @@ whole records.
 - The spec's takeover rule for every "On this page" heading, so each switches at mid-screen after a long section: rejected, it switches exactly where a click lands, so a just-clicked entry flips to the one above on a 10px upward scroll, and it changes the feel of every page; the takeover stays for sections shorter than half a screen. See D128.
 - Per-device or per-browser tuning of which "On this page" entry is current: rejected, the rules are fractions of the screen and scale with it (owner call). See D128.
 - Labelling a platform landing's sidebar entry Overview, README or with the platform's own name: rejected, the group heading directly above already names the platform, and each label is also the pager's link text, so the five stay distinct and name what the page holds. See D129.
-- Changing a decorative character's look so a screen reader handles it, or leaving one for a screen reader to read as itself: rejected, it keeps its look and is silent or read as what it means. See D130.
 - One Syne fallback face for every weight, a single 800 face, regular Arial declared at 600 and up, Arial Black, or fallback metrics from arithmetic: rejected, each misfits a weight or loses the bold, and only one face per weight, tuned on the site's own headings, holds all three. See D131.
 - Callouts as asides, named with `aria-labelledby`, or given `role="note"` or `role="group"`: rejected, a named aside reads its label twice and stays a landmark, `note` is announced inconsistently and `group` adds "grouping" to every box. See D132.
 - An opaque header to hide the landing glow, or the glow clipped to the hero: rejected, the header stays translucent (owner) and a clip at the hero is a hard edge again. See D133.
@@ -2920,7 +2471,6 @@ whole records.
 - The root tier's ink as the light current flag entry, or a brighter current gold on dark: rejected, the first is an OKLab step of 0.046 from the resting gold, and past `#ffc23d` gold turns cream, near the white every other entry turns under the pointer. See D137.
 - Light sudo kept inside the fixed anchor: rejected, the 5.4:1 that justified it described a background no frame paints; the anchor is the dark `#ff4d9d`. See D136.
 - The PasswordReveal block's chevron in the amber accent at full strength: rejected, it would be the one chevron not drawn in its own label's ink. See D135.
-- Deleting the toggle marker's "▶ " content and its size: rejected, the glyph the mask hides still shades 1 to 14 of the chevron's edge pixels. See D135.
 - Rounded screenshots, a mat around them, `--sl-color-hairline` as their edge on dark, dimming the white captures on dark, and a "tap to enlarge" mark: rejected; the edge is the code frames' own, square, and the zoom adds 9 percent on a portrait phone. See D140.
 - Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See D141.
 - ABOUT in About's own bar, as a link to the page or marked current without one: rejected, the first only reloads the page and the second is the one item in the bar that does nothing. See D142.
@@ -2938,8 +2488,6 @@ whole records.
 - A series of glows repeating down the page's left edge, under the sidebar: shipped and removed the same day (owner, 2026-10-31), for a calmer page. §6 "Sidebar (chrome)".
 - The sidebar lit by the article's coloured blocks beside it (callouts, quote boxes, flags and images, each in its own colour): built and turned down before it shipped (owner, 2026-11-01); it lagged the scroll, broke under fast scrolling and does not fit the site's design, and the sidebar keeps its plain tint. See D156.
 - A way to hide a revealed PasswordReveal value again: rejected (owner, 2026-11-06); the reveal is one-way by design, and from then on the same button copies. §6 "Password waypoint amber (PasswordReveal)". See D159.
-- Safari's letterboxing of a phone held sideways, the page colour filling the safe area's sides: replaced (owner, 2026-11-06); every page covers the screen and keeps its text inside the safe area. §6 "Safe areas". See D160.
-- A phone held sideways laid out as a desktop from 800px, the sidebar taking 310 of its 874px and the titles grown with the whole width (home's headline 61.2px for 52.5): shipped with the full screen on 2026-11-07 and corrected (owner, 2026-11-09); a phone held sideways keeps the phone layout. §6 "A phone held sideways keeps the phone layout". See D160.
 - Grey inline code, or a heading hierarchy carried by weight alone: rejected, the page loses its voice. See D161.
 - Lime inline code, a `##` marker on the h3, and a dimmed solid lede bar: rejected. See D161.
 - The heading's `#2a6e7b` as the light TOC h3 rung: rejected, 4.32:1 as 13px text on the darkest grid dot (model C), so paper keeps `--tp-cyan-ink`. See D161.
