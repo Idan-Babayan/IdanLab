@@ -2,7 +2,7 @@
 
 > Volatile by design. Groom this often. Format: **Now** (active), **Next** (committed,
 > not started), **Later** (parked). Completed items are DELETED from this file on
-> completion, not archived here. Their shipped state lives in CORE_SPEC and their
+> completion, not archived here. Their shipped state lives in the spec and their
 > rationale, if any, in the decisions ledger. This file is forward-looking only.
 > Each item: `[area] description - owner-note`. Areas: DESIGN, CONTENT, ENG, PRODUCT.
 
@@ -241,8 +241,8 @@
   a multi-line string) reads as output; hosts are recognized only on the plugin's top-level domain list
   (htb, local, com, org, net, io, lab, corp); and the colour-pair table is keyed to tokyo-night and
   one-light as Expressive Code adjusts them, so a theme change, or an Expressive Code release that moves
-  a token colour, sends that token back to the theme's own colour (it shows, it does not break; CORE_SPEC
-  §3 "Upgrade path"). Expressive Code still highlights with `includeExplanation: false` at 0.44.1, so
+  a token colour, sends that token back to the theme's own colour (it shows, it does not break; `.claude/rules/spec/infra.md`,
+  "Upgrade path"). Expressive Code still highlights with `includeExplanation: false` at 0.44.1, so
   scopes cannot replace the pairs (read 2026-10-03).
 - [DESIGN] Right rail mobile layout at 375px: unresolved how the TOC rail behaves
   at the narrow breakpoint. Needs a real-device or 375px-viewport decision, paired

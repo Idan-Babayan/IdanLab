@@ -1,10 +1,9 @@
 # Idan.Lab — Core Spec (Source of Truth)
 
-> **Status:** living document. This is the canonical reference for the Idan.Lab project.
-> Update it whenever a durable fact changes. If something here conflicts with a chat,
-> THIS FILE WINS. Volatile work lives in `ROADMAP.md`; rationale lives in the decisions ledger,
-> `docs/decisions/`.
-> Last updated: 2026-11-21 (one glyph family, drawn for the site, for the five callouts, two environment chips and the goal label: binoculars, a gem, an info mark, a bug and a half-filled shield replace Starlight's icons, Standalone's halo is redrawn at the family weight, an org chart replaces the Amido Active Directory mark and its credit, and the goal label shows the Dart; earlier the same day, the lead quote reads Goal or Overview from the page (a sixth remark plugin), the TOC's first entry follows (PageSidebar), and the lead icons move into tokens, the goal's a placeholder; on 2026-11-20, on light the intel, defense and vuln callout labels and sudo move one step deeper, so every label clears 4.5:1 on a grain dot and every light code role clears 5:1; the light reading line takes the h2 rule's own pair, so the two read as one gradient in both themes; a HackTheBox or VulnHub writeup's lead quote opens with an `Overview` label, which tells it from the section intros; the machine overview's label takes the callout's open-book icon and its card a lime edge, and the section intros stay as they are; on 2026-11-19, on paper the phone strip names its section in the ink on purpose, as the owner's brief asked, and the notes that gave it the TOC's colour there now say so; on 2026-11-18, the light `open` / `Enabled` code role shares the string green, the code colour figures sit on the code frame, an upgrade checks that every code character still takes a role, and the colour passes' rejections are recorded here; on dark the TOC's current h3 entry follows the soft h3 on desktop, in the phone panel and strip and in its focus ring, while paper keeps the deeper cyan ink; code blocks share one colour system: every token takes a role from its theme colour pair, a transcript reads as prompt, commands found by position and plain output with only its evidence coloured, the privilege group keeps the vuln magenta, and the category rules leave the unlayered tail, 17 rules to 8; writeup prose lowers its energy: the h3 reads a soft cyan of its own, the lede's bar fades between two opaque greens over a lighter wash, and inline code turns ice; Expand all and Collapse all keep the reader's line in place: every toggle above the first line under the header opens or closes out of view, and on Collapse all a toggle the reader was inside lands where a TOC click lands a heading; on 2026-10-25, the glass's ramp animates one number, `--tp-frost`, so no theme value sits in its keyframes, where WebKit had left the glass transparent after a theme switch or a return to Safari on iOS, and it now holds on the owner's iPhone; the bar's glass is thinner and stronger and frosts over in 36px, its values tokens; everything on the glass but the name reads full contrast, so a screenshot under the bar no longer drowns the search, the icons or the phone strip; on 2026-10-24, the phone "On this page" is the Quiet strip: 38px, the current entry named in its heading's colour, the panel numbered on the page colour with a rail on the current entry; page titles balance their lines; the search box's key chips hide where nothing can hover; Chrome for Android's status bar takes the theme's page colour on a phone in light mode; on a phone: on iOS Safari the strip above the bar is the page colour, not the page scrolling, the bar now giving Safari a colour and the film grain lying off its top edge; the reading hairline hides under the open menu and, beside the sidebar from 50rem, spans only the strip; the bar keeps its room for the menu button after an image zoom; the flag's "Copied!" pill takes the label's row, clear of a wrapped flag; on 2026-10-23, Starlight's header is the quiet bar: the HUD's height, clear at the top and frosted once scrolled, the name in Syne at 21px, every other word in the HUD's mono capitals, the search in Starlight's own place on the article column's edge, GitHub and a one-click theme button at the right, the one replacing override; the reading hairline fills on writeups only, from a typed component; home's masthead lockup sits on the bar's centre; on 2026-10-17, writeup screenshots take the code frames' edge, the difficulty chip answers the pointer, About's bar links CONTACT, and identity links tie the site to the owner's profiles; on 2026-10-05, the landing hero's glow stays in its own pane on a desktop and shows no hard edge at any width; callouts are no longer unnamed landmarks; landing card titles sit one level under the page title; the mobile "On this page" check wears its entry's colour; site search keeps no image as a field and ranks each Bandit page first however it is typed, bar two routes and two logins that Pagefind cannot tell from other levels; on 2026-10-03, site search no longer indexes the flags and passwords the pages hide; the decode headlines give a screen reader the settled word; the current "On this page" entry keeps its colour under the pointer on desktop and mobile; Syne's fallback is one face per weight, so the headline no longer jumps when the font arrives; a captured flag's spent button and the toggle-all control announce the truth; reduced motion stops the marketing pages' smooth scroll; the pressed filter pill's focus ring stands apart; the secret terminal's dim labels reach AA; dead CSS deleted and stale counts refreshed; on 2026-10-02, tool output in the writeups no longer dates the runs; on 2026-10-01, decorative characters keep their look and say only what they mean, and a build guard checks part of it; About is in site search for its owner, not for the writeups' topics; the marketing pages gain a skip link, a main landmark and `color-scheme`, and About's theme toggle reports its state; the writeup badge row names each fact for a screen reader; on 2026-09-30, sidebar entries that name what each platform holds, and About's practice cards split 2 + 2).
+> **Status:** the spec is moving into the path-loaded modules in `.claude/rules/spec/`. A section
+> whose body is a pointer line lives in the module it names, and that module is the authority; a
+> section that keeps its body is still the spec. If the spec conflicts with a chat, THE SPEC WINS.
+> Volatile work lives in `ROADMAP.md`; rationale lives in the decisions ledger, `docs/decisions/`.
 
 ---
 
@@ -21,14 +20,8 @@
 
 ## 2. Live Infrastructure
 
-- **Domain:** `idanlab.dev` (nameservers delegated to Cloudflare). Old domain
-  `idanstudio.click` is kept as a 301 redirect during transition, then retired.
-- **Hosting:** Cloudflare Pages. Build command `npm run build`, output dir `dist`,
-  framework preset Astro.
-- **Repo:** `github.com/Idan-Babayan/IdanLab` (public, mixed case). Push to `main` → Cloudflare
-  Pages auto-deploys. Also serves at `idanlab.pages.dev`. `astro.config.mjs` sets
-  `site: 'https://idanlab.dev'` (drives the sitemap + canonical URLs). Branches: only `main`
-  and `dev`; work lands on `dev`, then reaches `main` by a command-line merge.
+Partly moved to `.claude/rules/spec/infra.md`.
+
 - **RELEASE STATE: no release hold. `dev` ships to `main`, and each cluster ships independently as it
   lands** rather than accumulating for one release. **`main` is reached ONLY by `git merge --no-ff dev` run
   locally followed by a plain push, never a pull request and never the GitHub web UI, and force pushes,
@@ -40,99 +33,15 @@
   D102.
   Reasoning for the 2026-07-26 hold and its lift:
   D093.
-- **robots.txt:** managed in-repo at `public/robots.txt` (served at `/robots.txt`). The in-repo file
-  holds the easter-egg breadcrumb comment + a `Sitemap:` line. On deploy, Cloudflare composes its own
-  managed block (the Content-Signals header plus the managed bot disallow list: Amazonbot,
-  Applebot-Extended, Bytespider, CCBot, ClaudeBot, CloudflareBrowserRenderingCrawler, Google-Extended,
-  GPTBot, meta-externalagent) with this in-repo content, so the deployed `/robots.txt` carries both
-  intact. There is no override: the two compose as intended (verified on the production site).
-- **Security headers:** application-layer headers are served via `public/_headers` (Cloudflare Pages),
-  additive to zone-level hardening (HSTS, Full Strict TLS, DNSSEC live at the Cloudflare zone; HSTS is
-  NOT duplicated in `_headers` to avoid a conflicting max-age). Enforced now: `X-Content-Type-Options:
-  nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, a deny-most
-  `Permissions-Policy`, and immutable `Cache-Control` for `/_astro/*` and the self-hosted `/fonts/*`.
-  Content-Security-Policy is ENFORCED IN PRODUCTION (live since PR #9 merged 2026-07-11; flipped from `Content-Security-Policy-Report-Only` after full
-  cross-browser plus real-Safari verification): `font-src 'self'` (fonts self-hosted, no external origins),
-  `style-src 'self' 'unsafe-inline'` (Starlight / Expressive Code inline styles, effectively permanent),
-  `img-src 'self' data:` (icon data URIs; it also covers the same-origin social card at `/og.jpg`, so
-  the Open Graph work needed NO policy change, and an externally hosted og:image would need its origin
-  added here), `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`,
-  plus `frame-ancestors 'none'` and `upgrade-insecure-requests`, which were inert under Report-Only and are
-  now ACTIVE (frame-ancestors backs up the enforced `X-Frame-Options: DENY`; upgrade-insecure-requests
-  upgrades same-origin subresources to HTTPS). `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'`:
-  `'unsafe-inline'` because the build emits 19 distinct inline scripts (Starlight's own, the theme-color
-  watcher on every page, About's theme bootstrap and our writeup and landing components; the homepage's
-  and About's effects ship as script files since 2026-10-02; counted by SHA-256 over every inline script
-  body in the deployable pages of `dist/`, parsed as HTML so script text inside a copy button's attribute
-  is not counted, 2026-10-24; 20 on 2026-10-03, 21 on 2026-09-13) and a hash would disable `'unsafe-inline'` and block the rest; `'wasm-unsafe-eval'`
-  because Starlight search (Pagefind) instantiates WebAssembly in a Web Worker, which CSP blocks without
-  it (see D044). No third-party script origin, so `script-src 'self'` is honest: the site loads only
-  same-origin scripts (see the Web Analytics bullet below). No reporting endpoint (report-to / report-uri)
-  by design. The CSP must NOT use Trusted Types (the SecretTerminal renders via `innerHTML`). The
-  `Permissions-Policy` was pruned of six tokens current browsers no longer recognize (ambient-light-sensor,
-  battery, document-domain, execution-while-not-rendered, execution-while-out-of-viewport,
-  speaker-selection). Cache caveat: `/fonts/*` is immutable for a year and filenames are not
-  content-hashed, so replacing a font requires a new filename.
-- Cloudflare Web Analytics (RUM) is disabled and removed (deleted at the dashboard, not just
-  toggled off); no static.cloudflareinsights.com beacon is injected. Consequently the
-  Content-Security-Policy keeps script-src 'self' with no third-party script origin, and the
-  site loads no external scripts (all scripts are same-origin). Re-enabling analytics in any
-  mode would require allowlisting static.cloudflareinsights.com in script-src.
-- **Local dev:** `npm run dev` → `localhost:4321`.
 
 ### Social and SEO metadata
 
-- **Every page carries Open Graph and Twitter Card tags,** so a link shared to LinkedIn, WhatsApp or
-  Slack renders a card. Reasoning, including the debugging that shaped it: D104.
-- **Two emitters, one per surface.** Starlight already emits `og:title`, `og:type`, `og:url`,
-  `og:locale`, `og:description`, `og:site_name` and `twitter:card` per doc page. Everything it omits
-  comes from `src/components/overrides/Head.astro` (`author`, `og:image`, `og:image:secure_url`,
-  `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`, `twitter:title`,
-  `twitter:description`, `twitter:image`), which reads title and description from the page's own
-  frontmatter and falls back to the site title and description. The marketing pages sit outside
-  Starlight and own their `<head>`, so they carry the FULL set inline with their own values plus a
-  `<link rel="canonical">`. `og:type` is `website` on the landing page and `profile` on about, which
-  also carries `profile:first_name` and `profile:last_name`. Nothing is declared twice on either
-  surface: verified in `dist/`, all 67 pages carry exactly one `og:image` and one `author` (46 when first verified, 67 on 2026-09-13).
-- **The static `head` array in `astro.config.mjs` is the WRONG seam for per-page tags.** It cannot vary
-  per page, so a `twitter:title` declared there would pin one constant string over every writeup and
-  contradict the per-page `og:title` Starlight already gets right. Per-page social tags belong in the
-  Head override; the `head` array is for the genuinely constant, and holds one tag, the viewport with
-  `viewport-fit=cover` (2026-11-06, §6 "Safe areas"). It held nothing from 2026-10-18, when the
-  reading-progress script became a component (§6 "Signature effects").
-- **`og:image` is an ABSOLUTE URL on every surface** (`new URL('/og.jpg', Astro.site)` in the override,
-  written out in full on the marketing pages), because crawlers do not resolve relative paths.
-- **The card is a static asset, not generated at build time.** One site-wide identity card, checked in
-  at `public/og.jpg`. Neither `og.jpg` nor `og.png` sits under the immutable `/_astro/*` or `/fonts/*`
-  cache rules, only under `/*`, so replacing the card needs no cache-busting rename (contrast the font
-  caveat in the security-headers bullet above).
-- **No HTML comments in any `<head>`, on either surface.** A comment holding a tag-like string can be
-  matched by a scraper that regex-scans the head instead of parsing it. Notes about head markup go in
-  the component or page frontmatter, which emits nothing.
-- **Head text is BOUND as an expression, never written as a literal.** Literal HTML in an `.astro`
-  template passes through verbatim, so a raw `&` in a title stays a bare ampersand: legal HTML5, but it
-  stops a strict scraper mid-head. The landing page's title, description and URLs are frontmatter
-  constants bound as `{TITLE}` and the like, so Astro escapes them on output.
-- **Identity links tie the site to the owner's profiles** (2026-10-17), so a search for the name joins
-  idanlab.dev, GitHub and LinkedIn. Both marketing pages carry a JSON-LD `Person` (`name` "Idan
-  Babayan", `url` https://idanlab.dev, `sameAs` the GitHub and LinkedIn profiles) and a
-  `<link rel="me">` to each profile, from one `PROFILES`/`PERSON` frontmatter block per page, kept in
-  sync by hand like the token block. The JSON-LD is a data block, not a script, so the CSP does not
-  touch it. Starlight pages add nothing: their GitHub social icon already renders `rel="me"`, and one
-  `Person` on the two pages that describe the owner is the whole claim. `README.md` names the owner in
-  full under "Reach out" with the same two links.
+Moved to `.claude/rules/spec/infra.md`.
 
 ### Repository visibility and licensing
 
-- **Visibility:** the repository is public and stays public. Closing it, and splitting it into a private
-  infrastructure repo plus a public content repo, were both considered and rejected.
-- **Dual licensed, split by path:** code (Astro config, components, plugins, styles, scripts) is MIT.
-  Content and design (writeups, prose, the "Decrypted" visual language) are CC BY-NC-SA 4.0. The split
-  names the paths each license covers explicitly, stated in the license files themselves plus a README
-  section.
-- **The license files and the README section exist:** `LICENSE` (MIT) and `LICENSE-CONTENT` (CC BY-NC-SA
-  4.0) at the repository root, and the README's License section naming the paths each covers (checked
-  in the tree 2026-10-03). See D096.
+Partly moved to `.claude/rules/spec/infra.md`.
+
 - **Retired machines only:** a writeup is published only for a retired machine. Writeups for active
   machines violate platform terms.
 - **Published flag and password values are deliberate content, not secrets.** On a retired machine whose
@@ -141,163 +50,27 @@
 
 ## 3. Tech Stack (pinned)
 
-Current as of the Astro 7 upgrade, 2026-08-29, plus a lockfile-only security refresh on 2026-10-24.
-Reasoning for the upgrade: D106. Reasoning for the refresh:
-D148.
-
-**Declared in `package.json`.** The RANGE FORM is a decision, not a formatting choice; see below.
-
-| Package | Range | Resolves to | Role |
-| --- | --- | --- | --- |
-| `astro` | `^7.2.9` | 7.2.9 | framework |
-| `@astrojs/starlight` | `^0.41.10` | 0.41.10 | docs theme |
-| `starlight-image-zoom` | `^0.15.0` | 0.15.0 | lightbox on content images |
-| `sharp` | `^0.35.4` | 0.35.5 | image pipeline behind `astro:assets` |
-| `@astrojs/markdown-remark` | **`7.2.4` exact** | 7.2.4 | supplies `unified()` for `markdown.processor` |
-| `unist-util-visit` | `^5.1.0` | 5.1.0 | used directly by the custom remark plugins |
-| `acorn` | `^8.16.0` | 8.18.0 | used directly by the injector plugins |
-
-**Transitive, not declared, but load-bearing:** `@astrojs/mdx` 7.0.8, `astro-expressive-code` 0.44.1
-and `@expressive-code/core` 0.44.1 (themes `tokyo-night` dark / `one-light` light; the custom EC
-plugin `src/lib/ec-terminal.mjs` gives every code token a colour role, see §6 "Code-block colour roles"), `pagefind` 1.5.2,
-`vite` 8.2.4, `zod` 4.6.7 (the strict frontmatter enums in `src/content.config.ts` run on it;
-D149).
-
-**The vite hold lives only in the lockfile:** `astro` accepts `vite ^8.0.13`, vite 8.2.4 accepts
-`rolldown ~1.2.4` and Starlight accepts `astro-expressive-code ^0.44.0`, so a targeted
-`npm update vite` moves vite to 8.3.5 and Rolldown to 1.2.15, and a targeted
-`npm update astro-expressive-code` moves Expressive Code to 0.44.3. A bare `npm update`,
-`npm audit fix` or a regenerated lockfile moves nothing today: each reaches for a newer astro
-(7.4.x), whose `@astrojs/markdown-remark ^7.3.0` peer range excludes the exact 7.2.4 pin, and
-stops with ERESOLVE. That tripwire ends when the Astro upgrade turns the pin into a caret; from
-then on, an untargeted update can move all three without an error. Versions as the registry
-stood on 2026-10-24.
+Moved to `.claude/rules/spec/infra.md`.
 
 ### Range form: one physical copy, shared with the consumer
 
-`@astrojs/markdown-remark` is pinned EXACTLY while `unist-util-visit` and `acorn` use carets. That
-looks inconsistent and is not: it is the same rule applied to two different consumer declarations.
-
-The invariant is that our code and the code that actually runs the pipeline must resolve to the SAME
-physical copy. The custom remark and rehype plugins bind to `unist-util-visit` and `acorn` directly,
-and `astro.config.mjs` imports `unified` from `@astrojs/markdown-remark`. If the root declaration
-lands on a different copy than the consumer's, the plugin binds one instance while the engine uses
-another, and the failure is SILENT: the build stays green and the output quietly loses the effect.
-
-- Consumer declares a RANGE (`@mdx-js/mdx` requires `acorn ^8.0.0`): use a CARET. Both land on the
-  hoisted copy; an exact pin would force a second copy the moment the consumer's range moved past
-  it. Measured: a clean lockfile regeneration moved `acorn` to 8.18.0 and it still resolved to one
-  copy shared by all three consumers.
-- Consumer declares an EXACT pin (`astro` requires `@astrojs/markdown-remark 7.2.4`): use an EXACT
-  pin. A caret would float above astro's copy and build the processor config from a different
-  package instance than the pipeline consumes.
-
-`@expressive-code/core` is deliberately NOT a direct dependency for the same reason: the custom EC
-plugin binds to whatever copy Expressive Code loads, and two copies would make the command colouring
-vanish with no error.
+Moved to `.claude/rules/spec/infra.md`.
 
 ### Toolchain (changed wholesale by Astro 7)
 
-| Piece | Now | Was |
-| --- | --- | --- |
-| `.astro` compiler | `@astrojs/compiler-rs` 0.4.0 (Rust, native) | `@astrojs/compiler` (Go, WASM) |
-| Bundler | `rolldown` 1.2.6 | `rollup` |
-| JS transform | Oxc (native code inside Rolldown's bindings) | esbuild |
-| CSS minifier | `lightningcss` 1.33.0 | esbuild |
-| Build tool | `vite` 8.2.4 | vite 7 |
-
-`esbuild` 0.28.2 is still present, pulled by Vite for dependency pre-bundling only. It is no longer
-the minifier or the transformer.
-
-Consequences worth knowing before reading a diff: the Rust compiler generates different scoped-class
-hashes and preserves attribute value casing, and Rolldown inlines small CSS and JS chunks instead of
-emitting separate files. Lightning CSS resolves static `color-mix()` at build time, which makes CSS
-bytes depend on the build machine, see D105.
-
-**The browser floor, to re-read at each Vite major (recorded 2026-09-18, re-read 2026-10-24).**
-`build.target` is not pinned, so the lowering target is Vite's default `baseline-widely-available`, which on Vite 8.2.4
-resolves to chrome111, edge111, firefox114, safari16.4 and ios16.4. Lightning CSS emits every width
-media query in range syntax against that target (`@media (width>=50rem)`, 22 of them in `common.css`,
-Starlight's own included, and zero legacy `min-width` forms). Range syntax parses in Chrome 104, Firefox
-63 and Safari 16.4 and later, so the Chrome and Firefox targets cost nothing, but Safari and iOS before
-16.4 drop every width query and render the phone layout at every width. The floor moves silently with
-each Vite major; recorded, not pinned.
+Moved to `.claude/rules/spec/infra.md`.
 
 ### Node
 
-- `.nvmrc` at the repository root holds `22`, and `package.json` declares
-  `engines.node: ">=22.12.0"`. Astro 7 requires 22.12 or newer.
-- **The Cloudflare Pages builder resolves this to 22.22.0**, confirmed at the dashboard. That value
-  is DASHBOARD-ONLY: it cannot be read from the repository, and it is not in the GitHub check-run,
-  whose `output.text` is empty and whose only build log is a dashboard link. Recording it here is
-  the only durable copy. The repo-side pin exists so the version stops being a dashboard setting
-  that can change without a commit.
+Moved to `.claude/rules/spec/infra.md`.
 
 ### Ships via Starlight, not declared here
 
-- **`@astrojs/sitemap`** is not in `package.json` and not in `astro.config.mjs`, yet it runs on every
-  build and emits `sitemap-index.xml` and `sitemap-0.xml` (66 URLs on 2026-09-13, one per deployable page except `404`). `public/robots.txt` advertises
-  the URL and Google Search Console consumes it. It arrives as a Starlight dependency. **It must
-  still never be added manually**: declaring it would create a second copy and a second
-  configuration surface for something that already works.
-- **`@astrojs/markdown-satteri`** is in the tree as a hard dependency of astro 7.2.9 and Starlight
-  0.41.10. **Sätteri is NOT adopted and cannot be**: `starlight-image-zoom` 0.15.0 requires a
-  `unified()` markdown processor and throws outright if a Sätteri processor is selected. Seeing the
-  package in `node_modules` is not a constraint violation. `starlight-image-zoom` is therefore the
-  single dependency gating both Sätteri adoption and the eventual Astro 8 move, since the deprecated
-  top-level markdown keys it used until 0.14.2 are removed in Astro 8; it migrated onto the processor
-  in 0.15.0, which is what cleared the deprecation warning.
+Moved to `.claude/rules/spec/infra.md`.
 
 ### Upgrade path
 
-- **Node.js** + npm. Build is fully static (SSG).
-- Upgrade only from a stable checkpoint, in phases, one variable at a time, verified against a
-  byte-reproducible build. `npx @astrojs/upgrade` is the starting point but is NOT sufficient alone:
-  it needs an interactive TTY for its breaking-changes prompt, it does not touch non-Astro packages,
-  and it wrote a caret where an exact pin was required. Check its output; never hand-bump blind.
-- After an Expressive Code or Starlight upgrade, check that a marked code line (`{n}`) still shows one
-  lime bar with its text in line with the lines around it. The bar is EC's own border, recoloured by
-  `chrome.css` (§6 "Code-block colour roles"); a second bar means EC moved it, and the rule has
-  to follow it rather than draw a bar of its own.
-- After an Expressive Code upgrade or a theme change, check that every code character still takes a
-  role: build, then confirm no span inside a code line is left without a `cx-` class. The table in
-  `ec-terminal.mjs` is keyed to the colours Expressive Code renders, its contrast adjustment included,
-  so a release that moves one sends that token back to the theme's own colour.
-- **Starlight 0.41 gates the Astro security fix (measured 2026-10-24).** astro from 7.3.3 up, which the
-  two October 2026 astro advisories need, requires `@astrojs/markdown-remark ^7.3.0`, and Starlight
-  0.41 cannot follow with one copy. Its `@astrojs/mdx ^7.0.5` tops out at 7.0.8, which pins
-  markdown-remark at exactly 7.2.4, so MDX would run on a nested 7.2.4 while `unified()` comes from the
-  root 7.3 copy: the two-instance state this section forbids. `@astrojs/mdx` 8.x takes markdown-remark
-  as a `^7.3.0` peer and arrives with Starlight 0.42 (`@astrojs/mdx ^8.0.0`). `starlight-image-zoom`
-  0.15.0 accepts any Starlight from 0.41 up, but 0.16.x shipped alongside Starlight 0.42 and its
-  current release requires it. Its 0.16.2 restores the bar's padding after a zoom (its #83), so that
-  move also retires the bar's phone-padding rule in `overrides.css` (§8 "The layer law"); the two
-  safe-area rules after it, for the zoomed image's close control and caption, answer 0.15.0's own
-  styles and are measured again on the move (§6 "Safe areas"). Whether and when to make that move is
-  not decided; see
-  D148.
-- **A phone held sideways mirrors Starlight 0.41.10's breakpoint rules.** chrome.css "A phone held
-  sideways" puts back, on a phone held sideways, the value each of Starlight's 50rem rules has below
-  50rem (props, utilities, PageFrame, Header, MobileMenuToggle, SidebarSublist, Search, CardGrid, Hero,
-  LinkButton), and the tail undoes Page.astro's (§6 "A phone held sideways keeps the phone layout"). On
-  any Starlight upgrade, list its `50rem` and `50em` rules again and diff them against that block: a new
-  or changed one leaves a phone held sideways partly on the desktop layout, silently.
-- **On the move to Starlight 0.42**, `data-mobile-menu-expanded` leaves `<body>`, and the release notes
-  migrate `[data-mobile-menu-expanded] header` to `body:has(sl-sidebar-pane:popover-open) header`. The
-  hairline's `[data-mobile-menu-expanded] #tp-progress` in `chrome.css` must not take that shape: a
-  `:has()` on `<body>` with another subject restyles the whole page on every table-of-contents change
-  (§8 "`:has()` on `<html>` or `<body>` only as the subject"). Keep `<body>` the subject, with a custom
-  property the line reads, as `pages.css` does with `--pf-landing-accent`.
-- After a Starlight upgrade, check that `PageSidebar` is still the only component that prints TOC text
-  (in 0.41.10 it renders both `MobileTableOfContents` and `TableOfContents`, and `Page` and
-  `TwoColumnContent` only test that a TOC exists) and that the TOC's first item is still the `_top` link:
-  the Goal label in the TOC depends on both. If a TOC moves out, move the rename into a Starlight route
-  data middleware (`routeMiddleware`), which runs before any component and gave identical pages when
-  measured (D166).
-- After a zod change, rerun the negative frontmatter probe as well as the byte comparison: an identical
-  build proves valid frontmatter still parses the same, not that invalid frontmatter still fails. The
-  probe and its expected failure are in
-  D149.
+Moved to `.claude/rules/spec/infra.md`.
 
 ## 4. Repository Map
 
@@ -3087,6 +2860,8 @@ there. Worked example in D091.
 
 ## 11. Rejected and settled
 
+Partly moved to the "Settled, do not re-propose" list that ends each module in `.claude/rules/spec/`.
+
 Things considered and decided against, where the rejection still stands. The fact only: the reasoning lives
 in the ledger entry named on each line. One rejection per line, unwrapped, so a grep returns
 whole records.
@@ -3103,10 +2878,6 @@ whole records.
 - GitHub's allow-secret bypass URL for a real key: rejected. See D028.
 - Colocated per-writeup folders, and hand-listing writeups in `astro.config.mjs`: rejected. See D035.
 - Reusing FlagCapture for wargame passwords: rejected. See D041.
-- Trusted Types in the CSP: rejected, breaks SecretTerminal. See D044.
-- HSTS in `public/_headers`: rejected, the Cloudflare zone owns it. See D044.
-- Enumerating inline-script hashes to drop `script-src 'unsafe-inline'`: rejected. See D044.
-- Any third-party analytics beacon, including a manual Cloudflare install: rejected. See D045.
 - A script as the content-pipeline mechanism, including `notion_cleaner.py`: rejected. See D057.
 - `astro check`, and the `@astrojs/check` plus `typescript` dependencies it needs: rejected. See D060.
 - Deleting the `platform-*` badge rules WHILE `WriteupCard` still emitted them: rejected (2026-07-19), and the rejection stands as a rule about live emitters. Its premise ended 2026-09-07 when the card moved to the taxonomy vocabulary, and the whole legacy badge family was then deleted with `dist` measured at zero tokens first. See D077, and D110.

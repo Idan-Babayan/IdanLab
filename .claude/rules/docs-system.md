@@ -22,7 +22,7 @@ There are two kinds of document.
 
 Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `chrome`, `components`, `content`, `docs`, `process` (git, release, workflow).
 
-**Transition note, deleted in Phase 3:** the spec modules arrive in Phase 2 and the router in Phase 3. For now the spec is `docs/CORE_SPEC.md`, and CORE_SPEC and ROADMAP stay in the default load.
+**Transition note, deleted in Phase 3:** the spec modules arrive in Phase 2 and the router in Phase 3. Until then a section of `docs/CORE_SPEC.md` whose body is a pointer line lives in the module it names, a section that keeps its body is still the spec, and CORE_SPEC and ROADMAP stay in the default load.
 
 ## Writing a decision
 
