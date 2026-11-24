@@ -48,7 +48,7 @@
      broken (no horizontal overflow, continuation error still 0.00), but whether a narrow screen wants the
      same gutter as a wide one is a taste call, and it is a one-token change. See D092.
      Below a viewport of about 260px (Chrome page zoom from 150 percent on a 360 phone) the rail stacks to
-     one column (CORE_SPEC §6 "Narrow-width containment"), so this is about normal size only.
+     one column (`.claude/rules/spec/components.md`, "The recon rail"), so this is about normal size only.
 
   Record each settled value in the ledger as its cluster lands, and delete the dial from this item once it
   is settled. Each cluster merges to `main` on its own now, so there is no longer one release holding
