@@ -48,7 +48,7 @@ Read this before writing any media query, `clamp()` floor or edge padding, on ei
 - desktop: `(min-width: 50rem) and (height > 30rem), (min-width: 50rem) and (hover: hover)`
 - phone: `(width < 50rem), (height <= 30rem) and (hover: none)`
 
-A comma is an "or", so an extra condition is repeated in each branch. Any other breakpoint that a phone held sideways must stay below takes the same clause, as About's stacked hero does: `(max-width: 780px), (height <= 30rem) and (hover: none)`. An input query is not a layout query and keeps its own form: the search's key chips hide on `(min-width: 50em) and (any-hover: none)` (see `chrome.md`, "Search and the right-hand end"). Starlight's own 50rem rules cannot be rewritten, so a block puts them back for a phone held sideways (see `chrome.md`, "Safe areas and a phone held sideways"). AttackPath's phone branch reads `(max-width: 50rem)`, which also matches at exactly 50rem: an open defect, not a precedent.
+A comma is an "or", so an extra condition is repeated in each branch. Any other breakpoint that a phone held sideways must stay below takes the same clause, as About's stacked hero does: `(max-width: 780px), (height <= 30rem) and (hover: none)`. An input query is not a layout query and keeps its own form: the search's key chips hide on `(min-width: 50em) and (any-hover: none)` (see `chrome.md`, "Search and the right-hand end"). Starlight's own 50rem rules cannot be rewritten, so a block puts them back for a phone held sideways (see `chrome.md`, "Safe areas and a phone held sideways").
 
 ### A phone held sideways stays a phone
 
