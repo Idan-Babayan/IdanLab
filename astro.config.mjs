@@ -107,8 +107,8 @@ export default defineConfig({
       // hub gains there it gains on every "bandit <word>" query too, so each step up hands it more of
       // them ("read" at plus 0.15, "password" and "binary" at 0.2, "find" and "file" at 1, eleven of 68
       // at 2). If an edit or a new level ever puts a level first for "bandit", raise it by a tenth and
-      // re-run the "bandit <word>" check. Measured 2026-10-05 against the built index (CORE_SPEC §5
-      // "Search ranking and the search fields"): every "bandit N", "level N", "bandit level N", "N N+1"
+      // re-run the "bandit <word>" check. Measured 2026-10-05 against the built index (D134; .claude/rules/spec/content.md,
+      // "Site search fields"): every "bandit N", "level N", "bandit level N", "N N+1"
       // and level title lists its own level first; so do 31 of the 33 typed routes and logins.
       pagefind: {
         ranking: {
@@ -158,11 +158,11 @@ export default defineConfig({
         // The default Footer, and its Prev/Next pagination, renders unchanged on every page.
         MarkdownContent: './src/components/overrides/MarkdownContent.astro',
         // Additive Head override: appends only the social tags Starlight does not emit: author, the
-        // six og:image* tags and twitter:image/title/description (ten tags, CORE_SPEC §2). See
+        // six og:image* tags and twitter:image/title/description (ten tags; .claude/rules/spec/infra.md, "Heads: social and SEO metadata"). See
         // src/components/overrides/Head.astro.
         Head: './src/components/overrides/Head.astro',
-        // REPLACING ThemeSelect override, the exception CORE_SPEC "Starlight Component Overrides" allows
-        // when nothing additive can do the job (owner, 2026-10-18): Starlight's Dark/Light/Auto select
+        // REPLACING ThemeSelect override, the exception .claude/rules/spec/chrome.md,
+        // "Starlight component overrides", allows when nothing additive can do the job (D146): Starlight's Dark/Light/Auto select
         // becomes About's single-click toggle, in the header and in the phone menu. No Starlight plugin
         // claims ThemeSelect (starlight-image-zoom claims MarkdownContent only). See
         // src/components/overrides/ThemeSelect.astro.
@@ -246,7 +246,7 @@ export default defineConfig({
       ],
     }),
     // After the build, fails it when a decorative character (an arrow, a //, a dot between words)
-    // would be read aloud by a screen reader. Read-only. See plugins/ and CORE_SPEC §8.
+    // would be read aloud by a screen reader. Read-only. See plugins/ and .claude/rules/spec/css.md, "Decoration says nothing to a screen reader".
     validateDecorativeGlyphs(),
   ],
 });

@@ -1,6 +1,6 @@
 // plugins/validate-decorative-glyphs.mjs
 //
-// Build-time guardrail for CORE_SPEC §8 "Decoration says nothing to a screen reader". A character that
+// Build-time guardrail for .claude/rules/spec/css.md, "Decoration says nothing to a screen reader". A character that
 // is on the page for its look (the // before a label, the arrow on a button, the dot between two words)
 // stays visible but is never read aloud, and one that stands for something is read as what it stands
 // for (the 404's "cd ~" is announced "cd home"). After every build this reads each built page and
@@ -184,7 +184,7 @@ export default function validateDecorativeGlyphs() {
           return;
         }
         for (const p of problems) logger.error(p);
-        throw new Error(`${problems.length} place(s) where a decorative character would be read aloud. Wrap the glyph in an aria-hidden span (or give its CSS content an empty alternative, after its plain fallback), or name its control with an aria-label that says what it means. See CORE_SPEC §8.`);
+        throw new Error(`${problems.length} place(s) where a decorative character would be read aloud. Wrap the glyph in an aria-hidden span (or give its CSS content an empty alternative, after its plain fallback), or name its control with an aria-label that says what it means. See .claude/rules/spec/css.md, "Decoration says nothing to a screen reader".`);
       },
     },
   };

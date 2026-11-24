@@ -704,7 +704,7 @@ nav.sidebar summary {
    Override the EC editor + tab-bar background vars to a soft warm off-white slightly darker than the
    page paper (#ece9e0), so a code block reads as a distinct warm panel. Light only; dark (tokyo-night)
    is untouched. Kept light enough that every code colour role clears 5:1 on it, the privilege magenta
-   included since 2026-11-20 (CORE_SPEC section 6 "Code-block colour roles"). */
+   included since 2026-11-20 (.claude/rules/spec/chrome.md, "Code-block colour roles"). */
 @layer chrome {
 :root[data-theme='light'] .expressive-code {
   --ec-frm-edBg: #e8e2d3;
@@ -814,11 +814,11 @@ html[data-theme="light"] .expressive-code pre::-webkit-scrollbar-track { backgro
    a keyword, a string or a flag reads the same in Bash, PowerShell, Python, Rust or HTML, and in a
    transcript the prompt, the commands, the evidence and the output read apart. Expressive Code paints
    a token only while its span has no class (:where(span[style^='--']:not([class]))), so these are the
-   only colours that reach a classed span: no !important and no place in the unlayered tail (DECISIONS
-   2026-11-18). Every role sets its font-style, because Expressive Code's italics no longer reach a
+   only colours that reach a classed span: no !important and no place in the unlayered tail
+   (D162). Every role sets its font-style, because Expressive Code's italics no longer reach a
    classed span: comments italic, the rest upright. Commands and privilege commands are bold. The
-   figures per role, model B on the code frame (dark #1a1b26, light #e6dfd0), are in CORE_SPEC section
-   6 "Code-block colour roles"; every light role clears 5:1, the privilege magenta included (5.24:1 since
+   figures per role, model B on the code frame (dark #1a1b26, light #e6dfd0), are in D162;
+   every light role clears 5:1, the privilege magenta included (5.24:1 since
    2026-11-20), which is still the vuln label's own ink. `open` and `Enabled` share the string green in
    both themes. */
 html[data-theme="dark"] .expressive-code :is(.cx-base, .cx-out, .cx-prp) { color: #a9b1d6; }

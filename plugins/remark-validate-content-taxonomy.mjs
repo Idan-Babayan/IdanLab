@@ -15,8 +15,8 @@
 // hand-authored MDX we validate ONLY tokens in the families this guard OWNS (see below) and ignore
 // every other class token (utility classes, class names passed as component props, and so on).
 //
-// Zero new dependencies. Uses only `unist-util-visit` (already a transitive dep via @astrojs/mdx,
-// same as remark-inject-passwordreveal) plus Node built-ins. Nothing is added to package.json.
+// Dependencies: `unist-util-visit`, declared in package.json so this plugin and the pipeline
+// resolve one copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile"), plus Node built-ins.
 //
 // SINGLE SOURCE OF TRUTH for validation. When the design taxonomy changes, update the allow-lists
 // below and nowhere else. RETIREMENT NOTE (revised 2026-09-07): the whole legacy badge family is

@@ -26,7 +26,7 @@
 //
 // CONSUMED BY BOTH NODE AND VITE, like src/lib/taxonomy.mjs: the plugin loads this at config time in
 // plain Node, and Toggle.astro imports it through Vite. Its only import is unist-util-visit, a declared
-// dependency that both resolve to the same copy (CORE_SPEC section 3, "Range form").
+// dependency that both resolve to the same copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile").
 
 import { visit } from 'unist-util-visit';
 
@@ -49,7 +49,8 @@ const PHRASING = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data'
 // wrapping. Steps is here because two Bandit pages carry chips in its list items.
 const PROSE_COMPONENTS = new Set(['Callout', 'Toggle', 'Steps']);
 
-// A hand-written port label is a chip too: CORE_SPEC treats an inline port and a rail port as one
+// A hand-written port label is a chip too: the spec (.claude/rules/spec/components.md, "The recon rail")
+// treats an inline port and a rail port as one
 // object, and `Port 80` has a space to split at. The rail's own port chips sit in its dt, which the
 // grid track measures, so the dt is out of reach below.
 const PORT_CLASS = 'port-label';

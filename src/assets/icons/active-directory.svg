@@ -1,6 +1,6 @@
 <!-- Active Directory chip glyph, drawn for the site: a solid root over three children, the one-to-many
      shape of a directory. Same family as the callout glyphs (24 grid, 2-unit lines, sharp joins). The
-     viewBox is cropped to the ink by convex-hull area for the 15px .wm-ico box (CORE_SPEC section 7):
+     viewBox is cropped to the ink by convex-hull area for the 15px .wm-ico box (.claude/rules/spec/components.md, "Icons"):
      sparser than a circle, it clamps at the 15px cap across, as htb.svg does.
      Inlined via ?raw + set:html; aria-hidden keeps the chip's accessible name to its label. No <style>,
      class or id: an inlined SVG's styles and ids are document-scoped. -->

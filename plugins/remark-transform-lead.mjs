@@ -33,8 +33,8 @@
 // not mark (a section intro) stays as it is. The PageSidebar override's LEAD_PAGE path test names the
 // same four directories as PLATFORM_DIRS below: keep the two in step.
 //
-// Dependency-free beyond the toolchain: unist-util-visit already ships as a transitive dep of
-// @astrojs/mdx, so this adds nothing to package.json.
+// Dependencies: unist-util-visit, declared in package.json so this plugin and the pipeline resolve
+// one copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile").
 
 import { visit, SKIP } from "unist-util-visit";
 

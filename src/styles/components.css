@@ -357,10 +357,9 @@ html[data-theme="dark"] .port-label {
   margin-bottom: 0.7rem;
 }
 /* The maxim is a <p class="principle-text">, so the prose face rule
-   (.sl-markdown-content :is(p,...):not(.cl-header), specificity 0,2,1) was OUTRANKING the plain
-   .principle-text (0,2,0) and forcing Geist onto it, plus leaking the prose paragraph margin. The
-   `p.principle-text` qualifier ties that specificity (0,2,1) and wins on source order (this block is
-   later), so the maxim keeps its own mono / italic / margin. It is a terminal maxim: mono is the point,
+   (.sl-markdown-content :is(p,...):not(.cl-header), in @layer prose) matches it too. This rule wins on
+   layer order, not specificity: components comes after prose, so the maxim keeps its own mono /
+   italic / margin whatever either selector weighs. It is a terminal maxim: mono is the point,
    same register as badges and command highlighting. Size is a token so it can be dialed as a coda. */
 .sl-markdown-content p.principle-text {
   font-family: var(--sl-font-mono);
@@ -523,7 +522,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
    two font-size contexts: the li's 18px and the chip's pinned 14px. They were therefore never equal,
    and the old note here claiming 4.9em "fits the widest port token (for example 5985/tcp)" was not
    stale but impossible, because eight mono characters plus the chip's own padding need about 5.7em in
-   the chip's context and 4.9em cannot reach that at any font size. See CORE_SPEC section 8.
+   the chip's context and 4.9em cannot reach that at any font size. See .claude/rules/spec/css.md, "The context law".
 
    The chip's colour, background, border, radius, family and size are NOT declared here: they stay on
    the shared .port-label rule above, so a port named inline in prose and a port in a rail are the same
@@ -581,7 +580,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
 
    font-size and line-height PIN THE dt's OWN CONTEXT, and both do real work. em declared on this
    element now means 14px, so the rule's height below is expressed in the context it actually governs,
-   which is remedy 2 of the context law (CORE_SPEC section 8). And it removes a defect rather than
+   which is remedy 2 of the context law (.claude/rules/spec/css.md, "The context law"). And it removes a defect rather than
    masking one: the dt previously inherited the 18px container at Starlight's ambient 1.75, giving it a
    31.50px strut that sized every grid row and grew each callout by 0.6875px per row (measured on
    426a4fd). At 19.60px the strut is shorter than the dd's 30.60px prose line box, so rows are sized by

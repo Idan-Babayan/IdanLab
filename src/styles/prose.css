@@ -58,7 +58,7 @@ html[data-theme="light"] :not(pre) > code {
      code directly, which would otherwise win inside the group.
    - text-wrap: balance only matters once a group wraps: it evens the lines instead of leaving one word
      dangling. By spec it never changes a line count, and it does nothing to a one-line group.
-   No length, width or font value appears here: the browser measures (CORE_SPEC section 8, "Prefer
+   No length, width or font value appears here: the browser measures (.claude/rules/spec/css.md, "Prefer
    computed relationships to declared ones"). Nothing animates, so prefers-reduced-motion is unaffected. */
 @layer prose {
 .sl-markdown-content .chip-unit:not(:where(.not-content *)) {
@@ -209,7 +209,7 @@ html[data-theme="light"] .sl-markdown-content details {
    content is part of an element's accessible name, so without the empty alternative text after the
    slash every toggle was announced as "▶ Host reachability ping" (measured 2026-09-28). The plain
    declaration first is the fallback, not a leftover: a browser that cannot parse the alt form drops
-   that whole declaration, and the build targets Safari 16.4 and Firefox 114 (CORE_SPEC section 3),
+   that whole declaration, and the build targets Safari 16.4 and Firefox 114 (.claude/rules/spec/infra.md, "Toolchain and the browser floor"),
    which predate it. */
 .sl-markdown-content details > summary::before {
   content: "▶ ";
@@ -283,7 +283,7 @@ html[data-theme="light"] .sl-markdown-content details {
    the heading's spacing in one place, under one token pair, instead of leaving the top half implicit.
 
    This replaced --prose-heading-gap, an em declared on the FOLLOWING element. That is the context defect
-   (see CORE_SPEC section 8): it resolved against the follower's font-size rather than the heading's, so
+   (see .claude/rules/spec/css.md, "The context law"): it resolved against the follower's font-size rather than the heading's, so
    one numeral meant different pixels per follower type, and it lost outright to any follower carrying a
    larger margin of its own. It never governed the most common case at all. */
 .sl-markdown-content .sl-heading-wrapper {

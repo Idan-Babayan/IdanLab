@@ -16,7 +16,7 @@
 }
 } /* @layer utilities */
 
-/* Nothing visually hidden may be selectable. See CORE_SPEC section 8, "Invisible to the eye is not
+/* Nothing visually hidden may be selectable. See .claude/rules/spec/components.md, "Invisible to the eye is not
    invisible to the clipboard": the clip-rect technique keeps a real frame, which is what lets a
    screen reader read the text, and a frame is also what makes it selectable. So a plain Ctrl+A picks
    it up. Measured on the production build, both flavours, both engines, before this rule: a writeup

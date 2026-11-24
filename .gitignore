@@ -23,7 +23,7 @@ pnpm-debug.log*
 .DS_Store
 
 # local-only design study tools (kept out of source on purpose: this one loads faces from the
-# Google Fonts CDN, and source carries no Google Fonts origin. See DECISIONS 2026-07-25)
+# Google Fonts CDN, and source carries no Google Fonts origin. See D084)
 typography-playground.html
 
 # local-only design study, same reasoning: the HackTheBox difficulty palette study lives under public/
