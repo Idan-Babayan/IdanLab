@@ -195,6 +195,13 @@
 
 ## Open bugs / known issues
 
+- [ENG/INFRA] **Cloudflare's managed robots.txt block is not served.** The live `/robots.txt` is the
+  repo file alone, on a cache miss too. Cloudflare builds the block from the zone's AI crawler policies
+  through Bot Preference Sync, and serves the origin file unchanged while sync is off or every policy
+  allows. In the dashboard: Security, Settings, filter Bot traffic, open "AI Crawler and Agent access
+  policies", set Training to Disallow (Search and Agent as wanted), turn on "Enable Bot Preference
+  Sync" and save. The block should top `https://idanlab.dev/robots.txt` within seconds, with no purge;
+  then delete this item and update `.claude/rules/spec/infra.md`, "Hosting, domain and deploys".
 - [ENG] **Starlight's list rule turns Chrome's `:has()` invalidation into whole-subtree restyles**
   (upstream; `.claude/rules/spec/css.md`, "`:has()` on `<html>` or `<body>` only as the subject"). The site's side is
   fixed (2026-11-01: `pages.css` keeps `<body>` the subject, and a table-of-contents change touches 8
