@@ -11,9 +11,9 @@ paths:
 ## The two surfaces and the theme pass
 
 - **Marketing pages** (`src/pages/index.astro`, `src/pages/about.astro`) are standalone, because Starlight's splash cannot carry the hero and the constellation: their own `<head>`, an inline token block, inline effects. They load `fonts.css` and no other stylesheet from `src/styles/`. See D004.
-- **Content pages** (everything in `src/content/docs/`: the writeups, the landings, the 404, `/secret`) are Starlight, restyled by the theme pass: the CSS modules in `src/styles/`, which change how Starlight looks and never what it does. Never fork or rebuild a Starlight component (see `chrome.md`, the component overrides).
+- **Content pages** (everything in `src/content/docs/`: the writeups, the landings, the 404, `/secret`) are Starlight, restyled by the theme pass: the CSS modules in `src/styles/`, which change how Starlight looks and never what it does. Never fork or rebuild a Starlight component (see `chrome.md`, "Starlight component overrides").
 - **What binds the marketing pages.** Their CSS is unlayered and outside the theme pass, so the layer contract and the layer law do not bind them. Theme behavior, the contrast models, the viewport laws (the query pair, the phone held sideways, the 320px floor, safe areas and display-type floors), decoration and the context law do.
-- **CSS-only is a scope boundary, not a universal law.** It governs the theme pass over Starlight. It does not govern the site's own components: when a presentation problem needs structure the content does not have, add the structure, in the component or in a build-time transform when the data is already in the content (see `content.md`, content carries data, never presentation), instead of encoding it as literals in CSS. See D090, D091.
+- **CSS-only is a scope boundary, not a universal law.** It governs the theme pass over Starlight. It does not govern the site's own components: when a presentation problem needs structure the content does not have, add the structure, in the component or in a build-time transform when the data is already in the content (see `content.md`, "Content carries data, never presentation"), instead of encoding it as literals in CSS. See D090, D091.
 
 ## The layer contract
 
@@ -39,7 +39,7 @@ paths:
 
 ## Viewport laws
 
-Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`; the landings and the marketing pages in `design.md` ("Platform landings", "Marketing pages"); the recon rail in `components.md`.
+Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`, "Safe areas and a phone held sideways"; the landings and the marketing pages in `design.md`, "Platform landings" and "Marketing pages"; the recon rail in `components.md`, "The recon rail".
 
 ### The query pair
 
@@ -48,7 +48,7 @@ Read this before writing any media query, `clamp()` floor or edge padding, on ei
 - desktop: `(min-width: 50rem) and (height > 30rem), (min-width: 50rem) and (hover: hover)`
 - phone: `(width < 50rem), (height <= 30rem) and (hover: none)`
 
-A comma is an "or", so an extra condition is repeated in each branch. Any other breakpoint that a phone held sideways must stay below takes the same clause, as About's stacked hero does: `(max-width: 780px), (height <= 30rem) and (hover: none)`. An input query is not a layout query and keeps its own form: the search's key chips hide on `(min-width: 50em) and (any-hover: none)` (see `chrome.md`). Starlight's own 50rem rules cannot be rewritten; `chrome.md` holds the block that puts them back for a phone held sideways. AttackPath's phone branch reads `(max-width: 50rem)`, which also matches at exactly 50rem: an open defect, not a precedent.
+A comma is an "or", so an extra condition is repeated in each branch. Any other breakpoint that a phone held sideways must stay below takes the same clause, as About's stacked hero does: `(max-width: 780px), (height <= 30rem) and (hover: none)`. An input query is not a layout query and keeps its own form: the search's key chips hide on `(min-width: 50em) and (any-hover: none)` (see `chrome.md`, "Search and the right-hand end"). Starlight's own 50rem rules cannot be rewritten, so a block puts them back for a phone held sideways (see `chrome.md`, "Safe areas and a phone held sideways"). AttackPath's phone branch reads `(max-width: 50rem)`, which also matches at exactly 50rem: an open defect, not a precedent.
 
 ### A phone held sideways stays a phone
 
@@ -78,7 +78,7 @@ A `clamp()` floor on an unbreakable display word is its rem floor evaluated at 3
 ## Theme behavior
 
 - **Home is dark-only**, identical on every device: it reads no stored theme and has no toggle.
-- **About and every Starlight page switch between light and dark**, sharing Starlight's `starlight-theme` key in `localStorage` and `data-theme` on `<html>`, so a choice holds across both surfaces. One button switches it: About's `.theme-toggle`, and on Starlight's pages the ThemeSelect override (see `chrome.md`). A click stores `light` or `dark`; there is no Auto. See D005, D146.
+- **About and every Starlight page switch between light and dark**, sharing Starlight's `starlight-theme` key in `localStorage` and `data-theme` on `<html>`, so a choice holds across both surfaces. One button switches it: About's `.theme-toggle`, and on Starlight's pages the ThemeSelect override (see `chrome.md`, "Starlight component overrides"). A click stores `light` or `dark`; there is no Auto. See D005, D146.
 - **With no choice stored** (nothing, or the empty string that is Starlight's value for Auto), About is dark, its bootstrap falling through to dark, while a Starlight page follows `prefers-color-scheme` live; the first click makes the choice explicit. Both are intended.
 - **About is not dark-only:** it carries a full `html[data-theme="light"]` block, so every change there is checked in both themes, never on home alone.
 - **Both marketing pages declare `color-scheme`**: `dark` in the token block's `:root`, `light` in About's light block, so the browser draws its own scrollbar and controls to match the page.
@@ -102,7 +102,7 @@ A character on the page for its look (the `//` before a label, the `#` before a 
   content: "# " / "";
   ```
 
-  A browser that cannot parse the alternative drops the whole declaration, and the build's browser floor predates it (see `infra.md`, the browser floor); without the plain line those browsers lose the glyph.
+  A browser that cannot parse the alternative drops the whole declaration, and the build's browser floor predates it (see `infra.md`, "Toolchain and the browser floor"); without the plain line those browsers lose the glyph.
 - **A glyph written as text** sits in an `aria-hidden` span that holds the glyph alone, the spaces around it outside, so the words on either side are not run together. Inside a flex container the label's text takes one more span, so it stays one flex item and the space after the glyph still renders. Pagefind indexes `aria-hidden` text, so in indexed content (About's `<main>`, a landing, a writeup) the span also carries `data-pagefind-ignore`.
 - **A glyph with a meaning** is hidden the same way and its meaning given in words: `.sr-only` text (the `/secret` title bar reads "home/secret"), or the control's `aria-label`, keeping its visible words (the 404's "cd ~" is `aria-label: "cd home"`; each Bandit level's sidebar entry is named "0 to 1" through `sidebar.attrs`). Such a control carries no `title`: Chrome reads a title after the name, as a description. Every `.sr-only` definition, and which of them are unselectable, is listed in one place (see `components.md`, "Invisible to the eye is not invisible to the clipboard").
 - **Text a script writes** follows the rule: the copy button's "✓", and the `/secret` prompt on its input line and in every echoed command, are `aria-hidden`. A decode animation scrambles an `aria-hidden` span, with a visually hidden copy of the word in front of it, because a copy placed between the word and a following full stop splits the text run and loses the kern; where the line is indexed, the animated span also carries `data-pagefind-ignore`, so the index holds the word one time, from the copy.
@@ -148,7 +148,7 @@ Inside a layer, selector weight orders ties and may say "this case beats that ge
 - **To pass a match down,** set a custom property on `<body>` as the subject and read it below (`--pf-landing-accent`, which `.pagination-links` reads), or key the rule on a nearer container (`.content-panel:has(.pi-index)`).
 - **Accepted:** a subject `:has()` with a descendant argument on `<html>` or `<body>` (the `overflow-x: clip` pairs, the 80rem cap) spreads nothing but still puts every element on Chrome's walk. Moving them off `:has()` is open in ROADMAP.
 - **Probe with the stylesheet rewritten before the page loads, never by deleting rules through the CSSOM:** Chrome's `:has()` flags on an element outlive the rule that set them.
-- Starlight 0.42's release notes suggest the shape this rules out (see `infra.md`, the upgrade path).
+- Starlight 0.42's release notes suggest the shape this rules out (see `infra.md`, "Upgrade path").
 
 ## No frame writes an attribute
 
