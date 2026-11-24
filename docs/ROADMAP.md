@@ -146,6 +146,11 @@
   mixed cross-platform grid (the card was built for this).
 
 ## Later (parked)
+- [ENG] **Decide the move to Starlight 0.42** (D148). The astro advisories that need astro 7.3.3 or later
+  cannot land on Starlight 0.41: its `@astrojs/mdx` pins `@astrojs/markdown-remark` at 7.2.4, so a newer
+  astro runs on two copies. The fix is the Starlight 0.42 move, with `@astrojs/mdx` 8 and
+  `starlight-image-zoom` 0.16; until it is decided the site stays on Starlight 0.41, below astro 7.3.3.
+  What the move changes and re-checks is in `.claude/rules/spec/infra.md`, "Upgrade path".
 - [DESIGN] A redesign of home and About, the face of the site, is being weighed (owner, 2026-10-17):
   the newest UI for the wow. Each keeps its own bar, and the Starlight bar follows the HUD (D143; D147).
 - [CONTENT] Revisit a scripted content-cleaning pass only if manual polish proves to not scale; deliberately deferred, not abandoned.
