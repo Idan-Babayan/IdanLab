@@ -33,7 +33,7 @@ The MIT License above applies to the following paths in this repository:
   tsconfig.json
   .gitattributes
   .gitignore
-  .claude/
+  .claude/ (except .claude/rules/)
   .vscode/
   plugins/
   src/components/
@@ -41,7 +41,8 @@ The MIT License above applies to the following paths in this repository:
   src/lib/
   src/pages/
 
-Written content and images are NOT covered by this license. They are licensed
+Written content and images, the spec in .claude/rules/ and the social card in
+public/ among them, are NOT covered by this license. They are licensed
 separately under CC BY-NC-SA 4.0. See LICENSE-CONTENT.
 
 Third-party assets are excluded from this license and remain under their own
@@ -50,10 +51,14 @@ copyright holder's work and are not relicensed here. See the Third-party assets
 section of LICENSE-CONTENT for the list.
 
 
-public/ is deliberately unlicensed
+public/: the social card is licensed, the rest deliberately is not
 
-No license is asserted over public/, and the omission is intentional rather than
-an oversight. It contains no original work by the repository owner:
+The social card, public/og.jpg and public/og.png, is original work by the
+repository owner and is licensed under CC BY-NC-SA 4.0. See LICENSE-CONTENT.
+
+No license is asserted over the rest of public/, and the omission is intentional
+rather than an oversight. It contains no other original work by the repository
+owner:
 
   public/fonts/            Third-party typefaces under the SIL Open Font
                            License 1.1. See public/fonts/OFL.txt.

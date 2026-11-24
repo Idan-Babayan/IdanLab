@@ -63,6 +63,7 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 - Lightning CSS's traps for scroll-driven animations and backdrop filters sit with the quiet bar's glass (see `chrome.md`, "Adaptive glass").
 - **The browser floor is Vite's default target,** because `build.target` is deliberately not set (the floor is recorded here, not pinned): `baseline-widely-available`, which on the locked Vite is Chrome 111, Edge 111, Firefox 114, Safari 16.4 and iOS 16.4. Lightning CSS writes every width media query against it in range syntax (`@media (width>=50rem)`), never a `min-width` form. Range syntax parses from Chrome 104, Firefox 63 and Safari 16.4, so Safari and iOS before 16.4 drop every width query and render the phone layout at every width. The floor moves silently with each Vite major: re-read it at each one.
 - The build resolves `@components` through the Vite alias in `astro.config.mjs`; the `paths` entry in `tsconfig.json` serves only the editor (D001).
+
 ## Upgrade path
 
 - The site is fully static (SSG) on Node.js and npm: no adapter, no server.
@@ -96,7 +97,8 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 
 - The repository is public and stays public.
 - **Dual licensed, split by path,** because a licence covers files, not an aesthetic (D096): `LICENSE` (MIT) for code and configuration, `LICENSE-CONTENT` (CC BY-NC-SA 4.0) for writing and images. Each file lists the paths it covers, and the README's License section repeats both lists, so a new top-level path goes into one list and the README in the same change, or it sits under neither.
-- `public/` is deliberately claimed by neither licence, and both files say why. Third-party assets are listed in `LICENSE-CONTENT`. `public/fonts/OFL.txt` ships with the fonts because subsetting strips their licence fields (D096).
+- **The spec takes the stricter licence:** `.claude/rules/` is under `LICENSE-CONTENT`, like `docs/` and `CLAUDE.md`, so a reuse credits the owner and stays non-commercial; the rest of `.claude/` is configuration under `LICENSE`.
+- `public/` is deliberately claimed by neither licence, except the social card (`og.jpg`, `og.png`), original work under `LICENSE-CONTENT`; both files say why. Third-party assets are listed in `LICENSE-CONTENT`. `public/fonts/OFL.txt` ships with the fonts because subsetting strips their licence fields (D096).
 
 ## Settled, do not re-propose
 
