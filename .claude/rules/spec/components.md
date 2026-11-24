@@ -64,7 +64,7 @@ Gold is the trophy, a machine's flag, and amber the waypoint, a challenge's secr
 - **Its frame matches the Toggle card:** the full content width and, as literals, the 6px radius and, on paper, the panel and its shadow ("Every component"); its padding is its own, a little taller. A change to the Toggle card edits FlagCapture too.
 - **Locked, it is static,** with no idle animation; capture plays the decode once with a gold glow, both skipped under reduced motion.
 - **After capture the decrypt button is spent:** named for its state ("User flag, captured") and `aria-disabled="true"`, never `disabled`, which would drop focus to `<body>`. A keyboard capture (a click whose `detail` is 0) moves focus to the copy button if focus is still on the spent one; a pointer capture leaves focus alone.
-- **Copy:** "Copied!" shows only once the clipboard has the flag and "Failed" when it refuses, and the captured value stays selectable. Below 50rem the pill takes the label's row, because a wrapped flag's first line ends where the pill would sit. The copy button carries a `title` beside its `aria-label`: an open defect, not a precedent (see `css.md`, "Decoration says nothing to a screen reader").
+- **Copy:** "Copied!" shows only once the clipboard has the flag and "Failed" when it refuses, and the captured value stays selectable. Below 50rem the pill takes the label's row, because a wrapped flag's first line ends where the pill would sit.
 
 ## PasswordReveal and the waypoint amber
 
