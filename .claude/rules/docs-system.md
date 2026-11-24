@@ -20,7 +20,7 @@ There are two kinds of document.
 | `docs/ROADMAP.md` | planned, in progress, deliberately deferred | on demand |
 | `docs/decisions/` | the ledger: `INDEX.md` plus one file per quarter (`2026-Q4.md`) | on demand |
 
-Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `chrome`, `components`, `content`, `docs`, `process` (git, release, workflow).
+Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `chrome`, `components`, `content`, `docs`, `process` (git, release, workflow). An entry's area is the module that holds its state, so filtering INDEX by area finds every entry behind a module.
 
 **Transition note, deleted in Phase 3:** the spec modules arrive in Phase 2 and the router in Phase 3. Until then a section of `docs/CORE_SPEC.md` whose body is a pointer line lives in the module it names, a section that keeps its body is still the spec, and CORE_SPEC and ROADMAP stay in the default load.
 
@@ -75,4 +75,4 @@ Forward-looking, present tense. A completed item is deleted on completion: its s
 
 ## INDEX
 
-One line per entry, oldest first, new rows at the bottom: `| ID | Date | Area | Title | Status |`, the title exactly as in the entry's heading. Status is `active`, `amended by D…` (every amending ID, ascending), `superseded by D…`, or a label for a record that is not a decision. A row changes only in its status cell, plus its area cell if the area vocabulary changes.
+One line per entry, oldest first, new rows at the bottom: `| ID | Date | Area | Title | Status |`, the title exactly as in the entry's heading. Status is `active`, `amended by D…` (every amending ID, ascending), `superseded by D…`, or a label for a record that is not a decision. A row changes only in its status cell, plus its area cell when the vocabulary changes or the entry's state moves to another module.
