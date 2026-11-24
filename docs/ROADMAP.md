@@ -140,7 +140,7 @@
   the build). Five are live as of 2026-09-04 (General Skills, Cryptography, Web Exploitation, Forensics,
   Binary Exploitation); only Reverse Engineering is still commented, and the archive holds nothing for it.
 - [CONTENT] Author `principle:` frontmatter on HackTheBox writeups (optional, HTB only, build-guarded;
-  see CORE_SPEC §7). Four carry one today: busqueda, return, forest, unified. The coda renders inside the
+  see `.claude/rules/spec/content.md`, "Frontmatter"). Four carry one today: busqueda, return, forest, unified. The coda renders inside the
   content with the default pager beneath it (2026-09-03).
 - [PRODUCT] Global `/writeups` index (path 3): reuse `WriteupCard` with `showPlatform` true for a
   mixed cross-platform grid (the card was built for this).
@@ -175,7 +175,7 @@
   astro-check alternative (D060). Both original follow-ups are now CLOSED. The
   "narrow or remove the class families" half: `machine-` was removed 2026-07-19, and the rest of the
   legacy badge family went on 2026-09-07, once `WriteupCard` stopped emitting it; the guard now fails the
-  build on any hand-authored token in those families (CORE_SPEC §7). The "extend it to frontmatter"
+  build on any hand-authored token in those families (`.claude/rules/spec/content.md`, "Build-time plugins and guards"). The "extend it to frontmatter"
   half: frontmatter metadata is now validated by strict Zod enums in `content.config.ts` instead, which is
   the better home for it (the remark stage does not see frontmatter cleanly, and Zod gives editor support),
   so the guard keeps its hand-authored-markup boundary and its WriteupMeta prop checks were retired
@@ -235,7 +235,7 @@
   `.flag-title` class to flag headings during authoring, used by both the gold rule and the cyan exclusion.
 - [ENG] Code-role residual risks (`src/lib/ec-terminal.mjs`): a shell-language fence with no prompt
   reads as a script, so output pasted into one turns its first words into commands (the authoring rule
-  is a `text` fence, CORE_SPEC §7 "MDX conventions"; nothing checks it); output in a `text` fence renders
+  is a `text` fence, `.claude/rules/spec/content.md`, "Writing a writeup"; nothing checks it); output in a `text` fence renders
   plain, without the IP, host, port and open-state colours transcript output gets (none holds one
   today); a transcript line that continues a command without a trailing `\` or backtick (a heredoc body,
   a multi-line string) reads as output; hosts are recognized only on the plugin's top-level domain list
