@@ -63,13 +63,13 @@ const isReconCallout = (node) =>
       attribute.value === RECON_TYPE
   );
 
-// A convertible item is a listItem whose first child is a paragraph whose first child is a text node
-// carrying the delimiter. Anything else (a bare inlineCode opener, a loose item with no paragraph)
-// fails, and one failure disqualifies the whole list. Only an item's first child is checked, so a
-// sub-list nested under an item converts with it and silently vanishes: an open defect, so never
-// nest (.claude/rules/spec/content.md, "Writing a writeup").
+// A convertible item is a listItem holding exactly one paragraph, whose first child is a text node
+// carrying the delimiter. Anything else (a nested list or a second paragraph, which the rail has no
+// place for, a bare inlineCode opener, a loose item with no paragraph) fails, and one failure
+// disqualifies the whole list, which stays visibly bullets.
 const findingParts = (item) => {
   if (item.type !== "listItem") return null;
+  if (item.children?.length !== 1) return null;
 
   const paragraph = item.children?.[0];
   if (!paragraph || paragraph.type !== "paragraph") return null;
