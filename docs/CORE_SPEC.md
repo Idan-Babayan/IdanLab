@@ -254,192 +254,12 @@ Moved to `.claude/rules/spec/design.md`.
 
 ### Signature effects
 
-Partly moved to `.claude/rules/spec/design.md` and `css.md`.
-
-- **The reading hairline** (2026-10-18): the header's hairline fills from the left as a writeup is read,
-  a 1px line over the header's bottom border scaled with `transform: scaleX()`, the whole page measured,
-  no transition, lime to cyan, the h2 rule's own pair in both themes (on paper `--tp-deco-lime` `#6fae00` to
-  `--tp-deco-cyan` `#0a9ec2` since 2026-11-20), `aria-hidden`; where the phone "On this
-  page" strip shows, it runs along the strip's bottom edge instead, spanning what the strip spans: from
-  50rem the strip starts past the sidebar (`--sl-content-inline-start`), and so does the line, which had
-  crossed the sidebar's first entry on a phone held sideways, before such a phone kept the phone layout
-  (§6 "A phone held sideways keeps the phone layout"). It hides while the phone menu is open
-  (`[data-mobile-menu-expanded]`), where the z-index that lifts it over the bar's border had laid it
-  across the menu (both 2026-10-24). Writeups only, the badge row
-  (`.writeup-meta`) being the signal, so landings, hubs and the 404 keep the plain hairline.
-  `ReadingProgress.astro`, script only and typed, creates it and is rendered by the PageSidebar override:
-  a passive scroll listener batched through `requestAnimationFrame`, recomputed on resize and on any
-  change of the page's height (a `ResizeObserver` on `body`, so a spoiler or ToggleAll moves it). It
-  replaced a 2px bar along the top of every Starlight page, sized by an inline `head` script. See D145.
+Moved to `.claude/rules/spec/design.md`, `chrome.md` and `css.md`.
 
 ### Component inventory (current)
 
-Partly moved to `.claude/rules/spec/design.md`.
+Partly moved to `.claude/rules/spec/design.md` and `chrome.md`.
 
-- **Starlight's header is the quiet bar** (2026-10-18; the name's size and the search's place
-  2026-10-23; `chrome.css`, its tokens in `tokens.css`), the HUD's voice on the 65 Starlight pages:
-  - **Height:** the HUD's at every width, `--sl-nav-height: calc(2rem + 0.72rem * 1.6 + 1px)`, 51.42px
-    (Starlight's was 56px on a phone and 64px from 50rem), so the hairline sits at one height site-wide.
-    Starlight sizes the sidebar, the right column, the phone strip, the menu button and the anchor scroll
-    padding from it.
-  - **Adaptive glass** (values owner, 2026-10-24; the ramp's mechanism 2026-10-25): clear at scroll 0,
-    only the hairline, as the HUD is. Over the first 36px of scroll it frosts over: the tint, the page
-    colour (`--tp-glass-rgb`, its channels) at 70% on dark and 66% on paper, a `blur(22px)` and
-    `saturate(170%)` grow together from nothing, so at 18px the bar is at half (35% or 33%,
-    `blur(11px) saturate(1.35)`). Until 2026-10-24 a finished frost (78% and 80%,
-    `blur(14px) saturate(1.25)`) faded in over 20px. Each value is one token in `tokens.css`:
-    `--tp-glass-alpha` (themed), `--tp-glass-blur`, `--tp-glass-saturate`, `--tp-glass-ramp`. On a
-    `::before` twice the bar's height and masked back to it. **The ramp animates one number**
-    (2026-10-25): `--tp-frost`, registered by `@property` (`<number>`, not inherited, initial 1), runs
-    from 0 to 1 in `@keyframes tp-frost`, driven by `animation-timeline: scroll(root)` and
-    `animation-range: 0 var(--tp-glass-ramp)` (longhands only: the build's minifier folds a timeline
-    into the `animation` shorthand, and Chrome drops the declaration). The `::before`'s own declarations
-    scale the tokens by it: the tint is `rgb(var(--tp-glass-rgb) / calc(var(--tp-glass-alpha) *
-    var(--tp-frost)))` (2026-10-31; until then `--sl-color-bg-nav` mixed with `transparent`, the same
-    colour, and `--sl-color-bg-nav` is now that tint at full strength), the blur `--tp-glass-blur` times
-    it, and the saturation runs from 100% to `--tp-glass-saturate`. No theme value sits in the
-    keyframes, so a theme switch leaves them nothing to re-resolve. The keyframes they replaced (`tp-frost-over`) read the tint through `var()`, which
-    WebKit does not re-resolve when `data-theme` changes: on the owner's iPhone a theme switch or a
-    return to Safari left the bar fully transparent until a reload. With this ramp the glass holds
-    through both (owner, on the iPhone, 2026-10-25, beside production still on the old ramp and still
-    failing). The `::before` declares `--tp-frost: 1`, full strength, wherever the ramp does not run:
-    without scroll timelines (as in Firefox 157, which showed full strength from the top before this
-    change; the path is checked in Chrome with the timeline block removed, Firefox itself pending,
-    ROADMAP), under reduced motion, and in an engine without `@property`. Where it runs, the strength
-    rests at 0, scroll 0's, so a page too short to scroll keeps a clear bar: its timeline is inactive
-    and the animation has no effect, and a full-strength rest would leave it frosted for good. That is
-    the 404 and `/secret` (except on a phone held sideways), and as the screen grows the VulnHub landing
-    (1280x800), the OverTheWire landing (1440x900), the HackTheBox landing and six Bandit levels
-    (1920x1080) and nearly every Bandit level (2560x1440; measured 2026-10-25). Their clear rest
-    computes as `blur(0px) saturate(1)` under a tint of alpha 0 rather than `none`, and draws the same
-    pixels. Solid `--sl-color-bg` under reduced transparency and increased contrast. The phone "On this
-    page" strip wears the same. **The side columns wear the tint** (owner, 2026-10-31): from 50rem the
-    sidebar's pane and from 72rem the right-hand column take the same tint with no blur or saturation,
-    nothing scrolling under them, the sidebar's a little denser at full strength (82% and 80%,
-    `--tp-sidebar-alpha`; owner, 2026-10-31), so the bar and both columns are clear together at the top
-    and frost together. Each of the four surfaces (the bar's and the strip's `::before`, the pane, the
-    right column) runs the ramp itself, with the same keyframes, timeline and range, so `--tp-frost`
-    stays non-inherited and nothing else on the page inherits an animated number, and each rests at 1
-    where the ramp does not run. Measured in headless Chrome on the built site: at 1440 the bar and both
-    columns read 0, 0.5 and 1 at 0, 18 and 36px of scroll in both themes (2026-11-01: the bar and the
-    right column at alpha 0.35 and 0.70 on dark, the sidebar at 0.41 and 0.82; 0.33, 0.66 and 0.40, 0.80
-    on paper), and at 1024 the strip matches them. Under reduced transparency and increased contrast
-    the columns go solid in the page colour with the bar, their hairlines carrying the edges; under
-    reduced motion all three are at full strength from the top. The source writes
-    `-webkit-backdrop-filter` beside the standard property, but the built CSS carries only the standard
-    one (the minifier drops the prefix), so Safari before 18 shows the tint without the frost.
-  - **On the glass, full contrast** (owner, 2026-10-24 and 2026-10-25): the thinner tint lets a
-    screenshot show through, and the muted grey fell to about 2:1 over a white one on dark and 2.5:1 over
-    a black terminal on paper. So everything on the glass except the name reads `--tp-hud-ink` at rest,
-    the name's start colour (`#e9f1ee` on dark, the editorial ink on paper): the search box's magnifier,
-    label and key chips, GitHub and the theme button at every width (below 72rem a writeup has no right
-    column, so the article column lies under them up to about 1100px), the phone's magnifier and menu
-    button, and the strip's label and chevron. The strip's current-section name keeps its rung on dark
-    and is the ink on paper. Hover, focus and the open states keep the accent. The name keeps its fade
-    (a logotype; its start reads 6.39:1 or more there). Measured on Busqueda in headless Chrome at full
-    strength, over a pure white area (dark) or a pure black one (paper) the width of the article column,
-    and full width for GitHub and the theme, against the lowest rendered pixel under each element, grain
-    included (model C): text in the ink 6.15:1 or more (the strip's label and, on paper, its name
-    lowest), icons 6.23:1 or more, at 390, 800, 1000, 1024, 1100, 1280 and 1440px. On dark the strip's name rungs read lime 6.11,
-    the h3's soft cyan 5.10 (5.28 in the link cyan until 2026-11-18) and the flag's gold 4.59 (gray-2, for depths the TOC never reaches, 4.19); on paper the
-    coloured inks would have read 2.20 to 4.09. In the phone menu's footer, on the menu's own opaque
-    panel, GitHub and the theme stay muted. See D155.
-  - **The strip above it on iOS** (2026-10-24): Safari 26 paints the strip under the status bar and the
-    address pill in the background colour of the fixed element it hit-tests 4px below the top edge
-    (WebKit's `LocalFrameView::fixedContainerEdges`), counting a pseudo-element as its host, and shows
-    the page scrolling there when it finds no colour, which is what an iPhone 17 Pro showed. Two things
-    hid the bar from it: the film grain, a `body::after` over the whole screen, so the probe met
-    `<body>`; and the bar's transparent background. The grain now lies in two layers edge to edge,
-    `body::after` from the hairline down and `header.header::after` over the bar (the same texture, the
-    noise falling differently, by at most 6 of 255 a pixel), and the bar carries a 1% wash of
-    `--sl-color-bg`, which Safari blends over the page colour, so the strip is the page colour; on
-    screen the wash moves the bar by one level of 255 at most. The frost stays on the `::before` layer,
-    because a `backdrop-filter` on the bar itself makes Safari give up on one colour. The bottom edge is
-    unchanged: its probe still meets `<body>`, as before. Verified by replaying WebKit's algorithm in
-    Chrome on the built site, not yet on an iPhone (ROADMAP). Keep anything full-screen off the bar's top
-    edge. See D153.
-  - **The name:** "Idan.Lab" in Syne 700 at `--tp-name-size`, 21px, and 20px on a phone (it was 24px
-    and 20px as Starlight's h4), with a fade: the start colour holds for the first quarter, then travels
-    75% of the way to `--tp-name-to` (`#e9f1ee` to `#9fef00` on dark, the editorial ink to `#62a011` on
-    paper). Without `color-mix` the name is the start colour, flat; under forced colours, the system text
-    colour. `h1#_top` keeps the full gradient.
-  - **Every other word** is JetBrains Mono at 0.72rem, uppercase, tracked .12em, in `--tp-hud-ink` at
-    rest (on the glass, above), and the accent under the pointer; text on paper reads the lime ink
-    there. The HUD's own `--muted`, `--tp-hud-muted` (`#79857f` on dark, `#515c59` on paper), is left to
-    what lies off the glass: the phone menu's footer and the strip panel's numbers.
-  - **Search** is Starlight's own button, dialog, shortcut and label ("Search"), in Starlight's own
-    place: from 50rem its column starts at the article column's left edge. A 34px box up to 320px wide,
-    outlined in 1px `--tp-search-border`, radius 6px, the 14px magnifier, the label in the bar's capitals
-    and the key chips at its far end; in a narrower column it shrinks with it, the label giving way with
-    an ellipsis, and below about 100px it clips its own contents. A phone shows the magnifier alone.
-    From 72rem, on pages with a contents column, the bar's first column is sized from the site's own
-    three-column layout, because Starlight's template assumes its wider contents column and left the box
-    40px short of the article column from 1376px; that rule repeats the contents column's 15rem, and the
-    two are marked as coupled. The bar keeps Starlight's column gap, which both templates subtract. On
-    the 404, which has no sidebar, the search sits right after the name. Where nothing can hover
-    (`any-hover: none`: tablets, where the box shows from 50em; a phone held sideways keeps the magnifier) the key chips
-    hide, since a touch screen has no Ctrl or Cmd to press (owner, 2026-10-24); a tablet with a trackpad
-    keeps them, one with a keyboard alone loses them. See D150.
-  - **The right-hand end:** GitHub (16px, in the ink) then the theme button ("Starlight Component
-    Overrides" below), 1.4rem apart, no separator. On a phone both live in the menu's footer, muted on
-    its opaque panel, and the menu button is a quiet icon in the ink, lime while the menu is open. The
-    splash pages, the 404 and `/secret`, have no sidebar and so no menu (2026-10-30): there the bar keeps
-    its right-hand end below 50rem too, with the theme button alone, in the ink and its 24px hit area,
-    in the menu button's place. The magnifier packs beside it at the bar's gap, as it packs beside the
-    menu button elsewhere (`margin-inline-start: auto` on the search column, below 50rem only), and GitHub
-    shows from 50rem, where Starlight shows it. At 320px the bar keeps 128px free between the name and
-    the magnifier. All of it is scoped to `:root:not([data-has-sidebar])`, so no other page changes.
-  - **The right-hand "On this page" column** starts at the bar's hairline from 72rem, so its border no
-    longer runs up through the clear bar.
-  - **The hairline on paper is the warm divider** (owner, 2026-10-30): `--sl-color-hairline-shade`, the
-    token Starlight draws the bar's bottom line and the desktop sidebar's edge in, reads `--tp-divider`
-    (#c6c0b4) on paper, so the bar, the sidebar and the right column share one edge colour. It was
-    gray-6, #edeef3, lighter than the page and 1.05:1 against it; the divider reads 1.49:1 (model B).
-    Below 72rem the phone strip's bottom line and its open panel's edge are drawn in the same token and
-    took it too. The reading hairline still fills on top of it: at device scale 1 the line is one row,
-    and where the fill runs no divider pixel shows above or below it. Dark keeps Starlight's #17181c.
-  - **The browser's own colour** (2026-10-24): every page carries `<meta name="theme-color">` from
-    `ThemeColor.astro`, the page colour of the theme shown (`#07090a` on dark, `#ece9e0` on paper), kept
-    in step by an inline watcher of `html[data-theme]`, which Starlight's ThemeProvider, About's
-    bootstrap and both theme buttons write; home has none and stays dark. On a phone in light mode Chrome
-    for Android paints its status bar and toolbar from it, the toolbar scrolled away or not, where it had
-    painted its own white above the dark theme, and the theme button changes it at once. On a phone in
-    dark mode Chrome ignores it and keeps its own dark bar (`#0d0e12`), above paper too; nothing a page
-    sets reaches that bar. Measured on the Android emulator (Chrome 149) in all four combinations of phone
-    and site theme. Safari 26 ignores it (the strip above the bar, above). See D152.
-  - Tab order: skip link, name, search, GitHub, theme; on a splash page below 50rem, skip link, name,
-    search, theme. See D147.
-  - **The skip link** sits in the bar while it holds focus, over the name, in the HUD's capitals, its
-    top computed from `--sl-nav-height` (§5 "On focus the skip link is one of the bar's words",
-    2026-11-16). The quiet bar had left it at Starlight's size, so it ran past the hairline.
-- **The phone "On this page" is the Quiet strip** (owner, 2026-10-24; `chrome.css`): Starlight's own
-  `<mobile-starlight-toc>`, restyled in CSS, below 72rem.
-  - **The strip** is 38px (`--sl-mobile-toc-height: 2.375rem`, Starlight's 48px; it also sets the
-    content's offset, the anchor scroll padding and the panel's height, and the reading hairline and
-    TocTracking follow it). It names the current entry on the left, on dark in its rung of the colour
-    ladder (lime title and h2, cyan h3, gold flag, gray-2 deeper), on paper in the ink whichever entry
-    is current, on purpose, since there the lime ink, cyan ink and deep gold fell under 4.5:1 on the
-    glass (owner, 2026-10-24, kept 2026-11-19; "On the glass, full contrast" above has the figures),
-    colour only, through `:has()` on the current link (Firefox before 121 keeps Starlight's white), and
-    keeps Starlight's "On this page" on the right as one of the bar's HUD words, in the ink, before a
-    chevron that points down and turns up while the panel is open, lime then. Under a hovering pointer
-    it is lime too, but only where the pointer hovers (`hover: hover`): a tap leaves `:hover` behind,
-    which had kept a closed strip in its open colour on a phone. No bordered pill: the whole strip is the
-    button, as before.
-  - **The panel** lies on the page colour, as the desktop column does: each h2 numbered from 00 (the
-    page title) in the HUD's muted capitals, silent to a screen reader (empty alternative text after a
-    plain fallback declaration); h3s indented on a guide line in the sidebar's nesting colour, the flags
-    keeping their glyph; at rest the text colour for the title and h2 and gray-2 deeper (16.89 and
-    11.28:1 on dark, 14.59 and 9.67:1 on paper); the current entry on a 2px rail with a 6% wash of its
-    own colour, where Starlight drew a check (at 9% the cyan word fell to 4.61:1 on paper, at 6% it reads
-    4.81:1). Muted words and numbers read 5.20:1 on dark and 5.72:1 on paper (all model B).
-  - Chosen over a "Section rail" (the hairline split into one segment per section, with the section's
-    number in the strip) and over colouring Starlight's label alone; the strip stays put while reading
-    rather than sliding away (owner, 2026-10-24). See D154.
-- **Page titles balance their lines** (`text-wrap: balance` on `h1#_top`, owner, 2026-10-24), so a number
-  keeps its word when a title wraps: at 360px "Bandit 12 → 13" breaks as "Bandit" over "12 → 13" and
-  "Rust fixme 3" as "Rust" over "fixme 3", where they had broken before the "13" and the "3". Chrome 114,
-  Safari 17.5 and Firefox 121 balance; older engines wrap as before. See D150.
   `NotFound` (404 body), `SecretTerminal` (vanilla-TS terminal), `AttackPath` (guided infographic for a
   LINEAR privilege-escalation chain: an ascending horizontal path whose nodes escalate toward the goal,
   structural SVG connectors that arrow into the next node with the technique on the segment, a
@@ -550,73 +370,10 @@ Partly moved to `.claude/rules/spec/design.md`.
   guard still throws on an unknown axis, so a bad value fails at the schema, and again at render.
   See D080 (injection + validation consolidation), D076 (optional difficulty + the 34-page Bandit
   migration), D072, D073, D074 and D075 (the three badge entries plus the testbed-drop entry) and D050.
-- Chrome (Starlight override): `ToggleAll` (Expand/Collapse-all control) auto-injected into the right
-  "On this page" sidebar by `overrides/PageSidebar.astro` (renders `<Default/>` then the control), which
-  also renders the script-only `TocTracking` and `ReadingProgress` at every width (see "Starlight
-  Component Overrides" below).
 
 ### Starlight Component Overrides
-- **There are FOUR, in `src/components/overrides/`: three additive and one replacing.**
-  `PageSidebar.astro` (renders the default "On this page" TOC then appends `ToggleAll`, and the
-  script-only `TocTracking` and `ReadingProgress`; and, on a page whose lead quote is a goal, names the
-  TOC's first entry `Goal` before rendering the default: it reads `leadKind` from the lead plugin through
-  `render(entry)` and changes the `#_top` item's text in the page's route data, which Starlight attaches
-  as a per-page deep copy. It is the one override that changes route data, and it holds only while
-  `PageSidebar` prints all TOC text, see §3 "Upgrade path"), `MarkdownContent.astro`
-  (renders the default content wrapper with the `Principle` coda appended inside it on HackTheBox
-  writeups that set `principle:`; the default Footer and its Prev/Next pager follow unchanged), and
-  `Head.astro` (appends only what Starlight omits: the Open Graph and Twitter Card tags, see §2 "Social
-  and SEO metadata", and `ThemeColor`, since 2026-10-24).
-  `MarkdownContent` replaced a `Footer` override on 2026-09-03 (that seam suppressed the pager beneath
-  the coda, see D107) and is the newest of the additive three.
-- **`ThemeSelect.astro` is the one REPLACING override** (owner, 2026-10-18): Starlight's Dark/Light/Auto
-  select becomes About's single-click toggle wherever Starlight renders it, the header and the phone
-  menu's footer. It is a real `<button type="button">` named "Light theme", with `aria-pressed` true on
-  paper and two 16px icons showing the theme it turns on (the sun on dark, the moon on paper). A click,
-  Enter or Space flips `data-theme` on `<html>` and stores `light` or `dark` under `starlight-theme`, in a
-  try/catch; one document listener serves both copies and keeps their `aria-pressed` in step. Starlight's
-  ThemeProvider still sets the theme before first paint, and with nothing stored the page follows the
-  system scheme live. It imports nothing from Starlight. It is the exception the rules at the end of
-  this section allow: nothing additive turns a select into a button, and the owner approved it. See
-  D146.
-- **Every override imports from the documented `@astrojs/starlight/components/*` entrypoints and
-  none reaches into Starlight internals.** That is the constraint that keeps an override additive
-  rather than a fork: a deep import into an internal path would bind to a private module that
-  Starlight can move in a patch release, with no deprecation and no build error.
-  **ONE documented import exception:** `MarkdownContent.astro` imports its `Default` from
-  `starlight-image-zoom/overrides/MarkdownContent.astro`. That is a plugin's PUBLISHED `overrides/`
-  path, not a Starlight internal, and the rule below is why it has to be.
-- **One runtime exception, which imports nothing:** `TocTracking.astro` hooks the TypeScript-protected
-  `current` setter of `<starlight-toc>` and `<mobile-starlight-toc>` and mirrors the band of
-  `getRootMargin()` (32px under the header, 53px deep) to decide which "On this page" entry is current:
-  Starlight's own choice, except at the end of the page, for a section shorter than half a screen, and
-  after a click, a deep link or back and forward. Every write still goes through Starlight's setter, so
-  each TOC keeps one current entry and the mobile label follows. Re-check the setter and the band on every
-  Starlight upgrade: a lost hook leaves the TOC stock and logs a `[TocTracking]` warning in dev. See
-  D128.
-- **A user override SILENCES a plugin's override of the same component, and nothing warns.** A Starlight
-  plugin claims a component in its `config:setup` hook, and a well-behaved one yields to the site:
-  `starlight-image-zoom` runs `if (!config.components?.MarkdownContent)` before assigning its own. So
-  naming ANY `MarkdownContent` override in `astro.config.mjs` makes the plugin skip its override, with a
-  green build, no error and no message. Its `<ImageZoom />` element, which carries BOTH the zoom script
-  and the zoom stylesheet, then never renders, and image zoom dies on every writeup at once. Chaining
-  through the plugin's own override restores it and is exactly equivalent otherwise, because that file is
-  only `<ImageZoom /><StarlightMarkdownContent><slot /></StarlightMarkdownContent>`.
-  - **The tell is TWO symptoms, and neither names the cause.** Zoom stops working, AND the italic caption
-    under every content image gets a clickable first character: with the plugin stylesheet gone,
-    `.starlight-image-zoom-control` falls back to `position: static` and lays out inline in the following
-    text run, landing on the caption's opening characters. Chasing either symptom alone misses it.
-  - **Standing check: adding an entry to `components:` requires checking every Starlight plugin for a
-    claim on that same component,** and chaining through the plugin's override when one exists. The check
-    is PER COMPONENT, not per plugin: `PageSidebar` and `Head` are unclaimed, which is why the two earlier
-    overrides were safe and the third was not. `ThemeSelect` is unclaimed too (checked 2026-10-18).
-    No build guard is possible or planned, because a plugin's
-    claims live inside its own hook and nothing exposes the overrides it WOULD have taken.
-  - See D108.
-- Starlight Component Overrides: Additive Starlight component overrides are an approved architectural pattern alongside the `src/styles/` theme modules and custom components.
-- Override Strategy: Overrides should wrap and render `<Default />` (or the upstream component) and layer behavior, styling, or markup on top rather than copying or replacing upstream implementations.
-- No Forking by Default Forking, duplicating, or fully replacing Starlight components is discouraged and should only be considered when the desired result cannot be achieved through an additive override.
-- User Approval Required: Introducing a new Starlight component override is a structural architectural change and should be proposed and approved by the user before implementation.
+
+Moved to `.claude/rules/spec/chrome.md`.
 
 ### Platform palette (canonical, unified 2026-06-01)
 
@@ -719,191 +476,27 @@ Moved to `.claude/rules/spec/css.md`.
 
 ### Safe areas: a phone held sideways (2026-11-06)
 
-Partly moved to `.claude/rules/spec/css.md`.
-
-- **Two offsets, because Starlight's gutters step apart.** The bar's padding is 1.5rem from 50em and the
-  page's only from 72rem (1rem below). The bar's content (`div.header`), the menu button and, from
-  50rem, the sidebar's width grow by how far an inset reaches past the bar's padding (`--tp-safe-*-x`),
-  and the page beside the sidebar starts at its new edge, so the bar's grid still starts the search box
-  at the article column. The page itself, where it meets a screen edge (the right edge everywhere, the
-  left one on a phone and on the splash pages), pads by how far an inset reaches past its own padding
-  (`--tp-safe-*-c`). One offset for both put the article's text 8px into the inset at 852 to 956px
-  (2026-11-06, when a phone held sideways took the desktop layout; since 2026-11-09 the two differ only
-  where the desktop layout meets an inset, a tablet with a cutout or a phone held sideways with a mouse).
-- **The rest:** the sidebar's text keeps max(1rem, inset) from the edge it touches, both edges in the
-  phone menu, and its foot and the menu's footer clear the home indicator; the strip's row and open
-  panel, and search below 50rem and on a phone held sideways, which fills the screen, keep inside; the
-  skip link starts at the bar's gutter, max(its padding, inset), as the name does (home's and About's
-  at their HUD's padding, max(1.5rem, inset)); and the last content panel's foot sits at max(1.5rem,
-  bottom inset).
-- **The zoomed image's close control and caption** are two rules in the unlayered tail
-  (`overrides.css`), the only way to beat `starlight-image-zoom` 0.15.0's own unlayered styles: a
-  layered copy of each left the control 20px from the right edge, inside the inset, and the caption at
-  the bar's padding (measured 2026-11-06). Neither needs `!important`.
-
-**Held sideways, a phone keeps the phone layout** (2026-11-09, the next section): covering the screen
-made an iPhone 17 Pro 874px wide where Safari's safe area made it 750, and from 50rem that had given it
-the desktop layout.
-
-**Measured 2026-11-06** on isolated builds of `cd5e680` and of the change, in headless Chrome 153 with
-`Emulation.setSafeAreaInsetsOverride` (the layout of a phone held sideways re-measured 2026-11-09, next
-section):
-
-- iPhone 17 Pro sideways (874x330, insets 62, 62 and 21) on all 67 routes: no text and no control in an
-  inset, nothing scrolls sideways; the bar, the strip and home's and About's HUD and footer reach both
-  edges. The same with no safe-area rules had 5,291 text runs and controls in the insets on the desktop
-  layout of the time, the site title at 24px and the sidebar's at 51.
-- iPhone 16, 13 mini and 17 Pro Max sizes and an Android cutout on either side, 13 routes each: the same.
-  The one control that crosses a safe edge is the theme button's invisible 24px target, by 4px, its
-  icon inside: the target's negative margin reaches past the bar's content box by design, as it reaches
-  into the bar's padding on a desktop.
-- Upright with a 34px home indicator, the open phone menu and search keep their foot 34px clear.
-- The zoomed image's close control sits 62px from the right edge, and its caption is padded 62, 62 and
-  21px.
-- With no insets nothing moved: every element's rect matched `cd5e680`'s build on 13 routes at
-  1280x800, 1440x900, 768x1024, 375x812, 750x330 and 874x330, except home's and About's pulsing live
-  dots, whose animation phase differs between two loads of the same build too. (A touch screen 874x330
-  takes the phone layout since 2026-11-09.)
-- On the Android emulator (API 37, Chrome 145, a simulated tall notch, held sideways), Android keeps
-  the strip beside the notch black with or without the change: the page is 866 of the screen's 915px,
-  and nothing a page declares reaches the strip. Chrome reports the notch's 48px inset to the page all
-  the same, so on that side the text sits 24px further in than it did; `viewport-fit=cover` also runs
-  the page under the gesture bar (24px taller, a 24px bottom inset), which its foot already clears.
-
-Not yet seen on an iPhone (ROADMAP Now). See
-D160.
+Moved to `.claude/rules/spec/css.md` and `chrome.md`.
 
 ### A phone held sideways keeps the phone layout (2026-11-09)
 
-Partly moved to `.claude/rules/spec/css.md`.
-
-Starlight's own 50rem rules cannot be rewritten, so chrome.css "A phone held sideways" puts each back,
-under `(min-width: 50rem) and (height <= 30rem) and (hover: none)`, to its value below 50rem:
-Starlight's, or the browser's (`revert`) where Starlight's phone styles leave the property alone (props,
-utilities, PageFrame, Header, MobileMenuToggle, SidebarSublist, Search, CardGrid, Hero, LinkButton;
-COUPLED, see "Upgrade path"). Properties the modules already set at every width are not repeated. The one
-such rule outside Starlight's layers, Page.astro's `--sl-content-inline-start`, is unset by a tail rule
-(§8): a layered copy loses to it, and the article then starts at 334px, beside an empty column, instead
-of 62 (measured).
+Moved to `.claude/rules/spec/css.md` and `chrome.md`.
 
 ### Light-mode identity (paper-native "risograph")
 
 Moved to `.claude/rules/spec/design.md`.
 
 ### Sidebar (chrome)
-Taller rows via larger block padding + line-height on `nav.sidebar a, nav.sidebar summary`
-(fuller rail, better touch targets; no `<li>` margins, so the active pill / nesting guide / dots
-stay aligned). Width trimmed via `--sl-sidebar-width: 17rem` (from Starlight's 18.75rem).
 
-**The bar's glass, without the frost (owner, 2026-10-30 and 2026-10-31).** From 50rem the sidebar wears
-the bar's tint and nothing else, and from 72rem so does the right-hand column: clear at the top of a
-page, so the page's glow runs across the bar and the sidebar with no edge but the hairlines, then
-frosting over the first 36px of scroll with the bar (§6 "Starlight's header is the quiet bar",
-"Adaptive glass"): the right-hand column to the bar's 70% of the page colour on dark and 66% on paper,
-the sidebar a little denser, 82% and 80% (`--tp-sidebar-alpha`; owner, 2026-10-31). No
-`backdrop-filter`: nothing scrolls under them, and the light under them is soft already. Their
-hairlines are the edges, as the bar's is (on paper the warm divider). On 2026-10-30 the sidebar lost its
-own fill (`--tp-sidebar-fill`, 0%, a dial for a day); the tint replaced it, and the
-`--sl-color-bg-sidebar` declarations (#0a0e0f, #f1eee5) went as dead in effect, since the tint, or the
-solid page colour, always wins on the pane. Under reduced transparency and increased contrast the bar
-and both columns go solid in the page colour. The sidebar's scrollbar track is clear and the thumb is
-the page's: a long list overflows the pane (every Bandit page at 1280x800), and the page's track drew a
-16px strip down its edge. The paper edge and inset shadow once written on `nav.sidebar` never painted,
-the nav being 0px tall around its fixed pane, and were deleted on 2026-10-30. Below 50rem the same pane
-is the phone menu, which keeps Starlight's solid panel (#17181c, white on paper); every rule here sits
-inside the 50rem query, and the sidebar's changes leave phones and the phone menu pixel-identical (both
-themes, 2026-10-31 and 2026-11-01).
-
-**The light moves with the page (owner, 2026-10-31).** The sidebar's backdrop used to be fixed: the
-top-left glow sat in the fixed `body::before`, so a clear sidebar never changed as the article
-scrolled. From 50rem, on pages with a sidebar, that glow is part of the page's own background
-(`body`, normal scrolling, no fixed layer and no script): at scroll 0 it sits where it did, at the same
-size, and it scrolls away with the article. It and the low glow, which stays fixed, burn at half their
-old strength, 5.5% and 4.5% fading to 3%, so the page is calmer (owner, 2026-10-31); the top-right lime
-stays fixed and whole. Paper has neither and keeps its fixed layer whole, the dot grid and the top-centre
-lime at 12%, as phones do (computed values unchanged at 375 in both themes). For a day soft glows also
-ran down the left edge for the page's whole height, lime and cyan in turn, 560px apart; they are gone.
-
-Sidebar text against the lowest rendered pixel under each entry, grain and dots included (model C,
-Busqueda at 1440x900, 2026-11-01): at the top, tint 0, the group labels read 19.14:1 on dark, the links
-10.90 and the current page 10.20 on its fill, and 19.19, 10.90 and 10.20 under the full tint, from 36px
-of scroll; on paper 12.94, 8.56 and 6.13 at the top and 14.00, 9.24 and 6.53 under the full tint. The
-paper focus rings read 3.67 to 4.33:1 at the top and 3.93 to 4.66 under the full tint, and 2.96 where
-HackTheBox's crosses its open group's guide line (DPR 2; the rings' comment in `chrome.css`). On the
-landings the hero glow is still clipped to its pane, so it stops at the sidebar's hairline as at the
-bar's (§6 "A landing keeps to its own pane on a desktop").
+Moved to `.claude/rules/spec/chrome.md`.
 
 ### Platform-index duotone
 
 Moved to `.claude/rules/spec/design.md`.
 
 ### Code-block colour roles (one palette for every language, terminal-aware)
-`src/lib/ec-terminal.mjs`, an Expressive Code plugin on `postprocessRenderedLine`, gives every code token
-a role class, and `chrome.css` colours each role per theme in `@layer chrome`, without `!important`, so a
-keyword, a string or a flag reads the same in Bash, PowerShell, cmd, Python, Rust, JavaScript, HTML and
-PHP (D162).
-- **Token roles by colour pair.** Expressive Code writes a token's theme colours as inline custom
-  properties (`--0` tokyo-night, `--1` one-light) and paints them through
-  `:where(span[style^='--']:not([class]))`, so a classed span takes its role colour instead. It
-  highlights with `includeExplanation: false` (0.44.1), so no scopes reach a plugin; with both themes
-  pinned, the (dark, light) pair as Expressive Code renders it, after its contrast adjustment, names the
-  scope. An unknown pair falls back on its dark colour alone, then stays Expressive Code's. A theme change
-  needs a new pair table (§3 "Upgrade path").
-- **Line kinds.** A block with a prompt line is a transcript: its prompt lines split into the prompt and
-  a command line, its comment lines keep their token roles, and every other line is output (`cx-out`),
-  plain ink with only IPs, hosts and URLs, ports and `open` / `Enabled` coloured, in the colours those
-  entities have in commands. A shell-language block without a prompt is a script, every line a command
-  line, so output pasted without a prompt goes in a `text` fence, where it renders plain (§7 "MDX
-  conventions"). A line ending in
-  `\` or a backtick continues its command.
-- **Prompts.** Kali's two-line prompt, `user@host:path$` or `#`, `*Evil-WinRM* PS path>`, `PS C:\path>`,
-  `C:\path>`, a bare `$ `, `>> ` and `(gdb) ` today; the msf, meterpreter, `smb:`, mysql, MariaDB,
-  sqlite, ftp and sftp prompts are recognized for later writeups. On dark the prompt reads the variable
-  lavender, Kali's `[ ]` cyan and its path and connectors the base ink; on light the whole prompt is one
-  ink, `#3a4687`, the variable ink, as dark's prompt is its variable lavender.
-- **Commands by position, not by name.** A command is the first word after the prompt, after `|`, `||`,
-  `&&`, `;` or `&`, inside `$(`, `(` or `{`, or after a privilege word. Every command is one style
-  (`cx-cmd`, bold sand). Only the privilege group is named (`cx-priv`, bold: sudo, su, doas, runas,
-  pkexec), in the vuln callout's magenta. Flags (and `/x` switches on Windows), arguments, strings,
-  variables, numbers, redirections and separators take fixed roles.
-- **Markup.** In html, php, xml, svg, vue, astro and svelte blocks a tag name reads as a keyword and an
-  attribute name as a flag, so HTML inside PHP matches plain HTML.
-- **Values** (dark / light; model B on the code frame, dark `#1a1b26`, light `#e6dfd0`): base and output
-  `#a9b1d6` 8.10 / `#383a42` 8.55; strings, arguments, `open` and `Enabled` `#9ece6a` 9.35 / `#2f6631`
-  5.16; keywords and tag names `#bb9af7` 7.39 / `#9a1f98` 5.24; functions, URLs and hosts `#7aa2f7` 6.79
-  / `#2e57b3` 5.06; numbers and IPs `#ff9e64` 8.40 / `#8f4409` 5.28; variables `#c0caf5` 10.59 /
-  `#3a4687` 6.58; flags and attribute names `#e0af68` 8.55 / `#7a5300` 5.17; punctuation `#959ec8` 6.51 /
-  `#565966` 5.25; ports `#7dcfff` 9.96 / `#0a6178` 5.29; comments (italic) `#8d92aa` 5.55 / `#5a5b60`
-  5.11; prompt `#c0caf5` / `#3a4687` 6.58, Kali's brackets `#89ddff` 11.27, Kali's path `#a9b1d6`;
-  commands (bold) `oklch(0.745 0.045 60)` 7.45 / `#6f5644` 5.12; privilege (bold) `#ff4d9d` 5.53 /
-  `#b00061` 5.24.
-  - Every light role clears 5:1. The privilege magenta is the vuln label's own ink (D136), deepened with
-    it on 2026-11-20 (D163). One-light's own flag, argument and comment inks had read 4.39 to 4.41:1 on
-    this frame.
-  - Marked lines (the tint over the frame, model B: dark `#2a3228`, light `#d8d9b7`): every role that
-    sits on a marked line today clears 4.5:1 (lowest: dark punctuation 5.05, light functions and URLs
-    4.64). On a dark marked line comments would read 4.30:1 and the privilege magenta 4.29:1 (4.81:1 on
-    light); neither sits on one today, so a fence that marks such a line needs a marked-line ink first.
-- **Weight and style.** Commands and privilege commands are bold, comments italic, every other role
-  upright: Expressive Code's own italics do not reach a classed span.
-- **Line classes.** Each processed line carries `cx-<kind>` (`prompt`, `prompt-only`, `cont`, `script`,
-  `output`, `code`), a hook for checks and for any later per-kind rule.
-- EC `{n}` line highlights get a decisive-line focus treatment (`chrome.css`, after the scrollbar rules):
-  `.ec-line.mark` gets a lime gutter bar + a low tint (dark accent 10%, light `--tp-deco-lime` 12%) that
-  sits under the role colours. The bar is Expressive Code's own, the code cell's 0.15rem
-  inline-start border, recoloured to the accent in both themes; EC takes its width back out of the cell's
-  padding, so the marked line's text stays in line with the rest. Until 2026-10-11 the rule drew a second,
-  2px border on the line itself, which sat beside EC's blue bar (a lime and a blue bar on every marked
-  line) and pushed the marked line's text 2px right. That blue is EC's default whenever nothing recolours
-  the bar: Starlight's neutral marker colours apply only to its own default themes, and this site sets
-  `tokyo-night` / `one-light`. The 2026-06-16 rule had recoloured it through `--ec-tm-markBrdCol`; the
-  2026-07-04 rule drew its own border instead, and both bars showed from the first marked fence after it
-  (Busqueda, 2026-07-17). No dependency update moved it: EC's marker styles are byte-identical from
-  0.42.0 to 0.44.1, and Starlight's EC settings from 0.39.2 to 0.41.10. The bar clears the 3:1 a state shape needs: 14.13:1
-  against the frame `#1a1b26` and 10.95:1 against the tint on dark, 3.76:1 against the frame `#e6dfd0`
-  and 3.45:1 against the tint on light (model B); the light decorative lime would read 2.05:1, so it
-  stays in the tint. The `chrome` layer outranks every `starlight.*` sublayer, so the tint and the bar's
-  colour override EC's defaults cleanly (no `styleOverrides`). See D038, and D139.
+
+Moved to `.claude/rules/spec/chrome.md`.
 
 ### Tagged callouts (icon-based, `Callout.astro` + `.cl*` in `components.css`)
 Five semantic writeup callouts, each a 3px accent left border + faint tint + a header (icon + UPPERCASE
@@ -1069,69 +662,8 @@ exceptions, `16-17.mdx` is now BLOCK mode (its RSA private key) and one level ha
 See D041 (inline) and D085 (block mode + the shared amber).
 
 ### TOC active-entry color ladder
-The "On this page" entry the reader is currently on (`aria-current="true"`) takes the hue of the heading
-it points to, so the list mirrors the in-page hierarchy: the page title and every h2 lime
-(`--sl-color-text-accent`, `--tp-lime-ink` on light), h3 cyan (`--tp-h3-ink`, the
-`###` heading's own ink, on dark; on paper `--tp-cyan-ink`, the same hue a step deeper, because the
-heading's `#2a6e7b` reads 4.32:1 as 13px text on the darkest grid dot, model C, as the h2 rung reads
-`--tp-lime-ink` rather than the heading's accent), h4 and deeper the muted gray of the h4 heading (`--sl-color-gray-2`), and
-the two flags gold (above). Only the current entry changes colour. The ladder is written twice in
-`chrome.css` (`@layer chrome`, which outranks every Starlight layer), once per surface, and every rung is
-ours, so a current entry keeps its colour under the pointer:
-- **Desktop column** reads level from Starlight's nesting (h3 nested under h2, h4 under h3).
-- **Phone panel** (`<mobile-starlight-toc>`, the Quiet strip's panel, §6) nests under a different
-  wrapper, so it matches the inline custom property Starlight writes on every entry:
-  `style="--depth: N;"`, 0 for the title and h2, 1 for h3, 2 and deeper for h4 and below (read from the
-  built DOM at Starlight 0.41.10). Flags sit at depth 1 and are excluded from the h3 rule. The strip
-  above it names the current entry in the same rung on dark, through `:has()` on the current link, and
-  in the ink on paper, on purpose (the Quiet strip, §6).
 
-**The light rungs, measured (2026-10-11, page `#ece9e0`, model B).** The current h2 reads
-`--tp-lime-ink`, 5.50:1 on the page (4.96:1 on the darkest grid dot, model C), where the accent had read
-4.11:1. Light flags read `--flag-gold-val` at rest and `--flag-gold-current` when current or hovered,
-with none of dark's gray mix: 5.24 and 9.71:1 on the page (floors 4.73 and 8.75, model C), where the
-bright gold had read 2.00 to 3.26:1. Against the gray rest state (5.78:1) the h2 (5.50) and h3 (5.22)
-current rungs sit a little under it, by hue rather than by failure; the flags read better current (9.71)
-than at rest (5.24). The phone panel has lain on the page colour since 2026-10-24, so these figures hold
-on both surfaces (on Starlight's white panel they had been 6.68:1 for the h2 and 6.37 and 11.78:1 for
-the flags).
-
-**The current flag is a clear step from the resting one (2026-10-11).** Every other entry changes hue
-when it becomes current, gray to lime or cyan; a flag stays gold, so only its shade can move, and it
-barely did: measured as the OKLab distance between the rest and current colours, 0.081 on dark (the 70%
-gray mix against the full gold) and 0.089 on light as shipped. Both now step 0.149. On dark the resting
-mix drops to 45% gold, 8.40:1 on the page `#07090a` (model B; 7.47:1 on Starlight's dropdown `#17181c`
-until the phone panel moved onto the page colour, 2026-10-24), and the current stays the full gold,
-12.39:1. On light the resting gold stays and the current reads
-`--flag-gold-current`, the same hue taken down to OKLCH L 0.34 (`#4a3400`). Hover reads the current
-colour in both themes, as before.
-
-**Every flag entry leads with the flag glyph (2026-10-11)**, the shape its heading carries, in
-`--flag-gold` in both themes and constant across rest, hover and current, so colour stays the only state
-signal. It is the entry's `::before`, empty content and nothing announced, absolutely placed in the
-depth-1 indent so it adds no layout: 10px with its left edge 11px into the 24px desktop indent, 3px
-before the text, and on the phone panel 11px, 3px before the word, between the h3 guide line and the
-text (2026-10-24; it sat 14px into Starlight's 32px indent before). The anchors gain `position:
-relative` for it. Measured on all three HackTheBox writeups: the text's left edge is unchanged and the
-glyph is pixel-identical in all three states.
-
-Until 2026-10-03 the current h2 had no rule of ours on desktop: it showed Starlight's own lime, and
-inside `starlight.core` Starlight's hover rule (`.right-sidebar-panel :where(a):hover`, white) outranks
-its `a[aria-current]`, so the current h2 and the title turned white under the pointer (measured
-`rgb(182,255,60)` to `rgb(255,255,255)`) while h3 and the flags held; and mobile had no h4+ rung, so a
-current h4 showed Starlight's white. Both are fixed, and the full matrix now measures the same on both
-surfaces, in both themes (Busqueda, 1280x800 and 375x812 with the dropdown open, pointer parked with
-real mouse events, the h4 rung on a synthetic entry since no page lists h4s): current and current under
-hover are lime, cyan, gray-2 and gold for title/h2, h3, h4+ and flags. What still differs between the
-two surfaces is the resting state: an entry that is not current is gray-3 in the desktop column (white
-on hover, Starlight's), and on the phone panel the text colour for the title and h2 and gray-2 deeper
-(ours since 2026-10-24, no hover change). The phone panel marks its current entry with a 2px rail and a
-6% wash in the entry's own colour (2026-10-24), where Starlight's check had worn the entry's colour since
-2026-10-04; on light a current flag's rail is `--flag-gold-current`, 9.71:1 on the page against a 3:1
-bar. Focus rings follow the heading the entry points to (flags `--flag-gold-val`, h3 cyan, title, h2 and
-h4+ the lime default) on both surfaces.
-Which entry is current is `TocTracking.astro`'s job (§6 "Starlight Component Overrides"). See D031, D051,
-D054.
+Partly moved to `.claude/rules/spec/chrome.md`.
 
 The flag VALUE is now the **FlagCapture** "Decrypt to Capture" control under the heading (D029), which
 supersedes the old `.toggle-flag` reveal. The heading + gold TOC entry are unchanged;
@@ -1157,26 +689,8 @@ light halo stronger for paper; no underline). Locked state is static (no idle an
 skips the scramble + glow entirely.
 
 ### Expand/Collapse-all control (`ToggleAll.astro`)
-A dependency-free control auto-injected at the bottom of the right TOC via `overrides/PageSidebar.astro`
-(additive override, renders `<Default/>`; wired in `astro.config.mjs` `components`). Bordered pill (gray +
-cyan hover), set apart by a gap + a `--sl-color-hairline` divider, desktop-only, self-hides unless a page
-has two or more toggles (a bulk expand/collapse is pointless with 0 or 1; the `>= 2` threshold clears every
-single-toggle page automatically). Acts on `.sl-markdown-content details.toggle` (the regular Toggle and
-PasswordReveal's block mode; flags are FlagCapture controls, never toggles; code and nav are skipped).
-Its name carries the NEXT action, "Expand all toggles" or "Collapse all toggles", like any action button,
-and it carries no `aria-pressed` (2026-10-03): paired with a name that flips, the pressed state announced
-"Collapse all toggles, pressed" with everything open, the opposite of the truth.
-Preserves the reader's line: the first line under the fixed header (`header.header`'s bottom edge,
-measured live). Before the change it pins the first content element that starts at or below that line,
-or crosses it with no changing toggle inside; a crossing element that holds one is searched inside, and
-passed over when the line only grazes its padding; a closed toggle offers only its summary. It toggles,
-re-measures the pin and corrects scroll in the same task, so every toggle above the line opens or closes
-out of view, and one on screen opens downward from its title, as a click on it would. On Collapse all,
-when the reader's line is inside a closing toggle's body, that card lands at the root's
-`scroll-padding-top`, where a TOC click lands a heading. Past the last content block the content's bottom
-edge is the pin. Native `overflow-anchor` is suppressed on the root for the operation, restored next
-frame. The previous anchor, the section heading above a fixed 96px line, moved the reader by every toggle
-between that heading and the screen (2026-11-17, see DECISIONS).
+
+Moved to `.claude/rules/spec/chrome.md`.
 
 ## 7. Content Pipeline (Notion → site)
 
@@ -1844,10 +1358,7 @@ in the ledger entry named on each line. One rejection per line, unwrapped, so a 
 whole records.
 
 - Upgrading dependencies outside a stable checkpoint, and hand-bumping versions: rejected. See D008.
-- Forking or rebuilding any Starlight component: rejected; the one component replaced rather than wrapped is ThemeSelect, an approved exception. See D007, and D146.
-- Emoji sidebar markers: rejected. See D009.
 - Em dashes in site copy: rejected. See D002.
-- A cross-page global model for the Expand/Collapse-all control: rejected. See D022.
 - "Co-Authored-By: Claude" and "Generated with Claude Code" trailers: rejected. See D013.
 - Redacting a published private key to a placeholder: rejected. See D028.
 - GitHub's allow-secret bypass URL for a real key: rejected. See D028.
@@ -1861,48 +1372,21 @@ whole records.
 - Grid on the recon markdown list, and the `<Findings>` / `<Finding>` component pair: rejected. See D091.
 - Cherry-picking the CSS refactor to `main` ahead of the retune: rejected. See D093.
 - A Principle coda on Bandit, or on any page outside hackthebox/: rejected. See D107.
-- Suppressing the Prev/Next pager beneath the Principle coda ("the silence"): rejected. See D107.
 - Grey callouts with only vuln coloured: rejected, the reading column loses its voice and the warning red would still be VulnHub's. See D125.
 - A new hue for every callout type: rejected, every warning red sits within 0.08 of VulnHub's, and what the wheel had left sat by the code-frame command colours of the time (teal 0.034 from `curl`, brass 0.050 from `nmap`, retired 2026-11-18). See D125.
 - Intel sharing recon's cyan: rejected, the two sit together in nearly every writeup and read as one box. See D125.
 - Moving PasswordReveal's amber or the flag gold along with OverTheWire: rejected, the waypoint and the trophy share one idea and one goal, a secret or reward the reader captures, and keep their values. See D127.
-- The spec's takeover rule for every "On this page" heading, so each switches at mid-screen after a long section: rejected, it switches exactly where a click lands, so a just-clicked entry flips to the one above on a 10px upward scroll, and it changes the feel of every page; the takeover stays for sections shorter than half a screen. See D128.
-- Per-device or per-browser tuning of which "On this page" entry is current: rejected, the rules are fractions of the screen and scale with it (owner call). See D128.
 - Labelling a platform landing's sidebar entry Overview, README or with the platform's own name: rejected, the group heading directly above already names the platform, and each label is also the pager's link text, so the five stay distinct and name what the page holds. See D129.
 - Callouts as asides, named with `aria-labelledby`, or given `role="note"` or `role="group"`: rejected, a named aside reads its label twice and stays a landmark, `note` is announced inconsistently and `group` adds "grouping" to every box. See D132.
 - Search fields with the route kept hyphenated, without the wargame's name, without the one-digit next number, or with the login inside the level field, and a wider lead for the Bandit hub: rejected, each, measured on the built index, loses levels or hands the hub "bandit <word>" queries. See D134.
 - Image alt text in site search, indexed on its own through Pagefind's `data-pagefind-index-attrs`: rejected, the owner's call (2026-10-07); an alt text is what gave Forest its lead for "bloodhound" over Return, whose own text names the tool more often. See D134.
-- The small-text gold ink on the flag headings, the 70% gray mix on a light TOC flag at rest, and a gilded fill on the current flag entry: rejected. See D137.
-- A cyan bar on a marked code line, or the line's own border kept beside Expressive Code's: rejected, cyan puts a second hue back on a lime-tinted line and already means a port in code, and the line's border is what pushed the marked line's text 2px right. See D139.
-- The root tier's ink as the light current flag entry, or a brighter current gold on dark: rejected, the first is an OKLab step of 0.046 from the resting gold, and past `#ffc23d` gold turns cream, near the white every other entry turns under the pointer. See D137.
-- Light sudo kept inside the fixed anchor: rejected, the 5.4:1 that justified it described a background no frame paints; the anchor is the dark `#ff4d9d`. See D136.
 - The PasswordReveal block's chevron in the amber accent at full strength: rejected, it would be the one chevron not drawn in its own label's ink. See D135.
 - Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See D141.
-- "// SECURITY NOTES" in the Starlight bar, a ◂ or a dot before its name, and the name in the HUD's mono capitals: rejected, the tag stays on home and About, the bar does not send the reader home on every page, and the name keeps Syne. See D147.
-- The search at the bar's right-hand end, a "Search writeups" label, and Starlight's own column template on pages with a contents column: rejected, the box sits on the article column's edge under Starlight's own label. See D147.
-- Starlight's theme select restyled as an icon: rejected, one click switches the theme, as on About. See D146.
-- A section rail for the phone "On this page" (the hairline split into one segment per section, the section's number in the strip), and colouring Starlight's label alone: rejected, the strip is the Quiet strip. See D154.
-- A phone "On this page" strip that slides away while scrolling down: rejected, it stays put. See D154.
-- For Safari's strip above the bar: the film grain as one element over the whole screen, the grain left off the bar, and an opaque bar: rejected, the grain lies in two layers and the bar carries a 1% wash. See D153.
-- Two `theme-color` metas keyed to `prefers-color-scheme`: rejected, they follow the phone's scheme, not the theme the site shows. See D152.
-- A thicker glass tint (80% on dark, 73% on paper) to keep the bar's muted grey at 3:1, and GitHub and the theme left muted or inked only below 72rem: rejected, the glass stays thin and everything on it but the name reads the ink at every width. See D155.
-- The phone strip's section name on paper in its TOC rung (the lime ink, cyan ink and deep gold the panel shows), or in deeper inks that hold 4.5:1 there (`#1f3800`, `#013741`, `#422e00`): rejected (owner, 2026-10-24, kept 2026-11-19), on paper it reads the ink; with a black terminal under the glass the rung inks read 2.20 to 4.09:1. See D155.
-- `--tp-frost` set once on `:root` for everything to inherit, or written there by a scroll script: rejected (owner, 2026-10-31); each surface that wears the glass runs the same scroll-timeline ramp itself, so nothing inherits an animated value and no script runs. §6 "Starlight's header is the quiet bar", "Adaptive glass", carries the readings.
-- A series of glows repeating down the page's left edge, under the sidebar: shipped and removed the same day (owner, 2026-10-31), for a calmer page. §6 "Sidebar (chrome)".
-- The sidebar lit by the article's coloured blocks beside it (callouts, quote boxes, flags and images, each in its own colour): built and turned down before it shipped (owner, 2026-11-01); it lagged the scroll, broke under fast scrolling and does not fit the site's design, and the sidebar keeps its plain tint. See D156.
 - A way to hide a revealed PasswordReveal value again: rejected (owner, 2026-11-06); the reveal is one-way by design, and from then on the same button copies. §6 "Password waypoint amber (PasswordReveal)". See D159.
-- The heading's `#2a6e7b` as the light TOC h3 rung: rejected, 4.32:1 as 13px text on the darkest grid dot (model C), so paper keeps `--tp-cyan-ink`. See D161.
-- Command colours by name-list category (privilege, recon, network, inspection): rejected, an unlisted tool fell through and every list needed upkeep; commands are found by position and share one style, and only the privilege group keeps a name. See D162.
-- sudo in the command sand: rejected, privilege keeps the vuln callout's magenta. See D162.
-- Full shell syntax colour on output lines, or one dim colour for all output: rejected, the first is noise and the second reads as a comment; output is plain ink with its entities coloured. See D162.
-- Light prompts in `#4d5888` or `#353f66`: rejected, too tinted and too close to the body ink. See D162.
-- The code role rules in the unlayered tail with `!important`: rejected, the layered rules compute identically on every code span. See D162.
-- `open` and `Enabled` in the code output ink: rejected by the owner, they keep the string green. See D163.
 - Light callout tints at 7% or 9%: rejected by the owner, 11% stays. See D163.
 - An overview-first AttackPath that shows the whole chain at once: rejected (owner, 2026-11-20); the whole chain at once reads as dense and overwhelming, and the component's point is one step at a time. See D165.
 - A Replay control that plays the AttackPath chain end to end: rejected (owner, 2026-11-20); it runs the whole chain in about a second without opening a step or letting the reader go at their own pace. See D165.
 - MITRE ATT&CK ids and defence notes in the AttackPath dossier: rejected (owner, 2026-11-20); they add data to every panel and make the chain harder to follow. See D165.
 - The lead's kind declared in frontmatter (the goal text as a field rendered by a component, or a `lead: goal` flag beside the quote): rejected, the kind is derived from the page's first block. See D166.
-- A Starlight route data middleware for the TOC's first entry: rejected while `PageSidebar` prints all TOC text, since the existing override gives identical pages; it is the fallback (Upgrade path). See D166.
 - `## Goal` as a heading: rejected, it duplicates the TOC's top link and Approach stops opening the page. See D166.
 - A build check that every Bandit level and PicoCTF writeup opens with a goal: rejected, a page without one reads Overview, the default. See D166.

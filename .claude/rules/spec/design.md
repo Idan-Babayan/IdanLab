@@ -12,6 +12,7 @@ paths:
 
 - The theme pass's tokens live in `src/styles/tokens.css` (dark on `:root`, light under `:root[data-theme='light']`, all in `@layer tokens`): read values there. Starlight is themed through its own tokens, set there too; headings take Syne (`--tp-display`) in `prose.css`.
 - The marketing token block is duplicated in `src/pages/index.astro` and `src/pages/about.astro`: edit both copies together.
+- The bar's tokens in `tokens.css` (`--tp-glass-*`, `--tp-divider`, `--tp-hud-ink`, `--tp-name-*`) answer to `chrome.md`, "The quiet bar". `ThemeColor.astro` copies the page colour (`--sl-color-bg`, and `--ink` on home and About) as literals: a change to either changes it too.
 - About's light block alone declares `--lime-ink`, read as `var(--lime-ink, var(--lime))`, so dark and the homepage's dark-only copy need nothing. Its light `--lime-ink` and `--cyan` equal `--tp-lime-ink` and `--tp-cyan-ink`: keep each pair equal. About's light inks are solved on its glows, which tint the paper under its text (model C; see `css.md`, "Contrast models"), and its light `--muted` against the HUD's "SECURITY NOTES" on the blue glow: never retune them on bare paper.
 
 ## What the colours mean
@@ -72,7 +73,7 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 - `--heading-space-above` and `--heading-space-below` are em and valid only on `.sl-heading-wrapper`, where em resolves against the heading (`css.md`, "The context law"); `--blockquote-pad-x` is rem because it aligns to `.cl`'s padding. Headings keep Starlight's size scale.
 - The paragraph gap rule carries `:not(:where(blockquote *))`, because `.sl-markdown-content blockquote p { margin: 0 }` is (0,1,2) in the same layer and loses to its (0,2,1): without the guard the gap leaks into every blockquote. Never simplify it away.
 - **Toggle titles are one system:** `--toggle-title-face` and `--toggle-title-weight` on `details.toggle > summary` (the Toggle and PasswordReveal's block mode); no variant carries its own face or weight.
-- **Headings:** h2 text-coloured with the lime `# ` marker and a lime-to-cyan rule, h3 `--tp-h3-ink` with no marker, h4 `--sl-color-gray-2`.
+- **Headings:** h2 text-coloured with the lime `# ` marker and a lime-to-cyan rule, h3 `--tp-h3-ink` with no marker, h4 `--sl-color-gray-2`. A heading's colour is also its TOC rung, and the h2 rule's colours are the reading hairline's (`chrome.md`): change them together.
 - **The lead label** (D163, D164, D166): the lead quote (the first block of a page under the four platform directories) opens with a callout-style label, `Overview`, or `Goal` when the quote opened with `Goal:`, and wears a 1px lime edge. It keys on `blockquote[data-lead]`, which `plugins/remark-transform-lead.mjs` writes on the first block only (`content.md`), so section intros never carry it.
   - The icons are background images with the label's colour written in (`--lead-icon-overview`, `--lead-icon-goal`, per theme in `tokens.css`): a background image cannot take `currentColor`, and a mask would cut the word. Change `--sl-color-accent` (dark) or `--tp-lime-ink` (paper) and change all four values.
   - The light edge restates the paper lead's shadow (`box-shadow` is one list): keep the two light rules in step. Keep the `goal` rule after the base rule; it wins on source order.

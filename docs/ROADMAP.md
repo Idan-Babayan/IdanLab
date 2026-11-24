@@ -66,8 +66,8 @@
   **On the owner's iPhone (iOS 26 Safari), first:** scrolled down a writeup, the strip under the status
   bar and the address pill should now be the page colour, with no page showing above the bar, in both
   themes and in the Top, Bottom and Compact tab layouts. Fixed 2026-10-24 from WebKit's own source and
-  checked by replaying its probe in Chrome, never on the device (CORE_SPEC §6, "The strip above it on
-  iOS"). If the page still shows there, record the iOS version and the tab layout before changing
+  checked by replaying its probe in Chrome, never on the device (`.claude/rules/spec/chrome.md`, "Safari's strip above
+  the bar"). If the page still shows there, record the iOS version and the tab layout before changing
   anything.
   **The glass's frost-over ramp (2026-10-25), in a real Chrome and on the iPhone:** the computed states
   are measured, the scrolling is not. Scrolling a writeup slowly from the top, the bar and the phone
@@ -76,7 +76,7 @@
   (the 404) stays clear. On a high-DPI desktop screen the article under the bar is blurred, not sharp
   (headless Chrome at device scale 2 drew it sharp; at scale 1 and on its phone runs it blurred).
   **The theme switch on the glass (2026-10-25), on an Android phone, then desktop Chrome, Safari and
-  Firefox** (the owner's iPhone holds since the ramp animates only `--tp-frost`, CORE_SPEC §6,
+  Firefox** (the owner's iPhone holds since the ramp animates only `--tp-frost`, `.claude/rules/spec/chrome.md`,
   "Adaptive glass"): on a writeup, switch the theme several times at the top and scrolled down. After
   every switch, with no reload, the bar and the phone strip must be clear at the top and frosted once
   scrolled; under reduced motion always frosted, under reduced transparency and increased contrast
@@ -89,7 +89,7 @@
   time; on paper the bar's line, the sidebar's edge and the right column's edge are one warm colour; on
   a Bandit page at 1280x800 the sidebar's scrollbar shows its thumb and no track (Safari reads the
   `::-webkit-scrollbar-track` rule, never run in WebKit here). Checked in headless Chrome only
-  (CORE_SPEC §6, "Sidebar (chrome)").
+  (`.claude/rules/spec/chrome.md`, "The sidebar").
 - [DESIGN] **Confirm the safe areas and the phone layout on the owner's iPhone 17 Pro (iOS 26 Safari),
   held sideways both ways round (2026-11-06, again after 2026-11-09):** the first look on the device
   found no bars but the desktop layout and larger titles, since replaced. Now: no bar at either side on
