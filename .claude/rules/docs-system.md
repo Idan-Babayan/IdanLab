@@ -28,6 +28,8 @@ Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `c
 
 Only when the owner asks, and only after proposing the entry in chat.
 
+An entry is warranted by a choice with a rejected alternative a future session might re-propose, a change readers of the site can see, or an amendment to an earlier entry. Bookkeeping and mechanical rules go straight into the spec.
+
 1. The next ID is the last INDEX row plus one.
 2. Append the entry to the current quarter's file (at a quarter boundary, create the file with the same two-line header as the others), and append its INDEX row.
 3. If it changes an earlier decision, the new entry says `Amends: D… (what changes)` or `Supersedes: D…`, and the only other edit is the old row's status cell in INDEX. Never edit an old entry.
