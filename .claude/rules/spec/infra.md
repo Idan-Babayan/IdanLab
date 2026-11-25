@@ -97,8 +97,8 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 
 - The repository is public and stays public.
 - **Dual licensed, split by path,** because a licence covers files, not an aesthetic (D096): `LICENSE` (MIT) for code and configuration, `LICENSE-CONTENT` (CC BY-NC-SA 4.0) for writing and images. Each file lists the paths it covers, and the README's License section repeats both lists, so a new top-level path goes into one list and the README in the same change, or it sits under neither.
-- **The spec takes the stricter licence:** `.claude/rules/` is under `LICENSE-CONTENT`, like `docs/` and `CLAUDE.md`, so a reuse credits the owner and stays non-commercial; the rest of `.claude/` is configuration under `LICENSE`.
-- `public/` is deliberately claimed by neither licence, except the social card (`og.jpg`, `og.png`), original work under `LICENSE-CONTENT`; both files say why. Third-party assets are listed in `LICENSE-CONTENT`. `public/fonts/OFL.txt` ships with the fonts because subsetting strips their licence fields (D096).
+- **The spec takes the stricter licence:** `.claude/rules/` is under `LICENSE-CONTENT`, like `docs/` and `CLAUDE.md`, so a reuse credits the owner and stays non-commercial; the rest of `.claude/` is configuration under `LICENSE` (D168).
+- `public/` is deliberately claimed by neither licence, except the social card (`og.jpg`, `og.png`), original work under `LICENSE-CONTENT` (D168); both files say why. Third-party assets are listed in `LICENSE-CONTENT`. `public/fonts/OFL.txt` ships with the fonts because subsetting strips their licence fields (D096).
 
 ## Settled, do not re-propose
 

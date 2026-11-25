@@ -138,7 +138,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - Intel sharing recon's cyan: rejected, the two sit together in nearly every writeup and read as one box. See D125.
 - Callouts as asides, named with `aria-labelledby`, or given `role="note"` or `role="group"`: rejected, a named aside reads its label twice and stays a landmark, `note` is announced inconsistently and `group` adds "grouping" to every box. See D132.
 - Light callout tints at 7% or 9%: rejected, 11% stays. See D163.
-- Weight for bold in a callout: rejected, Geist 700 out-shouts the Geist 600 toggle summary and 600 only ties it.
+- Weight for bold in a callout: rejected, Geist 700 out-shouts the Geist 600 toggle summary and 600 only ties it. See D171.
 - A percentage cap on the recon rail's chip track: rejected, `fit-content()` alone cannot cap a token with no break opportunity, and with `overflow-wrap: anywhere` it contains only by breaking the chip mid-token. See D118.
 - Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See D141.
 - An overview-first AttackPath that shows the whole chain at once: rejected, it reads as dense and overwhelming, and the component's point is one step at a time. See D165.

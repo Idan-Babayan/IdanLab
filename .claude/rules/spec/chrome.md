@@ -135,7 +135,7 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - "// SECURITY NOTES" in the Starlight bar, a ◂ or a dot before its name, and the name in the HUD's mono capitals: rejected, the name stands alone, in Syne. See D147.
 - The search at the bar's right-hand end, a "Search writeups" label, and Starlight's own column template on pages with a contents column: rejected, the box sits on the article column's edge under Starlight's own label. See D147.
 - A thicker glass tint (80% on dark, 73% on paper) for the bar's muted grey, and GitHub and the theme muted or inked only below 72rem: rejected, everything on the thin glass but the name reads the ink at every width. See D155.
-- `--tp-frost` set on `:root` for everything to inherit, or written there by a scroll script: rejected, nothing on the page inherits an animated number.
+- `--tp-frost` set on `:root` for everything to inherit, or written there by a scroll script: rejected, nothing on the page inherits an animated number. See D170.
 - For Safari's strip above the bar: the film grain as one element over the whole screen, the grain left off the bar, and an opaque bar: rejected, the grain lies in two layers and the bar carries a 1% wash. See D153.
 - Two `theme-color` metas keyed to `prefers-color-scheme`: rejected, they follow the phone's scheme, not the theme the site shows. See D152.
 - One safe-area offset for the bar and the page: rejected, the two gutters step at different widths. See D160.
@@ -159,4 +159,4 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - A series of glows repeating down the page's left edge, under the sidebar: rejected, for a calmer page. See D156.
 - The sidebar lit by the coloured blocks of the article beside it: rejected, a light placed by script trails compositor scrolling. See D156.
 - A cross-page global model for ToggleAll: rejected, it works per page. See D022.
-- ToggleAll anchoring on the section heading above a fixed line: rejected, it moves the reader by every toggle between that heading and the screen.
+- ToggleAll anchoring on the section heading above a fixed line: rejected, it moves the reader by every toggle between that heading and the screen. See D169.

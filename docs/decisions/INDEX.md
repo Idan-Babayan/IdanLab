@@ -24,7 +24,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D019 | 2026-06-14 | design | Platform-index duotone: platform color + universal cyan secondary | amended by D110 |
 | D020 | 2026-06-14 | design | Code-block command highlighting by semantic category | superseded by D162 |
 | D021 | 2026-06-15 | design | Command-highlight palette rebuilt on a principled OKLCH basis (+ bold weight) | superseded by D162 |
-| D022 | 2026-06-20 | chrome | ToggleAll control: sidebar placement, scroll anchoring, native-anchor fix | amended by D030 |
+| D022 | 2026-06-20 | chrome | ToggleAll control: sidebar placement, scroll anchoring, native-anchor fix | amended by D030, D169 |
 | D023 | 2026-06-20 | infra | Marketing pages declare /favicon.svg | active |
 | D024 | 2026-06-20 | design | Homepage pipeline: Reflection phase reads muted violet | active |
 | D025 | 2026-06-20 | design | busquedav2: drop EC line highlights; remove marked-line CSS | superseded by D038 |
@@ -98,7 +98,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D093 | 2026-07-27 | process | The release hold is lifted and `dev` ships to production | amended by D102, D165 |
 | D094 | 2026-07-31 | design | The platform ink family, and the wash that was causing the failure it hid | amended by D127, D133 |
 | D095 | 2026-08-01 | infra | Thirteen Dependabot alerts triaged and deliberately deferred | amended by D106 |
-| D096 | 2026-08-01 | infra | Dual licensing: MIT for code, CC BY-NC-SA 4.0 for content, because licenses cover FILES | active |
+| D096 | 2026-08-01 | infra | Dual licensing: MIT for code, CC BY-NC-SA 4.0 for content, because licenses cover FILES | amended by D168 |
 | D097 | 2026-08-01 | infra | Secrets audit: clean, and the scoping is what made it meaningful | active |
 | D098 | 2026-08-01 | process | One identity across all history: the repository is rewritten and force-pushed | active |
 | D099 | 2026-08-01 | docs | Cross-references use date and title, never a hash and never a position | amended by D167 |
@@ -157,7 +157,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D152 | 2026-10-24 | chrome | The browser's own colour follows the theme | active |
 | D153 | 2026-10-24 | chrome | Safari's strip above the bar takes the bar's colour | active |
 | D154 | 2026-10-24 | chrome | The phone "On this page" is the Quiet strip | amended by D155 |
-| D155 | 2026-10-25 | chrome | The bar's glass thins and frosts over, and what sits on it turns full contrast | amended by D161 |
+| D155 | 2026-10-25 | chrome | The bar's glass thins and frosts over, and what sits on it turns full contrast | amended by D161, D170 |
 | D156 | 2026-11-01 | chrome | The sidebar keeps its plain tint: no light from the content | active |
 | D157 | 2026-11-01 | css | `:has()` on `<html>` or `<body>` keeps that element as the subject | active |
 | D158 | 2026-11-01 | design | An inline-code chip splits only when its group is longer than the line | active |
@@ -170,3 +170,8 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D165 | 2026-11-20 | components | AttackPath polish: one clock for the climb, one tab stop per chain, one dossier vocabulary | active |
 | D166 | 2026-11-21 | content | The lead quote reads Goal or Overview from the page, and the TOC's first entry follows | active |
 | D167 | 2026-11-21 | docs | The docs split into state and log: path-loaded spec modules and an append-only ledger | active |
+| D168 | 2026-11-25 | infra | The spec and the social card take the content licence | active |
+| D169 | 2026-11-25 | chrome | ToggleAll pins the reader's line, not the section heading above it | active |
+| D170 | 2026-11-25 | chrome | Each glass surface animates its own frost strength, and nothing inherits it | active |
+| D171 | 2026-11-25 | components | Bold in a callout is ink, not weight | active |
+| D172 | 2026-11-25 | content | Published tool output never dates the run | active |
