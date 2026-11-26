@@ -4,6 +4,7 @@
 Owner notes. Claude Code strips block-level HTML comments before it loads this file, so they cost no
 context. This file is the router, the only project file loaded at startup: area rules live in the spec
 modules under .claude/rules/spec/, each loading when a file its paths: list matches is read or edited (D167).
+The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no dates and only real IDs.
 -->
 
 ## Identity
@@ -31,6 +32,7 @@ modules under .claude/rules/spec/, each loading when a file its paths: list matc
 - **If the spec conflicts with a chat or a prompt, the spec wins: say so.**
 - Read the ledger for a "why", or to learn whether something was proposed before, when a module's "Settled, do not re-propose" list does not settle it: search `docs/decisions/INDEX.md` first, then read only the entries you need.
 - **Never write to `docs/decisions/` unless the owner asks.** Propose the entry in chat, without an ID, and write it once approved.
+- **A hook checks every docs edit:** after each Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/`, `.claude/hooks/check-docs.mjs` reports any rule of `docs-system.md` the edit broke. The edit stands, so fix what it reports. `node .claude/hooks/check-docs.mjs --all` checks the whole tree.
 - **Project knowledge goes in the repo docs, never only in auto memory:** planning chats and other machines cannot see auto memory.
 
 ## Commands
@@ -85,7 +87,7 @@ can remove it.
 - `src/styles/`: the theme pass, one module per cascade layer in the order `layers.css` declares, plus `fonts.css` and the unlayered `overrides.css`.
 - `src/lib/`: modules both Node and Vite import (`taxonomy.mjs`, `chip-units.mjs`, `ec-terminal.mjs`). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
 - `src/assets/`: writeup images, in a tree that mirrors the writeups, and the badge icons. `public/`: the fonts, the platform marks, the social card, `_headers` and `robots.txt`.
-- `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules.
+- `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules. `.claude/hooks/`: the docs guard.
 
 ## Environment
 

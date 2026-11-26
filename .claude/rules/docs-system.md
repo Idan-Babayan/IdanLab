@@ -22,6 +22,8 @@ There are two kinds of document.
 
 `CLAUDE.md` holds only what a session can get wrong before it opens a file, or in every area, in 150 lines or fewer. Anything that belongs to one area goes in that area's module.
 
+A PostToolUse hook, `.claude/hooks/check-docs.mjs`, checks these rules after every edit to `CLAUDE.md`, `.claude/rules/` or `docs/`; `node .claude/hooks/check-docs.mjs --all` checks the whole tree, the spec pointers in the code included.
+
 Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `chrome`, `components`, `content`, `docs`, `process` (git, release, workflow). An entry's area is the module that holds its state, so filtering INDEX by area finds every entry behind a module. `docs` and `process` have no module: their state is these rules and `CLAUDE.md`.
 
 ## Writing a decision
