@@ -80,8 +80,8 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 - **The lead label** (D163, D164, D166): the lead quote (the first block of a page under the four platform directories) opens with a callout-style label, `Overview`, or `Goal` when the quote opened with `Goal:`, and wears a 1px lime edge. It keys on `blockquote[data-lead]`, which `plugins/remark-transform-lead.mjs` writes on the first block only (see `content.md`, "The lead quote"), so section intros never carry it.
   - The icons are background images with the label's colour written in (`--lead-icon-overview`, `--lead-icon-goal`, per theme in `tokens.css`): a background image cannot take `currentColor`, and a mask would cut the word. Change `--sl-color-accent` (dark) or `--tp-lime-ink` (paper) and change all four values.
   - The light edge restates the paper lead's shadow (`box-shadow` is one list): keep the two light rules in step. Keep the `goal` rule after the base rule; it wins on source order.
-- **Inline code** (`:not(pre) > code`) is its own object: a rounded neutral chip, its identity the ice ink of its glyphs (`prose.css`), unlike the sharp code blocks; in a coloured callout it takes `--cl-code-ink` (see `components.md`, "Callout"). How chips group and wrap is the build's (see `content.md`, "Build-time plugins and guards"; D158, D161).
-- **Screenshots wear the code frames' edge,** square (`starlight-image-zoom-zoomable img`), and white captures stay bright on dark: that white is the content's (D140).
+- **Inline code** (`:not(pre) > code`) is its own object: a rounded neutral chip, its identity the ice ink of its glyphs (`prose.css`), unlike the code blocks; in a coloured callout it takes `--cl-code-ink` (see `components.md`, "Callout"). How chips group and wrap is the build's (see `content.md`, "Build-time plugins and guards"; D158, D161).
+- **Screenshots wear the code frames' square edge** (D032; `starlight-image-zoom-zoomable img`), and white captures stay bright on dark: that white is the content's (D140).
 
 ## Platform palette and inks
 

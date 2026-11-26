@@ -117,6 +117,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 
 ### Icons
 
+- **Logos and icons are SVG;** a PNG is only for a detailed illustration.
 - **`badges/icons.ts` is the one registry,** split polychrome against monochrome, not logo against glyph (D072).
 - **Polychrome marks** (VulnHub, PicoCTF, OverTheWire, Linux) are `<img>`s from a `?url` import, as `currentColor` would flatten their fills, and load eagerly, because the row sits above the fold. Only Linux ships as a hashed file; the other three inline as `data:` URIs (see `infra.md`, "Toolchain and the browser floor").
 - **Monochrome marks** (HackTheBox, Windows, Active Directory, Progressive, Standalone) inline through `?raw` and `set:html` and tint from `--wm-c`. Inlining needs an import and `public/` is outside the import graph, so their files live in `src/assets/icons/`; Standalone is drawn in `icons.ts`.
