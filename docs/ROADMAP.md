@@ -40,8 +40,8 @@
      zoom from 150 percent on a 360 phone) the rail stacks to one column
      (`.claude/rules/spec/components.md`, "The recon rail"), so this concerns normal size only.
 
-  Record each settled value in the ledger as its cluster lands, and delete the dial from this item once it
-  is settled.
+  As each cluster lands, propose a ledger entry for its settled values to the owner (CLAUDE.md, "Docs
+  map"), and delete each dial from this item once it is settled.
 
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
 - [ENG/INFRA] Domain rebrand, the owner-side remainder: the eventual sunset of the 301 from
