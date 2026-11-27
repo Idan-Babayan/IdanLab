@@ -32,7 +32,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **If the spec conflicts with a chat or a prompt, the spec wins: say so.**
 - Read the ledger for a "why", or to learn whether something was proposed before, when a module's "Settled, do not re-propose" list does not settle it: search `docs/decisions/INDEX.md` first, then read only the entries you need.
 - **Never write to `docs/decisions/` unless the owner asks.** Propose the entry in chat, without an ID, and write it once approved.
-- **A hook checks every docs edit:** after each Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/`, `.claude/hooks/check-docs.mjs` reports any rule of `docs-system.md` the edit broke. The edit stands, so fix what it reports. `node .claude/hooks/check-docs.mjs --all` checks the whole tree.
+- **A hook checks every docs edit:** after each Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/`, `.claude/hooks/check-docs.mjs` reports any rule of `docs-system.md` the edit broke. The edit stands, so fix what it reports. `node .claude/hooks/check-docs.mjs --all` checks the whole tree, and `.githooks/pre-commit` runs it before every commit in a clone whose `core.hooksPath` is `.githooks`: a finding blocks the commit.
 - **Project knowledge goes in the repo docs, never only in auto memory:** planning chats and other machines cannot see auto memory.
 
 ## Commands
@@ -82,6 +82,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **No "Co-Authored-By: Claude" or "Generated with Claude Code" trailers,** and never change a commit's author (D013).
 - **A push blocked for a private key is fixed by truncating the key,** never through GitHub's allow-secret bypass (D028).
 - **Commit only this session's work:** other sessions may have work in the same tree, staged or not. Commit by pathspec (`git commit -F <msg> -- <paths>`), which takes only those paths and leaves other staged work staged; where a file also holds their changes, build the commit's tree from a temporary index (`GIT_INDEX_FILE`) with only your hunks.
+- **Never bypass a git hook** (`--no-verify`, `-n`): when the pre-commit hook blocks a commit, fix what it reports.
 - **A change the brief does not explain stays out of the commit:** check whether it undoes a decision (`git log -S` on its line, the ledger INDEX), ask the owner about it in the report, and never give it a reason the owner did not give.
 - **Delegated authority** (an owner instruction, limited to `dev` by D102): Claude Code may run read commands, stage, commit and push to `dev` under the phase-gate protocol, with the build green before any commit. Everything above still binds.
 
@@ -99,7 +100,7 @@ can remove it.
 - `src/styles/`: the theme pass, one module per cascade layer in the order `layers.css` declares, plus `fonts.css` and the unlayered `overrides.css`.
 - `src/lib/`: modules both Node and Vite import (`taxonomy.mjs`, `chip-units.mjs`, `ec-terminal.mjs`). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
 - `src/assets/`: writeup images, in a tree that mirrors the writeups, and the badge icons. `public/`: the fonts, the platform marks, the social card, `_headers` and `robots.txt`.
-- `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules. `.claude/hooks/`: the docs guard.
+- `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules. `.claude/hooks/`: the docs guard, which `.githooks/pre-commit` also runs.
 
 ## Environment
 

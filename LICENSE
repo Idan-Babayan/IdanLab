@@ -33,6 +33,7 @@ The MIT License above applies to the following paths in this repository:
   tsconfig.json
   .gitattributes
   .gitignore
+  .githooks/
   .claude/ (except .claude/rules/)
   .vscode/
   plugins/

@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Git hooks run under sh, which a carriage return breaks: LF in every checkout, Windows included
+.githooks/* text eol=lf

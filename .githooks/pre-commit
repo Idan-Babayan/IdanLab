@@ -1,0 +1,28 @@
+#!/bin/sh
+# The docs guard over the whole tree, before each commit. Enable it once per clone:
+#   git config core.hooksPath .githooks
+# A finding blocks the commit and is printed above. A guard that cannot run (no node, or a fault in the
+# guard itself) prints a warning and lets the commit through, as the guard fails open. It reads the
+# working tree, not the commit, so an uncommitted docs edit anywhere in the tree can block a commit.
+
+guard=.claude/hooks/check-docs.mjs
+[ -f "$guard" ] || exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+	echo "pre-commit: warning: node is not on PATH, so the docs guard did not run" >&2
+	exit 0
+fi
+
+node "$guard" --all
+status=$?
+case $status in
+0) exit 0 ;;
+2)
+	echo "pre-commit: the docs guard found the problems above, so nothing was committed" >&2
+	exit 1
+	;;
+*)
+	echo "pre-commit: warning: the docs guard could not run (exit $status), so this commit is unchecked" >&2
+	exit 0
+	;;
+esac
