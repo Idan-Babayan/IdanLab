@@ -15,6 +15,7 @@ paths:
 - **No build-time randomness:** component frontmatter runs at build time, so a random value is baked into the HTML and changes with every build, and upgrades are verified against byte-identical builds (D106). Derive it from the content: FlagCapture seeds its cipher from the flag, AttackPath hashes its chain for its ids. A client script may use randomness (FlagCapture's decode).
 - **Bad props fail the build:** `astro build` does not type-check `.astro` props, so AttackPath, PasswordReveal, WriteupMeta, DifficultyPips and Toggle's label grouping throw, naming the fault. Callout's and FlagCapture's `type` are checked by the taxonomy guard instead (see `content.md`, "Build-time plugins and guards"), so a new `type` joins its list.
 - **A component whose children are running prose joins `PROSE_COMPONENTS`** in `src/lib/chip-units.mjs`, or the inline-code chips inside it never group (see `content.md`, "Build-time plugins and guards").
+- **A component that lists writeups reads them through Starlight's draft filter,** the expression Starlight's `utils/routing` uses for routes: `getCollection('docs', ({ data }) => import.meta.env.MODE !== 'production' || data.draft === false)`. Unfiltered, production ships a card or a `/secret` target for a draft that has no route, and `npm run dev`, where drafts keep theirs, hides the break. `PlatformIndex` and `SecretTerminal` each copy it (D111).
 - **The raised panel on paper is a literal with no token,** copied by several components (see `design.md`, "Tokens: where the values live").
 
 ## AttackPath
