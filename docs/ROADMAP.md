@@ -45,8 +45,7 @@
 
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
 - [ENG/INFRA] Domain rebrand, the owner-side remainder: the eventual sunset of the 301 from
-  idanstudio.click, Cloudflare email on @idanlab.dev, Search Console and the sitemap resubmitted, and
-  external links updated.
+  idanstudio.click, and external links updated.
 - [DESIGN] Confirm the quiet bar where headless Chrome cannot: a real Windows contrast theme (the name
   falls back to the system text colour and the frost to system colours, checked under emulation only),
   and Firefox and Safari, where a missing scroll timeline should leave the bar fully frosted from the
