@@ -82,4 +82,4 @@ Forward-looking, present tense. A date in it is a deadline, so it never lies in 
 
 ## INDEX
 
-One line per entry, oldest first, new rows at the bottom: `| ID | Date | Area | Title | Status |`, the title exactly as in the entry's heading. Status is `active`, `amended by D…` (every amending ID, ascending), `superseded by D…`, or a label for a record that is not a decision. A row changes only in its status cell, plus its area cell when the vocabulary changes or the entry's state moves to another module.
+One line per entry, oldest first, new rows at the bottom: `| ID | Date | Area | Title | Status |`, the title exactly as in the entry's heading. Status is `active`, `amended by D…` (every amending ID, ascending), `superseded by D…`, or, for a record that is not a decision, a label ending `, not a decision` (`git-process record, not a decision`); the guard rejects anything else. A row changes only in its status cell, plus its area cell when the vocabulary changes or the entry's state moves to another module.

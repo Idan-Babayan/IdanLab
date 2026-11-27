@@ -185,6 +185,10 @@ function parseFrontmatter(text) {
   const end = lines.indexOf('---', 1);
   if (end === -1) return { error: 'the frontmatter never closes with ---' };
   const body = lines.slice(1, end);
+  // Any line, list items and comments included: YAML rejects a tab in indentation, and a frontmatter
+  // that fails to parse loads the rule in every session.
+  const tab = body.findIndex((l) => l.includes('\t'));
+  if (tab !== -1) return { error: `frontmatter line ${tab + 2} holds a tab, which YAML rejects in indentation: use spaces` };
   let paths = null;
   for (let i = 0; i < body.length; ) {
     const line = body[i];
@@ -193,7 +197,6 @@ function parseFrontmatter(text) {
       i++;
       continue;
     }
-    if (line.includes('\t')) return { error: `${at} holds a tab, which YAML rejects` };
     const key = line.match(/^([A-Za-z_][\w-]*):(?:\s+(.*))?$/);
     if (!key) return { error: `${at} is not a "key:" line: ${line.trim()}` };
     i++;
@@ -548,6 +551,8 @@ function checkLedger() {
       } else if (named.some((s, j) => j && s <= named[j - 1])) {
         report(r.at, 'the IDs in a status run in ascending order');
       }
+    } else if (r.status !== 'active' && !/\S, not a decision$/.test(r.status)) {
+      report(r.at, `the status "${r.status}" is not active, "amended by D…", "superseded by D…", or a label ending ", not a decision"`);
     }
   });
   for (const e of entries) if (!rowIds.has(e.id)) report(e.at, `${e.id} has no row in ${INDEX}`);
