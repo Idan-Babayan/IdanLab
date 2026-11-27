@@ -10,8 +10,10 @@
 //
 // In hook mode a line-level finding (a date, an old reference, an unknown ID, a Settled line with no ID)
 // is reported only on a line HEAD does not have, so a finding older than the edit does not nag every
-// later edit to that file; --all reports them all. Plain Node ESM, no dependencies. It fails open: with
-// no git or no HEAD it skips the checks that need them, and an input it cannot read is not its business.
+// later edit to that file; --all reports them all. ROADMAP looks forward, so a date there is a deadline
+// and only a past one is a finding: --all catches a deadline the calendar has overtaken. Plain Node ESM,
+// no dependencies. It fails open: with no git or no HEAD it skips the checks that need them, and an
+// input it cannot read is not its business.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +34,15 @@ const ROADMAP = 'docs/ROADMAP.md';
 const SETTLED = '## Settled, do not re-propose';
 
 const ISO_DATE = /\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?\b/g;
+
+// Today in the local calendar, as YYYY-MM-DD. A day before it, or a month before this one, is past.
+const TODAY = (() => {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+})();
+const isPast = (date) => (date.length === 7 ? date < TODAY.slice(0, 7) : date < TODAY);
+
 const OLD_REF = /CORE_SPEC|\bDECISIONS\s+(?:19|20)\d{2}/g;
 const ID = /\bD\d{3}\b/g;
 const HEADING = /^### D(\d{3}) · (\d{4}-\d{2}-\d{2}|\(earlier\)) · (\S.*)$/;
@@ -259,7 +270,8 @@ function checkFrontmatter(rel, text) {
 
 // ── Line-level checks ─────────────────────────────────────────────────────────────────────────────
 
-function checkLines(rel, text, only, { settled = false, idsOnly = false } = {}) {
+// `deadlines` is ROADMAP's mode: a date there is a deadline, so only a past one is reported.
+function checkLines(rel, text, only, { settled = false, idsOnly = false, deadlines = false } = {}) {
   const ids = indexIds();
   let inSettled = false;
   text.split('\n').forEach((line, i) => {
@@ -268,7 +280,11 @@ function checkLines(rel, text, only, { settled = false, idsOnly = false } = {}) 
     const at = `${rel}:${i + 1}`;
     if (!idsOnly) {
       for (const m of line.matchAll(ISO_DATE)) {
-        report(at, `a date (${m[0]}): state documents carry no dates; history lives in git and the ledger`);
+        if (!deadlines) {
+          report(at, `a date (${m[0]}): state documents carry no dates; history lives in git and the ledger`);
+        } else if (isPast(m[0])) {
+          report(at, `a past date (${m[0]}): a ROADMAP date is a deadline, so a past one is history (delete it) or a missed deadline (move or drop it)`);
+        }
       }
       for (const m of line.matchAll(OLD_REF)) {
         report(at, `"${m[0]}": cite the module and heading, or the ledger ID, instead`);
@@ -384,7 +400,7 @@ function checkClaude(only) {
 
 function checkRoadmap(only) {
   const text = read(ROADMAP);
-  if (text !== null) checkLines(ROADMAP, text, only);
+  if (text !== null) checkLines(ROADMAP, text, only, { deadlines: true });
 }
 
 function checkRuleFile(rel) {

@@ -9,7 +9,7 @@ paths:
 
 There are two kinds of document.
 
-- **State documents** (`CLAUDE.md`, the spec, `docs/ROADMAP.md`) say what is true or planned now, in the present tense. They are overwritten in place and carry no history: no dates, no "until / since / was", no owner stamps, no measurement readings. History lives in git and in the ledger.
+- **State documents** (`CLAUDE.md`, the spec, `docs/ROADMAP.md`) say what is true or planned now, in the present tense. They are overwritten in place and carry no history: no dates (a ROADMAP deadline aside, below), no "until / since / was", no owner stamps, no measurement readings. History lives in git and in the ledger.
 - **The log** (the decisions ledger) is append-only: an entry is never edited after it lands. It explains why. The spec is the only authority on what is true.
 
 | Path | Job | Loads |
@@ -78,7 +78,7 @@ Search INDEX first: a grep returns whole rows. Then read only the entries you ne
 
 ## ROADMAP
 
-Forward-looking, present tense. A completed item is deleted on completion: its state lives in the spec and its why in the ledger.
+Forward-looking, present tense. A date in it is a deadline, so it never lies in the past: a past date is history or a missed deadline, and the guard reports both. A completed item is deleted on completion: its state lives in the spec and its why in the ledger.
 
 ## INDEX
 
