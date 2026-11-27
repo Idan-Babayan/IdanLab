@@ -133,6 +133,10 @@ A component that pins `font-size` off the prose scale pins `line-height` too, or
 
 Starlight's `--sl-color-white` and `--sl-color-black` invert per theme: white is the page's foreground, near-black on paper. A theme-agnostic declaration that reads either flips meaning between themes, so any such use is deliberate and carries a comment saying so; where the intent is a literal colour, write the literal (the light `h1#_top` gradient in `chrome.css` carries the model comment).
 
+## A fallback pair keeps `var()` out of its newer half
+
+A plain declaration followed by one in newer syntax is a fallback only while the newer one holds no `var()`. A declaration with a `var()` parses in every engine and wins the cascade, and an engine that cannot use it drops it at computed time, leaving the property at its initial value, so the fallback above it is lost too. Move the `var()` into a longhand of its own, write literals, or guard with `@supports`. The blockquote bar in `prose.css` is the worked case: its two `background-image` declarations carry literal stops, and the wash keeps its `var()` in `background-color`.
+
 ## Dead in effect
 
 A rule that matches live elements but always loses is dead in effect: delete it, never migrate it, because a cascade reordering can silently revive it as a live regression. Deadness is measured (does it win anywhere, on any real page, in either theme), not read from the selector. A rule whose class a live emitter still emits is not dead: count the class in the built `dist`, not in the MDX, with the token anchored on a quote or a space, because a bare word match also finds it inside a longer class name. See D086, D077.
