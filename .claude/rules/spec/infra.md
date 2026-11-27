@@ -40,6 +40,7 @@ paths:
 - **Permissions-Policy denies what the site does not use.** Prune only a token no browser recognizes: `web-share` stays although Chromium logs it as unrecognized, because Safari enforces it (D046).
 - **`/_astro/*` and `/fonts/*` are cached immutable for a year** (D044). Build output names are content-hashed; font filenames are not, so a font change follows `design.md`, "Type: faces and the font files".
 - **Test a policy change on a deployed origin** (the `dev` preview, under Hosting): `astro preview` does not apply `_headers` (D106). Probe WebAssembly directly: a violation inside Pagefind's worker reaches neither the page console nor a `securitypolicyviolation` listener, so a clean-looking search proves nothing (D044).
+- **No leaked-credentials rule at the zone,** rate-limiting or otherwise: the site has no login or form, so no request carries credentials to check.
 
 ## Dependencies and the lockfile
 
@@ -89,6 +90,7 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 ## Hosting, domain and deploys
 
 - The domain is `idanlab.dev`, its nameservers delegated to Cloudflare. The old domain, `idanstudio.click`, 301-redirects to it (D012).
+- **`.dev` is HSTS-preloaded as a whole top-level domain** (D012): browsers ship the list, so they reach `idanlab.dev` and every name under it over HTTPS only, before the first request and whatever the zone sends. Every hostname in the zone needs a valid certificate, none can serve plain HTTP, a redirect into the domain targets `https://`, and an HTTP-to-HTTPS redirect at the zone serves only clients without the list, such as `curl`.
 - Cloudflare Pages builds with `npm run build` into `dist`, framework preset Astro, through Cloudflare's GitHub App: the repository holds no deploy token, CI or wrangler configuration (D097).
 - The repository is `github.com/Idan-Babayan/IdanLab` (mixed case). A push to `main` deploys production, also served at `idanlab.pages.dev`; a push to `dev` deploys the preview at `dev.idanlab.pages.dev`, which applies the same `public/_headers` (the zone's HSTS is production's alone, and the preview adds `x-robots-tag: noindex`). The preview is where the owner checks a change on a real device before a merge to `main`; fetch a page with a cache-busting query to see that a push has landed.
 - `site: 'https://idanlab.dev'` in `astro.config.mjs` drives the sitemap, the canonical URLs and the override's absolute `og:image`.
