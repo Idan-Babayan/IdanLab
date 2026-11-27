@@ -15,14 +15,16 @@ There are two kinds of document.
 | Path | Job | Loads |
 | --- | --- | --- |
 | `CLAUDE.md` | the router: identity, the docs map, commands, global rules, git policy | at startup, the only project file that does |
-| `.claude/rules/spec/<area>.md` | the spec, one module per area | when a file its `paths:` match is read or edited |
-| `.claude/rules/docs-system.md` | these rules | when a file under `docs/` or `.claude/rules/`, or `CLAUDE.md`, is read or edited |
+| `.claude/rules/spec/<area>.md` | the spec, one module per area | when a file its `paths:` match is opened or edited (below) |
+| `.claude/rules/docs-system.md` | these rules | when a file under `docs/` or `.claude/rules/`, or `CLAUDE.md`, is opened or edited (below) |
 | `docs/ROADMAP.md` | planned, in progress, deliberately deferred | on demand: when planning, or when a task completes an item |
 | `docs/decisions/` | the ledger: `INDEX.md` plus one file per quarter (`2026-Q4.md`) | on demand, and written only when the owner asks |
 
+A rule file loads when Claude opens a matching file with the Read tool, changes one with Edit or Write, or views one with a Bash command made only of single-file views, the forms `CLAUDE.md`'s docs map lists. A shell command of any other shape, the PowerShell tool, and the Grep and Glob tools load nothing.
+
 `CLAUDE.md` holds only what a session can get wrong before it opens a file, or in every area, in 150 lines or fewer. Anything that belongs to one area goes in that area's module.
 
-A PostToolUse hook, `.claude/hooks/check-docs.mjs`, checks these rules after every edit to `CLAUDE.md`, `.claude/rules/` or `docs/`; `node .claude/hooks/check-docs.mjs --all` checks the whole tree, the spec pointers in the code included. `.githooks/pre-commit` runs `--all` before each commit once the clone sets `git config core.hooksPath .githooks`: a finding blocks the commit, and a guard that cannot run only warns.
+A PostToolUse hook, `.claude/hooks/check-docs.mjs`, checks these rules after every Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/` (an edit made through the shell escapes it); `node .claude/hooks/check-docs.mjs --all` checks the whole tree, the spec pointers in the code included. `.githooks/pre-commit` runs `--all` before each commit once the clone sets `git config core.hooksPath .githooks`: a finding blocks the commit, and a guard that cannot run only warns.
 
 Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `chrome`, `components`, `content`, `docs`, `process` (git, release, workflow). An entry's area is the module that holds its state, so filtering INDEX by area finds every entry behind a module. `docs` and `process` have no module: their state is these rules and `CLAUDE.md`.
 

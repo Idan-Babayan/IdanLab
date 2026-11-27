@@ -3,7 +3,7 @@
 <!--
 Owner notes. Claude Code strips block-level HTML comments before it loads this file, so they cost no
 context. This file is the router, the only project file loaded at startup: area rules live in the spec
-modules under .claude/rules/spec/, each loading when a file its paths: list matches is read or edited (D167).
+modules under .claude/rules/spec/, each loading when a file its paths: list matches is opened (D167).
 The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no dates and only real IDs.
 -->
 
@@ -28,7 +28,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 | `docs/ROADMAP.md` | planned, in progress, deliberately deferred | on demand: when planning, or when a task completes an item, which is then deleted |
 | `docs/decisions/` | the ledger: why each choice was made and what was rejected (`INDEX.md` plus one file per quarter) | on demand, and never written unless the owner asks |
 
-- A module loads when a file its `paths:` list matches is read or edited; the table summarises those lists. **When planning work in an area before opening any of its files, read its module.**
+- **A module loads when a file its `paths:` list matches is opened with the Read tool or changed with Edit or Write;** the table summarises those lists. A Bash command opens a file too when it is only single-file views (`cat`, `nl`, `head`, `tail`, `sed -n '1,80p'`, or one `grep` or `rg` on one file that matches). Nothing else loads a module: a `|`, `<` or `>` anywhere in the command, a `cd … &&` or any other step but an `echo`, a view of several files at once, the PowerShell tool, and the Grep and Glob tools. **When planning work in an area before opening any of its files, read its module.**
 - **If the spec conflicts with a chat or a prompt, the spec wins: say so.**
 - Read the ledger for a "why", or to learn whether something was proposed before, when a module's "Settled, do not re-propose" list does not settle it: search `docs/decisions/INDEX.md` first, then read only the entries you need.
 - **Never write to `docs/decisions/` unless the owner asks.** Propose the entry in chat, without an ID, and write it once approved.
@@ -59,6 +59,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 
 ## Global rules
 
+- **Before changing a file, open it with the Read tool,** so its area's module loads. **Edit `CLAUDE.md`, `.claude/rules/` and `docs/` with Edit or Write, never the shell,** so the guard sees the edit (see "Docs map").
 - **Two surfaces.** Home (`/`) and About (`/about`) are standalone `.astro` pages in `src/pages/`, with their own `<head>`, inline tokens and inline effects. Everything in `src/content/docs/` is Starlight, restyled by the CSS-only theme pass. Picking the wrong surface is the easiest mistake here (see `css.md`, "The two surfaces and the theme pass").
 - **Only `/` is dark-only.** About and every Starlight page carry light and dark, so check every change in both themes (see `css.md`, "Theme behavior"). Every animation honours `prefers-reduced-motion`.
 - **Route collisions:** a `src/pages/` route and a Starlight doc never claim the same URL. Adding a marketing page means deleting any doc on its route, and the reverse: `src/pages/index.astro` owns `/`, so `src/content/docs/index.mdx` must not exist, and the same holds for `/about`.
