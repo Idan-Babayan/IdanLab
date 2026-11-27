@@ -189,6 +189,11 @@
   Verify a fix with a performance trace of a pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
+- [ENG] **Developer notes ship in the production HTML.** The HTML comments in `index.astro` and
+  `about.astro` reach `/` and `/about`, the two in `badges/WriteupMeta.astro` every writeup, and
+  `PlatformIndex.astro`'s `<!-- HERO -->` the four platform landings. Astro comments (`{/* */}`) never
+  reach the built output, so the notes move into them. Verify with a `dist/` diff in which only those
+  comments disappear. The repository is public, so nothing in them is secret: this is page-source polish.
 
 - [DESIGN] **The `46ch` Principle cap is the third instance of the context law and is deliberately NOT
   fixed** (`.claude/rules/spec/css.md`, "The context law"; D090). `.sl-markdown-content .principle`
