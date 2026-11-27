@@ -109,8 +109,6 @@ can remove it.
 - Kali runs in a VM for the security work and is never the build host.
 - VS Code with the Astro extension, GitHub Desktop and Git.
 
-<!-- Machine setup: npm config set cache C:\npm-cache. PowerShell: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser. -->
-
 ## Glossary
 
 - **Decrypted:** the visual language: ink surfaces, a lime and cyan duotone, Syne display type, JetBrains Mono for code and chrome, Geist for prose.
