@@ -39,7 +39,7 @@ Starlight's header wears the HUD of home and About: one height, one hairline, on
 ### On the glass, full contrast
 
 - A screenshot shows through the thin tint, so everything on the glass but the name reads `--tp-hud-ink` at rest, at every width: the search box, GitHub, the theme button, the phone's magnifier and menu button, the strip's label and chevron. Hover, focus and open states keep the accent. `--tp-hud-muted` is for what lies off the glass: the phone menu's footer and the strip panel's numbers. See D155.
-- **Anything added to the glass is measured there,** at full strength over the worst backdrop that scrolls under it (a pure white area on dark, a pure black one on paper), on model B (see `css.md`, "Contrast models"). The one recorded exception is the strip's gray-2 rung, for depths the TOC never reaches (the Quiet strip's comment in `chrome.css`). The name, a logotype, keeps its fade.
+- **Anything added to the glass is measured there,** at full strength over the worst backdrop that scrolls under it (a pure white area on dark, a pure black one on paper), on model C: against the lowest rendered pixel under it, the film grain included (see `css.md`, "Contrast models"). The one recorded exception is the strip's gray-2 rung, for depths the TOC never reaches (the Quiet strip's comment in `chrome.css`). The name, a logotype, keeps its fade.
 
 ### Safari's strip above the bar
 
