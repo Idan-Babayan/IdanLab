@@ -95,7 +95,7 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 
 ## Repository and licensing
 
-- The repository is public and stays public.
+- The repository is public and in one piece, and stays so (D173).
 - **Dual licensed, split by path,** because a licence covers files, not an aesthetic (D096): `LICENSE` (MIT) for code and configuration, `LICENSE-CONTENT` (CC BY-NC-SA 4.0) for writing and images. Each file lists the paths it covers, and the README's License section repeats both lists, so a new top-level path goes into one list and the README in the same change, or it sits under neither.
 - **The spec takes the stricter licence:** `.claude/rules/` is under `LICENSE-CONTENT`, like `docs/` and `CLAUDE.md`, so a reuse credits the owner and stays non-commercial; the rest of `.claude/` is configuration under `LICENSE` (D168).
 - `public/` is deliberately claimed by neither licence, except the social card (`og.jpg`, `og.png`), original work under `LICENSE-CONTENT` (D168); both files say why. Third-party assets are listed in `LICENSE-CONTENT`. `public/fonts/OFL.txt` ships with the fonts because subsetting strips their licence fields (D096).
@@ -109,4 +109,4 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 - Per-page social tags in the static `head` array: rejected, it cannot vary per page, so one `twitter:title` would sit over every writeup. See D104.
 - A social card generated at build time: rejected, one identity card needs no image-generation dependency. See D104.
 - Pinning the CSS minifier back to esbuild (`build.cssMinify: 'esbuild'`) for machine-independent CSS bytes: rejected, it needs `esbuild` as a direct dependency and gives up Lightning CSS everywhere to serve a comparison method. See D105.
-- Closing the repository, or splitting it into a private infrastructure repository and a public content repository: rejected.
+- Closing the repository, or splitting it into a private infrastructure repository and a public content repository: rejected, the repository is part of the portfolio and holds nothing secret. See D173.

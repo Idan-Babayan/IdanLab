@@ -175,3 +175,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D170 | 2026-11-25 | chrome | Each glass surface animates its own frost strength, and nothing inherits it | active |
 | D171 | 2026-11-25 | components | Bold in a callout is ink, not weight | active |
 | D172 | 2026-11-25 | content | Published tool output never dates the run | active |
+| D173 | 2026-11-27 | infra | The repository stays public and in one piece | active |
