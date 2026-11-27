@@ -87,7 +87,7 @@ Two hiding techniques fail in opposite directions, so neither borrows the other'
 - **An attribute is neither:** a `data-` attribute reaches the `text/html` clipboard flavour whatever its element's selectability, so a secret never lives in one. FlagCapture and PasswordReveal read their values from what screen readers read, `.flagcap-real` and `.pw-value`, the one place each value lives.
 - **Hidden answers carry `data-pagefind-ignore`,** or a search excerpt prints them: `.flagcap-real`, FlagCapture's cipher and pill, `.pw-value` and the block mode's body.
 - **Exposed on purpose:** the skip links (`.sl-skip-link`, the marketing pages' `.skip-link`) use the same technique, but they are not `.sr-only` and they unclip on focus, so a keyboard reader sees them.
-- **Test with a rich-text paste target,** reading `text/html` from a real paste event, never a textarea (`text/plain` only) or `getSelection().toString()`. Keep the target out of the document during the copy: an empty editable reroots Blink's select-all at itself.
+- **Test with a rich-text paste target,** reading `text/html` from a real paste event, never a textarea (`text/plain` only) or `getSelection().toString()`. Keep the target out of the document during the copy: an empty editable reroots Blink's select-all at itself. Every measurement carries two controls, a poisoned clipboard proved to have landed and a control that moves (the hiding rule switched off through the CSSOM, the secret coming back), or a copy that silently does nothing reads as a clean pass off stale contents (D114).
 
 ## Toggle
 
