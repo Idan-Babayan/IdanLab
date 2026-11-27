@@ -218,8 +218,8 @@
   class exists; flag headings reuse `.task-title`, which has no colour of its own and no carrier but the
   flag headings). The TOC active-colour ladder (D031) excludes flags by the same two slug ids so they stay
   gold, so it shares the fragility: both break if those headings are renamed or another page reuses the
-  slugs. Clean fix: the pipeline adds a `.flag-title` class to flag headings, used by both the gold rule
-  and the TOC exclusion (`.claude/rules/spec/components.md`, "FlagCapture and the flag gold").
+  slugs. Clean fix: a build-time transform, as the recon rail is, adds a `.flag-title` class to flag
+  headings, used by both the gold rule and the TOC exclusion (`.claude/rules/spec/components.md`, "FlagCapture and the flag gold").
 - [ENG] Code-role residual risks (`src/lib/ec-terminal.mjs`): a shell-language fence with no prompt
   reads as a script, so output pasted into one turns its first words into commands (the authoring rule
   is a `text` fence, `.claude/rules/spec/content.md`, "Writing a writeup"; nothing checks it); output in a
