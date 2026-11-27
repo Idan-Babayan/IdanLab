@@ -89,7 +89,7 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 - A sidebar dot is one literal in both themes; its low contrast on the light rail is a known trade-off. About's OSINT & Recon card shares the OverTheWire class (`.accent-canary`), so it wears Canary.
 - **Accent and ink** (D094), both in `pages.css`: the accent is the identity, never retinted, read only by display type and non-text uses; the ink is the text variant, for the body-size text the light accents miss. Dark sets `--pf-ink: var(--pf-accent)` in one rule, never four repeated hexes; the light inks are literals solved into one band, about 5.75:1 on bare paper (model A), where a new platform's ink goes too.
 - The ink's readers: `.pi-eyebrow` through `PlatformIndex`'s `--accent-ink` (falling back to the accent), and `.wc-platform` on a mixed grid. The eyebrow's `::before` line keeps the accent: it is a graphic. `.pi-name` and `.pi-num` read the accent as large text, OverTheWire's Canary included.
-- On light the hero glow pools behind the platform mark, not the type (the light `.pi-glow` rule): the wash is the accent laid under its own text, and that position keeps the eyebrow's ink at AA at full wash strength. The cheaper alternatives are traps, recorded in that rule's comment.
+- On light the hero glow pools behind the platform mark, not the type (the light `.pi-glow` rule): the wash is the accent laid under its own text, and that position keeps the eyebrow's ink at AA at full wash strength.
 - **Duotone** (D019): a landing is its platform colour plus the cyan `--pf-accent-2`: a platform-and-cyan glow, a cyan stat label and "Read writeup" affordance, the count-up number in the platform colour. The rail and the cards wear the taxonomy hues.
 
 ## Taxonomy palettes
@@ -121,7 +121,7 @@ The colours a writeup's classification wears on the landings and the writeup row
 
 ## Marketing pages
 
-Home and About are standalone (`css.md`, "The two surfaces and the theme pass"): their parts are their own, styled inline.
+Home and About are standalone (`css.md`, "The two surfaces and the theme pass").
 
 - The three top bars are one family: home and About keep their HUDs, and Starlight's header wears the HUD (`chrome.md`, "The quiet bar"). Home's masthead sits on the bar's centre, between two equal side columns where the bar is wide enough (D144).
 - About's HUD fits one line at 320px, and both rows may wrap, so under page zoom every control stays on screen.
@@ -146,7 +146,8 @@ Home and About are standalone (`css.md`, "The two surfaces and the theme pass"):
 - The platform accent as the landing card's lead colour, and a bar-only half measure: rejected, the card wears its group's hue, and the half measure snapped to the platform on hover. See D110.
 - Platform colour on the ALL pill: rejected, ALL is a neutral control. See D110.
 - `overflow-x` on `html` alone to stop a landing's sideways scroll: rejected, the root's value goes to the viewport and the root then clips nothing; it takes the pair. See D110.
-- Solving the platform eyebrow inks without moving the hero wash, or dimming the wash: rejected, no alpha reaches AA. See D094.
+- Solving the platform eyebrow inks under the unmoved hero wash: rejected, the inks stop reading as platform colour. See D094.
+- Dimming the hero wash: rejected, no alpha reaches AA on HackTheBox or VulnHub. See D094.
 - A warmer or darker yellow for OverTheWire, Mustard `#f3c500` among them: rejected, each lands 0.02 to 0.06 from the flag gold. See D127.
 - Citrine `#dfdd00` for OverTheWire: rejected, it leans toward HackTheBox's lime. See D127.
 - Orange `#fb7e22` for OverTheWire: rejected, it sits by VulnHub's red and the Linux chip. See D127.
