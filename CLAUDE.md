@@ -59,6 +59,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **The writeup voice is the owner's, and it is tuned.** Before writing or editing a writeup, read `src/content/docs/hackthebox/easy/busqueda.mdx`, the golden standard (the read also loads `content.md`), and diff against it after. Never trade readability for a marginally more precise sentence: stiffer, more formal or more jargony prose is a regression even when it is technically better (D112).
 - **TypeScript in `.astro` `<script>` blocks uses explicit assertions** (`as NodeListOf<HTMLElement>`, `as HTMLElement | null`, `!`, `?? ''`), so VS Code shows no problems.
 - **Decorative characters** (`//`, `#`, arrows, dots, `~`) keep their look but never reach a screen reader as themselves: silent, or read as what they mean ("// SECURITY NOTES" is read "SECURITY NOTES", "cd ~" is read "cd home"). Check each one, existing or new, in Chrome's accessibility tree; the build guard covers only part (D130; `css.md`, "Decoration says nothing to a screen reader").
+- **A change that makes a spec module or a ROADMAP line untrue updates it in the same commit.**
 
 ## Git policy
 
