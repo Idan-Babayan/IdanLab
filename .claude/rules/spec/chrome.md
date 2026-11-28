@@ -159,4 +159,5 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - A series of glows repeating down the page's left edge, under the sidebar: rejected, for a calmer page. See D156.
 - The sidebar lit by the coloured blocks of the article beside it: rejected, a light placed by script trails compositor scrolling. See D156.
 - A cross-page global model for ToggleAll: rejected, it works per page. See D022.
+- ToggleAll on a phone, in the "On this page" strip's panel: rejected, it stays desktop-only, as a bulk control fits a narrow screen poorly, each toggle works on its own, and the strip would take a second override (`MobileTableOfContents`). See D022.
 - ToggleAll anchoring on the section heading above a fixed line: rejected, it moves the reader by every toggle between that heading and the screen. See D169.

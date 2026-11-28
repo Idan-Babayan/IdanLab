@@ -165,9 +165,6 @@
 - [ENV] Change Windows username from Hebrew to English (new admin account).
 - [ENG] Real platform-logo SVGs in sidebar via a Starlight Sidebar component override
   (alternative to the colored dots).
-- [ENG] ToggleAll on mobile: desktop-only (hidden below the lg breakpoint). Putting it inside the
-  collapsed "On this page" dropdown would need a second override (`MobileTableOfContents`); deferred,
-  because a bulk control fits narrow screens poorly, and individual toggles work on mobile.
 
 ## Open bugs / known issues
 
