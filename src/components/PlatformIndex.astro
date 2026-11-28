@@ -216,13 +216,13 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 		<span class="pi-glow" aria-hidden="true"></span>
 		<div class="pi-hero-inner">
 			<div class="pi-hero-text">
-				{/* The // is decoration, aria-hidden (CORE_SPEC §8), and kept out of site search, which would
+				{/* The // is decoration, aria-hidden (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"), and kept out of site search, which would
 				    otherwise show it in this page's excerpt. The eyebrow is a flex container, so an outer span
 				    keeps its text one flex item and the space after the glyph renders. */}
 				<div class="pi-eyebrow reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> {meta.name.toUpperCase()}</span></div>
 				{/* The decode span scrambles its own text for up to 1.8s, so it is aria-hidden (and out of
 				    site search, which would index the name twice) and a visually hidden copy carries the name:
-				    a screen reader reads it whole throughout (CORE_SPEC §8). The copy comes first, as on the
+				    a screen reader reads it whole throughout (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The copy comes first, as on the
 				    marketing headlines, where a copy after the word would split it from the text that follows. */}
 				<h1 class="pi-name reveal"><span class="sr-only">{meta.name}</span><span class="decode" data-word={meta.name} aria-hidden="true" data-pagefind-ignore>{meta.name}</span></h1>
 				{meta.tagline && <p class="pi-tagline reveal">{meta.tagline}</p>}
@@ -438,7 +438,7 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 	   also yields under Chrome page zoom, which is how a phone actually enlarges text (Chrome for
 	   Android ignores the OS font size; measured on the device 2026-09-19): the name text stays
 	   inside the viewport at every width measured, down to 137px, while its box is cut by the
-	   landing's clip from 271px and the writeup cards below it from 288px (CORE_SPEC §6). Measured and
+	   landing's clip from 271px and the writeup cards below it from 288px (.claude/rules/spec/css.md, "The 320px floor and page zoom"). Measured and
 	   rejected: a fixed 1.7rem floor (it binds to 494 instead of 640 and moves the tablet band), and
 	   <wbr> at the camel-case seams (it splits the wordmark at 320 to 390 at
 	   normal size and renders the name wider wherever it stays on one line, about 0.1px per px of

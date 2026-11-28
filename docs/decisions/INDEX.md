@@ -1,0 +1,180 @@
+# Decisions index
+One row per entry, oldest first; new rows go at the bottom, and a row changes only in its status cell and, when the entry's state moves to another module, its area cell. The rules are in `.claude/rules/docs-system.md`.
+
+| ID | Date | Area | Title | Status |
+| --- | --- | --- | --- | --- |
+| D001 | (earlier) | infra | Vite alias for @components | active |
+| D002 | (earlier) | content | No em dashes in site copy | active |
+| D003 | 2026-05-31 | content | Notion → notion_cleaner.py → MDX pipeline | superseded by D057 |
+| D004 | 2026-05-31 | css | Two surfaces: standalone marketing pages + Starlight docs | active |
+| D005 | 2026-05-31 | css | Dark-only landing; toggle on content; shared theme key | active |
+| D006 | 2026-05-31 | design | Body font is JetBrains Mono (not a proportional sans) | active |
+| D007 | 2026-05-31 | chrome | Writeup theme pass is CSS-only | amended by D146 |
+| D008 | 2026-05-31 | infra | Stay on current package versions (no upgrade) | amended by D106 |
+| D009 | 2026-05-31 | chrome | Sidebar markers: CSS colored dots, not emojis | amended by D127 |
+| D010 | 2026-06-01 | content | Difficulty dirs are Capitalized; sidebar config matches casing exactly | amended by D035 |
+| D011 | 2026-06-01 | design | Canonical platform palette: lime / red / purple / amber | amended by D110, D127 |
+| D012 | 2026-06-06 | infra | Rebrand domain: idanstudio.click -> idanlab.dev | active |
+| D013 | 2026-06-14 | process | Git hygiene: no Claude attribution; trailer scrubbed from history | active |
+| D014 | 2026-06-14 | components | Platform index pages: PlatformIndex + WriteupCard components | active |
+| D015 | 2026-06-14 | infra | robots.txt managed in-repo (public/robots.txt) | active |
+| D016 | 2026-06-14 | design | Hidden easter-egg trail (themed 404 + /secret terminal) | active |
+| D017 | 2026-06-14 | design | Light-mode art-direction: paper-native "risograph" | active |
+| D018 | 2026-06-14 | chrome | Sidebar: taller rows + 17rem width | active |
+| D019 | 2026-06-14 | design | Platform-index duotone: platform color + universal cyan secondary | amended by D110 |
+| D020 | 2026-06-14 | design | Code-block command highlighting by semantic category | superseded by D162 |
+| D021 | 2026-06-15 | design | Command-highlight palette rebuilt on a principled OKLCH basis (+ bold weight) | superseded by D162 |
+| D022 | 2026-06-20 | chrome | ToggleAll control: sidebar placement, scroll anchoring, native-anchor fix | amended by D030, D169 |
+| D023 | 2026-06-20 | infra | Marketing pages declare /favicon.svg | active |
+| D024 | 2026-06-20 | design | Homepage pipeline: Reflection phase reads muted violet | active |
+| D025 | 2026-06-20 | design | busquedav2: drop EC line highlights; remove marked-line CSS | superseded by D038 |
+| D026 | 2026-06-20 | components | Icon-based tagged callouts (Callout.astro) | amended by D125, D132 |
+| D027 | 2026-06-20 | components | Flag loot gold: one signal for User/Root Flag (heading, toggle, TOC) | amended by D029, D137 |
+| D028 | 2026-06-26 | content | Truncate embedded private keys in writeups (GitHub push protection) | active |
+| D029 | 2026-06-27 | components | FlagCapture "Decrypt to Capture" replaces the flag reveal toggle | amended by D137 |
+| D030 | 2026-06-28 | chrome | ToggleAll hides below two toggles (single-toggle pages too) | active |
+| D031 | 2026-06-29 | chrome | TOC active entry recolors to its heading level (cyan h3, gray h4+) | amended by D138, D161 |
+| D032 | 2026-06-29 | design | Light/code/toggle polish: sharp code frames, light inline-code chip, softer copy toast, tighter toggle gap | amended by D033 |
+| D033 | 2026-06-29 | design | Inline code is its own object: a rounded red hairline chip (theme-tuned) | amended by D161 |
+| D034 | 2026-06-29 | design | Inline code inside a colored callout harmonizes with the callout accent | amended by D161 |
+| D035 | 2026-06-30 | content | Content images and writeup structure: flat files + parallel src/assets (supersedes colocated index.mdx) | active |
+| D036 | 2026-07-04 | content | Port label is a cyan recon tag; recon findings become an aligned table with an Assessment eyebrow | amended by D175 |
+| D037 | 2026-07-04 | components | Principle: a closing epigraph component for writeups (centered italic mono maxim) | active |
+| D038 | 2026-07-04 | chrome | Decisive-line focus highlighting for Expressive Code {n} markers | amended by D139 |
+| D039 | 2026-07-04 | content | Principle coda auto-appends from frontmatter; JetBrains Mono italic loaded | amended by D107 |
+| D040 | 2026-07-04 | design | Self-hosted fonts (subset WOFF2 + metric-matched fallbacks), Google Fonts removed | amended by D047, D131 |
+| D041 | 2026-07-05 | components | PasswordReveal: a dedicated amber component for wargame passwords (not a FlagCapture reuse) | amended by D127, D174 |
+| D042 | 2026-07-05 | content | Remark plugin auto-injects the PasswordReveal import (no per-file import needed) | active |
+| D043 | 2026-07-05 | components | Spoiler-toggle open border derives from summary color via --spoiler-color (fixes a masked light-mode bug) | superseded by D085 |
+| D044 | 2026-07-05 | infra | Application-layer security headers via public/_headers; CSP Report-Only as a staging step toward enforcement | active |
+| D045 | 2026-07-06 | infra | Cloudflare Web Analytics disabled; CSP stays script-src 'self' (no third-party beacon) | active |
+| D046 | 2026-07-06 | infra | CSP flipped from Report-Only to enforced (Permissions-Policy pruned; site loads only self scripts) | active |
+| D047 | 2026-07-07 | design | Font `<link rel=preload>` hints removed site-wide (Firefox "preloaded but not used") | active |
+| D048 | 2026-07-10 | components | `WriteupMeta` badge system: two tiers, shape-coded, navigational chips + a hue-free Difficulty | superseded by D050 |
+| D049 | 2026-07-10 | components | WriteupMeta badge system (`src/components/badges/`) added | superseded by D050 |
+| D050 | 2026-07-10 | components | WriteupMeta revised: intentional per-axis color, restrained glow, growing pips | amended by D110, D127, D141 |
+| D051 | 2026-07-10 | chrome | Mobile TOC parity: gold flag entries + cyan current-h3 (CSS-only, additive) | amended by D137, D154, D161 |
+| D052 | 2026-07-11 | infra | Badge icon sourcing: split by consumption mechanism | amended by D055, D072 |
+| D053 | 2026-07-11 | process | Commit split into 4 atomic commits, then dev merged to production (PR #9) | git-process record, not a decision |
+| D054 | 2026-07-11 | chrome | Mobile TOC: current top-level (h2) entry green (completes desktop parity) | amended by D138, D161 |
+| D055 | 2026-07-11 | infra | picoCTF icon rebuilt as a true vector (815 B, replaces 65 KB raster-in-SVG) | active |
+| D056 | 2026-07-11 | components | Metadata system: committing to WriteupMeta, remark-plugin injection chosen (build deferred), chips non-clickable until filter routes ship | active |
+| D057 | 2026-07-11 | content | Content pipeline is manual editorial polish, not a script (retires notion_cleaner.py) | active |
+| D058 | 2026-07-11 | content | PasswordReveal migration complete | superseded by D085 |
+| D059 | 2026-07-11 | design | Constellation hero canvas pauses off-screen (IntersectionObserver, perf-only) | active |
+| D060 | 2026-07-12 | content | Build-time content-taxonomy guard (remark plugin) as the ruled-out astro check alternative | active |
+| D061 | 2026-07-12 | css | Code-block min-content width leak contained at `.main-pane` (min-width: 0), verified in-browser | active |
+| D062 | 2026-07-13 | design | Marketing About-page touch targets meet WCAG 2.2 minimum (24px) via layout-neutral hit-area growth | active |
+| D063 | 2026-07-13 | design | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127 |
+| D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127 |
+| D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
+| D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
+| D067 | 2026-07-17 | design | Landing stats: resting HTML holds final values, no flash | active |
+| D068 | 2026-07-17 | design | Gate landing-page stat count-up under prefers-reduced-motion | active |
+| D069 | 2026-07-17 | components | ToggleAll keeps its cyan ring, routed through `--focus-ring` (resolves the ROADMAP item) | active |
+| D070 | 2026-07-17 | design | Toggle focus ring aligns to its tab (re-pairs Starlight's orphaned summary margin) | active |
+| D071 | 2026-07-17 | design | Code-block focus ring wraps the whole EC frame, not just the `<pre>` | active |
+| D072 | 2026-07-17 | components | Badge glyphs normalized to a 14px grid; HackTheBox to currentColor; polychrome/monochrome sourcing axis | amended by D110 |
+| D073 | 2026-07-17 | components | Badge light-mode label palette solved to WCAG AA in OKLCH | amended by D127 |
+| D074 | 2026-07-17 | components | Linux OS badge separated from OverTheWire (H60 re-hue + L0.40 deepen) | amended by D127 |
+| D075 | 2026-07-17 | process | busquedav2 testbed dropped before push; badge commits rebased + pushed; merged to main (PR #16) | git-process record, not a decision |
+| D076 | 2026-07-19 | content | WriteupMeta difficulty becomes optional; Bandit's 34 pages migrate off `.machine-meta` (retiring it site-wide) | amended by D109 |
+| D077 | 2026-07-19 | css | `.machine-meta` deleted; the REST of the badge family is not dead (corrects the entry below) | amended by D110 |
+| D078 | 2026-07-19 | components | AttackPath: a guided, data-driven infographic for linear privilege-escalation chains | amended by D079, D113, D124, D165 |
+| D079 | 2026-07-19 | components | AttackPath reworked onto the site's native fabric (surfaces, prize identity, computed escalation) | amended by D165 |
+| D080 | 2026-07-20 | content | WriteupMeta is injected from frontmatter, platform is derived from the directory | active |
+| D081 | 2026-07-20 | components | AttackPath production-polish pass (connector-label rhythm, honest weight ramp, dot touch targets) + Return instance | amended by D165 |
+| D082 | 2026-07-20 | components | AttackPath edge mask overlays a GUTTER, not the endpoint nodes (one token drives band + inset) | active |
+| D083 | 2026-07-20 | components | AttackPath production-readiness audit: 8 findings fixed (2 were real WCAG AA failures) | amended by D124, D165 |
+| D084 | 2026-07-25 | design | Writeup prose moves to Geist; chrome is pinned OFF the prose scale | active |
+| D085 | 2026-07-25 | content | PasswordReveal gets a BLOCK mode; the one-off `.spoiler-toggle` class is retired | active |
+| D086 | 2026-07-26 | css | The theme pass moves to declared cascade layers and splits into per-layer modules | active |
+| D087 | 2026-07-26 | design | OverTheWire amber splits into an identity accent and an AA text ink | amended by D127 |
+| D088 | 2026-07-26 | process | `dev` holds the finished CSS refactor and does NOT merge to `main` until the Geist retune lands | superseded by D093 |
+| D089 | 2026-07-27 | css | A heading owns the space on both sides of itself | active |
+| D090 | 2026-07-27 | css | The context law: a font-relative length that governs another context is wrong | active |
+| D091 | 2026-07-27 | content | The recon rail, in three attempts: grid on the list, two components, then a remark transform | amended by D125 |
+| D092 | 2026-07-27 | components | The rail's column rule gets a gutter, so its clearance is symmetric by construction | amended by D118, D123 |
+| D093 | 2026-07-27 | process | The release hold is lifted and `dev` ships to production | amended by D102, D165 |
+| D094 | 2026-07-31 | design | The platform ink family, and the wash that was causing the failure it hid | amended by D127, D133 |
+| D095 | 2026-08-01 | infra | Thirteen Dependabot alerts triaged and deliberately deferred | amended by D106 |
+| D096 | 2026-08-01 | infra | Dual licensing: MIT for code, CC BY-NC-SA 4.0 for content, because licenses cover FILES | amended by D168 |
+| D097 | 2026-08-01 | infra | Secrets audit: clean, and the scoping is what made it meaningful | active |
+| D098 | 2026-08-01 | process | One identity across all history: the repository is rewritten and force-pushed | active |
+| D099 | 2026-08-01 | docs | Cross-references use date and title, never a hash and never a position | amended by D167 |
+| D100 | 2026-08-01 | docs | DECISIONS splits by STATUS, and entries move at the moment of supersession | superseded by D167 |
+| D101 | 2026-08-01 | docs | Four documents, four jobs: DECISIONS leaves the default context set | amended by D167 |
+| D102 | 2026-08-06 | process | Merges to `main` run from the command line, not through a pull request | active |
+| D103 | 2026-08-06 | docs | Supersession has two forms: `Supersedes:` archives, `Supersedes in part:` does not | superseded by D167 |
+| D104 | 2026-08-25 | infra | Open Graph and Twitter Cards on both surfaces, from a static card and an additive Head override | active |
+| D105 | 2026-08-29 | infra | Lightning CSS evaluates `color-mix()` at build time, so CSS bytes vary by build machine | active |
+| D106 | 2026-08-29 | infra | Astro 6 to 7 and Starlight 0.39 to 0.41, upgraded in phases against a byte-reproducible build | amended by D162 |
+| D107 | 2026-09-03 | content | The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard | active |
+| D108 | 2026-09-03 | chrome | A component override in `astro.config.mjs` silently disables a Starlight plugin's override of the same component | active |
+| D109 | 2026-09-03 | content | WriteupMeta `os` becomes optional: a web challenge has no target operating system | active |
+| D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157 |
+| D111 | 2026-09-12 | components | A writeup link is filtered by the same rule that emits its route | active |
+| D112 | 2026-09-12 | content | Busqueda is the golden standard for HackTheBox writeups | active |
+| D113 | 2026-09-12 | content | The AttackPath ships on every HackTheBox writeup | active |
+| D114 | 2026-09-12 | components | The flag is visually hidden, not hidden: clip-rect text and a data attribute both reach the clipboard | active |
+| D115 | 2026-09-12 | components | A closed toggle leaks into the clipboard two ways, and only one is a stylesheet's problem | active |
+| D116 | 2026-09-18 | design | The writeup card keeps its two-line description clamp at every width | amended by D122 |
+| D117 | 2026-09-18 | design | The landing caps at 80rem | active |
+| D118 | 2026-09-18 | components | The recon rail stacks under text scaling; a percentage cap on the chip track is rejected | amended by D123 |
+| D119 | 2026-09-18 | design | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123 |
+| D120 | 2026-09-18 | design | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
+| D121 | 2026-09-19 | css | The supported floor is a 320px viewport, and the landings' clip is the one exception | amended by D165 |
+| D122 | 2026-09-19 | css | The text-scaling backlog is retired: thirteen simulated findings, four re-filed by width | amended by D165 |
+| D123 | 2026-09-19 | css | Android text enlargement is Chrome page zoom, not a root font scale | active |
+| D124 | 2026-09-23 | components | The AttackPath dossier is one stacked label/value grid, `via` is reserved, and the goal step wears gold | amended by D165 |
+| D125 | 2026-09-28 | components | Callouts speak in five voices, and light mode gets its own border and label | amended by D127, D161, D162, D163 |
+| D126 | 2026-09-28 | design | Focus rings the reader can see on the flag buttons and the image zoom control | active |
+| D127 | 2026-09-28 | design | OverTheWire moves to Canary yellow, and the amber stays with PasswordReveal | active |
+| D128 | 2026-09-29 | chrome | The "On this page" TOC gives every entry a turn, and a clicked entry stays current | active |
+| D129 | 2026-09-30 | content | Each sidebar group opens on what it holds, and VulnHub's is built by hand | active |
+| D130 | 2026-10-01 | css | Decorative characters keep their look and say only what they mean | active |
+| D131 | 2026-10-03 | design | Syne's fallback is one face per weight, over Arial Bold | active |
+| D132 | 2026-10-04 | components | Callouts are divs, not asides | active |
+| D133 | 2026-10-04 | design | The landing glow holds its pools whole, and a landing keeps to its own pane on a desktop | active |
+| D134 | 2026-10-05 | content | Site search keeps no image as a field, and each wargame level carries level and login fields | active |
+| D135 | 2026-10-11 | components | The PasswordReveal block's chevron sits at 0.8 on paper | active |
+| D136 | 2026-10-11 | chrome | Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured | amended by D162, D163 |
+| D137 | 2026-10-11 | components | Flag golds: a display gold for the headings, the AA golds for small words, and the glyph in the TOC | active |
+| D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165 |
+| D139 | 2026-10-11 | chrome | A marked code line shows one lime bar: Expressive Code's own, recoloured | amended by D162 |
+| D140 | 2026-10-17 | design | Screenshots take the code frames' edge, and the white captures keep their glare | active |
+| D141 | 2026-10-17 | components | The difficulty chip answers the pointer in its level's colour | active |
+| D142 | 2026-10-17 | design | About's top bar links Contact, not itself | active |
+| D143 | 2026-10-17 | design | Home and About keep their own bars | amended by D147 |
+| D144 | 2026-10-18 | design | Home's masthead lockup sits on the bar's centre | active |
+| D145 | 2026-10-18 | chrome | The reading hairline fills on writeups only, from a typed component | amended by D163 |
+| D146 | 2026-10-18 | chrome | The theme switch is one button on every page, as on About | amended by D155 |
+| D147 | 2026-10-23 | chrome | The quiet bar: Starlight's header puts on the HUD | amended by D155 |
+| D148 | 2026-10-24 | infra | Dependabot alerts cleared by a lockfile-only refresh, vite held at 8.2.4 | active |
+| D149 | 2026-10-24 | infra | zod 4.5.1 to 4.6.7 by a lockfile-only refresh, checked with a negative frontmatter probe | active |
+| D150 | 2026-10-24 | chrome | Page titles balance their lines, and the search's key chips hide where nothing hovers | amended by D160 |
+| D151 | 2026-10-24 | css | The bar keeps its phone padding against the image-zoom plugin until Starlight 0.42 | active |
+| D152 | 2026-10-24 | chrome | The browser's own colour follows the theme | active |
+| D153 | 2026-10-24 | chrome | Safari's strip above the bar takes the bar's colour | active |
+| D154 | 2026-10-24 | chrome | The phone "On this page" is the Quiet strip | amended by D155 |
+| D155 | 2026-10-25 | chrome | The bar's glass thins and frosts over, and what sits on it turns full contrast | amended by D161, D170 |
+| D156 | 2026-11-01 | chrome | The sidebar keeps its plain tint: no light from the content | active |
+| D157 | 2026-11-01 | css | `:has()` on `<html>` or `<body>` keeps that element as the subject | active |
+| D158 | 2026-11-01 | design | An inline-code chip splits only when its group is longer than the line | active |
+| D159 | 2026-11-06 | components | PasswordReveal stays one-way | active |
+| D160 | 2026-11-06 | css | Every page covers the screen, and its text keeps to the safe area | active |
+| D161 | 2026-11-18 | design | Prose colours lower their energy: soft h3, smooth lede fade, ice inline code | active |
+| D162 | 2026-11-18 | chrome | Code blocks share one colour system: token roles in every language, commands by position | amended by D163 |
+| D163 | 2026-11-20 | design | Second-pass colour follow-ups: light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the machine overview names itself | amended by D164, D166 |
+| D164 | 2026-11-20 | design | The machine overview takes the callout header and a lime edge, and the section intros stay as they are | amended by D166 |
+| D165 | 2026-11-20 | components | AttackPath polish: one clock for the climb, one tab stop per chain, one dossier vocabulary | active |
+| D166 | 2026-11-21 | content | The lead quote reads Goal or Overview from the page, and the TOC's first entry follows | active |
+| D167 | 2026-11-21 | docs | The docs split into state and log: path-loaded spec modules and an append-only ledger | active |
+| D168 | 2026-11-25 | infra | The spec and the social card take the content licence | active |
+| D169 | 2026-11-25 | chrome | ToggleAll pins the reader's line, not the section heading above it | active |
+| D170 | 2026-11-25 | chrome | Each glass surface animates its own frost strength, and nothing inherits it | active |
+| D171 | 2026-11-25 | components | Bold in a callout is ink, not weight | active |
+| D172 | 2026-11-25 | content | Published tool output never dates the run | active |
+| D173 | 2026-11-27 | infra | The repository stays public and in one piece | active |
+| D174 | 2026-11-28 | content | FlagCapture is for machines and PasswordReveal for challenges, whatever the secret is called | active |
+| D175 | 2026-11-28 | content | A port named in prose is plain text, and the recon rail owns the port chip | active |

@@ -32,8 +32,8 @@
 //     as that user.
 // A wargame hub, overthewire/<wargame>/index.mdx, gets `wargame`: its title, so "bandit" lists the hub
 // first.
-// astro.config.mjs weights the fields (starlight pagefind.ranking.metaWeights); CORE_SPEC §5 "Search
-// ranking and the search fields" has the measurements. Runs after the taxonomy guard, like the other
+// astro.config.mjs weights the fields (starlight pagefind.ranking.metaWeights); .claude/rules/spec/content.md,
+// "Site search fields", holds the rules and D134 the measurements. Runs after the taxonomy guard, like the other
 // generators, so the guard never sees the spans.
 
 const CONTENT_ROOT = "/src/content/docs/";

@@ -26,7 +26,7 @@
 //
 // CONSUMED BY BOTH NODE AND VITE, like src/lib/taxonomy.mjs: the plugin loads this at config time in
 // plain Node, and Toggle.astro imports it through Vite. Its only import is unist-util-visit, a declared
-// dependency that both resolve to the same copy (CORE_SPEC section 3, "Range form").
+// dependency that both resolve to the same copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile").
 
 import { visit } from 'unist-util-visit';
 
@@ -48,12 +48,6 @@ const PHRASING = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data'
 // children are left alone: a component with a layout of its own (AttackPath, for one) owns its
 // wrapping. Steps is here because two Bandit pages carry chips in its list items.
 const PROSE_COMPONENTS = new Set(['Callout', 'Toggle', 'Steps']);
-
-// A hand-written port label is a chip too: CORE_SPEC treats an inline port and a rail port as one
-// object, and `Port 80` has a space to split at. The rail's own port chips sit in its dt, which the
-// grid track measures, so the dt is out of reach below.
-const PORT_CLASS = 'port-label';
-const RAIL_CLASS = 'findings';
 
 /**
  * A hast or MDX node, as far as grouping needs to see it. Text nodes in a parsed label also carry
@@ -108,10 +102,13 @@ const isInline = (node) =>
   PHRASING.has(nameOf(node) ?? '') &&
   !hasClass(node, UNIT_CLASS);
 
-/** Inline code, or a hand-written port label. @param {ChipNode} node @returns {boolean} */
-const isChip = (node) =>
-  (node.type === 'element' || node.type === 'mdxJsxTextElement') &&
-  (nameOf(node) === 'code' || (nameOf(node) === 'span' && hasClass(node, PORT_CLASS)));
+/**
+ * Inline code, the one chip in running prose: a port named there is plain text, and the recon rail's
+ * port chips sit alone in its dt, with nothing glued to them (D175).
+ * @param {ChipNode} node
+ * @returns {boolean}
+ */
+const isChip = (node) => (node.type === 'element' || node.type === 'mdxJsxTextElement') && nameOf(node) === 'code';
 
 /** @param {string | 0 | 1} edge @returns {boolean} */
 const isGlue = (edge) => typeof edge === 'string' && !BREAKABLE.has(edge);
@@ -173,8 +170,8 @@ function splitText(node, at) {
 }
 
 /**
- * True when a chip sits where grouping must not reach: inside pre, inside the recon rail's dt, inside
- * a .not-content subtree, inside a component that is not a prose container, or already inside a group.
+ * True when a chip sits where grouping must not reach: inside pre, inside a .not-content subtree,
+ * inside a component that is not a prose container, or already inside a group.
  * @param {ChipNode} chip
  * @param {Map<ChipNode, ChipNode>} parents
  * @returns {boolean}
@@ -183,10 +180,6 @@ function isExcluded(chip, parents) {
   for (let node = parents.get(chip); node !== undefined; node = parents.get(node)) {
     const name = nameOf(node);
     if (name === 'pre' || hasClass(node, 'not-content') || hasClass(node, UNIT_CLASS)) return true;
-    if (name === 'dt') {
-      const list = parents.get(node);
-      if (list !== undefined && nameOf(list) === 'dl' && hasClass(list, RAIL_CLASS)) return true;
-    }
     if (isComponent(node) && !PROSE_COMPONENTS.has(node.name ?? '')) return true;
   }
   return false;

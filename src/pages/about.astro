@@ -4,13 +4,25 @@
 // Theme toggle is synced with Starlight via the shared `starlight-theme`
 // localStorage key. Defaults to dark on every device; light is opt-in: only an explicit stored
 // 'light' choice overrides, applied by the inline script at the end of <head>. (Noted here, not in
-// the head: no HTML comments in any <head>, CORE_SPEC section 2.)
+// the head: no HTML comments in any <head>, .claude/rules/spec/infra.md, "Heads: social and SEO metadata".)
 // Self-hosted fonts (@font-face + metric-matched fallbacks) shared with the Starlight docs.
 // Fonts load via @font-face in src/styles/fonts.css with metric-matched fallbacks;
 // no <link rel="preload"> on purpose. Firefox flagged the used font preloads as
 // "not used" and the preload only shortened first-load FOUT. Do not re-add them.
 import '../styles/fonts.css';
 import ThemeColor from '@components/ThemeColor.astro';
+
+// Head strings live here, not inline in the markup, so Astro escapes them on output. Literal text
+// in an .astro template passes through verbatim, so an "&" written there stays a bare ampersand:
+// legal HTML5, but it stops a strict scraper mid-head (index.astro records the LinkedIn case). None
+// of these holds an "&" today; bound, none can regress into one. Keep them as expressions.
+const TITLE = 'About | Idan.Lab';
+const DESCRIPTION =
+  'Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root.';
+const PAGE_URL = 'https://idanlab.dev/about/';
+const OG_IMAGE = 'https://idanlab.dev/og.jpg';
+const AUTHOR = 'Idan Babayan';
+const OG_ALT = 'Idan.Lab, a lab notebook of CTF writeups and security notes';
 
 // Identity links: the site, the GitHub profile and LinkedIn name one person, so a search for the
 // name joins them. The same block sits in index.astro; keep the two in sync. JSON.stringify output
@@ -19,7 +31,7 @@ const PROFILES = ['https://github.com/Idan-Babayan', 'https://www.linkedin.com/i
 const PERSON = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Idan Babayan',
+  name: AUTHOR,
   url: 'https://idanlab.dev',
   sameAs: PROFILES,
 });
@@ -29,11 +41,11 @@ const PERSON = JSON.stringify({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>About | Idan.Lab</title>
-  <meta name="description" content="Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root." />
-  <meta name="author" content="Idan Babayan" />
+  <title>{TITLE}</title>
+  <meta name="description" content={DESCRIPTION} />
+  <meta name="author" content={AUTHOR} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="canonical" href="https://idanlab.dev/about/" />
+  <link rel="canonical" href={PAGE_URL} />
   {PROFILES.map((href) => <link rel="me" href={href} />)}
   <script type="application/ld+json" is:inline set:html={PERSON} />
   <meta property="og:type" content="profile" />
@@ -41,19 +53,19 @@ const PERSON = JSON.stringify({
   <meta property="og:locale" content="en_US" />
   <meta property="profile:first_name" content="Idan" />
   <meta property="profile:last_name" content="Babayan" />
-  <meta property="og:url" content="https://idanlab.dev/about/" />
-  <meta property="og:title" content="About | Idan.Lab" />
-  <meta property="og:description" content="Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root." />
-  <meta property="og:image" content="https://idanlab.dev/og.jpg" />
-  <meta property="og:image:secure_url" content="https://idanlab.dev/og.jpg" />
+  <meta property="og:url" content={PAGE_URL} />
+  <meta property="og:title" content={TITLE} />
+  <meta property="og:description" content={DESCRIPTION} />
+  <meta property="og:image" content={OG_IMAGE} />
+  <meta property="og:image:secure_url" content={OG_IMAGE} />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Idan.Lab, a lab notebook of CTF writeups and security notes" />
+  <meta property="og:image:alt" content={OG_ALT} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="About | Idan.Lab" />
-  <meta name="twitter:description" content="Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root." />
-  <meta name="twitter:image" content="https://idanlab.dev/og.jpg" />
+  <meta name="twitter:title" content={TITLE} />
+  <meta name="twitter:description" content={DESCRIPTION} />
+  <meta name="twitter:image" content={OG_IMAGE} />
   <script is:inline>
     (() => {
       const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
@@ -67,7 +79,7 @@ const PERSON = JSON.stringify({
 <a class="skip-link" href="#main">Skip to content</a>
 
 <!-- Decorative characters (the arrow and every //) sit in aria-hidden spans, so a screen reader reads
-     only the words (CORE_SPEC §8). The labels are flex containers: an outer span keeps each label one
+     only the words (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The labels are flex containers: an outer span keeps each label one
      flex item, so the space after the glyph still renders. Inside <main>, which site search indexes,
      they also carry data-pagefind-ignore: Pagefind indexes aria-hidden text, so a search excerpt would
      show the // again. -->
@@ -104,7 +116,7 @@ const PERSON = JSON.stringify({
     <div class="about-hero-text">
       <div class="eyebrow reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> whoami</span></div>
       <!-- The decode span scrambles its own text for up to 1.5s, so it is aria-hidden and a visually
-           hidden copy carries the name: a screen reader reads "Idan" throughout (CORE_SPEC §8). The
+           hidden copy carries the name: a screen reader reads "Idan" throughout (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The
            scrambling span is also out of site search, which would otherwise index the name twice. The
            copy goes before the decode span, so nothing splits the name from the full stop's kerning,
            as on the homepage. -->
@@ -523,7 +535,7 @@ const PERSON = JSON.stringify({
   @media (width < 30rem) { .skip-link:focus ~ .hud > * { opacity: 0; } }
   /* Visually hidden text a screen reader still reads (the headline's settled name), the clip-rect
      technique of the content pages' .sr-only, unselectable so a copied headline holds the name once
-     (CORE_SPEC §8). The same rule is in index.astro. */
+     (.claude/rules/spec/components.md, "Invisible to the eye is not invisible to the clipboard"). The same rule is in index.astro. */
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0; user-select: none; -webkit-user-select: none; }
   /* Platform practice cards key the ring to their identity accent (echoes the hover border). */
@@ -688,7 +700,7 @@ const PERSON = JSON.stringify({
   /* Click-to-copy email. The label's own nodes are kept from load, so the restore brings back its
      <wbr> (a textContent round trip dropped it) and a second click inside 1.6s cannot capture the
      confirmation as the label; it restarts the 1.6s instead of being cut short by the first click's
-     timer. The tick is decoration: aria-hidden (CORE_SPEC §8). */
+     timer. The tick is decoration: aria-hidden (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). */
   (document.querySelectorAll('[data-copy]') as NodeListOf<HTMLElement>).forEach(btn=>{
     const lbl = btn.querySelector('.btn-label') as HTMLElement | null;
     const label = lbl ? [...lbl.childNodes] : [];

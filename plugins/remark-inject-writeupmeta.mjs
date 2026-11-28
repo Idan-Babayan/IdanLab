@@ -22,8 +22,9 @@
 // frontmatter) can never disagree; on a platform with no axis (OverTheWire) a `difficulty` key is an
 // invented rating and fails. There is no fallback tier anywhere: an unknown middle directory fails
 // the build naming the allowed values, which is what replaced the old "misc" coercion.
-// Dependency-free beyond the toolchain: unist-util-visit and acorn both already ship as transitive
-// deps of @astrojs/mdx, so this adds nothing to package.json. taxonomy.mjs is plain data.
+// Dependencies: unist-util-visit and acorn, declared in package.json so this plugin and the pipeline
+// resolve one copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile"). taxonomy.mjs is
+// plain data.
 
 import { visit } from "unist-util-visit";
 import { parse } from "acorn";
@@ -245,7 +246,7 @@ const applyAxisRules = ({ platform, dir, segments, frontmatter, filePath }) => {
   }
 
   // No axis: a progressive wargame (OverTheWire). A rating here would be invented metadata, the exact
-  // thing the optional difficulty exists to prevent (DECISIONS 2026-07-19).
+  // thing the optional difficulty exists to prevent (D076).
   if ("difficulty" in frontmatter) {
     throw new Error(
       `${COMPONENT_NAME} injector: "difficulty" is not valid on a ${platform} writeup, found in ${filePath}. ` +

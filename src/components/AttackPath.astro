@@ -13,7 +13,7 @@
 //   - Accent: --pf-accent is NOT global, it is only defined on the .pf-* classes, so this reads
 //     var(--pf-accent, var(--sl-color-text-accent)). Dropped into a .pf-* context it inherits that
 //     platform's colour; anywhere else it is the site lime. Same fallback idiom as PlatformIndex.
-//   - Gold: --flag-gold is DECORATIVE (only 2.00:1 on paper, per DECISIONS 2026-07-13), so it paints
+//   - Gold: --flag-gold is DECORATIVE (only 2.00:1 on paper, per D065), so it paints
 //     borders, glows, the runner and the bloom, while every gold TEXT run uses the AA-grade
 //     --flag-gold-val. That split is the whole reason both tokens exist; do not collapse them.
 //   - Fonts: --sl-font-mono (JetBrains Mono) and --tp-display (Syne, the real name; there is no
@@ -152,7 +152,7 @@ const uid = `ap-${hash.toString(36)}`;
 >
   <div class="ap-head">
     {/* A " · " in the title is a visual separator: the dot is aria-hidden and kept out of site search,
-        and the words around it are read (CORE_SPEC §8). */}
+        and the words around it are read (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). */}
     <p class="ap-title" id={`${uid}-title`}>{title.split(' · ').map((part, i) => (i === 0 ? part : [' ', <span aria-hidden="true" data-pagefind-ignore>·</span>, ` ${part}`]))}</p>
     <div class="ap-meter">
       {/* The step count is real TEXT, so the position is available to assistive tech without a
@@ -1403,7 +1403,7 @@ const uid = `ap-${hash.toString(36)}`;
 
   /* Narrow screens: scrolling the path is the deliberate gesture, matching how code blocks scroll. A
      phone held sideways keeps the phone's rules at any width (chrome.css, "A phone held sideways"). */
-  @media (max-width: 50rem), (height <= 30rem) and (hover: none) {
+  @media (width < 50rem), (height <= 30rem) and (hover: none) {
     /* The band narrows on small screens (less of a scarce 318px stage spent on mask), and because the
        gutter reads the same token it narrows with it, so the endpoints stay exactly as clear as on desktop. */
     .apath { padding-inline: 0.75rem; --ap-fade-w: 24px; }

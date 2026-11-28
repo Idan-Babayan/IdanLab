@@ -82,7 +82,7 @@ const PERSON = JSON.stringify({
 <a class="skip-link" href="#main">Skip to content</a>
 
 <!-- Decorative characters (every //, ·, / and →) sit in aria-hidden spans, so a screen reader reads
-     only the words (CORE_SPEC §8). The labels are flex containers: an outer span keeps each label one
+     only the words (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The labels are flex containers: an outer span keeps each label one
      flex item, so the space after the glyph still renders. -->
 <div class="hud">
   <div class="live"><span class="dot"></span> SESSION ACTIVE</div>
@@ -99,7 +99,7 @@ const PERSON = JSON.stringify({
   <div class="wrap hero-inner">
     <div class="eyebrow reveal"><span>Offensive Security <span aria-hidden="true">·</span> CTF <span aria-hidden="true">·</span> Writeups</span></div>
     <!-- The decode span scrambles its own text for up to 1.8s, so it is aria-hidden and a visually
-         hidden copy carries the word: a screen reader reads "exploit" throughout (CORE_SPEC §8). The
+         hidden copy carries the word: a screen reader reads "exploit" throughout (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The
          copy goes BEFORE the decode span: between them and the full stop it would split the text run
          and cost the "t." kern, moving the stop 1.8px at 1280 (measured). -->
     <h1 class="headline reveal">
@@ -453,7 +453,7 @@ const PERSON = JSON.stringify({
   @media (width < 30rem) { .skip-link:focus ~ .hud > * { opacity: 0; } }
   /* Visually hidden text a screen reader still reads (the headline's settled word), the clip-rect
      technique of the content pages' .sr-only, unselectable so a copied headline holds the word once
-     (CORE_SPEC §8). The same rule is in about.astro. */
+     (.claude/rules/spec/components.md, "Invisible to the eye is not invisible to the clipboard"). The same rule is in about.astro. */
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0; user-select: none; -webkit-user-select: none; }
 
@@ -602,7 +602,7 @@ const PERSON = JSON.stringify({
   /* Click-to-copy email (avoids the OS mail-app prompt). The label's own nodes are kept from load, so
      the restore brings back its <wbr> (a textContent round trip dropped it) and a second click inside
      1.6s cannot capture the confirmation as the label; it restarts the 1.6s instead of being cut short
-     by the first click's timer. The tick is decoration: aria-hidden (CORE_SPEC §8). */
+     by the first click's timer. The tick is decoration: aria-hidden (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). */
   (document.querySelectorAll('[data-copy]') as NodeListOf<HTMLElement>).forEach(btn=>{
     const lbl = btn.querySelector('.btn-label') as HTMLElement | null;
     const label = lbl ? [...lbl.childNodes] : [];

@@ -15,7 +15,7 @@
 //
 // This SUPERSEDES the <Findings> / <Finding> components (2026-07-27). Those produced the same DOM but
 // required two import lines and JSX structure in every content file, which is presentation living in
-// content: the exact rule the same workstream had just written into CORE_SPEC section 8. A component
+// content: the rule in .claude/rules/spec/content.md, "Content carries data, never presentation". A component
 // that must be imported into a content file is itself presentation in that file. The transform reads
 // data the author was already writing, so the authoring is now simpler than it was before any of this.
 //
@@ -39,8 +39,8 @@
 // have to become a spanning row, which is a different layout wearing the same markup. Author prose as
 // a paragraph before or after the list, which is what the Assessment treatment already expects.
 //
-// Dependency-free beyond the toolchain: unist-util-visit already ships as a transitive dep of
-// @astrojs/mdx, so this adds nothing to package.json.
+// Dependencies: unist-util-visit, declared in package.json so this plugin and the pipeline resolve
+// one copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile").
 
 import { visit } from "unist-util-visit";
 
@@ -63,11 +63,13 @@ const isReconCallout = (node) =>
       attribute.value === RECON_TYPE
   );
 
-// A convertible item is a listItem whose first child is a paragraph whose first child is a text node
-// carrying the delimiter. Anything else (a nested list, a bare inlineCode opener, a loose item with
-// no paragraph) fails, and one failure disqualifies the whole list.
+// A convertible item is a listItem holding exactly one paragraph, whose first child is a text node
+// carrying the delimiter. Anything else (a nested list or a second paragraph, which the rail has no
+// place for, a bare inlineCode opener, a loose item with no paragraph) fails, and one failure
+// disqualifies the whole list, which stays visibly bullets.
 const findingParts = (item) => {
   if (item.type !== "listItem") return null;
+  if (item.children?.length !== 1) return null;
 
   const paragraph = item.children?.[0];
   if (!paragraph || paragraph.type !== "paragraph") return null;

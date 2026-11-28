@@ -1,151 +1,117 @@
 # CLAUDE.md
 
-Router for this repository. It tells a session how to operate and what to load. Keep it short: it loads every time.
+<!--
+Owner notes. Claude Code strips block-level HTML comments before it loads this file, so they cost no
+context. This file is the router, the only project file loaded at startup: area rules live in the spec
+modules under .claude/rules/spec/, each loading when a file its paths: list matches is opened (D167).
+The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no dates and only real IDs.
+-->
 
-**Idan.Lab** ([idanlab.dev](https://idanlab.dev)): a personal cybersecurity lab notebook and portfolio. CTF writeups (HackTheBox, VulnHub, PicoCTF, OverTheWire) plus a recruiter-facing profile. Astro + Starlight, static, on Cloudflare Pages. Content is the product; the design is deliberately high-effort ("Curiosity is my exploit").
+## Identity
 
-## Documents: four files, four jobs
+- **Idan.Lab** ([idanlab.dev](https://idanlab.dev)) is Idan Babayan's cybersecurity lab notebook and portfolio: CTF writeups (HackTheBox, VulnHub, PicoCTF, OverTheWire) and a recruiter-facing profile, built to land a first pentesting or red-team role. GitHub: `Idan-Babayan`. The real name is fine on the public site.
+- Readers are recruiters, hiring managers and fellow learners. The positioning is "Curiosity is my exploit": confident, curious, learning-focused, never self-deprecating. A writeup documents the thinking, dead ends included, not just the commands.
+- Astro and Starlight, static, on Cloudflare Pages. Content is the product; the design is deliberately high-effort.
 
-| File | Job | Loaded |
+## Docs map
+
+| File | Covers | Loads |
 | --- | --- | --- |
-| `CLAUDE.md` | ROUTER. How to operate, what to load. | always |
-| `docs/CORE_SPEC.md` | CURRENT STATE. What is true now, what is forbidden, and `Rejected and settled` for what was already decided against. | always |
-| `docs/ROADMAP.md` | THE FUTURE. Planned, in progress, deliberately deferred. Forward-looking only. | always |
-| `docs/DECISIONS.md` and `docs/DECISIONS-ARCHIVE.md` | THE WHY. Reasoning, rejected alternatives, evidence. | on demand only |
+| `CLAUDE.md` | the router: identity, this map, commands, global rules, git policy | at startup, the only project file that does |
+| `.claude/rules/spec/infra.md` | stack and dependencies, social heads, headers and the CSP, toolchain, upgrade path, Node, hosting, licensing | with `public/`, `src/pages/`, `astro.config.mjs`, `package*.json`, `tsconfig.json`, `.nvmrc`, `Head.astro`, `ThemeColor.astro`, the README, the licences |
+| `.claude/rules/spec/css.md` | the two surfaces, the layer contract and its tail, viewport laws, theme behaviour, contrast models, decoration and screen readers, the CSS laws | with `src/styles/`, `src/components/`, `src/pages/`, the glyph guard |
+| `.claude/rules/spec/design.md` | tokens, what the colours mean, light mode, focus rings, type and fonts, palettes, landings, marketing pages, effects | with `src/styles/`, `src/components/`, `src/pages/`, `public/fonts/` |
+| `.claude/rules/spec/chrome.md` | Starlight overrides, the quiet bar, safe areas, code-block colours, the TOC and its phone strip, the reading hairline, the sidebar, ToggleAll | with `chrome.css`, `src/components/overrides/`, the TOC, progress, ToggleAll and theme-colour components, `ec-terminal.mjs` |
+| `.claude/rules/spec/components.md` | the writeup components (AttackPath, Callout, the recon rail, FlagCapture, PasswordReveal, Toggle, Principle), the badge row and its icons | with `src/components/*.astro`, `badges/`, `components.css`, `utilities.css`, `chip-units.mjs`, the icon folders |
+| `.claude/rules/spec/content.md` | taxonomy, frontmatter, writing machine and challenge writeups, the sidebar, search fields, the build-time plugins and guards | with `src/content/`, `src/assets/`, `plugins/`, `astro.config.mjs`, `content.config.ts`, `taxonomy.mjs`, `chip-units.mjs` |
+| `.claude/rules/docs-system.md` | how every doc is written: state and log, the ledger's rules, module budgets | with `docs/`, `.claude/rules/`, `CLAUDE.md` |
+| `docs/ROADMAP.md` | planned, in progress, deliberately deferred | on demand: when planning, or when a task completes an item, which is then deleted |
+| `docs/decisions/` | the ledger: why each choice was made and what was rejected (`INDEX.md` plus one file per quarter) | on demand, and never written unless the owner asks |
 
-**Default context set: `CLAUDE.md` + `docs/CORE_SPEC.md` + `docs/ROADMAP.md`.** That is the whole default load.
-
-**`docs/DECISIONS.md` and `docs/DECISIONS-ARCHIVE.md` exist, are current, and are maintained.** They are excluded from the default load ON PURPOSE, to keep session context affordable. Their absence is the architecture, not an oversight and not a missing file. Do not add them to the default set.
-
-If CORE_SPEC conflicts with a chat, CORE_SPEC wins.
-
-## When to read DECISIONS
-
-A session needs three things: what is true, what is forbidden, and what was already decided against. CORE_SPEC carries all three, the third in its `Rejected and settled` section. So read DECISIONS only when:
-
-- writing a new entry (protocol below);
-- a specific "why was this decided this way" question arises that CORE_SPEC does not answer;
-- checking whether something has been proposed before, and `Rejected and settled` does not settle it.
-
-Read `DECISIONS-ARCHIVE.md` only when tracing a superseded decision's history. That is rare. Search both, never browse them.
-
-## Writing to DECISIONS
-
-- **Never write to `docs/DECISIONS.md` or `docs/DECISIONS-ARCHIVE.md` unless I explicitly ask.** Propose the entry in chat, wait for approval, then write.
-- DECISIONS is loaded ON DEMAND AT THE MOMENT OF WRITING, never as persistent session context. A well-formed entry has to know what is already there (a `Supersedes:` line needs the prior entry's exact date and title), so the load happens once, at the point of writing, and only when a decision was actually made.
-
-### The supersession check, part of every write
-
-Before writing an entry, check whether it supersedes an in-force decision. If it does, pick the form first, then do the move in the SAME edit.
-
-**`Supersedes:` is WHOLESALE.** The old entry is entirely replaced:
-
-1. Move the superseded entry from `DECISIONS.md` to `DECISIONS-ARCHIVE.md`.
-2. The moved entry gains, at its top: `Superseded by: <date> · <title>`.
-3. The new entry gains: `Supersedes: <date> · <title>`.
-4. Both references use date and title.
-
-**`Supersedes in part:` is PARTIAL.** Only some of the old entry is replaced. Name the specific bullet or claim that dies. The old entry STAYS LIVE in `DECISIONS.md`, is NOT archived, and gains NO `Superseded by:` line, because it is not superseded.
-
-**`Partly superseded by:` is the RECIPROCAL of `Supersedes in part:`,** and both halves of a partial pair should exist. The live entry gains `Partly superseded by: <date> · <title>`, naming what specifically is stale, placed AT THE AFFECTED BULLET rather than at the top: a reader meets the caveat where the stale claim is, instead of carrying a top-of-entry warning through the whole entry. It stays live and is NOT archived. Do not confuse it with `Superseded by:`, which appears ONLY on an archived entry and ONLY at its top.
-
-When unsure which applies, use `Supersedes in part:` and name what is replaced. The two errors are not symmetric: archiving a live entry silently removes content from the default context, while leaving a partly-stale entry live is merely untidy.
-
-Entries move at the moment of supersession, never on a periodic cleanup pass. Miss this and the superseded entry stays live while a newer one contradicts it, and the structure rots silently.
-
-### Cross-reference convention (standing rule)
-
-Reference a DECISIONS entry by **DATE AND TITLE**.
-
-- Never by git hash. A hash points at history that may be rewritten.
-- Never by positional language: "the entry above", "the entry below", "the top entry", "the previous entry". This is the worse defect of the two. A broken hash fails to resolve and is detectable; a stale positional reference silently resolves to the WRONG entry. In a newest-first log, "the top entry" decays on its own every time an entry is prepended, with no migration needed to break it. Found live in three entries that had been pointing at the wrong decision for weeks.
-
-## ROADMAP rule
-
-Completed items are **deleted** from ROADMAP on completion. Not archived, not moved to a "Shipped" list. They leave at completion, not on a periodic audit. ROADMAP describes the future; a shipped plan is superseded by reality, its state lives in CORE_SPEC and its rationale in DECISIONS.
-
-This is deliberately the OPPOSITE of the DECISIONS rule, which never deletes, because provenance is what DECISIONS is for.
+- **A module loads when a file its `paths:` list matches is opened with the Read tool or changed with Edit or Write;** the table summarises those lists. A Bash command opens a file too when it is only single-file views (`cat`, `nl`, `head`, `tail`, `sed -n '1,80p'`, or one `grep` or `rg` on one file that matches). Nothing else loads a module: a `|`, `<` or `>` anywhere in the command, a `cd … &&` or any other step but an `echo`, a view of several files at once, the PowerShell tool, and the Grep and Glob tools. **When planning work in an area before opening any of its files, read its module.**
+- **If the spec conflicts with a chat or a prompt, the spec wins: say so.**
+- Read the ledger for a "why", or to learn whether something was proposed before, when a module's "Settled, do not re-propose" list does not settle it: search `docs/decisions/INDEX.md` first, then read only the entries you need.
+- **Never write to `docs/decisions/` unless the owner asks.** Propose the entry in chat, without an ID, and write it once approved.
+- **A hook checks every docs edit:** after each Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/`, `.claude/hooks/check-docs.mjs` reports any rule of `docs-system.md` the edit broke. The edit stands, so fix what it reports. `node .claude/hooks/check-docs.mjs --all` checks the whole tree. `.githooks/pre-commit` runs it on what each commit stages, in a clone whose `core.hooksPath` is `.githooks`: a finding the commit introduces blocks it, wherever it lands, and one HEAD already has prints as a warning (`docs-system.md` has the rule).
+- **Project knowledge goes in the repo docs, never only in auto memory:** planning chats and other machines cannot see auto memory.
 
 ## Commands
 
 | Command | Action |
 | --- | --- |
-| `npm run dev` | Dev server at `localhost:4321` (alias: `npm start`) |
-| `npm run build` | Production build to `dist/` |
-| `npm run preview` | Serve the built site |
+| `npm run dev` | dev server at `localhost:4321` (alias: `npm start`) |
+| `npm run build` | production build to `dist/` |
+| `npm run preview` | serve the built site |
 
-- **No test runner and no linter.** `npm run build` is the validation gate: it fails on TypeScript errors, on Starlight sidebar misconfiguration, and when a decorative character on its list would be read aloud outside writeup prose (`plugins/validate-decorative-glyphs.mjs`; what it cannot see is in CORE_SPEC §8).
-- **`astro check` is not available and must not be added.** It needs `@astrojs/check` plus `typescript`, both absent and both rejected as new dependencies. The build, plus the taxonomy guard in `plugins/remark-validate-content-taxonomy.mjs`, is the substitute.
-- **Never hand-bump dependency versions.** Pinned at a known-good set; upgrade only from a stable checkpoint via `npx @astrojs/upgrade`.
+- **No test runner and no linter: `npm run build` is the gate.** It does not type-check. It fails on a content-schema error, a bad component prop, a Starlight sidebar misconfiguration, the content taxonomy guard, and a decorative character that would be read aloud (see `content.md`, "Build-time plugins and guards").
+- **`astro check` is unavailable and stays so:** it needs `@astrojs/check` and `typescript`, both rejected as dependencies (D060).
+- **`npm run dev` for implementation and visual iteration**, with HMR. **`npm run build`, then `npm run preview`,** for production checks, deployment behaviour and any computed-style measurement that gates a commit: CSS emission order differs between the two, and unlayered rules (the `overrides.css` tail, every Astro scoped style) settle by source order. Never iterate on preview, and never compare a baseline from one server with an after-state from the other.
+- `.claude/launch.json` runs `astro-dev` on 4321 and `astro-preview` on 4331, so a measurement never displaces the iteration server.
+- **Run by an agent, `astro dev` and `astro preview` start in the background** (Astro detects the agent) and record the server in the root's `.astro/`. Stop a server you started by the pid it printed, after checking that pid's command line holds your port, never with `astro dev stop` or `astro preview stop`: they stop whatever server the root records, the owner's included.
 
-### Which server
+## Verifying a change
 
-- `npm run dev` for implementation and visual iteration. HMR makes it the right loop for anything you are looking at rather than measuring.
-- `npm run build` then `astro preview` for production verification, deployment behaviour, and any computed-style measurement that gates a commit. CSS emission order differs between the two, and unlayered rules (the `overrides.css` tail and every Astro scoped style) settle by source order, so dev can resolve a tie differently from production.
-- Never iterate on `astro preview`. Never compare a baseline captured on one server against an after-state captured on the other.
+- **A commit is built in a tree of its own,** never in the working tree, which can hold other sessions' work and untracked files: `git archive` the commit, or, before committing, a tree written from a temporary index (`GIT_INDEX_FILE`: `git read-tree HEAD`, `git add` the commit's paths, `git write-tree`), into a folder outside the repo. Link each `node_modules` entry to the repo's except `.astro` and `.vite`, which are real folders of the tree (only `.astro/assets` may be linked), and build with `node node_modules/astro/bin/astro.mjs build`. A first build on an empty `.vite` can stop with no error line: run it once more before diagnosing.
+- **Compare a tree's `dist/` only with another tree's:** the working tree's own build differs from it on every page, in Astro's scope hashes (`astro-…`, `data-astro-cid-…`). Before trusting a tree's build, check that `dist/_astro/` holds home's `index.*.css` and About's `about.*.css`: a tree under a Windows short (8.3) path has built green without either.
+- **A full-page pixel diff waits for every image:** content images after the first load lazily (`plugins/rehype-content-image-loading.mjs`), so whether one has painted in a tall shot is timing. Make each eager, await its load and `decode()`, then two animation frames, and shoot the before state twice as the control.
+- **What headless Chrome cannot judge:** scroll behaviour needs a real browser and real input, because headless Chromium gives false negatives on scroll anchoring (D022) and a scripted scroll cannot show what trails compositor scrolling (D156). With desktop metrics at device scale 2 it draws the page under a `backdrop-filter` sharp, so judge the glass at scale 1; with mobile metrics it widens the viewport to fit a page that overflows, so measure a sideways scroll on a plain viewport.
+- **The strict TypeScript check borrows VS Code's TypeScript** (the repo has none, D060). From a script outside the repo, `require()` it from `resources/app/extensions/node_modules/typescript` in VS Code's install folder and compile the `.astro` file's frontmatter and `<script>` with `strict: true`, the frontmatter as a virtual file beside the component so its imports resolve. Count only that file's diagnostics, prove the check fires on a planted error, and say that it cannot see the template's expressions.
 
-`.claude/launch.json` carries `astro-dev` on 4321 and `astro-preview` on 4331, so a measurement run does not displace the iteration server.
+## Global rules
 
-## Architecture rules
-
-Full description in CORE_SPEC §5. What a session must not get wrong:
-
-- **Two surfaces.** Marketing pages are standalone `.astro` in `src/pages/`: own `<head>`, inline token block and inline FX. Everything in `src/content/docs/` is Starlight. Picking the wrong one is the easiest mistake here. **Only `/` is dark-only.** `/about` has a working theme toggle and a full `html[data-theme='light']` block, so treating both as dark-only will produce a light-mode regression nobody sees on the homepage. CORE_SPEC §5 "Theme behavior" is authoritative.
-- **Route collision.** A `src/pages/` route and a Starlight doc must not both claim the same URL. Adding a marketing page means deleting any Starlight doc on that route, and the reverse.
-- **Never fork or rebuild a Starlight component.** The theme pass is CSS only and must not touch Starlight's functionality.
-- **A sidebar `autogenerate.directory` must exist** or the build errors. Create the folder with at least one writeup before enabling its entry. HTB Hard and VulnHub's three tiers are commented out for this reason (their folders are empty); HTB Medium is live.
-- **Directory casing must match exactly.** Difficulty folders are lowercase. Starlight matches case-sensitively, so pointing at `hackthebox/Easy` silently drops writeups in `hackthebox/easy/`: the page still builds and stays URL-reachable, it just never appears in the sidebar. Windows hides this, a Linux/Cloudflare build does not, and a case-only rename needs `git mv` (`core.ignorecase=true`).
-- **`@components` alias:** the FUNCTIONAL one is the Vite alias in `astro.config.mjs`. The `tsconfig.json` `paths` entry only satisfies the editor and does not affect the build.
-- **The marketing token block is duplicated** in `index.astro` and `about.astro`. Keep them in sync if you edit one.
-- **Phone text enlargement is Chrome page zoom, a narrower viewport.** Chrome for Android ignores the OS font size for web content (measured on the device 2026-09-19), so model enlargement as a viewport of width divided by zoom, never as a raised root font size. The supported floor is a 320px viewport; below it is out of scope except the landings' silent clip (whether About and home, which clip the same way, join it is open in ROADMAP). CORE_SPEC §6 "What Android does with text" is authoritative.
-
-## Writeups
-
-Flat `.mdx` at `src/content/docs/<platform>/<middle>/<slug>.mdx`, where the middle directory is validated per platform (first rule below). **`busqueda.mdx` is the GOLDEN STANDARD: read it before writing any HackTheBox writeup and match it.** Section shape, evidence density, callout and toggle use, and above all VOICE AND TONE. Every line of it is deliberate and owner-tuned, so an odd-looking choice there is a choice: copy it, do not "improve" it. **Every HackTheBox writeup also carries an `AttackPath` under `## Summary`**, required since 2026-09-12 and no longer an Active Directory device; linear chains only, minimum two nodes. Full conventions in CORE_SPEC §7 and §8. The rules that break the build or the page if missed:
-
-- **Metadata is FRONTMATTER ONLY.** Set `os`, `environment`, and `difficulty`. The `WriteupMeta` badge row is INJECTED by `plugins/remark-inject-writeupmeta.mjs`: never import it, never write the tag. `platform` is NOT a frontmatter field, it is derived from the directory, so it cannot be mistyped. Values are strict enums in `src/content.config.ts`, so casing matters. **The middle directory is validated per platform** (`src/lib/taxonomy.mjs`): a HackTheBox or VulnHub writeup sits in a tier directory (`easy`, `medium`, `hard`, `insane`) and its `difficulty` is REQUIRED and must match that directory; a PicoCTF writeup sits in one of the six category directories and carries NO `difficulty` (its category is derived from the directory, never a frontmatter field); OverTheWire carries no `difficulty` either. Each of those fails the build otherwise, and there is no `misc` fallback. `badges: false` (unquoted boolean, never `no` or `off`) opts a page out. `principle:` (the closing coda) is HackTheBox-only and optional; anywhere else the build fails.
-- **The recon findings rail is a PLAIN MARKDOWN LIST** inside `<Callout type="recon">`. No component, no import, no markup:
-
-  ```mdx
-  <Callout type="recon">
-
-  - 53/tcp : DNS, Simple DNS Plus
-  - 389/tcp : LDAP for `htb.local`
-
-  The concluding paragraph is treated as the Assessment.
-
-  </Callout>
-  ```
-
-  `plugins/remark-transform-recon-rail.mjs` converts it at build time. **The ` : ` is a PARSE DELIMITER, consumed at build time and never rendered**; the separator the reader sees is a CSS rule, because a separator is presentation. Conversion is all or nothing per list: one unparseable item leaves the whole list as bullets, which is visibly wrong so you notice.
-- **Images live in `src/assets`**, in a mirrored tree, referenced by relative Markdown path (four `../` from a difficulty tier) so `astro:assets` optimizes and hashes them. Plain Markdown image syntax, not `<Image />`.
-- Import the toggle: `import Toggle from '@components/Toggle.astro'`. Code blocks take `frame="code"` plus a language `title`. Bold inside a fence is impossible: use line highlighting, for example ` ```bash {3} `.
-- Flags and answers use the components, never an admonition: `<FlagCapture>` on HackTheBox and VulnHub machines, `<PasswordReveal>` on OverTheWire and PicoCTF challenges (CORE_SPEC §7). The `:::tip[Answer]` admonition has had zero instances since 2026-06-27; do not reach for it.
-- Every writeup follows Recon, Foothold, Escalation, Reflection, and documents the thinking and the dead ends, not just the commands.
+- **Before changing a file, open it with the Read tool,** so its area's module loads. **Edit `CLAUDE.md`, `.claude/rules/` and `docs/` with Edit or Write, never the shell,** so the guard sees the edit (see "Docs map").
+- **Two surfaces.** Home (`/`) and About (`/about`) are standalone `.astro` pages in `src/pages/`, with their own `<head>`, inline tokens and inline effects. Everything in `src/content/docs/` is Starlight, restyled by the CSS-only theme pass. Picking the wrong surface is the easiest mistake here (see `css.md`, "The two surfaces and the theme pass").
+- **Only `/` is dark-only.** About and every Starlight page carry light and dark, so check every change in both themes (see `css.md`, "Theme behavior"). Every animation honours `prefers-reduced-motion`.
+- **Route collisions:** a `src/pages/` route and a Starlight doc never claim the same URL. Adding a marketing page means deleting any doc on its route, and the reverse: `src/pages/index.astro` owns `/`, so `src/content/docs/index.mdx` must not exist, and the same holds for `/about`.
+- **Never fork or rebuild a Starlight component.** The theme pass changes how Starlight looks, never what it does. A new component override is a structural change: propose it and wait for approval (D007, D146; `chrome.md`, "Starlight component overrides").
+- **No new dependencies, and no upgrade unless the owner asks.** Versions are pinned; never hand-bump one. Upgrades start from a stable checkpoint, with `npx @astrojs/upgrade` (D008; `infra.md`, "Upgrade path").
+- **No em dashes in any copy** (D002): commas, colons or parentheses instead.
+- **The writeup voice is the owner's, and it is tuned.** Before writing or editing a writeup, read `src/content/docs/hackthebox/easy/busqueda.mdx`, the golden standard (the read also loads `content.md`), and diff against it after. Never trade readability for a marginally more precise sentence: stiffer, more formal or more jargony prose is a regression even when it is technically better (D112).
+- **TypeScript in `.astro` `<script>` blocks uses explicit assertions** (`as NodeListOf<HTMLElement>`, `as HTMLElement | null`, `!`, `?? ''`), so VS Code shows no problems.
+- **Decorative characters** (`//`, `#`, arrows, dots, `~`) keep their look but never reach a screen reader as themselves: silent, or read as what they mean ("// SECURITY NOTES" is read "SECURITY NOTES", "cd ~" is read "cd home"). Check each one, existing or new, in Chrome's accessibility tree; the build guard covers only part (D130; `css.md`, "Decoration says nothing to a screen reader").
+- **A change that makes a spec module or a ROADMAP line untrue updates it in the same commit.**
 
 ## Git policy
 
-- Never run `git commit` or `git push` unless I explicitly ask. Edit locally; I commit myself.
-- Only `main` and `dev`. Never create or rename branches unless I explicitly ask.
-- **NEVER open a pull request, for any reason, including if asked in a task brief.** This is not a "unless I say otherwise" rule any more. A PR mints a server-managed `refs/pull/N/head` on GitHub that permanently pins the branch's entire ancestry and is not writable or removable by push. See the `main` merge rule below for the second reason.
-- Never add "Co-Authored-By: Claude" or modify commit authors.
-- **Never rewrite git history: no rebase, amend, force push, or reset, unless I explicitly request it.**
-- **`main` is reached by a COMMAND-LINE merge, never a pull request and never the GitHub web UI.** Run `git merge --no-ff dev` so the merge is an explicit two-parent commit. Never `--squash`: it would collapse the atomic commit history this project preserves on purpose. Two standing reasons, both permanent, not situational: (1) the account has "keep my email addresses private" enabled, so a web-UI merge authors with a `users.noreply.github.com` address, reintroducing a second identity into a history that was deliberately normalized to one; (2) a pull request mints a `refs/pull/N/head` that pins its entire ancestry permanently and is not removable by push, which is why a GitHub Support request is currently open. Pushing `main` still needs an explicit instruction. Reasoning: DECISIONS 2026-08-06 · Merges to `main` run from the command line, not through a pull request.
-- **Identity is `Idan-Babayan <contact@idanlab.dev>`** on every commit, merge, and other git operation. No other email address, ever.
-- Before committing, confirm `git config user.email` is `contact@idanlab.dev` and `git config user.name` is `Idan-Babayan`.
-- If a task involves git, ask before doing anything.
+- **Never run `git commit` or `git push` unless the owner explicitly asks.** Edit locally; the owner commits. If a task involves git, ask before doing anything.
+- **Only `main` and `dev`.** Never create or rename a branch unless asked.
+- **Never open a pull request, for any reason, including when a task brief asks for one** (D102).
+- **Never rewrite history:** no rebase, amend, force push or reset unless the owner explicitly requests it. Older commits keep the run dates the writeups no longer show (`content.md`, "Publishing rules"): they are accepted, and no rewrite is proposed for them.
+- **`main` is reached by a command-line merge:** `git merge --no-ff dev`, then a plain push. Never a pull request, never the GitHub web UI, and never `--squash`, which would collapse the atomic history this project keeps on purpose (D102). Pushing `main` needs an explicit instruction. The merge runs in a temporary worktree outside the repo, so the shared tree stays on `dev`, after `git fetch origin main:main` brings local `main` up to `origin/main`. After the merge, fast-forward `dev` to it (`git merge --ff-only main`, then a plain push), so both branches name the same commit.
+- **No release hold:** each cluster ships to `main` as it lands (D093).
+- **Identity is `Idan-Babayan <contact@idanlab.dev>`** on every commit, merge and other git operation, and no other email address, ever (D098). Before committing, confirm `git config user.name` and `git config user.email`.
+- **No "Co-Authored-By: Claude" or "Generated with Claude Code" trailers,** and never change a commit's author (D013).
+- **A push blocked for a private key is fixed by truncating the key,** never through GitHub's allow-secret bypass (D028).
+- **Commit only this session's work:** other sessions may have work in the same tree, staged or not. Commit by pathspec (`git commit -F <msg> -- <paths>`), which takes only those paths and leaves other staged work staged; where a file also holds their changes, build the commit's tree from a temporary index (`GIT_INDEX_FILE`) with only your hunks.
+- **Never bypass a git hook** (`--no-verify`, `-n`): when the pre-commit hook blocks a commit, fix what it reports.
+- **A change the brief does not explain stays out of the commit:** check whether it undoes a decision (`git log -S` on its line, the ledger INDEX), ask the owner about it in the report, and never give it a reason the owner did not give.
+- **Delegated authority** (an owner instruction, limited to `dev` by D102): Claude Code may run read commands, stage, commit and push to `dev` under the phase-gate protocol, with the build green before any commit. Everything above still binds.
 
-Delegated authority (2026-07-25, owner instruction): Claude Code may run read commands, stage, commit, and push to `dev` under the phase-gate protocol, with the build green before any commit. Everything above still binds.
+<!--
+Why the merge rules are permanent (D102). The account keeps its email addresses private, so a merge in the
+GitHub web UI authors with a users.noreply.github.com address: a second identity in a history normalised to
+one (D098). A pull request mints a server-managed refs/pull/N/head that pins its whole ancestry, and no push
+can remove it.
+-->
 
-## My rules
+## Repository
 
-- NO em dashes in any copy. Use commas, colons, or parentheses.
-- Decorative characters (`//`, `#`, arrows, dots, `~`) keep their look but never reach a screen reader as themselves: silent, or read as what they mean ("// SECURITY NOTES" is read "SECURITY NOTES", "cd ~" is read "cd home"). Check every one, existing or new, in Chrome's accessibility tree; the build guard covers only part of it. CORE_SPEC §8.
-- Don't upgrade dependencies unless I ask. Versions are pinned.
-- Marketing pages are standalone. The homepage is dark-only; `/about` supports light and dark. Writeups are Starlight, themed via the `src/styles/` modules under the layer contract (tokens, base, prose, chrome, components, pages, utilities), with `overrides.css` the only unlayered surface. Never rebuild Starlight.
-- No `!important` inside a layer (it reverses layer order). Rules that must beat unlayered CSS, including our own Astro-scoped component styles, go in `overrides.css` with a comment naming what they beat.
-- No selector flattening and no unit conversions in the theme pass.
-- TypeScript in `.astro` `<script>` blocks uses explicit assertions (`as HTMLElement | null`, `!`, `?? ''`). Match that style.
-- Real name is fine on the public site.
-- **The writeup voice is mine and it is finetuned.** Never trade readability for a marginally more precise sentence: stiffer, more formal, more jargony prose is a regression even when it is technically better. `busqueda.mdx` is the standard to match.
-- `docs/CORE_SPEC.md` is the source of truth.
+- `src/pages/`: the two marketing pages. `src/content/docs/`: every Starlight page, with writeups at `<platform>/<middle>/<slug>.mdx`, platform landings at `<platform>/index.mdx`, the 404 and `/secret`.
+- `src/components/`: the site's components; `overrides/` holds the Starlight overrides and `badges/` the injected badge row.
+- `src/styles/`: the theme pass, one module per cascade layer in the order `layers.css` declares, plus `fonts.css` and the unlayered `overrides.css`.
+- `src/lib/`: modules both Node and Vite import (`taxonomy.mjs`, `chip-units.mjs`, `ec-terminal.mjs`). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
+- `src/assets/`: writeup images, in a tree that mirrors the writeups, and the badge icons. `public/`: the fonts, the platform marks, the social card, `_headers` and `robots.txt`.
+- `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules. `.claude/hooks/`: the docs guard, which `.githooks/pre-commit` also runs.
+
+## Environment
+
+- Windows, with Git Bash and PowerShell. The project sits at `C:\dev\idanlab` because the Windows user profile path holds Hebrew characters, which some tools mishandle.
+- Kali runs in a VM for the security work and is never the build host.
+- VS Code with the Astro extension, GitHub Desktop and Git.
+
+## Glossary
+
+- **Decrypted:** the visual language: ink surfaces, a lime and cyan duotone, Syne display type, JetBrains Mono for code and chrome, Geist for prose.
+- **Theme pass:** the CSS-only layer that restyles Starlight to match the marketing pages.
+- **Marketing pages:** home and About, standalone. **Content pages:** everything Starlight (writeups, platform landings, the 404, `/secret`).
+- **Platform codes:** HTB (HackTheBox), VH (VulnHub), Pico (PicoCTF), OTW (OverTheWire).

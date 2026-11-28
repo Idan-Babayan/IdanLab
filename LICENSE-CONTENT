@@ -13,10 +13,14 @@ This license applies to the following paths in this repository:
   src/content/docs/
   src/assets/
   docs/
+  .claude/rules/
   CLAUDE.md
   README.md
+  public/og.jpg
+  public/og.png
 
-These are the writeups, prose, writeup screenshots, and project documentation.
+These are the writeups, prose, writeup screenshots, project documentation (the
+spec in .claude/rules/ included), and the social card.
 
 Code is NOT covered by this license. It is licensed separately under the MIT
 License. See LICENSE.
@@ -62,10 +66,12 @@ not a warranty that every file in this repository is the copyright holder's own
 work.
 
 
-public/ is deliberately unlicensed
+public/: the social card is licensed, the rest deliberately is not
 
-No license is asserted over public/, and the omission is intentional rather than
-an oversight. It contains no original work by the repository owner: the fonts
+The social card, public/og.jpg and public/og.png, is original work by the
+repository owner and is licensed under this license. No license is asserted
+over the rest of public/, and the omission is intentional rather than an
+oversight. It contains no other original work by the repository owner: the fonts
 and icons are third-party and remain under their own terms, favicon.svg is the
 Astro starter template default, and ethical-hacking.png is third-party. The two
 remaining files, _headers and robots.txt, are deployment configuration with no

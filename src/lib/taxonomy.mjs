@@ -15,7 +15,7 @@
 // That constraint is the reason the table is not part of src/components/badges/icons.ts.
 //
 // COUPLING TO KEEP IN STEP: the PicoCTF category labels and their order are also written as
-// literals in the astro.config.mjs sidebar (deliberately untouched, see CORE_SPEC). If the sidebar
+// literals in the astro.config.mjs sidebar (deliberately untouched, see .claude/rules/spec/content.md, "Taxonomy: where a writeup lives"). If the sidebar
 // is reordered or a label changes, change it here too; the filter rail and the writeup chip read
 // this table, the sidebar reads its own.
 

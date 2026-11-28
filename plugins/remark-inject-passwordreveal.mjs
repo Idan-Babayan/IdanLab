@@ -3,8 +3,8 @@
 // writeup can use <PasswordReveal ... /> inline with no per-file import line.
 // Conditional: only injects when the file actually renders a <PasswordReveal> element, and
 // only when the file does not already import it itself (guards a manual import).
-// Dependency-free beyond the toolchain: unist-util-visit and acorn both already ship as
-// transitive deps of @astrojs/mdx, so this adds nothing to package.json.
+// Dependencies: unist-util-visit and acorn, declared in package.json so this plugin and the
+// pipeline resolve one copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile").
 
 import { visit } from "unist-util-visit";
 import { parse } from "acorn";

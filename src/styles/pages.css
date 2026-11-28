@@ -81,8 +81,8 @@ html[data-theme="light"] .hero h1 {
    change (1,061 elements on Busqueda, 52 to 79ms with the CPU slowed four times), any element added or
    removed, any inline-style write. With <body> as the subject such a change recalculates <body> alone,
    and a TOC change touches 8 elements (68 on a phone, the strip's own). Never key a rule here on
-   `body:has(...) x` or `html:has(...) x` (CORE_SPEC §8, ":has() on <html> or <body> only as the
-   subject"). */
+   `body:has(...) x` or `html:has(...) x` (.claude/rules/spec/css.md, "`:has()` on `<html>` or `<body>` only as
+   the subject"). */
 body:has(.pi-index.pf-hackthebox)  { --pf-landing-accent: #b6ff3c; }
 body:has(.pi-index.pf-vulnhub)     { --pf-landing-accent: #ff5c5c; }
 body:has(.pi-index.pf-picoctf)     { --pf-landing-accent: #d96bff; }
