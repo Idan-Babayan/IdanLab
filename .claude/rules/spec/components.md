@@ -69,7 +69,7 @@ Gold is the trophy, a machine's flag, and amber the waypoint, a challenge's secr
 
 ## PasswordReveal and the waypoint amber
 
-A challenge's secret (an OverTheWire password, a PicoCTF flag) is pasted and left behind, so PasswordReveal is deliberately not FlagCapture: no gold, no decode, no ceremony (D041). The amber is its alone: no platform and no other component reads it (D127).
+A challenge's secret (an OverTheWire password, a PicoCTF flag) is pasted and left behind, so PasswordReveal is deliberately not FlagCapture: no gold, no decode, no ceremony (D174). The amber is its alone: no platform and no other component reads it (D127).
 
 - **The mode follows the secret's shape, derived from the slot, never guessed:** inline (`password`) blurs one line in place; block (slot content, with `label` for the summary) collapses many lines as `details.toggle.pwreveal-block`. Both or neither throws. `term`, in inline mode only, renames the secret's noun wherever it is shown or spoken, and nothing else.
 - **Block mode carries `.toggle`** (the card, the marker, ToggleAll's bulk expand, the toggle-title face) and has no copy button on purpose: its keys are truncated for publication, so a copy would hand over a broken key. On paper its chevron sits at 0.8 opacity, not the shared 0.5, so the control's only cue clears 3:1 (D135).

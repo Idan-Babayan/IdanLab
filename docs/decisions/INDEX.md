@@ -43,7 +43,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D038 | 2026-07-04 | chrome | Decisive-line focus highlighting for Expressive Code {n} markers | amended by D139 |
 | D039 | 2026-07-04 | content | Principle coda auto-appends from frontmatter; JetBrains Mono italic loaded | amended by D107 |
 | D040 | 2026-07-04 | design | Self-hosted fonts (subset WOFF2 + metric-matched fallbacks), Google Fonts removed | amended by D047, D131 |
-| D041 | 2026-07-05 | components | PasswordReveal: a dedicated amber component for wargame passwords (not a FlagCapture reuse) | amended by D127 |
+| D041 | 2026-07-05 | components | PasswordReveal: a dedicated amber component for wargame passwords (not a FlagCapture reuse) | amended by D127, D174 |
 | D042 | 2026-07-05 | content | Remark plugin auto-injects the PasswordReveal import (no per-file import needed) | active |
 | D043 | 2026-07-05 | components | Spoiler-toggle open border derives from summary color via --spoiler-color (fixes a masked light-mode bug) | superseded by D085 |
 | D044 | 2026-07-05 | infra | Application-layer security headers via public/_headers; CSP Report-Only as a staging step toward enforcement | active |
@@ -176,3 +176,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D171 | 2026-11-25 | components | Bold in a callout is ink, not weight | active |
 | D172 | 2026-11-25 | content | Published tool output never dates the run | active |
 | D173 | 2026-11-27 | infra | The repository stays public and in one piece | active |
+| D174 | 2026-11-28 | content | FlagCapture is for machines and PasswordReveal for challenges, whatever the secret is called | active |
