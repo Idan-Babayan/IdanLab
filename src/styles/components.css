@@ -270,9 +270,9 @@
    spent an alert color on a neutral identifier (a port is an address, not a danger). Now a calm cyan
    mono TAG that harmonizes with the recon accent and out-ranks a passing inline-code reference by
    WEIGHT (bold), not by adding another cyan. Theme-aware pop: bright cyan on the near-black callout
-   tint (where bright reads), a DEEPER teal on the warm paper (where deep reads). Snug by default so it
-   also works inline in prose (for example "the panel on 80/tcp"); the column alignment for findings
-   rows is layered on separately. Used only inside recon callouts. */
+   tint (where bright reads), a DEEPER teal on the warm paper (where deep reads). Snug by default; the
+   column alignment for findings rows is layered on separately. Only the recon rail emits it: a port
+   named in prose is plain text, and a hand-written chip fails the build (D175). */
 .port-label {
   font-family: var(--sl-font-mono);
   /* Fixed code scale (rem), matching inline code, so the port tag does not inflate with the Geist prose. */
@@ -525,8 +525,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
    the chip's context and 4.9em cannot reach that at any font size. See .claude/rules/spec/css.md, "The context law".
 
    The chip's colour, background, border, radius, family and size are NOT declared here: they stay on
-   the shared .port-label rule above, so a port named inline in prose and a port in a rail are the same
-   object. Only layout is below. */
+   the .port-label rule above, which is the chip's look wherever the rail sits. Only layout is below. */
 .sl-markdown-content .findings {
   /* ONE gutter value with TWO consumers, so the rule's clearance stays symmetric by construction
      rather than by arithmetic someone has to redo. The rule is drawn at the chip track's right edge,

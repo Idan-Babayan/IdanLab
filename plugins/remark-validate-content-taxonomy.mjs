@@ -161,7 +161,7 @@ export default function remarkValidateContentTaxonomy() {
               `Retired badge class token "${token}" (the "${retired}" family; .machine-meta retired 2026-07-19, the rest 2026-09-07). ` +
                 `Writeup metadata is frontmatter only: set os / environment / difficulty in frontmatter ` +
                 `and the badge row is injected; platform and category derive from the directory. ` +
-                `See CLAUDE.md "Writeups".`,
+                `See .claude/rules/spec/content.md, "Frontmatter".`,
               node,
             );
           }
