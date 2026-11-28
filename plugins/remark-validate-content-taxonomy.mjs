@@ -27,18 +27,28 @@
 // guard never sees), so no component and no content file emits a legacy badge class any more and
 // their CSS is deleted. The retired prefixes are kept here as a HARD FAIL rather than dropped
 // silently: a hand-authored `meta-badge` span would otherwise render as an unstyled element with a
-// green build, which is the exact failure this guard exists to catch. Only port- and task- remain
-// as live hand-authored families.
+// green build, which is the exact failure this guard exists to catch. Only task- remains a live
+// hand-authored family. port- is the recon rail's: the rail writes `port-label` after this guard has
+// run, so any hand-authored port- token fails the build too (D175).
 
 import { visit } from 'unist-util-visit';
 
 // --- Owned class-token families: prefix -> the exact allowed full tokens --------------------------
 // A hand-authored class token that STARTS WITH an owned prefix must be one of that prefix's exact
 // tokens, otherwise the build fails. A token that starts with no owned prefix is out of scope and is
-// ignored. Each of port- / task- maps to a single class, so owning the prefix is airtight.
+// ignored. task- maps to a single class, so owning the prefix is airtight.
 const CLASS_FAMILIES = {
-  'port-': ['port-label'],
   'task-': ['task-title'],
+};
+
+// --- Generated families: prefix -> why no writeup authors it ---------------------------------------
+// Classes that only a build-time transform writes. A hand-authored token starting with one of these
+// fails the build with the reason below. The transform runs after this guard (astro.config.mjs), so
+// its own output never reaches here.
+const GENERATED_PREFIXES = {
+  'port-':
+    'A port named in prose is plain text ("port 80"); the port chip belongs to the recon rail, which the ' +
+    'build makes from the list in a <Callout type="recon"> (D175). See .claude/rules/spec/content.md, "Writing a writeup".',
 };
 
 // --- Retired badge families: any hand-authored token starting with one of these fails the build ---
@@ -155,6 +165,10 @@ export default function remarkValidateContentTaxonomy() {
               node,
             );
           }
+
+          // Generated families fail with their reason: only a build-time transform writes them.
+          const generated = Object.keys(GENERATED_PREFIXES).find((p) => token.startsWith(p));
+          if (generated) fail(`Hand-authored class token "${token}". ${GENERATED_PREFIXES[generated]}`, node);
 
           const prefix = ownedPrefixOf(token);
           if (!prefix) continue; // out of scope: unrelated / utility / component class, ignore
