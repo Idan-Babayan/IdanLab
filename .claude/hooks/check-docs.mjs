@@ -119,11 +119,12 @@ function indexIds() {
 }
 
 let areasCache;
-// The area vocabulary, read from docs-system.md so it has one home.
+// The area vocabulary, read from docs-system.md so it has one home. The line names `docs` and `process`
+// a second time after the list, so each area is kept once.
 function areas() {
   if (areasCache === undefined) {
     const line = (read(RULES) ?? '').split('\n').find((l) => l.startsWith('Areas, used as INDEX tags'));
-    areasCache = line ? [...line.matchAll(/`([a-z]+)`/g)].map((m) => m[1]) : null;
+    areasCache = line ? [...new Set([...line.matchAll(/`([a-z]+)`/g)].map((m) => m[1]))] : null;
     if (areasCache && !areasCache.length) areasCache = null;
   }
   return areasCache;
