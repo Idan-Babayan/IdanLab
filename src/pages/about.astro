@@ -12,6 +12,18 @@
 import '../styles/fonts.css';
 import ThemeColor from '@components/ThemeColor.astro';
 
+// Head strings live here, not inline in the markup, so Astro escapes them on output. Literal text
+// in an .astro template passes through verbatim, so an "&" written there stays a bare ampersand:
+// legal HTML5, but it stops a strict scraper mid-head (index.astro records the LinkedIn case). None
+// of these holds an "&" today; bound, none can regress into one. Keep them as expressions.
+const TITLE = 'About | Idan.Lab';
+const DESCRIPTION =
+  'Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root.';
+const PAGE_URL = 'https://idanlab.dev/about/';
+const OG_IMAGE = 'https://idanlab.dev/og.jpg';
+const AUTHOR = 'Idan Babayan';
+const OG_ALT = 'Idan.Lab, a lab notebook of CTF writeups and security notes';
+
 // Identity links: the site, the GitHub profile and LinkedIn name one person, so a search for the
 // name joins them. The same block sits in index.astro; keep the two in sync. JSON.stringify output
 // goes through set:html, which is safe here because every value is a constant written above.
@@ -19,7 +31,7 @@ const PROFILES = ['https://github.com/Idan-Babayan', 'https://www.linkedin.com/i
 const PERSON = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Idan Babayan',
+  name: AUTHOR,
   url: 'https://idanlab.dev',
   sameAs: PROFILES,
 });
@@ -29,11 +41,11 @@ const PERSON = JSON.stringify({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>About | Idan.Lab</title>
-  <meta name="description" content="Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root." />
-  <meta name="author" content="Idan Babayan" />
+  <title>{TITLE}</title>
+  <meta name="description" content={DESCRIPTION} />
+  <meta name="author" content={AUTHOR} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="canonical" href="https://idanlab.dev/about/" />
+  <link rel="canonical" href={PAGE_URL} />
   {PROFILES.map((href) => <link rel="me" href={href} />)}
   <script type="application/ld+json" is:inline set:html={PERSON} />
   <meta property="og:type" content="profile" />
@@ -41,19 +53,19 @@ const PERSON = JSON.stringify({
   <meta property="og:locale" content="en_US" />
   <meta property="profile:first_name" content="Idan" />
   <meta property="profile:last_name" content="Babayan" />
-  <meta property="og:url" content="https://idanlab.dev/about/" />
-  <meta property="og:title" content="About | Idan.Lab" />
-  <meta property="og:description" content="Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root." />
-  <meta property="og:image" content="https://idanlab.dev/og.jpg" />
-  <meta property="og:image:secure_url" content="https://idanlab.dev/og.jpg" />
+  <meta property="og:url" content={PAGE_URL} />
+  <meta property="og:title" content={TITLE} />
+  <meta property="og:description" content={DESCRIPTION} />
+  <meta property="og:image" content={OG_IMAGE} />
+  <meta property="og:image:secure_url" content={OG_IMAGE} />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Idan.Lab, a lab notebook of CTF writeups and security notes" />
+  <meta property="og:image:alt" content={OG_ALT} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="About | Idan.Lab" />
-  <meta name="twitter:description" content="Idan Babayan: cybersecurity student, CTF player, and offensive security enthusiast documenting the journey from recon to root." />
-  <meta name="twitter:image" content="https://idanlab.dev/og.jpg" />
+  <meta name="twitter:title" content={TITLE} />
+  <meta name="twitter:description" content={DESCRIPTION} />
+  <meta name="twitter:image" content={OG_IMAGE} />
   <script is:inline>
     (() => {
       const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
