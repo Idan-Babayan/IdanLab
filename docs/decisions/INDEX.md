@@ -17,7 +17,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D012 | 2026-06-06 | infra | Rebrand domain: idanstudio.click -> idanlab.dev | active |
 | D013 | 2026-06-14 | process | Git hygiene: no Claude attribution; trailer scrubbed from history | active |
 | D014 | 2026-06-14 | components | Platform index pages: PlatformIndex + WriteupCard components | active |
-| D015 | 2026-06-14 | infra | robots.txt managed in-repo (public/robots.txt) | active |
+| D015 | 2026-06-14 | infra | robots.txt managed in-repo (public/robots.txt) | amended by D181 |
 | D016 | 2026-06-14 | design | Hidden easter-egg trail (themed 404 + /secret terminal) | active |
 | D017 | 2026-06-14 | design | Light-mode art-direction: paper-native "risograph" | active |
 | D018 | 2026-06-14 | chrome | Sidebar: taller rows + 17rem width | active |
@@ -181,3 +181,6 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D176 | 2026-11-28 | infra | security.txt is published at /.well-known/security.txt | active |
 | D177 | 2026-11-28 | infra | Cross-Origin-Opener-Policy: same-origin joins the /* header block | active |
 | D178 | 2026-11-28 | content | The 404 page carries noindex | active |
+| D179 | 2026-11-28 | infra | @astrojs/sitemap stays undeclared: the cost is a dependency, not a second sitemap | active |
+| D180 | 2026-11-28 | infra | /secret/ stays in the sitemap with noindex, on purpose | active |
+| D181 | 2026-11-28 | infra | The repo's robots.txt and Cloudflare's managed block compose | active |
