@@ -10,10 +10,11 @@
 //
 // `--staged` is the pre-commit hook's mode (.githooks/pre-commit): the --all checks over the commit
 // about to be made, every file read from the index git hands the hook, so an edit left unstaged plays no
-// part. A finding blocks the commit (exit 2) when it sits in a file the commit changes, or when it is the
-// ledger's consistency (its files against each other, an ID citation against INDEX) and the commit
-// changes a ledger file. Every other finding prints as a warning and exits 0, and so does a ROADMAP
-// deadline the calendar has passed, wherever it sits: the calendar moved, not the commit.
+// part, and the same checks over HEAD. A commit may not introduce a finding: one that HEAD's own check
+// lacks blocks the commit (exit 2) wherever it lands, so a heading renamed in a staged module blocks on
+// the pointer it breaks in a file the commit leaves alone. A finding HEAD already has prints as a
+// warning and exits 0, even in a staged file, and so does a ROADMAP deadline the calendar has passed,
+// however new: the calendar moved, not the commit.
 //
 // In hook mode a line-level finding (a date, an old reference, an unknown ID, a Settled line with no ID)
 // is reported only on a line HEAD does not have, so a finding older than the edit does not nag every
@@ -55,13 +56,15 @@ const OLD_REF = /CORE_SPEC|\bDECISIONS\s+(?:19|20)\d{2}/g;
 const ID = /\bD\d{3}\b/g;
 const HEADING = /^### D(\d{3}) · (\d{4}-\d{2}-\d{2}|\(earlier\)) · (\S.*)$/;
 
-// A finding's kind matters only to --staged: 'ledger' for the ledger's consistency, 'calendar' for a
-// ROADMAP deadline the calendar has passed, null for a finding about its own file.
+// A finding's kind matters only to --staged: 'calendar' for a ROADMAP deadline the calendar has passed,
+// which never blocks a commit, and null for every other finding.
 const findings = [];
 const report = (where, message, kind = null) => findings.push({ where, message, kind });
 let root = null;
-// With --staged: the index's text files by path, and the paths the commit changes (see loadStaged).
-let staged = null;
+// With --staged, the tree being checked, and HEAD's (null before the first commit), each as its file
+// list and the text of its text files (see loadSnapshots).
+let snapshot = null;
+let headSnapshot = null;
 
 // ── Reading the tree ──────────────────────────────────────────────────────────────────────────────
 
@@ -77,7 +80,7 @@ const count = (text) => [...text].length;
 const fmt = (n) => n.toLocaleString('en-US');
 
 function readRaw(rel) {
-  if (staged) return staged.text.get(rel) ?? null;
+  if (snapshot) return snapshot.text.get(rel) ?? null;
   try {
     return fs.readFileSync(path.join(root, rel), 'utf8');
   } catch {
@@ -107,6 +110,7 @@ function git(args) {
 let hasHead;
 // The file as HEAD has it: '' when HEAD lacks the file, null when there is no git or no HEAD.
 function headText(rel) {
+  if (snapshot) return headSnapshot ? lf(headSnapshot.text.get(rel) ?? '') : null;
   if (hasHead === undefined) hasHead = git(['rev-parse', '--verify', '--quiet', 'HEAD']) !== null;
   if (!hasHead) return null;
   const out = git(['show', `HEAD:${rel}`]);
@@ -115,6 +119,7 @@ function headText(rel) {
 
 let trackedCache;
 function tracked() {
+  if (snapshot) return snapshot.files;
   if (trackedCache === undefined) {
     const out = git(['ls-files', '-z']);
     trackedCache = out === null ? null : out.split('\0').filter(Boolean);
@@ -122,53 +127,62 @@ function tracked() {
   return trackedCache;
 }
 
-// The commit about to be made, for --staged: every text file in the index, read in one `git cat-file`
-// call, and the paths the index changes against HEAD (every path, before the first commit). git runs
-// the hook with GIT_INDEX_FILE naming the index it will commit, so a pathspec commit is checked as it
-// will land, without the other work staged beside it. Null when git cannot say.
-function loadStaged() {
-  const listing = git(['ls-files', '-s', '-z']);
-  const changed = git(['diff', '--cached', '--name-only', '--no-renames', '-z']);
-  if (listing === null || changed === null) return null;
-  const entries = [];
-  for (const record of listing.split('\0')) {
-    const m = record.match(/^(\d{6}) ([0-9a-f]+) (\d)\t(.+)$/s);
-    // Regular files at stage 0, the text the checks read: no symlink, submodule or unmerged entry.
-    if (m && /^100(644|755)$/.test(m[1]) && m[3] === '0' && !BINARY.test(m[4]) && m[4] !== 'package-lock.json') {
-      entries.push({ rel: m[4], sha: m[2] });
-    }
-  }
-  const text = new Map();
-  if (entries.length) {
-    let out;
-    try {
-      out = execFileSync('git', ['cat-file', '--batch'], {
-        cwd: root,
-        input: `${entries.map((e) => e.sha).join('\n')}\n`,
-        stdio: ['pipe', 'pipe', 'ignore'],
-        maxBuffer: 1 << 28,
-        windowsHide: true,
-      });
-    } catch {
-      return null;
-    }
-    // Each answer is "<sha> blob <size>\n<content>\n", or "<sha> missing\n".
-    let at = 0;
-    for (const { rel } of entries) {
-      const eol = out.indexOf(0x0a, at);
-      if (eol === -1) break;
-      const [, type, size] = out.toString('latin1', at, eol).split(' ');
-      at = eol + 1;
-      if (type !== 'blob') continue;
-      text.set(rel, out.toString('utf8', at, at + Number(size)));
-      at += Number(size) + 1;
-    }
-  }
-  return { text, changed: new Set(changed.split('\0').filter(Boolean)) };
+// The trees --staged compares, each as { files, text }: the index git hands the hook, and HEAD (null
+// before the first commit). GIT_INDEX_FILE names the index a commit will land, so a pathspec commit is
+// checked without the other work staged beside it. Every text blob of both trees is read in one
+// `git cat-file` call, and most are shared. Null when git cannot say.
+function loadSnapshots() {
+  const index = git(['ls-files', '-s', '-z']);
+  if (index === null) return null;
+  const head = git(['rev-parse', '--verify', '--quiet', 'HEAD']) === null ? '' : git(['ls-tree', '-r', '-z', 'HEAD']);
+  if (head === null) return null;
+  // ls-files -s writes "<mode> <sha> <stage>\t<path>", ls-tree "<mode> <type> <sha>\t<path>".
+  const entries = (out, re, pick) => out.split('\0').map((r) => r.match(re)).filter(Boolean).map(pick);
+  const staged = entries(index, /^(\d{6}) ([0-9a-f]+) (\d)\t(.+)$/s, (m) => ({ mode: m[1], sha: m[2], stage: m[3], rel: m[4] }));
+  const committed = head === '' ? null : entries(head, /^(\d{6}) \w+ ([0-9a-f]+)\t(.+)$/s, (m) => ({ mode: m[1], sha: m[2], stage: '0', rel: m[3] }));
+  // The text the checks read: regular files at stage 0, so no symlink, submodule or unmerged entry.
+  const isText = (e) => /^100(644|755)$/.test(e.mode) && e.stage === '0' && !BINARY.test(e.rel) && e.rel !== 'package-lock.json';
+  const blobs = catBlobs([...new Set([...staged, ...(committed ?? [])].filter(isText).map((e) => e.sha))]);
+  if (!blobs) return null;
+  const tree = (list) => ({
+    files: [...new Set(list.map((e) => e.rel))],
+    text: new Map(list.filter((e) => isText(e) && blobs.has(e.sha)).map((e) => [e.rel, blobs.get(e.sha)])),
+  });
+  return { staged: tree(staged), head: committed && tree(committed) };
 }
 
-// With --staged, the staged text files under dir, sorted, so the file lists come from the commit too.
-const stagedUnder = (dir) => (staged ? [...staged.text.keys()].filter((f) => f.startsWith(dir)).sort() : null);
+// Each blob's text by its hash, from one `git cat-file --batch`. Null when git fails.
+function catBlobs(shas) {
+  const blobs = new Map();
+  if (!shas.length) return blobs;
+  let out;
+  try {
+    out = execFileSync('git', ['cat-file', '--batch'], {
+      cwd: root,
+      input: `${shas.join('\n')}\n`,
+      stdio: ['pipe', 'pipe', 'ignore'],
+      maxBuffer: 1 << 28,
+      windowsHide: true,
+    });
+  } catch {
+    return null;
+  }
+  // Each answer is "<sha> blob <size>\n<content>\n", or "<sha> missing\n".
+  let at = 0;
+  for (const sha of shas) {
+    const eol = out.indexOf(0x0a, at);
+    if (eol === -1) break;
+    const [, type, size] = out.toString('latin1', at, eol).split(' ');
+    at = eol + 1;
+    if (type !== 'blob') continue;
+    blobs.set(sha, out.toString('utf8', at, at + Number(size)));
+    at += Number(size) + 1;
+  }
+  return blobs;
+}
+
+// With --staged, the files under dir in the tree being checked, sorted: the file lists come from it too.
+const listedUnder = (dir) => (snapshot ? snapshot.files.filter((f) => f.startsWith(dir)).sort() : null);
 
 let idsCache;
 function indexIds() {
@@ -356,7 +370,7 @@ function checkLines(rel, text, only, { settled = false, idsOnly = false, deadlin
       }
     }
     if (ids) {
-      for (const m of line.matchAll(ID)) if (!ids.has(m[0])) report(at, `${m[0]} is not in ${INDEX}`, 'ledger');
+      for (const m of line.matchAll(ID)) if (!ids.has(m[0])) report(at, `${m[0]} is not in ${INDEX}`);
     }
     if (settled && inSettled && /^\s*- /.test(line) && !/\bD\d{3}\b/.test(line)) {
       report(at, 'a "Settled, do not re-propose" line carries no ledger ID');
@@ -499,7 +513,7 @@ function indexRows(text) {
 }
 
 function quarterFiles() {
-  const listed = stagedUnder(LEDGER_DIR);
+  const listed = listedUnder(LEDGER_DIR);
   if (listed) return listed.map((f) => f.slice(LEDGER_DIR.length)).filter((f) => QUARTER.test(f));
   try {
     return fs
@@ -510,8 +524,6 @@ function quarterFiles() {
     return [];
   }
 }
-
-const isLedgerFile = (rel) => rel === INDEX || (rel.startsWith(LEDGER_DIR) && QUARTER.test(rel.slice(LEDGER_DIR.length)));
 
 // Each entry's text, by ID, across the quarter files.
 function entryBlocks(texts) {
@@ -535,17 +547,7 @@ function entryBlocks(texts) {
   return map;
 }
 
-// Every finding the ledger checks make is the ledger's consistency, which --staged weighs on its own.
 function checkLedger() {
-  const from = findings.length;
-  try {
-    checkLedgerFiles();
-  } finally {
-    for (const f of findings.slice(from)) f.kind = 'ledger';
-  }
-}
-
-function checkLedgerFiles() {
   const quarters = quarterFiles();
   if (!quarters.length) return;
   const entries = [];
@@ -695,7 +697,7 @@ function checkEdit(rel) {
 }
 
 function modules() {
-  const listed = stagedUnder(SPEC_DIR);
+  const listed = listedUnder(SPEC_DIR);
   if (listed) return listed.filter((f) => f.endsWith('.md') && !f.slice(SPEC_DIR.length).includes('/'));
   try {
     return fs
@@ -725,13 +727,61 @@ function checkAll() {
       } else if (d.name.endsWith('.md')) checkRuleFile(rel);
     }
   };
-  const listed = stagedUnder('.claude/rules/');
+  const listed = listedUnder('.claude/rules/');
   if (listed) {
     for (const rel of listed) if (!rel.startsWith(SPEC_DIR) && rel.endsWith('.md')) checkRuleFile(rel);
   } else walk('.claude/rules/');
   checkRoadmap(null);
   checkLedger();
   checkAllPointers();
+}
+
+// ── What a commit introduces (--staged) ───────────────────────────────────────────────────────────
+
+// HEAD's own findings, under the same rules: the measure of what the commit adds.
+let atHead = [];
+
+// The caches built from one tree, cleared before the next tree is checked.
+function forgetTree() {
+  idsCache = undefined;
+  areasCache = undefined;
+  moduleHeadings.clear();
+}
+
+// A finding is known by its file and its message with positions and sizes left out, so one that only
+// moved, or a module that only changed size while it stays over a limit, still matches HEAD's.
+const fileOf = (where) => where.replace(/:\d+$/, '');
+const identity = (f) =>
+  `${fileOf(f.where)}\n${f.message
+    .replace(/\b\d{1,3}(?:,\d{3})*(?= (?:characters|lines)\b)/g, '#')
+    .replace(/(\.md):\d+/g, '$1:#')
+    .replace(/\bline \d+/g, 'line #')}`;
+
+// The findings the commit introduces. Each of HEAD's findings answers for one staged finding of the same
+// identity, and a finding on a line HEAD lacks is answered for last, so an extra one is blamed on new text.
+function introduced(now, before) {
+  const left = new Map();
+  for (const f of before) left.set(identity(f), (left.get(identity(f)) ?? 0) + 1);
+  const lines = new Map();
+  const headLines = new Map();
+  const onNewLine = (f) => {
+    const m = f.where.match(/:(\d+)$/);
+    if (!m) return 0;
+    const file = fileOf(f.where);
+    if (!lines.has(file)) lines.set(file, lf(snapshot.text.get(file) ?? '').split('\n'));
+    if (!headLines.has(file)) headLines.set(file, new Set(lf(headSnapshot?.text.get(file) ?? '').split('\n')));
+    const line = lines.get(file)[Number(m[1]) - 1];
+    return line !== undefined && !headLines.get(file).has(line) ? 1 : 0;
+  };
+  const fresh = new Set();
+  const order = now.map((f) => ({ f, late: onNewLine(f) })).sort((a, b) => a.late - b.late);
+  for (const { f } of order) {
+    const key = identity(f);
+    const n = left.get(key) ?? 0;
+    if (n) left.set(key, n - 1);
+    else fresh.add(f);
+  }
+  return fresh;
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────────────────────────
@@ -745,11 +795,19 @@ try {
       process.exit(1);
     }
     if (args.includes('--staged')) {
-      staged = loadStaged();
-      if (!staged) {
-        console.error('check-docs: --staged could not read the index through git');
+      const trees = loadSnapshots();
+      if (!trees) {
+        console.error('check-docs: --staged could not read the index and HEAD through git');
         process.exit(1);
       }
+      headSnapshot = trees.head;
+      if (headSnapshot) {
+        snapshot = headSnapshot;
+        checkAll();
+        atHead = findings.splice(0);
+        forgetTree();
+      }
+      snapshot = trees.staged;
     }
     checkAll();
   } else {
@@ -781,17 +839,16 @@ try {
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const printed = (list) => list.map((f) => `  ${f.where}: ${f.message}\n`).join('');
 
-if (staged) {
-  const ledgerStaged = [...staged.changed].some(isLedgerFile);
-  const blocks = (f) =>
-    f.kind !== 'calendar' && (staged.changed.has(f.where.replace(/:\d+$/, '')) || (f.kind === 'ledger' && ledgerStaged));
+if (snapshot) {
+  const fresh = introduced(findings, atHead);
+  const blocks = (f) => f.kind !== 'calendar' && fresh.has(f);
   const errors = findings.filter(blocks);
   const warnings = findings.filter((f) => !blocks(f));
   if (errors.length) {
-    process.stderr.write(`check-docs: ${plural(errors.length, 'finding')} in what this commit stages (the rules: ${RULES})\n${printed(errors)}`);
+    process.stderr.write(`check-docs: ${plural(errors.length, 'finding')} this commit introduces (the rules: ${RULES})\n${printed(errors)}`);
   }
   if (warnings.length) {
-    process.stderr.write(`check-docs: ${plural(warnings.length, 'warning')} that cannot block this commit: outside what it stages, or a deadline the calendar has passed\n${printed(warnings)}`);
+    process.stderr.write(`check-docs: ${plural(warnings.length, 'warning')} that cannot block this commit: already at HEAD, or a deadline the calendar has passed\n${printed(warnings)}`);
   }
   process.exit(errors.length ? 2 : 0);
 }

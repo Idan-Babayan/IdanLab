@@ -1,12 +1,11 @@
 #!/bin/sh
 # The docs guard over the commit about to be made. Enable it once per clone:
 #   git config core.hooksPath .githooks
-# It runs the guard as this commit stages it, with --staged, which reads every file from the index: an
-# edit left unstaged, this session's or another's, plays no part. A finding in a file the commit changes
-# blocks the commit, and so does a ledger finding when the commit changes a ledger file. Any other
-# finding, and a ROADMAP deadline the calendar has passed, prints as a warning. A guard that cannot run
-# (no node, or a fault in the guard itself) prints a warning and lets the commit through, as the guard
-# fails open.
+# It runs the guard as this commit stages it, with --staged, which reads every file from the index (an
+# edit left unstaged, this session's or another's, plays no part) and checks HEAD under the same rules.
+# A finding the commit introduces blocks it, wherever the finding lands; one HEAD already has, and a
+# ROADMAP deadline the calendar has passed, prints as a warning. A guard that cannot run (no node, or a
+# fault in the guard itself) prints a warning and lets the commit through, as the guard fails open.
 
 guard=.claude/hooks/check-docs.mjs
 
@@ -34,7 +33,7 @@ status=$?
 case $status in
 0) exit 0 ;;
 2)
-	echo "pre-commit: the docs guard found the problems above in what this commit stages, so nothing was committed" >&2
+	echo "pre-commit: this commit introduces the docs problems above, so nothing was committed" >&2
 	exit 1
 	;;
 *)
