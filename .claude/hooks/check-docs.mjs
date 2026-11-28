@@ -8,6 +8,13 @@
 // Either way it prints nothing and exits 0 when clean. On a finding it writes to stderr and exits 2,
 // which Claude Code shows to Claude; the edit itself stands.
 //
+// `--staged` is the pre-commit hook's mode (.githooks/pre-commit): the --all checks over the commit
+// about to be made, every file read from the index git hands the hook, so an edit left unstaged plays no
+// part. A finding blocks the commit (exit 2) when it sits in a file the commit changes, or when it is the
+// ledger's consistency (its files against each other, an ID citation against INDEX) and the commit
+// changes a ledger file. Every other finding prints as a warning and exits 0, and so does a ROADMAP
+// deadline the calendar has passed, wherever it sits: the calendar moved, not the commit.
+//
 // In hook mode a line-level finding (a date, an old reference, an unknown ID, a Settled line with no ID)
 // is reported only on a line HEAD does not have, so a finding older than the edit does not nag every
 // later edit to that file; --all reports them all. ROADMAP looks forward, so a date there is a deadline
@@ -32,6 +39,7 @@ const LEDGER_DIR = 'docs/decisions/';
 const INDEX = 'docs/decisions/INDEX.md';
 const ROADMAP = 'docs/ROADMAP.md';
 const SETTLED = '## Settled, do not re-propose';
+const QUARTER = /^\d{4}-Q[1-4]\.md$/;
 
 const ISO_DATE = /\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?\b/g;
 
@@ -47,9 +55,13 @@ const OLD_REF = /CORE_SPEC|\bDECISIONS\s+(?:19|20)\d{2}/g;
 const ID = /\bD\d{3}\b/g;
 const HEADING = /^### D(\d{3}) · (\d{4}-\d{2}-\d{2}|\(earlier\)) · (\S.*)$/;
 
+// A finding's kind matters only to --staged: 'ledger' for the ledger's consistency, 'calendar' for a
+// ROADMAP deadline the calendar has passed, null for a finding about its own file.
 const findings = [];
-const report = (where, message) => findings.push(`${where}: ${message}`);
+const report = (where, message, kind = null) => findings.push({ where, message, kind });
 let root = null;
+// With --staged: the index's text files by path, and the paths the commit changes (see loadStaged).
+let staged = null;
 
 // ── Reading the tree ──────────────────────────────────────────────────────────────────────────────
 
@@ -65,6 +77,7 @@ const count = (text) => [...text].length;
 const fmt = (n) => n.toLocaleString('en-US');
 
 function readRaw(rel) {
+  if (staged) return staged.text.get(rel) ?? null;
   try {
     return fs.readFileSync(path.join(root, rel), 'utf8');
   } catch {
@@ -108,6 +121,54 @@ function tracked() {
   }
   return trackedCache;
 }
+
+// The commit about to be made, for --staged: every text file in the index, read in one `git cat-file`
+// call, and the paths the index changes against HEAD (every path, before the first commit). git runs
+// the hook with GIT_INDEX_FILE naming the index it will commit, so a pathspec commit is checked as it
+// will land, without the other work staged beside it. Null when git cannot say.
+function loadStaged() {
+  const listing = git(['ls-files', '-s', '-z']);
+  const changed = git(['diff', '--cached', '--name-only', '--no-renames', '-z']);
+  if (listing === null || changed === null) return null;
+  const entries = [];
+  for (const record of listing.split('\0')) {
+    const m = record.match(/^(\d{6}) ([0-9a-f]+) (\d)\t(.+)$/s);
+    // Regular files at stage 0, the text the checks read: no symlink, submodule or unmerged entry.
+    if (m && /^100(644|755)$/.test(m[1]) && m[3] === '0' && !BINARY.test(m[4]) && m[4] !== 'package-lock.json') {
+      entries.push({ rel: m[4], sha: m[2] });
+    }
+  }
+  const text = new Map();
+  if (entries.length) {
+    let out;
+    try {
+      out = execFileSync('git', ['cat-file', '--batch'], {
+        cwd: root,
+        input: `${entries.map((e) => e.sha).join('\n')}\n`,
+        stdio: ['pipe', 'pipe', 'ignore'],
+        maxBuffer: 1 << 28,
+        windowsHide: true,
+      });
+    } catch {
+      return null;
+    }
+    // Each answer is "<sha> blob <size>\n<content>\n", or "<sha> missing\n".
+    let at = 0;
+    for (const { rel } of entries) {
+      const eol = out.indexOf(0x0a, at);
+      if (eol === -1) break;
+      const [, type, size] = out.toString('latin1', at, eol).split(' ');
+      at = eol + 1;
+      if (type !== 'blob') continue;
+      text.set(rel, out.toString('utf8', at, at + Number(size)));
+      at += Number(size) + 1;
+    }
+  }
+  return { text, changed: new Set(changed.split('\0').filter(Boolean)) };
+}
+
+// With --staged, the staged text files under dir, sorted, so the file lists come from the commit too.
+const stagedUnder = (dir) => (staged ? [...staged.text.keys()].filter((f) => f.startsWith(dir)).sort() : null);
 
 let idsCache;
 function indexIds() {
@@ -287,7 +348,7 @@ function checkLines(rel, text, only, { settled = false, idsOnly = false, deadlin
         if (!deadlines) {
           report(at, `a date (${m[0]}): state documents carry no dates; history lives in git and the ledger`);
         } else if (isPast(m[0])) {
-          report(at, `a past date (${m[0]}): a ROADMAP date is a deadline, so a past one is history (delete it) or a missed deadline (move or drop it)`);
+          report(at, `a past date (${m[0]}): a ROADMAP date is a deadline, so a past one is history (delete it) or a missed deadline (move or drop it)`, 'calendar');
         }
       }
       for (const m of line.matchAll(OLD_REF)) {
@@ -295,7 +356,7 @@ function checkLines(rel, text, only, { settled = false, idsOnly = false, deadlin
       }
     }
     if (ids) {
-      for (const m of line.matchAll(ID)) if (!ids.has(m[0])) report(at, `${m[0]} is not in ${INDEX}`);
+      for (const m of line.matchAll(ID)) if (!ids.has(m[0])) report(at, `${m[0]} is not in ${INDEX}`, 'ledger');
     }
     if (settled && inSettled && /^\s*- /.test(line) && !/\bD\d{3}\b/.test(line)) {
       report(at, 'a "Settled, do not re-propose" line carries no ledger ID');
@@ -438,15 +499,19 @@ function indexRows(text) {
 }
 
 function quarterFiles() {
+  const listed = stagedUnder(LEDGER_DIR);
+  if (listed) return listed.map((f) => f.slice(LEDGER_DIR.length)).filter((f) => QUARTER.test(f));
   try {
     return fs
       .readdirSync(path.join(root, LEDGER_DIR))
-      .filter((f) => /^\d{4}-Q[1-4]\.md$/.test(f))
+      .filter((f) => QUARTER.test(f))
       .sort();
   } catch {
     return [];
   }
 }
+
+const isLedgerFile = (rel) => rel === INDEX || (rel.startsWith(LEDGER_DIR) && QUARTER.test(rel.slice(LEDGER_DIR.length)));
 
 // Each entry's text, by ID, across the quarter files.
 function entryBlocks(texts) {
@@ -470,7 +535,17 @@ function entryBlocks(texts) {
   return map;
 }
 
+// Every finding the ledger checks make is the ledger's consistency, which --staged weighs on its own.
 function checkLedger() {
+  const from = findings.length;
+  try {
+    checkLedgerFiles();
+  } finally {
+    for (const f of findings.slice(from)) f.kind = 'ledger';
+  }
+}
+
+function checkLedgerFiles() {
   const quarters = quarterFiles();
   if (!quarters.length) return;
   const entries = [];
@@ -620,6 +695,8 @@ function checkEdit(rel) {
 }
 
 function modules() {
+  const listed = stagedUnder(SPEC_DIR);
+  if (listed) return listed.filter((f) => f.endsWith('.md') && !f.slice(SPEC_DIR.length).includes('/'));
   try {
     return fs
       .readdirSync(path.join(root, SPEC_DIR))
@@ -648,7 +725,10 @@ function checkAll() {
       } else if (d.name.endsWith('.md')) checkRuleFile(rel);
     }
   };
-  walk('.claude/rules/');
+  const listed = stagedUnder('.claude/rules/');
+  if (listed) {
+    for (const rel of listed) if (!rel.startsWith(SPEC_DIR) && rel.endsWith('.md')) checkRuleFile(rel);
+  } else walk('.claude/rules/');
   checkRoadmap(null);
   checkLedger();
   checkAllPointers();
@@ -658,16 +738,23 @@ function checkAll() {
 
 const args = process.argv.slice(2);
 try {
-  if (args.includes('--all')) {
+  if (args.includes('--all') || args.includes('--staged')) {
     root = findRoot(process.cwd()) ?? findRoot(path.dirname(fileURLToPath(import.meta.url)));
     if (!root) {
       console.error(`check-docs: no repository above ${process.cwd()}`);
       process.exit(1);
     }
+    if (args.includes('--staged')) {
+      staged = loadStaged();
+      if (!staged) {
+        console.error('check-docs: --staged could not read the index through git');
+        process.exit(1);
+      }
+    }
     checkAll();
   } else {
     if (process.stdin.isTTY || args.includes('--help')) {
-      console.log('usage: node .claude/hooks/check-docs.mjs --all\n       (or as a PostToolUse hook, with the tool call as JSON on stdin)');
+      console.log('usage: node .claude/hooks/check-docs.mjs --all | --staged\n       (or as a PostToolUse hook, with the tool call as JSON on stdin)');
       process.exit(0);
     }
     let input;
@@ -691,9 +778,25 @@ try {
   process.exit(1);
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const printed = (list) => list.map((f) => `  ${f.where}: ${f.message}\n`).join('');
+
+if (staged) {
+  const ledgerStaged = [...staged.changed].some(isLedgerFile);
+  const blocks = (f) =>
+    f.kind !== 'calendar' && (staged.changed.has(f.where.replace(/:\d+$/, '')) || (f.kind === 'ledger' && ledgerStaged));
+  const errors = findings.filter(blocks);
+  const warnings = findings.filter((f) => !blocks(f));
+  if (errors.length) {
+    process.stderr.write(`check-docs: ${plural(errors.length, 'finding')} in what this commit stages (the rules: ${RULES})\n${printed(errors)}`);
+  }
+  if (warnings.length) {
+    process.stderr.write(`check-docs: ${plural(warnings.length, 'warning')} that cannot block this commit: outside what it stages, or a deadline the calendar has passed\n${printed(warnings)}`);
+  }
+  process.exit(errors.length ? 2 : 0);
+}
 if (findings.length) {
-  const n = findings.length;
-  process.stderr.write(`check-docs: ${n} finding${n === 1 ? '' : 's'} (the rules: ${RULES})\n${findings.map((f) => `  ${f}\n`).join('')}`);
+  process.stderr.write(`check-docs: ${plural(findings.length, 'finding')} (the rules: ${RULES})\n${printed(findings)}`);
   process.exit(2);
 }
 process.exit(0);

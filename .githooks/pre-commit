@@ -1,24 +1,40 @@
 #!/bin/sh
-# The docs guard over the whole tree, before each commit. Enable it once per clone:
+# The docs guard over the commit about to be made. Enable it once per clone:
 #   git config core.hooksPath .githooks
-# A finding blocks the commit and is printed above. A guard that cannot run (no node, or a fault in the
-# guard itself) prints a warning and lets the commit through, as the guard fails open. It reads the
-# working tree, not the commit, so an uncommitted docs edit anywhere in the tree can block a commit.
+# It runs the guard as this commit stages it, with --staged, which reads every file from the index: an
+# edit left unstaged, this session's or another's, plays no part. A finding in a file the commit changes
+# blocks the commit, and so does a ledger finding when the commit changes a ledger file. Any other
+# finding, and a ROADMAP deadline the calendar has passed, prints as a warning. A guard that cannot run
+# (no node, or a fault in the guard itself) prints a warning and lets the commit through, as the guard
+# fails open.
 
 guard=.claude/hooks/check-docs.mjs
-[ -f "$guard" ] || exit 0
+
+# The guard's blob in the index: with none, the commit has no guard to run.
+blob=$(git ls-files -s -- "$guard" | cut -d' ' -f2)
+[ -n "$blob" ] || exit 0
 
 if ! command -v node >/dev/null 2>&1; then
 	echo "pre-commit: warning: node is not on PATH, so the docs guard did not run" >&2
 	exit 0
 fi
 
-node "$guard" --all
+# The staged guard runs from a copy in the git directory, outside the working tree, so the rules that
+# check a commit are the rules it commits.
+copy=$(git rev-parse --git-path "check-docs-staged-$$.mjs") || exit 0
+trap 'rm -f "$copy"' EXIT
+trap 'exit 1' HUP INT TERM
+if ! git cat-file blob "$blob" >"$copy"; then
+	echo "pre-commit: warning: the staged docs guard could not be read, so this commit is unchecked" >&2
+	exit 0
+fi
+
+node "$copy" --staged
 status=$?
 case $status in
 0) exit 0 ;;
 2)
-	echo "pre-commit: the docs guard found the problems above, so nothing was committed" >&2
+	echo "pre-commit: the docs guard found the problems above in what this commit stages, so nothing was committed" >&2
 	exit 1
 	;;
 *)

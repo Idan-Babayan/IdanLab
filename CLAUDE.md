@@ -32,7 +32,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **If the spec conflicts with a chat or a prompt, the spec wins: say so.**
 - Read the ledger for a "why", or to learn whether something was proposed before, when a module's "Settled, do not re-propose" list does not settle it: search `docs/decisions/INDEX.md` first, then read only the entries you need.
 - **Never write to `docs/decisions/` unless the owner asks.** Propose the entry in chat, without an ID, and write it once approved.
-- **A hook checks every docs edit:** after each Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/`, `.claude/hooks/check-docs.mjs` reports any rule of `docs-system.md` the edit broke. The edit stands, so fix what it reports. `node .claude/hooks/check-docs.mjs --all` checks the whole tree, and `.githooks/pre-commit` runs it before every commit in a clone whose `core.hooksPath` is `.githooks`: a finding blocks the commit.
+- **A hook checks every docs edit:** after each Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/`, `.claude/hooks/check-docs.mjs` reports any rule of `docs-system.md` the edit broke. The edit stands, so fix what it reports. `node .claude/hooks/check-docs.mjs --all` checks the whole tree. `.githooks/pre-commit` runs it on what each commit stages, in a clone whose `core.hooksPath` is `.githooks`: a finding there blocks the commit, and any other prints as a warning (`docs-system.md` has the rule).
 - **Project knowledge goes in the repo docs, never only in auto memory:** planning chats and other machines cannot see auto memory.
 
 ## Commands
