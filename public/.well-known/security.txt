@@ -1,0 +1,5 @@
+# found something? tell me. the curious ones always check.
+Contact: mailto:contact@idanlab.dev
+Expires: 2027-10-31T00:00:00.000Z
+Preferred-Languages: en, he
+Canonical: https://idanlab.dev/.well-known/security.txt

@@ -41,6 +41,7 @@ paths:
 - **`/_astro/*` and `/fonts/*` are cached immutable for a year** (D044). Build output names are content-hashed; font filenames are not, so a font change follows `design.md`, "Type: faces and the font files".
 - **Test a policy change on a deployed origin** (the `dev` preview, under Hosting): `astro preview` does not apply `_headers` (D106). Probe WebAssembly directly: a violation inside Pagefind's worker reaches neither the page console nor a `securitypolicyviolation` listener, so a clean-looking search proves nothing (D044).
 - **No leaked-credentials rule at the zone,** rate-limiting or otherwise: the site has no login or form, so no request carries credentials to check.
+- **`public/.well-known/security.txt` follows RFC 9116,** and Pages serves it as `text/plain; charset=utf-8`, the type the RFC requires, with no `_headers` rule. Its `Contact` relies on Email Routing (under Hosting). `Expires` stays under a year out, as the RFC recommends, so renewing it is a ROADMAP deadline. It carries no `Policy`, `Encryption`, `Acknowledgments` or `Hiring` field until what that field would point to exists (D176).
 
 ## Dependencies and the lockfile
 

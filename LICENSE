@@ -68,7 +68,8 @@ owner:
   public/ethical-hacking.png   Third-party image.
   public/_headers          Deployment configuration.
   public/robots.txt        Deployment configuration.
+  public/.well-known/security.txt   Deployment configuration.
 
-The third-party files remain under their own terms. The two configuration files
-contain no meaningfully copyrightable content, so no license is claimed over
-them.
+The third-party files remain under their own terms. The three configuration
+files contain no meaningfully copyrightable content, so no license is claimed
+over them.

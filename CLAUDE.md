@@ -100,7 +100,7 @@ can remove it.
 - `src/components/`: the site's components; `overrides/` holds the Starlight overrides and `badges/` the injected badge row.
 - `src/styles/`: the theme pass, one module per cascade layer in the order `layers.css` declares, plus `fonts.css` and the unlayered `overrides.css`.
 - `src/lib/`: modules both Node and Vite import (`taxonomy.mjs`, `chip-units.mjs`, `ec-terminal.mjs`). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
-- `src/assets/`: writeup images, in a tree that mirrors the writeups, and the badge icons. `public/`: the fonts, the platform marks, the social card, `_headers` and `robots.txt`.
+- `src/assets/`: writeup images, in a tree that mirrors the writeups, and the badge icons. `public/`: the fonts, the platform marks, the social card, `_headers`, `robots.txt` and `.well-known/security.txt`.
 - `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules. `.claude/hooks/`: the docs guard, which `.githooks/pre-commit` also runs.
 
 ## Environment

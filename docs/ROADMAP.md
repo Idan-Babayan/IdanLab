@@ -127,6 +127,9 @@
   coda renders inside the content, with the default pager beneath it.
 - [PRODUCT] Global `/writeups` index (path 3): reuse `WriteupCard` with `showPlatform` true for a
   mixed cross-platform grid (the card supports it).
+- [INFRA] **Renew `public/.well-known/security.txt` before 2027-10-01,** an owner task: set `Expires`
+  less than a year past the renewal day, as RFC 9116 recommends, before the current one lapses
+  (`.claude/rules/spec/infra.md`, "Security headers and the CSP"; D176).
 
 ## Later (parked)
 - [ENG] **Decide the move to Starlight 0.42** (D148). The astro advisories that need astro 7.3.3 or later
