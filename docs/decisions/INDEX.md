@@ -38,7 +38,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D033 | 2026-06-29 | design | Inline code is its own object: a rounded red hairline chip (theme-tuned) | amended by D161 |
 | D034 | 2026-06-29 | design | Inline code inside a colored callout harmonizes with the callout accent | amended by D161 |
 | D035 | 2026-06-30 | content | Content images and writeup structure: flat files + parallel src/assets (supersedes colocated index.mdx) | active |
-| D036 | 2026-07-04 | content | Port label is a cyan recon tag; recon findings become an aligned table with an Assessment eyebrow | active |
+| D036 | 2026-07-04 | content | Port label is a cyan recon tag; recon findings become an aligned table with an Assessment eyebrow | amended by D175 |
 | D037 | 2026-07-04 | components | Principle: a closing epigraph component for writeups (centered italic mono maxim) | active |
 | D038 | 2026-07-04 | chrome | Decisive-line focus highlighting for Expressive Code {n} markers | amended by D139 |
 | D039 | 2026-07-04 | content | Principle coda auto-appends from frontmatter; JetBrains Mono italic loaded | amended by D107 |
@@ -177,3 +177,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D172 | 2026-11-25 | content | Published tool output never dates the run | active |
 | D173 | 2026-11-27 | infra | The repository stays public and in one piece | active |
 | D174 | 2026-11-28 | content | FlagCapture is for machines and PasswordReveal for challenges, whatever the secret is called | active |
+| D175 | 2026-11-28 | content | A port named in prose is plain text, and the recon rail owns the port chip | active |

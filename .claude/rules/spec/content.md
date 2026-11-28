@@ -64,7 +64,7 @@ paths:
 - **Images:** alt text for screen readers plus a separate italic caption on the next line.
 - **Math is HTML:** `<sup>` and `<sub>` in the MDX, never KaTeX or LaTeX.
 - **The recon rail is a plain Markdown list** directly inside `<Callout type="recon">`, `- 53/tcp : DNS, Simple DNS Plus` per item, which the build turns into the findings rail (D091); the port before the ` : ` is one unbroken plain-text token. Conversion is all or nothing per list: an item that opens with bold or inline code, has no port, or holds anything under its line (a nested list, a second paragraph) leaves the whole list as bullets, visibly wrong. Prose goes in a paragraph before or after the list, and the closing paragraph is the Assessment. A list inside a Toggle or a quote within the callout is not converted.
-- **A port named in prose is plain text** ("port 80"): the code still supports a hand-written `.port-label` span, but no page uses one. `.task-title` wraps a flag heading's words and nothing else. `.chip-unit` is generated, never written.
+- **A port named in prose is plain text** ("port 80"), never a hand-written `.port-label`, though the code still accepts one (D175). `.task-title` wraps a flag heading's words and nothing else. `.chip-unit` is generated, never written.
 - **A `<Callout type="...">` is one of five types,** `recon`, `intel`, `vuln`, `loot`, `defense` (any other fails the build); an optional `label` replaces the type in its header, and Markdown inside renders. Bold earns its place only where the key term is not already inline code; Busqueda carries one (`Werkzeug / Python 3.10.6`) (see `components.md`, "Callout").
 
 ## Machine writeups: HackTheBox and VulnHub

@@ -51,7 +51,7 @@ A guided infographic for a privilege-escalation chain: nodes climbing toward the
 A recon callout's findings list becomes a `<dl class="findings">` of `.port-label` chips and descriptions at build time (see `content.md`, "Writing a writeup"). Its CSS sits in the `components` layer, not in a component, whose scoped style would be unlayered and out of reach (D091, D092, D118).
 
 - **Computed columns:** the chip track is `max-content` and the description track `minmax(0, 1fr)`; no literal about port widths exists. A bare `1fr` takes the longest unbreakable token as its minimum and pushes the grid out of the callout.
-- **The column rule sits mid-gutter at any token length,** in the callout's own border colour. The `dt` pins its own font context, so the rule's em height is the chip's (see `css.md`, "The context law"), and the chip's look stays on `.port-label`, so a port in prose and a port in the rail are one object.
+- **The column rule sits mid-gutter at any token length,** in the callout's own border colour. The `dt` pins its own font context, so the rule's em height is the chip's (see `css.md`, "The context law"), and the chip's look stays on `.port-label`, which only the rail emits (D175).
 - **It stacks when narrow relative to the text:** the callout is a named inline-size container (`recon-rail`), and below 12rem of rail the rail is one column, its rule hidden. The threshold is in rem on purpose: no normal-size layout reaches it, and phone page zoom does (see `css.md`, "Viewport laws"). The name keeps a container added in between from capturing the query.
 - **The Assessment:** the closing paragraph's hairline and eyebrow key off `.cl-recon:has(.findings) > p:last-child`, so only a callout with a rail carries them.
 
