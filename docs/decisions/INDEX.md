@@ -182,3 +182,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D177 | 2026-11-28 | infra | Cross-Origin-Opener-Policy: same-origin joins the /* header block | active |
 | D178 | 2026-11-28 | content | The 404 page carries noindex | active |
 | D179 | 2026-11-28 | infra | @astrojs/sitemap stays undeclared: the cost is a dependency, not a second sitemap | active |
+| D180 | 2026-11-28 | infra | /secret/ stays in the sitemap with noindex, on purpose | active |

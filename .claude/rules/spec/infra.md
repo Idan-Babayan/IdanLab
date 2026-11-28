@@ -119,3 +119,4 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 - A social card generated at build time: rejected, one identity card needs no image-generation dependency. See D104.
 - Pinning the CSS minifier back to esbuild (`build.cssMinify: 'esbuild'`) for machine-independent CSS bytes: rejected, it needs `esbuild` as a direct dependency and gives up Lightning CSS everywhere to serve a comparison method. See D105.
 - Closing the repository, or splitting it into a private infrastructure repository and a public content repository: rejected, the repository is part of the portfolio and holds nothing secret. See D173.
+- Taking `/secret/` out of the sitemap: rejected, it stays listed with its `noindex` on purpose, as the easter-egg trail is the way in, and Search Console's "excluded by noindex" notice is expected. See D180.
