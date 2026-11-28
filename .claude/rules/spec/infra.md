@@ -38,9 +38,11 @@ paths:
   - No third-party origin in any directive, and no reporting endpoint (`report-to`, `report-uri`), by design.
 - **The site loads only same-origin scripts:** Cloudflare Web Analytics is disabled and deleted at the dashboard, not just toggled off, so no `static.cloudflareinsights.com` beacon is injected (D045). Cloudflare's JavaScript detections do add one inline script to every served page, loading `/cdn-cgi/challenge-platform/scripts/jsd/` from the same origin, so a live page carries a script its local build lacks: expected, not a finding.
 - **Permissions-Policy denies what the site does not use.** Prune only a token no browser recognizes: `web-share` stays although Chromium logs it as unrecognized, because Safari enforces it (D046).
+- **`Cross-Origin-Opener-Policy: same-origin`** leaves a cross-origin window that a page opens, or that opens it, no handle to the page. It costs nothing, as the site opens no popup, reads no `window.opener` and posts no message to another window; a sign-in or payment popup, or a cross-window `postMessage`, breaks under it, so adding one means weighing the value again (D177).
 - **`/_astro/*` and `/fonts/*` are cached immutable for a year** (D044). Build output names are content-hashed; font filenames are not, so a font change follows `design.md`, "Type: faces and the font files".
 - **Test a policy change on a deployed origin** (the `dev` preview, under Hosting): `astro preview` does not apply `_headers` (D106). Probe WebAssembly directly: a violation inside Pagefind's worker reaches neither the page console nor a `securitypolicyviolation` listener, so a clean-looking search proves nothing (D044).
 - **No leaked-credentials rule at the zone,** rate-limiting or otherwise: the site has no login or form, so no request carries credentials to check.
+- **`public/.well-known/security.txt` follows RFC 9116,** and Pages serves it as `text/plain; charset=utf-8`, the type the RFC requires, with no `_headers` rule. Its `Contact` relies on Email Routing (under Hosting). `Expires` stays under a year out, as the RFC recommends, so renewing it is a ROADMAP deadline. It carries no `Policy`, `Encryption`, `Acknowledgments` or `Hiring` field until what that field would point to exists (D176).
 
 ## Dependencies and the lockfile
 

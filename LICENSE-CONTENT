@@ -73,7 +73,7 @@ repository owner and is licensed under this license. No license is asserted
 over the rest of public/, and the omission is intentional rather than an
 oversight. It contains no other original work by the repository owner: the fonts
 and icons are third-party and remain under their own terms, favicon.svg is the
-Astro starter template default, and ethical-hacking.png is third-party. The two
-remaining files, _headers and robots.txt, are deployment configuration with no
-meaningfully copyrightable content, so no license is claimed over them. See the
-matching section in LICENSE.
+Astro starter template default, and ethical-hacking.png is third-party. The
+three remaining files, _headers, robots.txt and .well-known/security.txt, are
+deployment configuration with no meaningfully copyrightable content, so no
+license is claimed over them. See the matching section in LICENSE.

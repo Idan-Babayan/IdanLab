@@ -178,3 +178,6 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D173 | 2026-11-27 | infra | The repository stays public and in one piece | active |
 | D174 | 2026-11-28 | content | FlagCapture is for machines and PasswordReveal for challenges, whatever the secret is called | active |
 | D175 | 2026-11-28 | content | A port named in prose is plain text, and the recon rail owns the port chip | active |
+| D176 | 2026-11-28 | infra | security.txt is published at /.well-known/security.txt | active |
+| D177 | 2026-11-28 | infra | Cross-Origin-Opener-Policy: same-origin joins the /* header block | active |
+| D178 | 2026-11-28 | content | The 404 page carries noindex | active |

@@ -48,6 +48,15 @@
 # enforced X-Frame-Options: DENY above, and upgrade-insecure-requests upgrades any same-origin
 # subresource request to HTTPS.
 #
+# Cross-Origin-Opener-Policy: same-origin gives every page a browsing context group of its own: a
+# cross-origin window it opens, or one that opened it, keeps NO live handle to it (the opened side
+# sees window.opener as null, the opener sees the window as closed), which shuts out reverse
+# tabnabbing and cross-site leaks through a window reference. The strictest value is SAFE here
+# because nothing uses that handle: the site opens no popups, never reads window.opener and posts no
+# message to another window (checked 2026-11-28: no window.open, opener, postMessage or
+# target="_blank" in src/ or public/; the build's one window.open sits in a Pagefind bundle the site
+# never loads). A sign-in or payment popup, or a cross-window postMessage, would break under it.
+#
 # Permissions-Policy denies powerful features the site does not use (fullscreen too: the
 # image-zoom overlay is a CSS transform, not the Fullscreen API). Pruned 2026-07-06 of six
 # tokens that current Chromium/Edge no longer recognize and log as "Unrecognized feature"
@@ -64,6 +73,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), local-fonts=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), web-share=(), xr-spatial-tracking=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
 
