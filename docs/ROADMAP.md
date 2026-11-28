@@ -161,6 +161,7 @@
 - [ENG] Extract repeated UI into reusable Astro components (cards, badges, buttons, hero FX).
 - [ENG] CI on push: type-check, build, link-check, (later) visual-regression screenshots.
 - [CONTENT] Writeup `_template.mdx` so every new writeup starts consistent.
+- [CONTENT] Natas, Leviathan and Krypton on the three-tier layout.
 - [ENV] Change Windows username from Hebrew to English (new admin account).
 - [ENG] Real platform-logo SVGs in sidebar via a Starlight Sidebar component override
   (alternative to the colored dots).
