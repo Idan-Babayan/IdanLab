@@ -3,7 +3,7 @@ paths:
   - "src/content/**"
   - "src/assets/**"
   - "src/content.config.ts"
-  - "src/lib/{taxonomy,chip-units}.mjs"
+  - "src/lib/{taxonomy,chip-units,external-links}.mjs"
   - "plugins/**"
   - "astro.config.mjs"
 ---
@@ -27,8 +27,8 @@ paths:
 ## Frontmatter
 
 - **Metadata is frontmatter only.** `src/content.config.ts` extends `docsSchema` with strict, case-sensitive enums for `os`, `environment` and `difficulty`, plus `badges`, `tags` and `principle`. The enums mirror the unions in `src/components/badges/icons.ts`: change both together.
-- **Every writeup sets `environment`;** `os` only where the target genuinely has an operating system, never invented (D109). `difficulty` is required on HackTheBox and VulnHub and equals the tier directory, because the landing groups by directory and the badge row reads frontmatter; it is forbidden on PicoCTF, whose points are set per edition and map honestly onto no tier, and on OverTheWire, which has no rating (D076, D110). Each rule fails the build.
-- **The badge row is injected** by `plugins/remark-inject-writeupmeta.mjs`: never write a `<WriteupMeta />` tag or its import. Only the unquoted boolean `badges: false` opts a writeup out; a value that is not a boolean fails the build, because `no`, `off` and `"false"` parse as truthy strings. The axis rules run either way.
+- **Every writeup sets `environment`;** `os` only where the target has an operating system, never invented (D109). `difficulty` is required on HackTheBox and VulnHub and equals the tier directory, because the landing groups by directory and the badge row reads frontmatter; it is forbidden on PicoCTF, whose points are set per edition and map honestly onto no tier, and on OverTheWire, which has no rating (D076, D110). Each rule fails the build.
+- **The badge row is injected** by `plugins/remark-inject-writeupmeta.mjs`: never write a `<WriteupMeta />` tag or its import. Only the unquoted boolean `badges: false` opts a writeup out; any other value fails the build, because `no`, `off` and `"false"` parse as truthy strings. The axis rules run either way.
 - **`principle: "..."`**, the closing coda, is HackTheBox-only, optional and non-empty: anywhere else (a hub included), or empty, it fails the build (D107). The `MarkdownContent` override renders it; its path test and this guard in `remark-inject-writeupmeta.mjs` change together (see `chrome.md`, "Starlight component overrides").
 - **`tags`** is in the schema and unused on purpose, its filter parked in ROADMAP: leave it out.
 - **`leadKind`** is derived from the lead quote; an authored one fails the build.
@@ -63,8 +63,9 @@ paths:
 - **Bold is impossible inside a fence:** use line highlighting (` ```bash {3} `), under "Line highlighting is a selection".
 - **Images:** alt text for screen readers plus a separate italic caption on the next line.
 - **Math is HTML:** `<sup>` and `<sub>` in the MDX, never KaTeX or LaTeX.
+- **An external link is a bare URL on a `- Label: https://...` reference line,** naming a repository, never a commit; any other fails the build.
 - **The recon rail is a plain Markdown list** directly inside `<Callout type="recon">`, `- 53/tcp : DNS, Simple DNS Plus` per item, which the build turns into the findings rail (D091); the port before the ` : ` is one unbroken plain-text token. Conversion is all or nothing per list: an item that opens with bold or inline code, has no port, or holds anything under its line (a nested list, a second paragraph) leaves the whole list as bullets, visibly wrong. Prose goes in a paragraph before or after the list, and the closing paragraph is the Assessment. A list inside a Toggle or a quote within the callout is not converted.
-- **A port named in prose is plain text** ("port 80"), never a `.port-label`, which fails the build (D175). `.task-title` wraps a flag heading's words and nothing else. `.chip-unit` is generated, never written.
+- **A port named in prose is plain text** ("port 80"), never a `.port-label`, which fails the build (D175). `.task-title` wraps a flag heading's words and nothing else. `.chip-unit`, `.ext-link` and `.ext-tail` are generated, never written.
 - **A `<Callout type="...">` is one of five types,** `recon`, `intel`, `vuln`, `loot`, `defense` (any other fails the build); an optional `label` replaces the type in its header, and Markdown inside renders. Bold earns its place only where the key term is not already inline code; Busqueda carries one (`Werkzeug / Python 3.10.6`) (see `components.md`, "Callout").
 
 ## Machine writeups: HackTheBox and VulnHub
@@ -96,11 +97,11 @@ paths:
 
   A `###` is navigation (a nested TOC row); an image or a new fence title is neither and never stands in for one.
 - **Callouts on PicoCTF are available and the default is none;** three on a page is over-explained. Prefer one image that carries the technique over several that narrate it.
-- **Never write that a flag tail is minted per instance without evidence for that challenge:** picoCTF differs per challenge, so there is no platform default. Write only what is observed, preferring "belongs to the deployment" or "varies from copy to copy" to any claim about how the value is generated. A tail seen twice is evidence of a fixed flag, never proof (prebuilt variant pools exist), and a consequence ("so a reader gets a different tail") is checked per challenge.
+- **Never write that a flag tail is minted per instance without evidence for that challenge:** picoCTF differs per challenge, with no platform default. Write only what is observed, preferring "belongs to the deployment" or "varies from copy to copy" to any claim about how the value is generated. A tail seen twice is evidence of a fixed flag, never proof (prebuilt variant pools exist), and a consequence ("so a reader gets a different tail") is checked per challenge.
 
 ## Line highlighting is a selection
 
-It binds every writeup. A tint answers one question, which line?, so it earns its place only where that question is live, and lands on the line the surrounding prose uses. All three tests hold:
+In every writeup a tint answers one question, which line?, so it earns its place only where that question is live, and lands on the line the surrounding prose uses. All three tests hold:
 
 1. **More than one candidate exists.** A fence whose rows are all one kind of thing (setup commands, a short excerpt, a session whose progression is the content) takes none, as Bandit's fences do.
 2. **The fence's structure has not already answered it.** A prompt (`$`, `└─>`, `(gdb)`) selects its command, so a lone command takes no tint; a command becomes markable only where several are typed and only some do the work.
@@ -110,8 +111,8 @@ It binds every writeup. A tint answers one question, which line?, so it earns it
 - **Ceremony is not a candidate:** a command every session of its kind opens with (`r` in `gdb`) does not count toward the field.
 - **Burial is the test, not length:** a payoff that is the fence's only row neither prompt nor command takes no tint, because nothing buries it; a short fence with several candidate rows still marks its target (Busqueda's `feroxbuster` fence).
 - **A dump takes nothing:** completeness material behind a Toggle carries no tint, though a Toggle collapsing a recon step whose payoff is the point is marked like any fence.
-- **Never tint a line the grammar renders inert** (one Expressive Code colours as a comment): the tint and the colour contradict each other. A comment or a privilege word (`sudo`) falls below 4.5:1 on a dark marked line's tint (model B), so marking such a line needs a marked-line ink first (see `chrome.md`, "Code-block colour roles").
-- Highlighting is per fence: re-count after every edit, because a stale `{3,7}` marks the wrong rows and still builds.
+- **Never tint a line the grammar renders inert** (one Expressive Code colours as a comment): the tint and the colour contradict each other. A comment or `sudo` misses 4.5:1 on a dark marked line's tint (model B), so marking one needs a marked-line ink first (see `chrome.md`, "Code-block colour roles").
+- Highlighting is per fence: re-count after every edit, as a stale `{3,7}` marks the wrong rows and still builds.
 
 ## Content carries data, never presentation
 
@@ -119,7 +120,7 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 
 - **A component that must be imported into a content file is itself presentation in that file.** The test: count what a content file must know about how something looks. A class name, a separator glyph, a wrapper element and an import line are the same kind of knowledge, and zero is the target.
 - **When a build-time transform can produce the structure from data the author already writes, prefer the transform,** as the recon rail does (D091).
-- **The residue:** the rail's ` : ` survives in source. It is a parse delimiter consumed at build time, not a rendered glyph (the separator the reader sees is CSS), and the least ambiguous mark of where the port ends.
+- **The residue:** the rail's ` : ` survives in source. It is a parse delimiter the build consumes, not a rendered glyph (the reader sees a CSS separator), and the least ambiguous mark of where the port ends.
 
 ## Sidebar and hidden pages
 
@@ -138,21 +139,22 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
   - **an empty `image` on every content page,** so no image or its alt text becomes a searchable field; About writes the span by hand (see `design.md`, "Marketing pages");
   - **`level` and `login` on each wargame level** (`overthewire/<wargame>/<N>-<M>.mdx`), and **`wargame`, its title, on each hub.** A comma in a hub title is safe: Pagefind splits `key:value` at the first colon.
 - **On HackTheBox the spans precede the Principle coda,** and Starlight's sibling spacing skips an element after a `span`, so the coda's spacing comes from its own `@layer components` rule.
-- **The weights** are `pagefind.ranking.metaWeights` in `astro.config.mjs`. `level` outweighs `title`, or a one-digit level's extra word loses to the two-digit titles. `wargame` is `level` plus `login` plus a thin lead, thin on purpose: whatever the hub gains on "bandit" it gains on every "bandit <word>" query. If a level overtakes the hub for "bandit", raise `wargame` by a tenth and re-run the "bandit <word>" check (D134).
+- **The weights** are `pagefind.ranking.metaWeights` in `astro.config.mjs`, whose comment says why each is what it is. If a level overtakes the Bandit hub for "bandit", raise `wargame` by a tenth and re-run the "bandit <word>" check (D134).
 
 ## Build-time plugins and guards
 
-- **Wiring:** the plugins go to `unified()` from `@astrojs/markdown-remark` in `markdown.processor`, never to the deprecated top-level `markdown.remarkPlugins` and `markdown.rehypePlugins`, which Astro 8 removes.
-- **A `components` entry in `astro.config.mjs` silences a Starlight plugin's override of the same component, with a green build:** before adding an entry, or a Starlight plugin, check the claims both ways (see `chrome.md`, "Starlight component overrides").
-- **The remark plugins read the MDX source,** so they see hand-authored markup only, never component output. Order matters in one place: the taxonomy guard runs first, so it never sees the generators' output.
-- **A plugin's imports are declared in `package.json`** (`unist-util-visit`, `acorn`) and resolve to the copy the pipeline runs (see `infra.md`, "Dependencies and the lockfile"), the glyph guard's transitive `hast-util-from-html` aside.
-- **`remark-validate-content-taxonomy.mjs`,** the deliberate alternative to `astro check` (D060), fails the build on a hand-authored class it does not know in a live family (`task-title`) or in a retired badge family, which would ship unstyled on a green build, on any `port-` class (D175), and on an unknown `Callout` or `FlagCapture` `type`. Its lists are the single source of truth: a new class or callout type joins them (`COMPONENT_ENUMS` for a type). Frontmatter is Zod's; the path rules are the injector's.
+- **Wiring:** plugins go to `unified()` (`@astrojs/markdown-remark`) in `markdown.processor`, never to the top-level `markdown.remarkPlugins` or `markdown.rehypePlugins`, which Astro 8 removes.
+- **A `components` entry in `astro.config.mjs` silences a Starlight plugin's override of the same component, with a green build:** check both ways before adding either (see `chrome.md`, "Starlight component overrides").
+- **The remark plugins read the MDX source,** so they see hand-authored markup only, never component output. Order matters once: the taxonomy guard runs first, so it never sees the generators' output.
+- **A plugin imports only what `package.json` declares** (`unist-util-visit`, `acorn`), the copy the pipeline runs (see `infra.md`, "Dependencies and the lockfile"), the glyph guard's transitive `hast-util-from-html` aside.
+- **`remark-validate-content-taxonomy.mjs`,** the deliberate alternative to `astro check` (D060), fails the build on an unknown hand-authored class in a live family (`task-title`) or a retired badge family, which would ship unstyled on a green build, on any `port-` class (D175), and on an unknown `Callout` or `FlagCapture` `type`. Its lists are the single source of truth: a new class or callout type joins them (`COMPONENT_ENUMS` for a type). Frontmatter is Zod's; the path rules are the injector's.
 - **`remark-inject-writeupmeta.mjs`** injects the badge row on a writeup path (D080), and owns every rule that needs the path and the frontmatter together, which Zod cannot see: the axis rules (D110) and the `principle` guard, which runs on every file (D107).
-- **`remark-transform-recon-rail.mjs`** emits `dt` and `dd` as siblings with no per-row wrapper: both must be direct grid children, and a wrapper would need `subgrid`, which blockifies inline `<code>` onto its own track. Its `RAIL_CLASS` is the `.findings` that the rail's CSS and the Assessment (`.cl-recon:has(.findings)` in `components.css`) key on: rename them together.
-- **`remark-transform-lead.mjs`** returns the lead's kind as `leadKind`, which the `PageSidebar` override reads (see `chrome.md`, "Starlight component overrides"). It skips the badge row by name, so its position among the generators is free.
-- **Never probe a guard with a filename that starts with `_`:** Astro silently excludes `_name.mdx` from the collection, so the probe builds green against a guard that never saw it.
-- **Rehype:** `rehype-content-image-loading.mjs` loads the first content image eagerly and the rest lazily. `rehype-group-inline-chips.mjs` wraps each inline-code chip and the characters glued to it in a `span.chip-unit`, so a chip splits only when its group is longer than the line (D158). The rule and its exclusions live in `src/lib/chip-units.mjs`, which Toggle labels share (see `components.md`, "Toggle"). Inside a capitalized component it groups only when that component is in `PROSE_COMPONENTS` (see `components.md`, "Every component").
-- **`validate-decorative-glyphs.mjs`** reads the built output and fails the build when a listed decorative character would reach a screen reader. Writeup prose is outside it: check a writeup's decoration by hand (see `css.md`, "Decoration says nothing to a screen reader").
+- **`remark-transform-recon-rail.mjs`** emits `dt` and `dd` as siblings with no per-row wrapper, both direct grid children: a wrapper would need `subgrid`, which blockifies inline `<code>` (D091). Its `RAIL_CLASS` is the `.findings` that the rail's CSS and the Assessment (`.cl-recon:has(.findings)` in `components.css`) key on: rename them together.
+- **`remark-transform-lead.mjs`** returns the lead's kind as `leadKind` for the `PageSidebar` override (see `chrome.md`, "Starlight component overrides"). It skips the badge row by name, so its place among the generators is free.
+- **Never probe a guard with a filename that starts with `_`:** Astro silently excludes `_name.mdx`, so the probe builds green against a guard that never saw it.
+- **Rehype:** `rehype-content-image-loading.mjs` loads the first content image eagerly, the rest lazily. `rehype-group-inline-chips.mjs` wraps each inline-code chip with the characters glued to it in a `span.chip-unit`, so a chip splits only when its group outruns the line (D158); the rule lives in `src/lib/chip-units.mjs`, shared with Toggle labels, and reaches into a capitalized component only through `PROSE_COMPONENTS` (see `components.md`, "Every component").
+- **`rehype-external-links.mjs`** gives every link that leaves the site a new tab, `rel="noopener"` (never `noreferrer`, which overrides the Referrer-Policy), its glyph and a hidden "(opens in a new tab)", and shows a bare URL as its host and path; a named link or a `title` fails the build. Its rules are in `src/lib/external-links.mjs`.
+- **`validate-decorative-glyphs.mjs`** reads the built output and fails the build when a listed decorative character would reach a screen reader. Writeup prose is outside it: check its decoration by hand (see `css.md`, "Decoration says nothing to a screen reader").
 
 ## Settled, do not re-propose
 
@@ -168,6 +170,6 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 - `## Goal` as a heading: rejected, it duplicates the TOC's top link and Approach stops opening the page. See D166.
 - A build check that every Bandit level and PicoCTF writeup opens with a goal: rejected, a page without one reads Overview, the default. See D166.
 - Labelling a landing's sidebar entry Overview, README or the platform's own name: rejected, the group heading above names the platform and each label is also the pager's link text. See D129.
-- Search fields with the route kept hyphenated, without the wargame's name, without the one-digit next number, or with the login inside the level field; the first fields (`level: Level N` at wargame weight 1); and a wider lead for the Bandit hub: rejected, each loses levels or hands the hub "bandit <word>" queries. See D134.
+- Search fields with the route hyphenated, no wargame name, no one-digit next number or the login inside the level field; the first fields (`level: Level N` at wargame weight 1); a wider lead for the Bandit hub: rejected, each loses levels or hands the hub "bandit <word>" queries. See D134.
 - `termSimilarity` at 200: rejected, it overflows Pagefind's scores to NaN. See D134.
 - Image alt text in site search, indexed on its own through `data-pagefind-index-attrs`: rejected, an alt text outranks a page whose own text names the term more often. See D134.

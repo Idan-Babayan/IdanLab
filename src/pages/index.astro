@@ -173,9 +173,11 @@ const PERSON = JSON.stringify({
   <h2>Let's <span class="accent">connect</span>.</h2>
   <p class="foot-sub">Hiring, collaborating, or just want to talk shop? My inbox is open, and so is my code. I'm always happy to meet others in the field.</p>
   <div class="cta-row" style="justify-content:center;">
-    <a href="https://github.com/Idan-Babayan" class="btn btn-primary" data-magnetic>
+    <a href="https://github.com/Idan-Babayan" class="btn btn-primary" target="_blank" rel="noopener" data-magnetic>
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.5v-1.7c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.6.8.5A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>
       GitHub
+      <svg class="ext-ico" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.33 10.18a1 1 0 0 1-.77 0 1 1 0 0 1-.62-.93l.01-1.83-8.2 8.2a1 1 0 0 1-1.41-1.42l8.2-8.2H14.7a1 1 0 0 1 0-2h4.25a1 1 0 0 1 1 1v4.25a1 1 0 0 1-.62.93Z"/><path d="M11 4a1 1 0 1 1 0 2H7a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4a1 1 0 1 1 2 0v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4Z"/></svg>
+      <span class="sr-only" data-pagefind-ignore> (opens in a new tab)</span>
     </a>
     <button class="btn btn-ghost" data-magnetic type="button" data-copy="contact@idanlab.dev">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 6.5L21 6"/></svg>
@@ -334,6 +336,13 @@ const PERSON = JSON.stringify({
   .btn-ghost:hover { border-color: var(--cyan); box-shadow: 0 10px 40px -12px var(--cyan); }
   .btn .arrow { transition: transform .2s ease; }
   .btn:hover .arrow { transform: translateX(4px); }
+  /* The GitHub button opens in a new tab and says so, as every external link in content does: the
+     words in .sr-only (out of site search), and the new-tab glyph after GitHub, aria-hidden. The glyph
+     is Starlight's own external icon, the paths the content pages' links paint (--ext-link-glyph in
+     src/styles/tokens.css), in the GitHub mark's 17px box. Its 24-unit box leaves 4 units clear before
+     the ink, and the margin takes them back, so the ink sits as near the word as the mark's. The same
+     rule is in about.astro. */
+  .btn .ext-ico { margin-inline-start: calc(-17px * 4 / 24); }
 
   /* padding-block: every .sec is also .wrap, and the `padding: 6rem 0` shorthand written here, after
      .wrap, zeroed its 1.5rem side gutter, so the stats, the cards and the pipeline ran edge to edge

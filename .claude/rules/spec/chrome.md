@@ -134,6 +134,7 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - A Starlight route data middleware to name the TOC's first entry: rejected while `PageSidebar` prints all TOC text, as it gives identical pages. See D166.
 - "// SECURITY NOTES" in the Starlight bar, a ◂ or a dot before its name, and the name in the HUD's mono capitals: rejected, the name stands alone, in Syne. See D147.
 - The search at the bar's right-hand end, a "Search writeups" label, and Starlight's own column template on pages with a contents column: rejected, the box sits on the article column's edge under Starlight's own label. See D147.
+- A new tab for the bar's GitHub icon: rejected, Starlight's `social` config takes only `icon`, `label` and `href`, so it would mean replacing `SocialIcons`. See D182.
 - A thicker glass tint (80% on dark, 73% on paper) for the bar's muted grey, and GitHub and the theme muted or inked only below 72rem: rejected, everything on the thin glass but the name reads the ink at every width. See D155.
 - `--tp-frost` set on `:root` for everything to inherit, or written there by a scroll script: rejected, nothing on the page inherits an animated number. See D170.
 - For Safari's strip above the bar: the film grain as one element over the whole screen, the grain left off the bar, and an opaque bar: rejected, the grain lies in two layers and the bar carries a 1% wash. See D153.

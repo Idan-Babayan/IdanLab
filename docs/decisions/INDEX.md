@@ -184,3 +184,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D179 | 2026-11-28 | infra | @astrojs/sitemap stays undeclared: the cost is a dependency, not a second sitemap | active |
 | D180 | 2026-11-28 | infra | /secret/ stays in the sitemap with noindex, on purpose | active |
 | D181 | 2026-11-28 | infra | The repo's robots.txt and Cloudflare's managed block compose | active |
+| D182 | 2026-12-04 | content | External links open in a new tab and show the host they lead to | active |

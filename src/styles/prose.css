@@ -446,6 +446,40 @@ html[data-theme="light"] .sl-markdown-content details {
   color: var(--tp-lime-ink);
   border-bottom-color: var(--tp-lime-ink);
 }
+/* External links: a link that leaves the site opens in a new tab, and the glyph after its text says
+   so. plugins/rehype-external-links.mjs writes both classes (src/lib/external-links.mjs; never written
+   by hand) and, inside the link, visually hidden text that a screen reader reads in the glyph's place,
+   so the glyph itself is silent. It is Starlight's own external icon (--ext-link-glyph, tokens.css), a
+   mask over currentColor: it takes the link's colour in both themes and under the pointer, and has none
+   of its own.
+   IT NEVER WRAPS ONTO A LINE ALONE. It is painted in the inline-end padding of the ::after of .ext-tail,
+   the span that holds the link's last character, and that span is nowrap: no break can fall between
+   the character and the glyph, not even the emergency break the prose's overflow-wrap: anywhere takes
+   inside a word too long for its line, which a no-break space alone does not stop (measured: it left
+   the glyph alone on a third line). The span is one character and the glyph wide, so it never
+   overflows. The ::after stays inline, and its no-break space sets the gap before the glyph; the
+   space's empty alternative keeps it out of the accessible name, after a plain declaration as the
+   fallback for the build's older targets, as on the toggle marker (.claude/rules/spec/css.md,
+   "Decoration says nothing to a screen reader").
+   Forced colours repaint a background in the system's own colour, which would erase the glyph: there it
+   opts out and paints LinkText, the colour the link itself takes. */
+.sl-markdown-content a.ext-link:not(:where(.not-content *)) .ext-tail {
+  white-space: nowrap;
+}
+.sl-markdown-content a.ext-link:not(:where(.not-content *)) .ext-tail::after {
+  content: "\00a0";
+  content: "\00a0" / "";
+  padding-inline-end: 0.75em;
+  background-color: currentColor;
+  -webkit-mask: var(--ext-link-glyph) right center / 0.9em no-repeat;
+  mask: var(--ext-link-glyph) right center / 0.9em no-repeat;
+}
+@media (forced-colors: active) {
+  .sl-markdown-content a.ext-link:not(:where(.not-content *)) .ext-tail::after {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+}
 } /* @layer prose */
 
 /* ── Lead blockquote (machine description sits here) ──
