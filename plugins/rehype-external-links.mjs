@@ -37,10 +37,11 @@ import {
   textPieces,
 } from '../src/lib/external-links.mjs';
 
-// The form a page allows, as the failure states it.
+// The forms a page allows, as the failure states them.
 const ALLOWED =
   'An external link in content is a bare URL on a reference line, "- Label: https://...", which the ' +
-  'build shows as its host and path and opens in a new tab.';
+  'build shows as its host and path and opens in a new tab, or the source of a sentence the page ' +
+  'relies on, quoted in a <SourceQuote href="https://...">.';
 
 const isJsx = (node) => node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
 const isLink = (node) => (node.type === 'element' && node.tagName === 'a') || (isJsx(node) && node.name === 'a');

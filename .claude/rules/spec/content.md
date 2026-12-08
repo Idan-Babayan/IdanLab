@@ -26,7 +26,7 @@ paths:
 
 ## Frontmatter
 
-- **Metadata is frontmatter only.** `src/content.config.ts` extends `docsSchema` with strict, case-sensitive enums for `os`, `environment` and `difficulty`, plus `badges`, `tags` and `principle`. The enums mirror the unions in `src/components/badges/icons.ts`: change both together.
+- **Metadata is frontmatter only.** `src/content.config.ts` extends `docsSchema` with strict, case-sensitive enums for `os`, `environment` and `difficulty`, plus `badges`, `tags` and `principle`. The enums mirror the unions in `src/components/badges/icons.ts`: change both.
 - **Every writeup sets `environment`;** `os` only where the target has an operating system, never invented (D109). `difficulty` is required on HackTheBox and VulnHub and equals the tier directory, because the landing groups by directory and the badge row reads frontmatter; it is forbidden on PicoCTF, whose points are set per edition and map honestly onto no tier, and on OverTheWire, which has no rating (D076, D110). Each rule fails the build.
 - **The badge row is injected** by `plugins/remark-inject-writeupmeta.mjs`: never write a `<WriteupMeta />` tag or its import. Only the unquoted boolean `badges: false` opts a writeup out; any other value fails the build, because `no`, `off` and `"false"` parse as truthy strings. The axis rules run either way.
 - **`principle: "..."`**, the closing coda, is HackTheBox-only, optional and non-empty: anywhere else (a hub included), or empty, it fails the build (D107). The `MarkdownContent` override renders it; its path test and this guard in `remark-inject-writeupmeta.mjs` change together (see `chrome.md`, "Starlight component overrides").
@@ -43,7 +43,7 @@ paths:
 ## Publishing rules
 
 - **Retired machines only:** a writeup for an active machine violates platform terms.
-- **Published flag and password values are deliberate content, not secrets:** on a retired machine whose full solution path is published, the value says nothing the writeup does not.
+- **Published flag and password values are deliberate content, not secrets:** on a retired machine whose solution is published, the value says nothing the writeup does not.
 - **A private key is truncated, never committed whole:** keep the `BEGIN` and `END` lines and the first and last base64 lines, replace the middle with an ellipsis note saying where the full key comes from, and mask the key everywhere else on the page. GitHub push protection rejects any private key, public or not (D028).
 - **Tool output never dates the run,** so the order of the runs cannot be read off the site (D172). Trim nmap's banner to `Starting Nmap <version> ( https://nmap.org )`; drop Kerberos's `(server time: ...)` and smb-os-discovery's `System time:` line, closing nmap's tree on the line before; elide with `...` a timestamp whose line the reader needs (hashcat's `Time.Started`, BloodHound's zip name); drop an `ls -la` entry the session touched (the home directory's `..`); paint a `Date:` header out of a screenshot. Keep what every player sees alike (a box's own file dates, a challenge image's listing, an age against the box's history, tool versions) and the values a page exists for, though they place a run in a period (a Bandit password, a PicoCTF flag's tail).
 - **Nothing from another origin:** never hotlink an image or embed an external script, font or frame; the CSP admits no third-party origin (see `infra.md`, "Security headers and the CSP").
@@ -63,7 +63,7 @@ paths:
 - **Bold is impossible inside a fence:** use line highlighting (` ```bash {3} `), under "Line highlighting is a selection".
 - **Images:** alt text for screen readers plus a separate italic caption on the next line.
 - **Math is HTML:** `<sup>` and `<sub>` in the MDX, never KaTeX or LaTeX.
-- **An external link is a bare URL on a `- Label: https://...` reference line,** naming a repository, never a commit; any other fails the build.
+- **An external link is a bare URL on a `- Label: https://...` reference line,** naming a repository, never a commit; a sentence the page relies on goes in a `<SourceQuote>` (`components.md`, "SourceQuote"); any other fails the build.
 - **The recon rail is a plain Markdown list** directly inside `<Callout type="recon">`, `- 53/tcp : DNS, Simple DNS Plus` per item, which the build turns into the findings rail (D091); the port before the ` : ` is one unbroken plain-text token. Conversion is all or nothing per list: an item that opens with bold or inline code, has no port, or holds anything under its line (a nested list, a second paragraph) leaves the whole list as bullets, visibly wrong. Prose goes in a paragraph before or after the list, and the closing paragraph is the Assessment. A list inside a Toggle or a quote within the callout is not converted.
 - **A port named in prose is plain text** ("port 80"), never a `.port-label`, which fails the build (D175). `.task-title` wraps a flag heading's words and nothing else. `.chip-unit`, `.ext-link` and `.ext-tail` are generated, never written.
 - **A `<Callout type="...">` is one of five types,** `recon`, `intel`, `vuln`, `loot`, `defense` (any other fails the build); an optional `label` replaces the type in its header, and Markdown inside renders. Bold earns its place only where the key term is not already inline code; Busqueda carries one (`Werkzeug / Python 3.10.6`) (see `components.md`, "Callout").
@@ -82,7 +82,7 @@ paths:
 - **A Bandit level and a PicoCTF challenge are a few commands and a string,** so PicoCTF takes the Bandit skeleton, not the machine long form, under one rule, restraint: the failure mode is over-explanation, and a "Why it works" longer than the challenge is worse than none. The PicoCTF reference is `src/content/docs/picoctf/binary-exploitation/pie-time.mdx`.
 - **The secret is a `PasswordReveal`** where it is obtained (never frontmatter, never appended at the end), with no heading above it, directly under the fence whose output masks it (`<password>` on Bandit, `<flag>` on PicoCTF, which passes `term="Flag"`). One line takes `<PasswordReveal password="..." />`; several (a private key, truncated first) go in a fenced block inside `<PasswordReveal label="Reveal private key">` (see `components.md`, "PasswordReveal and the waypoint amber"). Never a bare `<Toggle>` with a bespoke class in its place (D085).
 - **Where the recorded route left no maskable fence** (a browser solve, a response header, a flag assembled across fences or printed in readable slices), the reveal follows the prose or an image caption; under the source of a script that produces the flag is fine too. Masking wins over layout. **Never invent a terminal transcript to have something to mask,** nor reconstruct an unrecorded payload.
-- **Bandit** levels are sequential, so each carries `sidebar.order`; Bandit carries no callouts.
+- **Bandit** levels are sequential, so each carries `sidebar.order`; Bandit has no callouts.
 - **PicoCTF frontmatter:** `title`; `description`, which keeps its `PicoCTF <title>: ` prefix as the search and social string while the landing card drops it (see `design.md`, "Platform landings"); `environment: Standalone`; the rest as under "Frontmatter".
 - **PicoCTF skeleton, in this order, nothing else:**
   1. `> Goal: ...`, one or two sentences naming what the artefacts are (a function, a file, a service), for a reader who has not seen the challenge.
@@ -97,7 +97,7 @@ paths:
 
   A `###` is navigation (a nested TOC row); an image or a new fence title is neither and never stands in for one.
 - **Callouts on PicoCTF are available and the default is none;** three on a page is over-explained. Prefer one image that carries the technique over several that narrate it.
-- **Never write that a flag tail is minted per instance without evidence for that challenge:** picoCTF differs per challenge, with no platform default. Write only what is observed, preferring "belongs to the deployment" or "varies from copy to copy" to any claim about how the value is generated. A tail seen twice is evidence of a fixed flag, never proof (prebuilt variant pools exist), and a consequence ("so a reader gets a different tail") is checked per challenge.
+- **Never write that a flag tail is minted per instance without evidence for that challenge:** picoCTF differs per challenge, with no platform default. Write only what is observed, preferring "belongs to the deployment" or "varies from copy to copy" to any claim about how the value is made. A tail seen twice is evidence of a fixed flag, never proof (prebuilt variant pools exist), and a consequence ("so a reader gets a different tail") is checked per challenge.
 
 ## Line highlighting is a selection
 
@@ -126,20 +126,20 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 
 - **Every platform group is a manual structure** in `astro.config.mjs`, never an autogenerate over the platform directory, which shows the raw lowercase directory names and lists the landing twice.
 - **The top-level order is positional:** each group's dot and focus ring key on `ul.top-level > li:nth-child(n)` in `chrome.css`, so adding or reordering a top-level group needs its dot and ring there (see `chrome.md`, "The sidebar").
-- **Each group opens on its landing,** labelled with what it holds in the page's own words (Bandit's hub through its frontmatter `sidebar.label`), never the platform's name. Keep the labels distinct: each is also the pager's link text where Prev/Next reaches a landing (D129).
-- **A tier or category is a collapsed group over its directory,** commented out while its directory holds no writeup: an `autogenerate.directory` that does not exist fails the build. A writeup in a tier with no live group builds and shows on its landing, never in the sidebar, so the first one uncomments or adds its group.
+- **Each group opens on its landing,** labelled with what it holds in the page's own words (Bandit's hub through `sidebar.label`), never the platform's name. Keep the labels distinct: each is also the pager's link text where Prev/Next reaches a landing (D129).
+- **A tier or category is a collapsed group over its directory,** commented out while its directory holds no writeup: an `autogenerate.directory` that does not exist fails the build. A writeup in a tier with no live group shows on its landing, never in the sidebar, so the first one uncomments or adds its group.
 - **PicoCTF:** each category is a named group, in `PICO_CATEGORIES` order, with no index page of its own (the group is the tier). Within a category autogenerate's alphabetical order stands and no page carries `sidebar.order`: the challenges are standalone.
 - **Hiding a page:** a page in no autogenerated directory stays out of the sidebar if unlisted (`/secret`, the 404). To keep it out of search too, set `pagefind: false` and a `noindex` robots meta in its frontmatter `head` (D178).
 
 ## Site search fields
 
-- **Measure search with Starlight's ranking options applied** (its UI passes them to Pagefind; the built search script holds them), never with Pagefind's defaults, which rank differently.
+- **Measure search with Starlight's ranking options applied** (the built search script holds those its UI passes), never Pagefind's defaults, which rank differently.
 - **Read the header of `plugins/remark-inject-search-meta.mjs` before changing a field:** it holds how Pagefind scores one, which shapes every field.
-- **The fields come from the path,** so no writeup declares one and `badges: false` cannot drop one. Each rides on an empty `hidden` span at the end of the content, with nothing to see, hear or select:
+- **The fields come from the path,** so no writeup declares one and `badges: false` cannot drop one. Each rides on an empty `hidden` span at the content's end, with nothing to see, hear or select:
   - **an empty `image` on every content page,** so no image or its alt text becomes a searchable field; About writes the span by hand (see `design.md`, "Marketing pages");
   - **`level` and `login` on each wargame level** (`overthewire/<wargame>/<N>-<M>.mdx`), and **`wargame`, its title, on each hub.** A comma in a hub title is safe: Pagefind splits `key:value` at the first colon.
 - **On HackTheBox the spans precede the Principle coda,** and Starlight's sibling spacing skips an element after a `span`, so the coda's spacing comes from its own `@layer components` rule.
-- **The weights** are `pagefind.ranking.metaWeights` in `astro.config.mjs`, whose comment says why each is what it is. If a level overtakes the Bandit hub for "bandit", raise `wargame` by a tenth and re-run the "bandit <word>" check (D134).
+- **The weights** are `pagefind.ranking.metaWeights` in `astro.config.mjs`, whose comment gives each one's reason. If a level overtakes the Bandit hub for "bandit", raise `wargame` by a tenth and re-run the "bandit <word>" check (D134).
 
 ## Build-time plugins and guards
 
@@ -154,7 +154,7 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 - **Never probe a guard with a filename that starts with `_`:** Astro silently excludes `_name.mdx`, so the probe builds green against a guard that never saw it.
 - **Rehype:** `rehype-content-image-loading.mjs` loads the first content image eagerly, the rest lazily. `rehype-group-inline-chips.mjs` wraps each inline-code chip with the characters glued to it in a `span.chip-unit`, so a chip splits only when its group outruns the line (D158); the rule lives in `src/lib/chip-units.mjs`, shared with Toggle labels, and reaches into a capitalized component only through `PROSE_COMPONENTS` (see `components.md`, "Every component").
 - **`rehype-external-links.mjs`** gives every link that leaves the site a new tab, `rel="noopener"` (never `noreferrer`, which overrides the Referrer-Policy), its glyph and a hidden "(opens in a new tab)", and shows a bare URL as its host and path; a named link or a `title` fails the build. Its rules are in `src/lib/external-links.mjs`.
-- **`validate-decorative-glyphs.mjs`** reads the built output and fails the build when a listed decorative character would reach a screen reader. Writeup prose is outside it: check its decoration by hand (see `css.md`, "Decoration says nothing to a screen reader").
+- **`validate-decorative-glyphs.mjs`** fails the build when a listed decorative character in the built output would reach a screen reader. Writeup prose is outside it: check its decoration by hand (see `css.md`, "Decoration says nothing to a screen reader").
 
 ## Settled, do not re-propose
 
