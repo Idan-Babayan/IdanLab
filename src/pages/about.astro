@@ -111,7 +111,7 @@ const PERSON = JSON.stringify({
 
 <!-- HERO -->
 <section class="about-hero">
-  <canvas id="constellation"></canvas>
+  <canvas id="constellation" aria-hidden="true"></canvas>
   <div class="wrap about-hero-inner">
     <div class="about-hero-text">
       <div class="eyebrow reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> whoami</span></div>
@@ -240,7 +240,7 @@ const PERSON = JSON.stringify({
            the device under Chrome page zoom the button stays inside a 360 phone's viewport to 175%
            zoom, a 205px viewport, and leaves it by 1.2px at 200% zoom, measured 2026-09-19). The @ is the seam a reader already
            parses. data-copy above is what the clipboard uses, so the break never ships. -->
-      <span class="btn-label">contact@<wbr />idanlab.dev</span>
+      <span class="btn-label">contact@<wbr aria-hidden="true" />idanlab.dev</span>
     </button>
   </div>
 </section>
