@@ -11,6 +11,7 @@ import Toggle from '@components/Toggle.astro';
 import Callout from '@components/Callout.astro';
 import FlagCapture from '@components/FlagCapture.astro';
 import AttackPath from '@components/AttackPath.astro';
+import SourceQuote from '@components/SourceQuote.astro';
 
 > A Linux box where a chatty management service, a web console meant to stay internal, and a careless backup helper each give up more than they should.
 
@@ -248,7 +249,7 @@ One reads a valid session straight out of the database, and the other turns that
 
 The first flaw has a number, CVE-2021-32099: an unauthenticated SQL injection in `chart_generator.php`, reached through the `session_id` parameter before any login.
 
-- Advisory: https://www.sonarsource.com/blog/pandora-fms-742-critical-code-vulnerabilities-explained/
+- Advisory: https://www.sonarsource.com/blog/pandora-fms-742-critical-code-vulnerabilities-explained/#unauthenticated-sql-injection-cve202132099
 
 I capture one request to that endpoint in Burp Suite, save it, and hand the file to `sqlmap`. It does the slow work of proving the parameter and walking the database.
 
@@ -334,9 +335,16 @@ The same cookie works in an ordinary browser tab.
 
 ### Command Injection to a Shell as matt
 
-A session as matt is exactly the credential the second flaw needs. CVE-2020-13851 is an authenticated command injection in the console's Events feature: the same build, a different bug, and now I hold the login it asks for.
+A session as matt is exactly the credential the second flaw needs. That flaw is CVE-2020-13851, the other one build 742 carries.
 
-- Exploit module: https://www.rapid7.com/db/vulnerabilities/exploit/linux/http/pandora_fms_events_exec/
+<SourceQuote
+  href="https://www.rapid7.com/db/modules/exploit/linux/http/pandora_fms_events_exec/"
+  from="the Metasploit module's description"
+>
+
+This module takes advantage of a command injection vulnerability in the `Events` feature of Pandora FMS.
+
+</SourceQuote>
 
 When the console builds a response to an event, it passes the `target` POST parameter to a shell without sanitising it, so a value shaped like a command runs on the server. The flaw needs nothing but a valid account, and the hijacked session already is one. The endpoint it abuses is `ajax.php`.
 

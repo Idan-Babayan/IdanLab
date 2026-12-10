@@ -109,7 +109,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 
 - **HTML's model:** `<blockquote cite>` in a `<figure>` whose `<figcaption>` reads "From {from} on {host}, {Month YYYY}.", each optional part dropping out, and names the figure through `aria-labelledby`.
 - **The build fails** on an `href` not https or on the site, an empty `from` or slot, a `date` not `YYYY` or `YYYY-MM` (the source's own, D172), or any other prop.
-- **Typography, not a surface** (`.source-quote` in `components.css`, no `not-content`), its caption's link from `src/lib/external-links.mjs`. Unused until a writeup adopts it, its CSS matching nothing in `dist/` is expected (see `css.md`, "Dead in effect").
+- **Typography, not a surface** (`.source-quote` in `components.css`, no `not-content`), its caption's link from `src/lib/external-links.mjs`.
 
 ## Badge system (WriteupMeta)
 
