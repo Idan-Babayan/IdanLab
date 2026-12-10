@@ -30,7 +30,7 @@ paths:
 
 ## Light mode: paper and text inks
 
-- Light is art-directed as paper (D017): rules under `[data-theme='light']`, spread by concern across the modules. The near-black editorial ink (`--sl-color-text`) sits on warm paper, and texture replaces glow: a faint, static dot grid (`body::before` in `chrome.css`).
+- Light is art-directed as paper (D017): rules under `[data-theme='light']`. The near-black editorial ink (`--sl-color-text`) sits on warm paper, and texture replaces glow: a faint, static dot grid (`body::before` in `chrome.css`).
 - **Coloured text on paper reads an ink, never the accent.** The light accents miss the small-text bar, so they paint display type, rings, bars and fills only. Cyan text reads `--tp-cyan-ink` (the h3, large text, `--tp-h3-ink`); lime text `--tp-lime-ink`, or `--sl-color-accent-high` on a lime tint and in its carve-outs (the sidebar's current page, AttackPath's labels); gold text `--flag-gold-val` (the flag headings, large text, `--flag-gold-display`); amber text `--pw-amber-ink`; platform text `--pf-ink`; badge labels per `components.md`, "Badge system (WriteupMeta)".
 - Each ink is solved where it lands, against the bars and models in `css.md`, "Contrast models", in OKLCH: hold the hue, drop the lightness, let chroma clamp. A dimmed text-colour mix is set per theme too, and paper takes the larger share (the 404 crumb, the `/secret/` hint). Dark needs no inks: its accents clear the bars where they land.
 
@@ -116,15 +116,14 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - **The platform name's floor** (`.pi-name`) is the one display floor fitted to its word, as 2.2rem does not fit "OverTheWire" at 320 (`css.md`, "Display-type floors"). Check the longest name at 320 whenever a platform is added; eleven characters fit with about one to spare (D119).
 - **A hero glow holds its pools whole** (D133): `.pi-glow` is a box large enough that every radial pool fades to transparent inside it, and home's glow layer reaches a full radius past its hero's top and bottom, so no box edge shows at any width.
 - **A landing keeps to its own pane on a desktop** (D133): from 50rem (`css.md`, "The query pair"), `.main-pane:has(.pi-index) { overflow: clip }` cuts the glow at the pane's edges, off the translucent header and the sidebar, stopping it at both hairlines by design. Below 50rem the glow under the header is part of the phone design. Everything else in the pane stays inside its gutter, clear of the cut.
-- **No sideways scroll: the clip pairs** (D110). The glow alone may overflow the viewport. `html:has(.pi-index)` and `body:has(.pi-index)`, both `overflow-x: clip` in `pages.css`, clip it, and both are required: overflow propagates to the viewport from the root, and from body only while the root is `visible`, and the box whose value propagates clips nothing itself. `clip`, never `hidden`, which makes body a scroll container and strands every sticky descendant. `html:has(.hero)` and `body:has(.hero)` do the same for any splash hero (the 404; home and About never load `pages.css`). The pair is a silencer: measure overflow on a landing, never look for it, and test with a real wheel gesture, never `scrollTo`, which scrolls a clipped box anyway.
+- **No sideways scroll: the clip pairs** (D110). The glow alone may overflow the viewport. `html:has(.pi-index)` and `body:has(.pi-index)`, both `overflow-x: clip` in `pages.css`, clip it, and both are required: overflow propagates to the viewport from the root, and from body only while the root is `visible`, and the box whose value propagates clips nothing itself. `clip`, never `hidden`, which makes body a scroll container and strands every sticky descendant. `html:has(.hero)` and `body:has(.hero)` do the same for any splash hero (the 404; home and About never load `pages.css`).
 
 ## Marketing pages
 
 Home and About are standalone (`css.md`, "The two surfaces and the theme pass").
 
 - The three top bars are one family: home and About keep their HUDs, and Starlight's header wears the HUD (`chrome.md`, "The quiet bar"). Home's masthead sits on the bar's centre, between two equal side columns where the bar is wide enough (D144); the right one holds the visit's uptime (D188).
-- **Home's hero maps the platforms** (D187): their counts and breakdowns come from `src/components/writeups.ts`, as the landings' do; one with no writeups is pending, never a 0.
-- **Home's lab log** (D190): the five newest writeups by first commit (`content.md`, "Frontmatter"), under month labels; each row one link, its line one faded line at rest, opened after a pause, its ring inside, as the rows abut.
+- **Home's star map and lab log** (D187, D190) count from `src/components/writeups.ts`, as the landings do; a platform with no writeups is pending, never a 0. The log goes by first commit; a row is one link, its line one faded line at rest, opened after a pause, its ring inside, as the rows abut. How I work's rail runs from the first dot's centre to the last one's, its stops on the dots, and enters once (D191).
 - Home's headline and section titles trim to their letters (`text-box`, D189); the contact heading does not.
 - About's HUD fits one line at 320px, and both rows may wrap, so under page zoom every control stays on screen.
 - About's theme button is named for the theme it turns on, "Light theme", and carries its state in `aria-pressed`, as the rail pills do.
@@ -135,7 +134,7 @@ Home and About are standalone (`css.md`, "The two surfaces and the theme pass").
 
 ## Signature effects
 
-- Reading stays calm: no tilt or scroll-reveal on writeup body text. A landing's stat numbers rest at their final value in the HTML and count up only when motion is allowed (D067, D068). The canvas stops drawing while off-screen, through an `IntersectionObserver` (D059); home's draws one still frame under reduced motion.
+- Reading stays calm: no tilt or scroll-reveal on writeup body text. A landing's stat numbers rest at their final value in the HTML and count up only when motion is allowed (D067, D068). The canvas stops drawing while off-screen, through an `IntersectionObserver` (D059); under reduced motion home's draws one still frame, and How I work shows drawn.
 - Each marketing page's reduced-motion block names `html, *` for `scroll-behavior: auto`: the smooth rule names `html` (0,0,1), which outranks a bare `*`.
 ## Settled, do not re-propose
 
@@ -172,4 +171,5 @@ Home and About are standalone (`css.md`, "The two surfaces and the theme pass").
 - An "Updated" date or an empty right column in home's bar: rejected. See D188.
 - Per-heading negative margins for home's titles: rejected. See D189.
 - The full description, the lead quote or its first sentence, an ellipsis, the hue on the title, a note under the list: rejected for home's log. See D190.
+- How I work's rail edge to edge or faded, dots at a box's left or the outer corners, stems, one panel, stops off the dots, or a looping pulse: rejected. See D191.
 - A `max-width` on `.sl-container` for the landing cap, or a 60, 72 or 90rem cap: rejected. See D117.

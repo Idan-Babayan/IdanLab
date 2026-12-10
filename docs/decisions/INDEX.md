@@ -193,3 +193,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D188 | 2026-12-10 | design | Home's bar shows the visit's uptime in its right column | active |
 | D189 | 2026-12-10 | design | Home's display headings trim to their letters | active |
 | D190 | 2026-12-10 | design | Home's lab log: the five newest writeups by month, each description on one faded line | active |
+| D191 | 2026-12-10 | design | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |

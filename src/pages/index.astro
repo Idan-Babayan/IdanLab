@@ -114,6 +114,14 @@ const spoken = (title: string): string => title.replace(/\s*→\s*/g, ' to ');
 const titleParts = (title: string): string[] => title.split(/\s*→\s*/);
 const rowName = (w: LoggedWriteup): string => `${spoken(w.title)}, ${w.platformName}, ${w.group.label}`;
 const rowDescId = (w: LoggedWriteup): string => `log-${w.id.replace(/[^a-z0-9]+/gi, '-')}`;
+
+// How I work: the four phases, in order. Their hues are set in the style by position.
+const PHASES: { name: string; does: string }[] = [
+  { name: 'Recon', does: 'Map the surface before touching it.' },
+  { name: 'Foothold', does: 'Find the crack and slip through.' },
+  { name: 'Escalation', does: 'Climb from user to root.' },
+  { name: 'Reflection', does: 'Document what the defender missed.' },
+];
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -278,16 +286,21 @@ const rowDescId = (w: LoggedWriteup): string => `log-${w.id.replace(/[^a-z0-9]+/
   </ol>
 </section>
 
-{/* PIPELINE */}
-<section class="sec wrap">
-  <div class="sec-label reveal"><span><span aria-hidden="true">//</span> Methodology</span></div>
-  <h2 class="sec-title reveal">How I work</h2>
-  <div class="pipe reveal">
-    <div class="phase"><div class="pn">01</div><div class="pt">Recon</div><div class="pd">Map the surface before touching it.</div></div>
-    <div class="phase"><div class="pn">02</div><div class="pt">Foothold</div><div class="pd">Find the crack and slip through.</div></div>
-    <div class="phase"><div class="pn">03</div><div class="pt">Escalation</div><div class="pd">Climb from user to root.</div></div>
-    <div class="phase"><div class="pn">04</div><div class="pt">Reflection</div><div class="pd">Document what the defender missed.</div></div>
-  </div>
+{/* HOW I WORK: four phases in four equal boxes, each numbered dot centred on its box's top edge in the
+    phase's hue. One rail joins the dots, from the first one's centre to the last one's and no further,
+    its colour stops on the dots. The section enters once, as it first scrolls into view. */}
+<section class="sec wrap how" id="how">
+  <p class="sec-label"><span><span aria-hidden="true">//</span> Methodology</span></p>
+  <h2 class="sec-title">How I work</h2>
+  <ol class="how-grid" id="how-grid">
+    {PHASES.map((ph, k) => (
+      <li class="ph">
+        <svg class="node" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" /><text x="20" y="24.2" text-anchor="middle">{String(k + 1).padStart(2, '0')}</text></svg>
+        <p class="pt">{ph.name}</p>
+        <p class="pd">{ph.does}</p>
+      </li>
+    ))}
+  </ol>
 </section>
 
 {/* CONTACT */}
@@ -714,18 +727,46 @@ const rowDescId = (w: LoggedWriteup): string => `log-${w.id.replace(/[^a-z0-9]+/
     .log-title, .log-desc { grid-column: 1 / -1; grid-row: auto; }
   }
 
-  .pipe { display: flex; align-items: stretch; flex-wrap: wrap; border-radius: 16px; overflow: hidden; border: 1px solid var(--panel-brd); }
-  .phase { flex: 1; min-width: 160px; background: var(--ink-2); padding: 1.8rem 1.5rem; position: relative; border-right: 1px solid var(--panel-brd); }
-  .phase:last-child { border-right: none; }
-  .phase .pn { font-family: var(--mono); font-size: .7rem; letter-spacing:.2em; color: var(--muted); }
-  .phase .pt { font-family: var(--display); font-weight: 700; font-size: 1.25rem; margin: .6rem 0; }
-  .phase .pd { font-size: .82rem; color: var(--muted); }
-  .phase::after { content: "→"; content: "→" / ""; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; z-index: 3; }
-  .phase:last-child::after { display: none; }
-  .phase:nth-child(1) .pt { color: var(--cyan); }
-  .phase:nth-child(2) .pt { color: var(--magenta); }
-  .phase:nth-child(3) .pt { color: var(--lime); }
-  .phase:nth-child(4) .pt { color: #b294d4; } /* Reflection: soft muted violet (PicoCTF purple family), calm final phase vs the vivid trio */
+  /* HOW I WORK. Four equal columns with equal gaps put the dots' centres at exactly 0, 1/3, 2/3 and 1 of
+     the rail, which runs from the first dot's centre to the last one's: its colour stops sit on the dots,
+     so each dot keeps its own colour, and nothing reads as coming before Recon or after Reflection. --col
+     is one column, its 100% the grid's width where the rail reads it. The boxes are outlined with an inset
+     shadow, as a border would shift the dots, and lit from the dot by a glow in the phase's hue. */
+  .how { --n: 40px; --g: 1.25rem; --col: calc((100% - 3 * var(--g)) / 4); }
+  .ph:nth-child(1) { --pc: var(--cyan); }
+  .ph:nth-child(2) { --pc: var(--magenta); }
+  .ph:nth-child(3) { --pc: var(--lime); }
+  .ph:nth-child(4) { --pc: #b294d4; } /* Reflection: soft muted violet (PicoCTF purple family), calm final phase vs the vivid trio (D024) */
+  .how-grid { list-style: none; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--g); padding-top: calc(var(--n) / 2); }
+  .how-grid::before { content: ""; position: absolute; z-index: 1; top: calc(var(--n) / 2 - 1px);
+    left: calc(var(--col) / 2); right: calc(var(--col) / 2); height: 2px; border-radius: 2px; opacity: .65;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta) 33.333%, var(--lime) 66.667%, #b294d4); }
+  /* The pulse that rides the rail's front during the entrance; the script moves and colours it. */
+  .how-grid::after { content: ""; position: absolute; z-index: 3; top: calc(var(--n) / 2 - 6px); left: calc(var(--col) / 2 - 6px);
+    width: 12px; height: 12px; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px currentColor, 0 0 26px currentColor; }
+  .ph { position: relative; padding: calc(var(--n) / 2 + 1.3rem) 1.5rem 1.7rem; text-align: center; border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--panel-brd);
+    background: radial-gradient(180px 110px at 50% 0, color-mix(in oklab, var(--pc) 11%, transparent), transparent 70%),
+      linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012)); }
+  .node { position: absolute; z-index: 2; top: calc(var(--n) / -2); left: calc(50% - var(--n) / 2);
+    width: var(--n); height: var(--n); overflow: visible; }
+  .node circle { fill: var(--ink-2); stroke: var(--pc); stroke-width: 2; filter: drop-shadow(0 0 8px color-mix(in oklab, var(--pc) 70%, transparent)); }
+  .node text { fill: var(--pc); font: 700 11px var(--mono); letter-spacing: .05em; }
+  /* A phase name is one unbreakable word, so its floor is the rem floor at 320px (css.md, "Display-type
+     floors"): 1.35rem, or 6.75 safe-vw below 320. */
+  .pt { font: 700 clamp(min(1.35rem, calc(6.75 * var(--safe-vw))), calc(2 * var(--safe-vw)), 1.7rem)/1.1 var(--display); color: var(--pc); }
+  .pd { margin-top: .55rem; font: 400 1rem/1.55 var(--prose); color: var(--soft); }
+  /* Before the entrance (script and motion only): the rail undrawn, the dots small and dim. */
+  .how-grid.pre::before { clip-path: inset(0 100% 0 0); }
+  .how-grid.pre .node { scale: .55; opacity: .35; }
+  /* Narrower, and on a phone held sideways: two columns and no rail, then one column. */
+  @media (max-width: 900px), (height <= 30rem) and (hover: none) {
+    .how-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--n) / 2 + 1.4rem); }
+    .how-grid::before, .how-grid::after { display: none; }
+  }
+  @media (max-width: 560px) { .how-grid { grid-template-columns: minmax(0, 1fr); } }
 
   /* padding-block for the same reason as .sec: the old `7rem 0 5rem` shorthand zeroed .wrap's gutter. */
   .footcta { text-align: center; padding-block: 7rem 5rem; }
@@ -789,7 +830,7 @@ const rowDescId = (w: LoggedWriteup): string => `log-${w.id.replace(/[^a-z0-9]+/
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0; user-select: none; -webkit-user-select: none; }
 
-  @media (max-width: 720px){ .phase::after{display:none} .hud-up{display:none} .hero-inner { padding-block: 2.5rem 4rem; } }
+  @media (max-width: 720px){ .hud-up{display:none} .hero-inner { padding-block: 2.5rem 4rem; } }
   /* html is named because the smooth rule above names it, and html (0-0-1) outranks the universal
      selector (0-0-0): with that alone the page still scrolled smoothly under reduced motion. The same
      rule is in about.astro. Reduced motion: the dots and the ping hold still, the ring does not grow,
@@ -1106,6 +1147,52 @@ const rowDescId = (w: LoggedWriteup): string => `log-${w.id.replace(/[^a-z0-9]+/
     markCut();
     fontsIn.then(markCut);
     new ResizeObserver(markCut).observe(logBox);
+  }
+
+  /* How I work: the entrance, once, as the section first scrolls into view (threshold 0 with the
+     viewport's bottom 30% left out, so it fires on a tall phone too). The rail draws left to right over
+     1.5s with a pulse at its front that takes each phase's colour as it passes a dot, and each dot lands,
+     from small and dim with a slight overshoot, as the pulse reaches it. Where there is no rail (two
+     columns or one) the dots land in turn. It never loops or replays; under reduced motion the section
+     simply shows drawn. */
+  const how = document.getElementById('how-grid') as HTMLElement | null;
+  if (how && !reduce) {
+    const dots = [...how.querySelectorAll<SVGSVGElement>('.node')];
+    const measure = (): { x0: number; w: number; f: number[]; c: string[] } | null => {
+      const rail = getComputedStyle(how, '::before');
+      if (rail.display === 'none') return null;
+      const gr = how.getBoundingClientRect();
+      const x0 = parseFloat(rail.left);
+      const w = gr.width - x0 - parseFloat(rail.right);
+      return {
+        x0, w,
+        f: dots.map((d) => { const r = d.getBoundingClientRect(); return (r.left + r.width / 2 - gr.left - x0) / w; }),
+        c: dots.map((d) => getComputedStyle(d.closest('.ph') as Element).getPropertyValue('--pc').trim()),
+      };
+    };
+    const play = (): void => {
+      const m = measure();
+      how.classList.remove('pre');
+      const pop: Keyframe[] = [{ scale: .55, opacity: .35 }, { scale: 1.18, opacity: 1, offset: .55 }, { scale: 1, opacity: 1 }];
+      const ease = 'cubic-bezier(.2,.8,.2,1)';
+      if (!m) {
+        dots.forEach((d, k) => d.animate(pop, { duration: 600, delay: 150 + k * 180, easing: ease, fill: 'backwards' }));
+        return;
+      }
+      const D = 1500, delay = 250, last = dots.length - 1;
+      how.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
+        { duration: D, delay, easing: 'linear', fill: 'backwards', pseudoElement: '::before' });
+      const pulse: Keyframe[] = [{ offset: 0, left: `${m.x0 - 6}px`, opacity: 0, backgroundColor: m.c[0], color: m.c[0] }, { offset: .03, opacity: 1 }];
+      for (let k = 1; k < last; k++) pulse.push({ offset: m.f[k], backgroundColor: m.c[k], color: m.c[k] });
+      pulse.push({ offset: .97, opacity: 1 }, { offset: 1, left: `${m.x0 + m.w - 6}px`, opacity: 0, backgroundColor: m.c[last], color: m.c[last] });
+      how.animate(pulse, { duration: D, delay, easing: 'linear', fill: 'backwards', pseudoElement: '::after' });
+      dots.forEach((d, k) => d.animate(pop, { duration: 600, delay: delay + D * m.f[k] - 60, easing: ease, fill: 'backwards' }));
+    };
+    how.classList.add('pre');
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); play(); }
+    }, { threshold: 0, rootMargin: '0px 0px -30% 0px' });
+    seen.observe(how);
   }
 
   /* Reveal + triggers */
