@@ -196,3 +196,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D191 | 2026-12-10 | marketing | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |
 | D192 | 2026-12-10 | docs | Home and About get a spec module of their own | active |
 | D193 | 2026-12-10 | design | Where tiers and categories meet on home, their hues may sit under dEOK 0.065 | active |
+| D194 | 2026-12-11 | marketing | Home's previews open clear of every other platform, and the lock glides | active |
