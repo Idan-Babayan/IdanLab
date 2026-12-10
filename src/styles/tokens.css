@@ -51,7 +51,7 @@ html[data-theme="dark"] {
 } /* @layer tokens */
 
 /* ── Taxonomy palettes: a four-step difficulty ARC and a six-hue category RING ──
-   The colours a writeup's classification wears on the platform landings and the writeup row. Two
+   The colours a writeup's classification wears on the platform landings, the writeup row and home. Two
    palettes, one per vocabulary (owner decision 2026-09-07, after a first cut had both vocabularies
    read one shared ring and the four difficulty hues, spread around the wheel, read as labels rather
    than as a scale).
@@ -99,13 +99,16 @@ html[data-theme="dark"] {
 
    Recorded kinships, deliberately unfixed because the pairs share no page today: ring teal against the
    Progressive chip (dEOK 0.016 dark; Progressive renders on OverTheWire rows only), ring violet against
-   the Active Directory chip (0.033; AD renders on HackTheBox rows only, ring violet on PicoCTF), ring
+   the Active Directory chip (0.033; AD renders on HackTheBox rows only, ring violet on PicoCTF), and ring
    orange against the waypoint amber's light ink (--pw-amber-ink, 0.057; ring orange is Reverse
    Engineering, which has no writeup yet, and a PicoCTF flag is a PasswordReveal, so the first one will
-   put the pair on one page), and the arc's orange against the ring's (0.061; Insane on
-   machine pages, Reverse Engineering on PicoCTF). Measured on the writeup row's category chip (a 15%
-   fill, not the pill's 12%): ring violet reads 4.90 on its fill with a 4.48 per-pixel floor under a
-   dot, coral 6.00 and 5.48, the same regime as every July chip on that row (4.37 to 4.48 under a dot).
+   put the pair on one page). Four arc and ring pairs do share a page, home, and stay because a tier and
+   a category are exempt from each other (D193): Easy against Web Exploitation (0.036 dark), Insane
+   against Forensics (0.038), the arc's orange against the ring's (0.061; Insane against Reverse
+   Engineering) and Medium against Cryptography (0.062). Home is dark-only, so no light pair meets.
+   Measured on the writeup row's category chip (a 15% fill, not the pill's 12%): ring violet reads 4.90
+   on its fill with a 4.48 per-pixel floor under a dot, coral 6.00 and 5.48, the same regime as every
+   July chip on that row (4.37 to 4.48 under a dot).
    The arc, measured on Hard and Insane fixtures on 2026-09-07: dark pill labels 6.46 to 9.55 at rest
    and 5.43 to 7.44 pressed, light 5.18 to 5.92 on the 12% fill with floors 4.71 to 5.37, rings on the
    page 7.38 to 11.58 dark and 6.18 to 7.15 light, pips on the card 7.02 to 11.01 dark and 6.87 to 7.96

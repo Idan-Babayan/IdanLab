@@ -112,7 +112,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D107 | 2026-09-03 | content | The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard | active |
 | D108 | 2026-09-03 | chrome | A component override in `astro.config.mjs` silently disables a Starlight plugin's override of the same component | active |
 | D109 | 2026-09-03 | content | WriteupMeta `os` becomes optional: a web challenge has no target operating system | active |
-| D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157 |
+| D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157, D193 |
 | D111 | 2026-09-12 | components | A writeup link is filtered by the same rule that emits its route | active |
 | D112 | 2026-09-12 | content | Busqueda is the golden standard for HackTheBox writeups | active |
 | D113 | 2026-09-12 | content | The AttackPath ships on every HackTheBox writeup | active |
@@ -195,3 +195,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | active |
 | D191 | 2026-12-10 | marketing | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |
 | D192 | 2026-12-10 | docs | Home and About get a spec module of their own | active |
+| D193 | 2026-12-10 | design | Where tiers and categories meet on home, their hues may sit under dEOK 0.065 | active |

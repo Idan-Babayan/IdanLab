@@ -23,7 +23,7 @@ paths:
 - **Images** go in the parallel, non-routed tree `src/assets/<platform>/<middle>/<slug>/`, renamed `<slug>-1.png` onward, referenced by a relative Markdown path four levels up (`../../../../assets/...`) in plain Markdown image syntax, never `<Image />` or an absolute `/public` path, so `astro:assets` optimizes and hashes them (D035).
 - **The four directories are listed in code that moves together:** `PLATFORM_DIRS` in `src/content.config.ts` mirrors `DIR_TO_PLATFORM` in `plugins/remark-inject-writeupmeta.mjs`, and `PLATFORM_DIRS` in `plugins/remark-transform-lead.mjs` mirrors `LEAD_PAGE` in `src/components/overrides/PageSidebar.astro`. A new platform also needs a sidebar group, a `PLATFORM_AXIS` entry if it groups by an axis, its `PLATFORM_META` entry (`writeups.ts`), home's hue and star place, and its name checked at 320px (see `design.md`, "Platform landings").
 - **PicoCTF's category labels and order are written twice,** in `PICO_CATEGORIES` and in the sidebar's groups in `astro.config.mjs`: change both.
-- **Re-check a recorded colour kinship when its first writeup lands:** the first Reverse Engineering writeup puts ring orange (`--tx-orange`) beside the amber's light ink (`--pw-amber-ink`), the first Hard writeup the vuln callout beside `--tier-hard` (see `design.md`, "Taxonomy palettes").
+- **Re-check two colour kinships as their first writeups land:** the first Reverse Engineering writeup puts ring orange (`--tx-orange`) beside the amber's light ink (`--pw-amber-ink`), the first Hard writeup the vuln callout beside `--tier-hard` (see `design.md`, "Taxonomy palettes").
 
 ## Frontmatter
 
