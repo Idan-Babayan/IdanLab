@@ -533,7 +533,10 @@ const PHASES: { name: string; does: string }[] = [
      of room beside it, sets .sky-on and places each platform around it; until its first layout the map
      stays hidden, so the list never flashes before the stars. */
   .map { position: relative; margin-top: 2.6rem; }
-  .map ul { list-style: none; position: relative; display: grid; justify-items: start; gap: .3rem; }
+  /* fit-content: the list is as wide as its widest platform, so its right edge (--pf-list) is where the
+     previews open beside it. */
+  .map ul { list-style: none; position: relative; display: grid; justify-items: start; gap: .3rem;
+            width: fit-content; anchor-name: --pf-list; }
   .pf { position: relative; display: inline-grid; grid-template-columns: 26px auto; column-gap: 12px; align-items: center;
         padding: .55rem .9rem .55rem 0; text-decoration: none; color: var(--text); --focus-ring: var(--c); }
   .star { width: 26px; height: 26px; overflow: visible; }
@@ -572,8 +575,9 @@ const PHASES: { name: string; does: string }[] = [
   .mbar .mbar-empty { fill: none; stroke: var(--c); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .6; }
 
   /* The lock: one frame of corner ticks in the hot platform's hue, drawn by the map's ::after. It is
-     placed directly the first time and glides between platforms after; it follows keyboard focus as
-     well, beside the focus ring, never instead of it. */
+     placed directly the first time (after load or a resize) and glides between platforms after, .lock-jump
+     marking a direct placement; it follows keyboard focus as well, beside the focus ring, never instead
+     of it. */
   .map::after {
     content: ""; position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0;
     width: var(--lw, 0px); height: var(--lh, 0px); translate: var(--lx, 0px) var(--ly, 0px);
@@ -623,15 +627,31 @@ const PHASES: { name: string; does: string }[] = [
   @keyframes land { from { opacity: 0; scale: .92; } to { opacity: 1; scale: 1; } }
 
   /* The previews: popover="hint" panels a platform link opens itself (interestfor), anchored by an
-     explicit anchor-name (an implicit anchor did not resolve), below and to the right, flipping where
-     there is no room. Opaque. A browser without popovers never shows them. */
+     explicit anchor-name (an implicit anchor did not resolve). Opaque. A preview stays open while the
+     pointer rests on it (WCAG 1.4.13), so one lying over another platform would keep the pointer from
+     it. In the list (and without script) a preview opens beside the list, level with its platform, or
+     rising from its foot near the screen's bottom. In the sky the script places it as it opens (--pv-dx
+     and --pv-dy, from the platform's bottom-left corner). A browser without popovers never shows them. */
   .pv {
-    position: fixed; inset: auto; margin: 10px 0 0;
-    position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline;
+    position: fixed; inset: auto; margin: 0;
+    left: calc(anchor(--pf-list right) + 14px); top: anchor(top);
+    position-try-fallbacks: --pv-beside-up, --pv-below, --pv-above;
     width: max-content; max-width: min(21rem, calc(100vw - 2rem)); padding: .95rem 1.05rem 1rem; border-radius: 12px;
     background: var(--ink-2); color: var(--text); border: 1px solid color-mix(in oklab, var(--c) 45%, transparent);
     box-shadow: 0 22px 60px -20px #000, 0 0 44px -28px var(--c); font: 400 .78rem/1.5 var(--mono);
   }
+  @position-try --pv-beside-up { top: auto; bottom: anchor(bottom); }
+  @position-try --pv-below { left: anchor(left); top: calc(anchor(bottom) + 10px); bottom: auto; }
+  @position-try --pv-above { left: anchor(left); top: auto; bottom: calc(anchor(top) + 10px); }
+  /* Below 40rem there is no room beside the list (its gutter, its widest platform, the gap and a 21rem
+     preview come to 38.5rem, and a scrollbar may take the rest), so a preview opens below its platform, or
+     above it, over its neighbours. Where neither fits it stays below, cut off by the screen's foot: a
+     preview the browser left beside the list would be cut off by its side, every count with it. A longer
+     platform line widens the list and raises the 40rem. */
+  @media (width < 40rem) {
+    .pv { left: anchor(left); top: calc(anchor(bottom) + 10px); position-try-fallbacks: --pv-above; }
+  }
+  .sky-on .pv { left: calc(anchor(left) + var(--pv-dx, 0px)); top: calc(anchor(bottom) + var(--pv-dy, 10px)); position-try-fallbacks: none; }
   @supports not selector(:popover-open) { .pv { display: none; } }
   @media (prefers-reduced-motion: no-preference) {
     .pv { opacity: 0; translate: 0 -6px;
@@ -1027,6 +1047,7 @@ const PHASES: { name: string; does: string }[] = [
      otherwise run past it at 1024), and draw its route. On load, when the fonts arrive and on a debounced
      resize. */
   let hot: HTMLAnchorElement | null = null;
+  let placed = false;
   const layout = (): void => {
     if (!hero || !inner || !map || !routes) return;
     const first = fullStop();
@@ -1081,12 +1102,19 @@ const PHASES: { name: string; does: string }[] = [
       }
     }
     hero.classList.add('ready');
+    // The stars may have moved: the lock jumps to the hot one, or the next placement is direct; an open
+    // preview is placed again.
     if (hot) place(hot, true);
+    else placed = false;
+    if (shown) placePreview(shown);
     redrawStill();
   };
 
   /* The hot platform (under the pointer, or keyboard-focused): the lock springs to it, the glow pools
-     behind its star, its route brightens while the others dim. */
+     behind its star, its route brightens while the others dim. The lock is placed directly the first
+     time after a layout and glides from platform to platform after. Nothing is hot between leaving one
+     platform and reaching the next (pointerleave and blur come first), so the glide keys on whether the
+     lock has been placed, never on whether a platform was hot a moment ago. */
   const place = (a: HTMLAnchorElement, jump: boolean): void => {
     if (!hero || !map) return;
     const mr = map.getBoundingClientRect(), hr = hero.getBoundingClientRect(), r = a.getBoundingClientRect();
@@ -1104,14 +1132,14 @@ const PHASES: { name: string; does: string }[] = [
   };
   const setHot = (a: HTMLAnchorElement | null): void => {
     if (a === hot || !hero || !map) return;
-    const was = hot;
     hot = a;
     hotKey = a ? (a.dataset.pf ?? null) : null;
     for (const l of links) l.classList.toggle('is-hot', l === a);
     routes?.querySelectorAll<SVGPathElement>('.route').forEach((r) => r.classList.toggle('is-hot', r.dataset.pf === hotKey));
     if (!a) { map.classList.remove('lock-on'); delete hero.dataset.hot; return; }
-    place(a, !was);
-    if (!was) void map.offsetWidth; // the first placement lands before the lock shows, with no glide
+    place(a, !placed);
+    if (!placed) void map.offsetWidth; // the first placement lands before the lock shows, with no glide
+    placed = true;
     map.classList.remove('lock-jump');
     map.classList.add('lock-on');
     hero.dataset.hot = hotKey ?? '';
@@ -1125,6 +1153,94 @@ const PHASES: { name: string; does: string }[] = [
     });
     a.addEventListener('focus', () => { if (a.matches(':focus-visible')) setHot(a); });
     a.addEventListener('blur', () => { if (hot === a) setHot(null); });
+  }
+
+  /* The previews in the sky, placed as each opens (the list's are the CSS's alone). The place is the
+     first that covers no other platform's drawn parts, no button, no line of the headline, the lede or
+     the line under the buttons, and nothing off the screen, each kept 6px clear: below the platform,
+     above it, right of it or left of it, first level with the box's start edge, then slid along that
+     side to wherever it starts or stops touching something, while 24px of it stays beside the box, the
+     smallest slide first. If no place is clear, the gaps to the platform tighten (the lock's ticks may
+     hide under the preview), and if none is clear even then, the place that covers least wins, a
+     platform, a button or the screen's edge weighing far more than a line of copy. */
+  interface Box { l: number; t: number; r: number; b: number; }
+  const buttons = [...document.querySelectorAll<HTMLElement>('.hero .cta-row a')];
+  const copy = [...document.querySelectorAll<HTMLElement>('#headline, .hero .sub, .hero .solved')];
+  const hud = document.querySelector('.hud') as HTMLElement | null;
+  const grow = (r: { left: number; top: number; right: number; bottom: number }, m: number): Box =>
+    ({ l: r.left - m, t: r.top - m, r: r.right + m, b: r.bottom + m });
+  const overlap = (p: Box, q: Box): number =>
+    Math.max(0, Math.min(p.r, q.r) - Math.max(p.l, q.l)) * Math.max(0, Math.min(p.b, q.b) - Math.max(p.t, q.t));
+  // A platform's drawn parts, the star, the name, the count and the bar, without the link's padding.
+  const inkOf = (a: HTMLAnchorElement): { left: number; top: number; right: number; bottom: number } => {
+    const k = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+    for (const c of a.children) {
+      const q = c.getBoundingClientRect();
+      if (!q.width || !q.height) continue;
+      k.left = Math.min(k.left, q.left); k.top = Math.min(k.top, q.top);
+      k.right = Math.max(k.right, q.right); k.bottom = Math.max(k.bottom, q.bottom);
+    }
+    return k;
+  };
+  // A block of copy line by line, each line as long as its words, so the room after a short line is free.
+  const linesOf = (el: Element): DOMRect[] => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return [...range.getClientRects()].filter((q) => q.width > 0 && q.height > 0);
+  };
+  const placePreview = (pv: HTMLElement): void => {
+    const a = links.find((l) => l.getAttribute('interestfor') === pv.id);
+    if (!a || !hero?.classList.contains('sky-on')) return;
+    pv.style.display = 'block'; // measured before it opens, so it shows in its place from the first frame
+    const { width: w, height: h } = pv.getBoundingClientRect();
+    pv.style.removeProperty('display');
+    const B = a.getBoundingClientRect();
+    const hard: Box[] = [
+      ...links.filter((l) => l !== a).map((l) => grow(inkOf(l), 6)),
+      ...buttons.map((b) => grow(b.getBoundingClientRect(), 6)),
+    ];
+    const soft: Box[] = copy.flatMap(linesOf).map((q) => grow(q, 6));
+    const de = document.documentElement;
+    const screen: Box = { l: 8, t: Math.max(8, (hud?.getBoundingClientRect().bottom ?? 0) + 8), r: de.clientWidth - 8, b: de.clientHeight - 8 };
+    const cost = (x: number, y: number): number => {
+      const p: Box = { l: x, t: y, r: x + w, b: y + h };
+      const covered = hard.reduce((sum, q) => sum + overlap(p, q), w * h - overlap(p, screen));
+      return covered * 1000 + soft.reduce((sum, q) => sum + overlap(p, q), 0);
+    };
+    // Along a side, the places where the preview starts or stops touching something.
+    const obstacles = [...hard, ...soft];
+    const xs = [B.right - w, ...obstacles.flatMap((q) => [q.l - w, q.r]), screen.l, screen.r - w];
+    const ys = [B.bottom - h, ...obstacles.flatMap((q) => [q.t - h, q.b]), screen.t, screen.b - h];
+    const along = (lo: number, hi: number, start: number, edges: number[]): number[] =>
+      [start, lo, hi, ...edges].filter((v) => v >= lo && v <= hi);
+    let best: [number, number] = [B.left, B.bottom + 10];
+    let least = Infinity;
+    for (const [gx, gy] of [[14, 10], [4, 4]]) {
+      const tries: [number, number, number][] = [];
+      for (const y of [B.bottom + gy, B.top - gy - h]) {
+        for (const x of along(B.left - w + 24, B.right - 24, B.left, xs)) tries.push([x, y, Math.abs(x - B.left)]);
+      }
+      for (const x of [B.right + gx, B.left - gx - w]) {
+        for (const y of along(B.top - h + 24, B.bottom - 24, B.top, ys)) tries.push([x, y, Math.abs(y - B.top)]);
+      }
+      tries.sort((p, q) => p[2] - q[2]); // stable, so below, above, right, left at an equal slide
+      for (const [x, y] of tries) {
+        const c = cost(x, y);
+        if (c < least) { least = c; best = [x, y]; }
+        if (c === 0) break;
+      }
+      if (least === 0) break;
+    }
+    pv.style.setProperty('--pv-dx', `${f1(best[0] - B.left)}px`);
+    pv.style.setProperty('--pv-dy', `${f1(best[1] - B.bottom)}px`);
+  };
+  // The open preview, placed again when a layout moves the stars under it.
+  let shown: HTMLElement | null = null;
+  for (const pv of document.querySelectorAll<HTMLElement>('.pv')) {
+    pv.addEventListener('beforetoggle', (e) => {
+      if (e.newState === 'open') { shown = pv; placePreview(pv); }
+      else if (shown === pv) shown = null;
+    });
   }
 
   /* The display face decides where the full stop sits: measure once it is in (or has failed to come),

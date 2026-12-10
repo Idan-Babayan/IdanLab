@@ -28,6 +28,7 @@ Home (`src/pages/index.astro`) and About (`src/pages/about.astro`) are standalon
 ## Home
 
 - **The star map and the lab log** (D187, D190) count from `src/components/writeups.ts`, as the landings do; a platform with no writeups is pending, never a 0. The log goes by first commit; a row is one link, its line one faded line at rest, opened after a pause, its ring inside, as the rows abut.
+- **From 40rem a platform's preview stays off every other platform's star, name, count and bar, and off the buttons:** the pointer may rest on a preview without closing it (WCAG 1.4.13), so a preview over a star keeps the pointer from that star. In the list, and without script, it opens beside the list, which is as wide as its widest platform; in the sky the script places it as it opens, off the hero's copy too wherever there is room. Below 40rem there is no room beside the list, so it opens below or above its platform, over its neighbours; a longer platform line raises the 40rem. The lock glides between platforms, even across the moment when none is hot.
 - How I work's rail runs from the first dot's centre to the last one's, its stops on the dots, and enters once (D191).
 - The headline and the section titles trim to their letters (`text-box`, D189); the contact heading does not.
 - The hero's glow layer reaches a full radius past the hero's top and bottom, so no box edge shows at any width (D133).
