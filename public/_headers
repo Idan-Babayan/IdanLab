@@ -52,9 +52,11 @@
 # cross-origin window it opens, or one that opened it, keeps NO live handle to it (the opened side
 # sees window.opener as null, the opener sees the window as closed), which shuts out reverse
 # tabnabbing and cross-site leaks through a window reference. The strictest value is SAFE here
-# because nothing uses that handle: the site opens no popups, never reads window.opener and posts no
-# message to another window (checked 2026-11-28: no window.open, opener, postMessage or
-# target="_blank" in src/ or public/; the build's one window.open sits in a Pagefind bundle the site
+# because nothing uses that handle: every window the site opens is a new tab from a link with
+# rel="noopener" (the external links in content and the GitHub buttons, target="_blank" since
+# 2026-12-04, D182), which leaves window.opener null whatever this header says, and the site never
+# reads window.opener or posts a message to another window (checked 2026-11-28: no window.open, opener
+# or postMessage in src/ or public/; the build's one window.open sits in a Pagefind bundle the site
 # never loads). A sign-in or payment popup, or a cross-window postMessage, would break under it.
 #
 # Permissions-Policy denies powerful features the site does not use (fullscreen too: the

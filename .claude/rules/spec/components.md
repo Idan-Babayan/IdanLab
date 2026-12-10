@@ -3,7 +3,7 @@ paths:
   - "src/components/*.astro"
   - "src/components/badges/**"
   - "src/styles/{components,utilities}.css"
-  - "src/lib/chip-units.mjs"
+  - "src/lib/{chip-units,external-links}.mjs"
   - "src/assets/icons/**"
   - "public/icons/**"
 ---
@@ -13,7 +13,7 @@ paths:
 ## Every component
 
 - **No build-time randomness:** component frontmatter runs at build time, so a random value is baked into the HTML and changes with every build, and upgrades are verified against byte-identical builds (D106). Derive it from the content: FlagCapture seeds its cipher from the flag, AttackPath hashes its chain for its ids. A client script may use randomness (FlagCapture's decode).
-- **Bad props fail the build:** `astro build` does not type-check `.astro` props, so AttackPath, PasswordReveal, WriteupMeta, DifficultyPips and Toggle's label grouping throw, naming the fault. Callout's and FlagCapture's `type` are checked by the taxonomy guard instead (see `content.md`, "Build-time plugins and guards"), so a new `type` joins its list.
+- **Bad props fail the build:** `astro build` does not type-check `.astro` props, so AttackPath, PasswordReveal, SourceQuote, WriteupMeta, DifficultyPips and Toggle's label grouping throw, naming the fault. Callout's and FlagCapture's `type` are checked by the taxonomy guard instead (see `content.md`, "Build-time plugins and guards"), so a new `type` joins its list.
 - **A component whose children are running prose joins `PROSE_COMPONENTS`** in `src/lib/chip-units.mjs`, or the inline-code chips inside it never group (see `content.md`, "Build-time plugins and guards").
 - **A component that lists writeups reads them through Starlight's draft filter,** the expression Starlight's `utils/routing` uses for routes: `getCollection('docs', ({ data }) => import.meta.env.MODE !== 'production' || data.draft === false)`. Unfiltered, production ships a card or a `/secret` target for a draft that has no route, and `npm run dev`, where drafts keep theirs, hides the break. `PlatformIndex` and `SecretTerminal` each copy it (D111).
 - **The raised panel on paper is a literal with no token,** copied by several components (see `design.md`, "Tokens: where the values live").
@@ -82,7 +82,7 @@ A challenge's secret (an OverTheWire password, a PicoCTF flag) is pasted and lef
 Two hiding techniques fail in opposite directions, so neither borrows the other's rule (D114, D115).
 
 - **Clip-rect hiding keeps a frame,** so a screen reader reads the text and a plain Ctrl+A copies it, unless it carries `user-select: none`: `.flagcap-real` and `.flagcap-live` in `components.css`, and every `.sr-only`.
-- **`.sr-only` is defined in five places.** Starlight's rule (`style/util.css`, in `starlight.utils`) is unscoped, so it hides every `.sr-only` on a Starlight page; `utilities.css` repeats the hiding inside `.sl-markdown-content`, and Expressive Code inside `.expressive-code`. None of the three is unselectable: a second, unscoped rule in `utilities.css` makes every `.sr-only` on a Starlight page unselectable, Starlight's and Expressive Code's included, by layer order alone (`utilities` is last), so no `!important` and nothing in `overrides.css`. Home and About load none of these and carry their own rule, hiding and unselectable together, so a change to the technique goes to `utilities.css` and both pages.
+- **`.sr-only` is defined in five places.** Starlight's rule (`style/util.css`, in `starlight.utils`) is unscoped, so it hides every `.sr-only` on a Starlight page; `utilities.css` repeats the hiding inside `.sl-markdown-content`, and Expressive Code inside `.expressive-code`. None of the three is unselectable: a second, unscoped rule in `utilities.css` makes every `.sr-only` on a Starlight page unselectable, Starlight's and Expressive Code's included, by layer order alone (`utilities` is last), with no `!important`. Home and About load none of these and carry their own rule, hiding and unselectable together, so a change to the technique goes to `utilities.css` and both pages.
 - **A closed `<details>` body has no frames** but stays in the tree, so a selection can span it: `prose.css` covers the closed state (see `design.md`, "Prose and chrome type"), and `Toggle.astro` the opening ("Toggle").
 - **An attribute is neither:** a `data-` attribute reaches the `text/html` clipboard flavour whatever its element's selectability, so a secret never lives in one. FlagCapture and PasswordReveal read their values from what screen readers read, `.flagcap-real` and `.pw-value`, the one place each value lives.
 - **Hidden answers carry `data-pagefind-ignore`,** or a search excerpt prints them: `.flagcap-real`, FlagCapture's cipher and pill, `.pw-value` and the block mode's body.
@@ -102,6 +102,14 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 
 - **It stays a named `<aside>`:** a side note by design, unlike the callouts (D132). Reader View drops it: accepted.
 - **An epigraph, not UI:** no border, background, glow, icon, motion or accent colour; its dinkus is decoration (`aria-hidden`, out of search).
+
+## SourceQuote
+
+`<SourceQuote href from? date?>`, imported by hand, keeps a sentence a writeup relies on on the page (D183, D185).
+
+- **HTML's model:** `<blockquote cite>` in a `<figure>` whose `<figcaption>` reads "From {from} on {host}, {Month YYYY}.", each optional part dropping out, and names the figure through `aria-labelledby`.
+- **The build fails** on an `href` not https or on the site, an empty `from` or slot, a `date` not `YYYY` or `YYYY-MM` (the source's own, D172), or any other prop.
+- **Typography, not a surface** (`.source-quote` in `components.css`, no `not-content`), its caption's link from `src/lib/external-links.mjs`.
 
 ## Badge system (WriteupMeta)
 
@@ -123,7 +131,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - **Polychrome marks** (VulnHub, PicoCTF, OverTheWire, Linux) are `<img>`s from a `?url` import, as `currentColor` would flatten their fills, and load eagerly, because the row sits above the fold. Only Linux ships as a hashed file; the other three inline as `data:` URIs (see `infra.md`, "Toolchain and the browser floor").
 - **Monochrome marks** (HackTheBox, Windows, Active Directory, Progressive, Standalone) inline through `?raw` and `set:html` and tint from `--wm-c`. Inlining needs an import and `public/` is outside the import graph, so their files live in `src/assets/icons/`; Standalone is drawn in `icons.ts`.
 - **One hull-area grid holds the nine pictograms:** each viewBox is framed so its ink's convex-hull area matches a circle filling the 15px `.wm-ico` box, measured by rasterising the glyph alone, never from path data, and a sparser glyph clamps at 15px on its larger side. Only the framing moves, never the artwork. The category swatch (`categoryGlyph`) is off the grid on purpose, a colour sample smaller than the pictograms (see `design.md`, "Taxonomy palettes").
-- **`public/icons/`** holds the four platform marks that `PlatformIndex.astro` and `about.astro` read by literal `/icons/` path. They differ from the chip glyphs on purpose (the chip copies are framed for the grid, and `public/icons/htb.svg` is the brand mark where the chip's is a monochrome glyph), so a new logo edits both trees. Both HackTheBox files are framed on the ink, one squared viewBox (`299.648 183.296 424.704 424.704`): on its original canvas the brand mark read small beside the other three, so a re-export keeps that frame.
+- **`public/icons/`** holds the four platform marks that `PlatformIndex.astro` and `about.astro` read by literal `/icons/` path. They differ from the chip glyphs on purpose (the chip copies are framed for the grid, and `public/icons/htb.svg` is the brand mark where the chip's is a monochrome glyph), so a new logo edits both trees. Both HackTheBox files are framed on the ink, one squared viewBox: on its original canvas the brand mark read small beside the other three, so a re-export keeps that frame.
 - **Accessibility:** every glyph is `aria-hidden` (an `<img>` takes `alt=""`), and each value follows a visually hidden axis name ("Platform: ", "Category: ", "Operating system: ", "Environment: ") that carries `data-pagefind-ignore`.
 - **`set:html` injects a glyph verbatim,** so `inline()` in `icons.ts` strips what would reach the chip's accessible name; it is safe while no glyph holds `<text>` or `xml:space="preserve"`. A third-party credit goes in an attribute on the svg root, never in a `<metadata>` block, whose text reaches the name and the search index, or a comment, which is stripped.
 
@@ -131,7 +139,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 
 - Reusing FlagCapture for wargame passwords: rejected, a password is a waypoint the reader pastes, not a trophy. See D041.
 - A native `title` tooltip on PasswordReveal's button: rejected, it looked bad; the name lives in `aria-label`. See D041.
-- A way to hide a revealed PasswordReveal value again: rejected; the reveal is one-way by design, and from then on the same button copies. See D159.
+- A way to hide a revealed PasswordReveal value again: rejected, the reveal is one-way. See D159.
 - The PasswordReveal block's chevron in the amber accent at full strength: rejected, it would be the one chevron not drawn in its own label's ink. See D135.
 - Moving PasswordReveal's amber or the flag gold along with OverTheWire: rejected, the waypoint and the trophy share one idea and one goal, a secret or reward the reader captures, and keep their values. See D127.
 - The small-text gold ink on the flag headings: rejected, it sits far above their 3:1 bar and turns the gold brown. See D137.
@@ -144,6 +152,10 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - A percentage cap on the recon rail's chip track: rejected, `fit-content()` alone cannot cap a token with no break opportunity, and with `overflow-wrap: anywhere` it contains only by breaking the chip mid-token. See D118.
 - Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See D141.
 - An overview-first AttackPath that shows the whole chain at once: rejected, it reads as dense and overwhelming, and the component's point is one step at a time. See D165.
-- A Replay control that plays the AttackPath chain end to end: rejected, it runs the whole chain in about a second without opening a step or letting the reader go at their own pace. See D165.
-- MITRE ATT&CK ids and defence notes in the AttackPath dossier: rejected, they add data to every panel and make the chain harder to follow. See D165.
-- A progress bar beside AttackPath's step count: rejected, the count, the dots and the nodes already say the step, and its fixed width scrolled writeups sideways on narrow screens. See D165.
+- A Replay control that plays the AttackPath chain end to end: rejected, it runs the chain in about a second without opening a step or letting the reader set the pace. See D165.
+- MITRE ATT&CK ids and defence notes in the AttackPath dossier: rejected, they crowd every panel and make the chain harder to follow. See D165.
+- A progress bar beside AttackPath's step count: rejected, the count, the dots and the nodes already say the step, and its fixed width scrolled narrow screens sideways. See D165.
+- A borrowed sentence as a `>` quote (the author's lime card) or a build-time Markdown convention: rejected. See D183.
+- An embed, a link preview or a repository copy of a source: rejected, for the CSP, copyright and upkeep. See D183.
+- Archive copies beside a quote or a reference link: rejected, what matters lives on the page. See D183.
+- An accent, a Toggle or the citation on top for SourceQuote: rejected. See D185.

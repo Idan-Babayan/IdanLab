@@ -22,8 +22,8 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 | `.claude/rules/spec/css.md` | the two surfaces, the layer contract and its tail, viewport laws, theme behaviour, contrast models, decoration and screen readers, the CSS laws | with `src/styles/`, `src/components/`, `src/pages/`, the glyph guard |
 | `.claude/rules/spec/design.md` | tokens, what the colours mean, light mode, focus rings, type and fonts, palettes, landings, marketing pages, effects | with `src/styles/`, `src/components/`, `src/pages/`, `public/fonts/` |
 | `.claude/rules/spec/chrome.md` | Starlight overrides, the quiet bar, safe areas, code-block colours, the TOC and its phone strip, the reading hairline, the sidebar, ToggleAll | with `chrome.css`, `src/components/overrides/`, the TOC, progress, ToggleAll and theme-colour components, `ec-terminal.mjs` |
-| `.claude/rules/spec/components.md` | the writeup components (AttackPath, Callout, the recon rail, FlagCapture, PasswordReveal, Toggle, Principle), the badge row and its icons | with `src/components/*.astro`, `badges/`, `components.css`, `utilities.css`, `chip-units.mjs`, the icon folders |
-| `.claude/rules/spec/content.md` | taxonomy, frontmatter, writing machine and challenge writeups, the sidebar, search fields, the build-time plugins and guards | with `src/content/`, `src/assets/`, `plugins/`, `astro.config.mjs`, `content.config.ts`, `taxonomy.mjs`, `chip-units.mjs` |
+| `.claude/rules/spec/components.md` | the writeup components (AttackPath, Callout, the recon rail, FlagCapture, PasswordReveal, Toggle, Principle), the badge row and its icons | with `src/components/*.astro`, `badges/`, `components.css`, `utilities.css`, `chip-units.mjs`, `external-links.mjs`, the icon folders |
+| `.claude/rules/spec/content.md` | taxonomy, frontmatter, writing machine and challenge writeups, the sidebar, search fields, the build-time plugins and guards | with `src/content/`, `src/assets/`, `plugins/`, `astro.config.mjs`, `content.config.ts`, `taxonomy.mjs`, `chip-units.mjs`, `external-links.mjs` |
 | `.claude/rules/docs-system.md` | how every doc is written: state and log, the ledger's rules, module budgets | with `docs/`, `.claude/rules/`, `CLAUDE.md` |
 | `docs/ROADMAP.md` | planned, in progress, deliberately deferred | on demand: when planning, or when a task completes an item, which is then deleted |
 | `docs/decisions/` | the ledger: why each choice was made and what was rejected (`INDEX.md` plus one file per quarter) | on demand, and never written unless the owner asks |
@@ -99,7 +99,7 @@ can remove it.
 - `src/pages/`: the two marketing pages. `src/content/docs/`: every Starlight page, with writeups at `<platform>/<middle>/<slug>.mdx`, platform landings at `<platform>/index.mdx`, the 404 and `/secret`.
 - `src/components/`: the site's components; `overrides/` holds the Starlight overrides and `badges/` the injected badge row.
 - `src/styles/`: the theme pass, one module per cascade layer in the order `layers.css` declares, plus `fonts.css` and the unlayered `overrides.css`.
-- `src/lib/`: modules both Node and Vite import (`taxonomy.mjs`, `chip-units.mjs`, `ec-terminal.mjs`). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
+- `src/lib/`: modules both Node and Vite import (`taxonomy.mjs`, `chip-units.mjs`, `ec-terminal.mjs`, `external-links.mjs`). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
 - `src/assets/`: writeup images, in a tree that mirrors the writeups, and the badge icons. `public/`: the fonts, the platform marks, the social card, `_headers`, `robots.txt` and `.well-known/security.txt`.
 - `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules. `.claude/hooks/`: the docs guard, which `.githooks/pre-commit` also runs.
 

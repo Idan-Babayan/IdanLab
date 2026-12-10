@@ -11,6 +11,7 @@ import Toggle from '@components/Toggle.astro';
 import Callout from '@components/Callout.astro';
 import FlagCapture from '@components/FlagCapture.astro';
 import AttackPath from '@components/AttackPath.astro';
+import SourceQuote from '@components/SourceQuote.astro';
 
 > A Linux box where the conveniences that make it easy to operate (chatty logging, a trusted local datastore, recoverable device passwords) are also what undo it.
 
@@ -117,13 +118,22 @@ Browsing to `unified.htb` on port 8080 bounces straight to the UniFi login on po
 ![The UniFi Network login page over HTTPS at unified.htb:8443, a Username and Password form below the logo with the version 6.4.54 printed beneath it](../../../../assets/hackthebox/easy/unified/unified-1.png)
 *The login page names the build: UniFi Network 6.4.54.*
 
-A build number that specific is worth a search. UniFi Network patched CVE-2021-44228, the Log4Shell remote code execution in Log4j, in release 6.5.54. Every build before it, 6.4.54 included, still logs user input through a vulnerable Log4j.
+A build number that specific is worth a search, and the search turns up CVE-2021-44228: Log4Shell, the remote code execution in Log4j.
 
-- Fix release: https://community.ui.com/releases/UniFi-Network-Application-6-5-54/d717f241-48bb-4979-8b10-99db36ddabe1
+<SourceQuote
+  href="https://community.ui.com/releases/UniFi-Network-Application-6-5-54/d717f241-48bb-4979-8b10-99db36ddabe1"
+  from="Ubiquiti's release notes for UniFi Network Application 6.5.54"
+  date="2021-12"
+>
+
+Fix a security vulnerability found in a 3rd party library (CVE-2021-44228).
+
+</SourceQuote>
+
+This box runs 6.4.54, a build older than the 6.5.54 fix.
 
 <Callout type="intel">
 
-- The controller is UniFi Network 6.4.54, one minor release short of the build that fixed Log4Shell.
 - Log4Shell lives in Log4j, a logging library, so any input that ends up in a log is a possible way in.
 - The controller puts its login form in front of everything else, so that form's fields are the first input I can try.
 
@@ -146,7 +156,7 @@ The body carries four fields. `remember` is a boolean the server logs while it h
 
 <Callout type="vuln">
 
-Log4j 2.x, which the controller logs through, expands a `${jndi:ldap://host/path}` lookup the moment it writes the string to a log. Put that lookup in the `remember` field and the server connects to an LDAP address I choose. The reply is a reference, and Tomcat classes already on the controller turn it into my command. The lookup fires with made-up credentials, so no account is needed.
+The controller's Log4j expands a `${jndi:ldap://host/path}` lookup the moment it writes the string to a log. Put that lookup in the `remember` field and the server connects to an LDAP address I choose. The reply is a reference, and Tomcat classes already on the controller turn it into my command. The lookup fires with made-up credentials, so no account is needed.
 
 </Callout>
 
@@ -288,9 +298,17 @@ local     0.000GB
 
 `mongo` never asks who I am. No username, no password, and it still lists five databases.
 
-Ubiquiti's own forum says which one is the controller's. A reply there documents the setting `unifi.db.name` as defaulting to `ace`.
+Ubiquiti's own forum says which one is the controller's.
 
-- Ubiquiti on the default database name: https://community.ui.com/questions/External-MongoDB-Server/d311a8f8-43b6-4aeb-859d-eefec9dc1bbc?replyId=b8a080b0-d05a-493c-914c-c804709c8d4a
+<SourceQuote
+  href="https://community.ui.com/questions/External-MongoDB-Server/d311a8f8-43b6-4aeb-859d-eefec9dc1bbc?replyId=b8a080b0-d05a-493c-914c-c804709c8d4a"
+  from="the accepted Ubiquiti staff answer"
+  date="2016-10"
+>
+
+`unifi.db.name` This will default to ace...
+
+</SourceQuote>
 
 With `ace` open, I dump the whole `admin` collection.
 
@@ -477,6 +495,6 @@ Three lessons, one per stage of the chain:
 
 <Callout type="defense">
 
-Upgrade UniFi Network past 6.5.54 so the Log4j lookup never fires, and run it on a Java runtime with `log4j2.formatMsgNoLookups` set regardless. Make MongoDB require authentication even on localhost, so a shell as `unifi` cannot read or rewrite the account table. And store device credentials as a key the UI cannot reveal. Any one of these breaks the chain.
+Upgrade UniFi Network to 6.5.55 or later, the first build on Log4j 2.16.0, so the lookup never fires, and run it on a Java runtime with `log4j2.formatMsgNoLookups` set regardless. Make MongoDB require authentication even on localhost, so a shell as `unifi` cannot read or rewrite the account table. And store device credentials as a key the UI cannot reveal. Any one of these breaks the chain.
 
 </Callout>

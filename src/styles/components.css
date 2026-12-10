@@ -373,6 +373,67 @@ html[data-theme="dark"] .port-label {
 } /* @layer components */
 
 
+/* ── SourceQuote: a borrowed sentence (SourceQuote.astro) ──────────────────────────
+   Someone else's words, quoted so they outlive their source, attributed in the caption under them.
+   Typography, not a surface: no fill, accent, icon, radius, glow or motion, so it reads as another
+   voice. A `>` quote is the author's (the lead and the section intros wear the lime card, prose.css),
+   and colour on a writeup means the writeup speaking. This is the components layer, so it beats the
+   prose layer's blockquote card with no !important: the card's wash, bar, radius and shadow go here,
+   in both themes.
+   - The excerpt sits behind a neutral 2px rule, its text where a section intro's text sits: an intro
+     keeps its words behind its 3px border and --blockquote-pad-x, so the excerpt's padding is that
+     inset plus the 1px the thinner rule leaves, and the caption's is the inset plus the 3px. COUPLED
+     to the 3px blockquote border in prose.css.
+   - Inks are the body text dimmed, the site's own pattern (the 404's crumb), set per theme with paper
+     taking the larger share: the excerpt a step under body text, because it is the evidence the
+     writeup relies on and reads with the prose, the caption well under it, the rule a step under the
+     caption. Measured on the page, the lowest reading with the quote at the top, middle and bottom of
+     the screen at 1440 and 390 (model B: the film grain and the paper's dot grid hidden, the glows
+     kept): dark, excerpt 12.12:1, caption 5.84:1, rule 3.57:1; paper 10.63, 5.22 and 3.72; on paper's
+     darkest grid dot (model C) 9.72, 4.98 and 3.59.
+   - The caption is the prose face in italic, a step under the prose size, with its own leading
+     (.claude/rules/spec/css.md, "A pinned size implies a pinned leading"). Its link is an ordinary
+     external link (prose.css): cyan, the glyph, the hidden note.
+   - The date keeps its line: a month broken from its year reads as two facts, and a long caption
+     breaks it in the desktop column as a short one does on a phone.
+   - Two paragraphs in one quote keep the prose gap, which the prose layer zeroes in every blockquote. */
+@layer components {
+.sl-markdown-content .source-quote {
+  margin-block: var(--prose-paragraph-gap);
+}
+.sl-markdown-content .source-quote > blockquote {
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  border-inline-start: 2px solid color-mix(in oklab, var(--sl-color-text) 42%, transparent);
+  padding: 0 0 0 calc(var(--blockquote-pad-x) + 1px);
+  color: color-mix(in oklab, var(--sl-color-text) 86%, transparent);
+}
+.sl-markdown-content .source-quote > blockquote > p + p {
+  margin-block-start: var(--prose-paragraph-gap);
+}
+.sl-markdown-content .source-quote > figcaption {
+  margin-block-start: 0.6rem;
+  padding-inline-start: calc(var(--blockquote-pad-x) + 3px);
+  font-family: var(--body-face);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--sl-color-text) 58%, transparent);
+}
+.sl-markdown-content .source-quote > figcaption > time {
+  white-space: nowrap;
+}
+html[data-theme="light"] .sl-markdown-content .source-quote > blockquote {
+  border-inline-start-color: color-mix(in oklab, var(--sl-color-text) 55%, transparent);
+  color: color-mix(in oklab, var(--sl-color-text) 88%, transparent);
+}
+html[data-theme="light"] .sl-markdown-content .source-quote > figcaption {
+  color: color-mix(in oklab, var(--sl-color-text) 66%, transparent);
+}
+} /* @layer components */
+
+
 /* ── Tagged callouts (.cl + Callout.astro) ─────────────────────────────────────
    A reusable callout: a 3px accent left border, a faint accent-tinted background, and a header row
    of icon + UPPERCASE label in the accent color. Each type sets --acc. Light mode lifts the tint so

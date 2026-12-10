@@ -6,6 +6,7 @@ import path from 'path';
 import { pluginTerminal } from './src/lib/ec-terminal.mjs';
 import rehypeContentImageLoading from './plugins/rehype-content-image-loading.mjs';
 import rehypeGroupInlineChips from './plugins/rehype-group-inline-chips.mjs';
+import rehypeExternalLinks from './plugins/rehype-external-links.mjs';
 import remarkInjectPasswordReveal from './plugins/remark-inject-passwordreveal.mjs';
 import remarkInjectWriteupMeta from './plugins/remark-inject-writeupmeta.mjs';
 import remarkValidateContentTaxonomy from './plugins/remark-validate-content-taxonomy.mjs';
@@ -78,10 +79,17 @@ export default defineConfig({
   // the remark-stage plugins deliberately never see. Its order against rehypeContentImageLoading does
   // not matter: that pass only sets loading and decoding on each <img> in document order, and grouping
   // neither reorders nodes nor reads an image's attributes.
+  // rehypeExternalLinks: every link that leaves the site opens in a new tab and says so (the glyph its
+  // generated class paints, a hidden "(opens in a new tab)"), and a bare URL shows its readable form;
+  // any other external link fails the build (the rules are src/lib/external-links.mjs, shared with
+  // SourceQuote.astro). REHYPE, so it also sees an <a> written as JSX in MDX. Appended LAST, after the
+  // chip pass, so grouping decides on the authored text and never sees the hidden note this appends.
+  // For a bare URL either order builds the same pages: grouping reads only a link's edge characters,
+  // and the readable form and the note leave both edges glue, as the URL's own are.
   markdown: {
     processor: unified({
       remarkPlugins: [remarkValidateContentTaxonomy, remarkInjectPasswordReveal, remarkInjectWriteupMeta, remarkTransformReconRail, remarkInjectSearchMeta, remarkTransformLead],
-      rehypePlugins: [rehypeContentImageLoading, rehypeGroupInlineChips],
+      rehypePlugins: [rehypeContentImageLoading, rehypeGroupInlineChips, rehypeExternalLinks],
     }),
   },
 
