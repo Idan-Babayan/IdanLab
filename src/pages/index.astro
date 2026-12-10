@@ -547,7 +547,9 @@ const PHASES: { name: string; does: string }[] = [
              letter-spacing: -.01em; transition: color .2s; }
   .pf-count { grid-column: 2; margin-top: .3rem; font-size: .76rem; color: var(--muted); }
   .pf-count b { color: var(--text); font-weight: 500; }
-  .mbar { grid-column: 2; display: block; width: 7.5rem; height: 3px; margin-top: .55rem; border-radius: 2px; }
+  /* max-width: 100% lets the bar yield under page zoom (a 180px viewport at 200%): with it the svg adds
+     nothing to its column's minimum, so the link stays on screen. At every supported width it is 7.5rem. */
+  .mbar { grid-column: 2; display: block; width: 7.5rem; max-width: 100%; height: 3px; margin-top: .55rem; border-radius: 2px; }
   .mbar rect { fill: var(--tx); }
   /* Hot (under the pointer, or keyboard-focused): the name takes its hue, the ring grows on the spring
      (not under reduced motion) and the ticks show. */
@@ -719,12 +721,14 @@ const PHASES: { name: string; does: string }[] = [
       mask-position: top, bottom; mask-repeat: no-repeat; }
   }
   /* Narrow, and on a phone held sideways (css.md, "A phone held sideways stays a phone"), a row stacks:
-     the platform and the classification, then the title, then the line. */
+     the platform and the classification, then the title, then the line. A wrapping flex line, so where
+     the platform and the classification do not fit side by side (a 180px viewport, at 200% page zoom),
+     the classification drops to a line of its own and wraps there, rather than leaving the screen. */
   @media (max-width: 900px), (height <= 30rem) and (hover: none) {
-    .log-row { grid-template-columns: minmax(0, 1fr) max-content; }
-    .log-pf { grid-column: 1; }
-    .log-meta { grid-column: 2; }
-    .log-title, .log-desc { grid-column: 1 / -1; grid-row: auto; }
+    .log-row { display: flex; flex-wrap: wrap; }
+    .log-pf { flex: none; }
+    .log-meta { margin-left: auto; white-space: normal; }
+    .log-title, .log-desc { flex-basis: 100%; order: 1; }
   }
 
   /* HOW I WORK. Four equal columns with equal gaps put the dots' centres at exactly 0, 1/3, 2/3 and 1 of
