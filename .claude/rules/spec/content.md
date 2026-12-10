@@ -59,7 +59,7 @@ paths:
 - **Imports:** a page imports by hand what it uses (`Toggle`, `Callout`, `FlagCapture`, `AttackPath`, as `import Toggle from '@components/Toggle.astro'`); `WriteupMeta` and `PasswordReveal` are injected (D042).
 - **Every fence takes `frame="code"` and a `title`,** so every language renders in one frame. **The title names where the fence starts:** the local Kali prompt is `Bash`, even when an `ssh` inside continues remotely; elsewhere, that surface (`SSH`, `PowerShell`, `Shell`, `gdb`, `Web shell` for lines typed into a browser form); a file authored rather than run, its filename (`shell.php`), which says what to save it as; a fence that is neither a session nor such a file, its language (Busqueda's `Python`, Unified's `JSON`). Only Bandit titles a fence with the level's prompt (`bandit12@bandit`): there the level number is real information.
 - **Output pasted with no prompt goes in a `text` fence:** a shell-language fence with no prompt line reads as a script and renders each line's first word as a command (D162).
-- **Long or indented code goes in a `<Toggle>`,** and so does any log dump. Its `label` holds text, character references and bare `<code>` only (Busqueda's `Directory and route discovery <code>feroxbuster</code>`); any other markup fails the build (see `components.md`, "Toggle").
+- **A `<Toggle>` holds code alone** (D185): long or indented code goes in one, and so does any log dump. Its `label` holds text, character references and bare `<code>` only (Busqueda's `Directory and route discovery <code>feroxbuster</code>`); any other markup fails the build (see `components.md`, "Toggle").
 - **Bold is impossible inside a fence:** use line highlighting (` ```bash {3} `), under "Line highlighting is a selection".
 - **Images:** alt text for screen readers plus a separate italic caption on the next line.
 - **Math is HTML:** `<sup>` and `<sub>` in the MDX, never KaTeX or LaTeX.
@@ -89,7 +89,7 @@ paths:
   2. `## Approach`, opening with prose, never with a subheading; fences and prose alternate.
   3. `<PasswordReveal term="Flag" password="picoCTF{...}" />`, placed as above.
   4. `## Why it works`, one or two paragraphs carrying one idea, not a lecture; the idea carried well is the test, never a sentence count.
-- **How it stretches:** a two-command challenge is two fences and three sentences, finished. A long one adds fences, not sections, any dump behind a `<Toggle>`. Zero subheadings is normal; one `###` inside `## Approach` is fine where the challenge genuinely pivots (a local measurement, then the live instance), and only if it passes these tests:
+- **How it stretches:** a two-command challenge is two fences and three sentences, finished. A long one adds fences, not sections. Zero subheadings is normal; one `###` inside `## Approach` is fine where the challenge genuinely pivots (a local measurement, then the live instance), and only if it passes these tests:
   - a genuine pivot is the criterion, never length or flatness;
   - the backward-reference test, which decides most cases: the `###` never lands directly above a sentence that reaches back across it; if the seam cannot pass without rewriting real content, the page does not want a heading;
   - it is a coda late in the Approach, never a chapter break: immediately under the `##`, or early, it turns the `##` into a one-paragraph preamble;
