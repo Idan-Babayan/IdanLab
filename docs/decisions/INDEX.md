@@ -65,12 +65,12 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D060 | 2026-07-12 | content | Build-time content-taxonomy guard (remark plugin) as the ruled-out astro check alternative | active |
 | D061 | 2026-07-12 | css | Code-block min-content width leak contained at `.main-pane` (min-width: 0), verified in-browser | active |
 | D062 | 2026-07-13 | design | Marketing About-page touch targets meet WCAG 2.2 minimum (24px) via layout-neutral hit-area growth | active |
-| D063 | 2026-07-13 | design | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127 |
+| D063 | 2026-07-13 | design | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127, D187 |
 | D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127 |
 | D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
 | D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
-| D067 | 2026-07-17 | design | Landing stats: resting HTML holds final values, no flash | active |
-| D068 | 2026-07-17 | design | Gate landing-page stat count-up under prefers-reduced-motion | active |
+| D067 | 2026-07-17 | design | Landing stats: resting HTML holds final values, no flash | amended by D187 |
+| D068 | 2026-07-17 | design | Gate landing-page stat count-up under prefers-reduced-motion | amended by D187 |
 | D069 | 2026-07-17 | components | ToggleAll keeps its cyan ring, routed through `--focus-ring` (resolves the ROADMAP item) | active |
 | D070 | 2026-07-17 | design | Toggle focus ring aligns to its tab (re-pairs Starlight's orphaned summary margin) | active |
 | D071 | 2026-07-17 | design | Code-block focus ring wraps the whole EC frame, not just the `<pre>` | active |
@@ -146,7 +146,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D141 | 2026-10-17 | components | The difficulty chip answers the pointer in its level's colour | active |
 | D142 | 2026-10-17 | design | About's top bar links Contact, not itself | active |
 | D143 | 2026-10-17 | design | Home and About keep their own bars | amended by D147 |
-| D144 | 2026-10-18 | design | Home's masthead lockup sits on the bar's centre | active |
+| D144 | 2026-10-18 | design | Home's masthead lockup sits on the bar's centre | amended by D188 |
 | D145 | 2026-10-18 | chrome | The reading hairline fills on writeups only, from a typed component | amended by D163 |
 | D146 | 2026-10-18 | chrome | The theme switch is one button on every page, as on About | amended by D155 |
 | D147 | 2026-10-23 | chrome | The quiet bar: Starlight's header puts on the HUD | amended by D155 |
@@ -189,3 +189,6 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
 | D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |
 | D186 | 2026-12-10 | content | A writeup's publication date is read from git history at build time | active |
+| D187 | 2026-12-10 | design | Home's hero maps the platforms as stars wired to the headline's full stop | active |
+| D188 | 2026-12-10 | design | Home's bar shows the visit's uptime in its right column | active |
+| D189 | 2026-12-10 | design | Home's display headings trim to their letters | active |

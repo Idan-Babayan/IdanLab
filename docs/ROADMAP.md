@@ -102,17 +102,15 @@
   record the residual as accepted rather than re-attempting it. See D098.
 
 ## Next (committed)
-- [ENG/DESIGN] Unify the two marketing pages (home, About) under the `--focus-ring` token of the content
-  pages (`.claude/rules/spec/design.md`, "Focus rings, the skip link and the main landmark"; D064). It is
-  the last gap in the token system: every content-page ring flows through `--focus-ring`, so the marketing
-  pages are the only place a ring colour is hardcoded. The token system is content-only by decision; this
-  step folds their inline `:focus-visible` rings (`outline: 2px solid var(--lime)`, plus a per-card
-  `outline-color: var(--accent)`) into the same model: an inline `:root{--focus-ring:var(--lime)}`
-  default, the shared `:where(...)` rule and `--focus-ring: var(--accent)` on the platform cards, in EACH
-  page's `<style is:global>` (they do not load the theme-pass modules). Net: no ring colour hardcoded
-  anywhere. Keep both themes, `:focus-visible` only, no motion. The marketing pages have no Starlight
-  `markdown.css` under them, so the orphaned-margin geometry bug fixed on content toggles (D070) does not
-  apply there.
+- [ENG/DESIGN] Bring About under the `--focus-ring` token of the content pages
+  (`.claude/rules/spec/design.md`, "Focus rings, the skip link and the main landmark"; D064), as home
+  already is. It is the last gap in the token system: About is the only place a ring colour is hardcoded.
+  This folds its inline `:focus-visible` rings (`outline: 2px solid var(--lime)`, plus a per-card
+  `outline-color: var(--accent)`) into home's model: an inline `:root{--focus-ring:var(--lime)}` default,
+  the shared `:where(...)` rule and `--focus-ring: var(--accent)` on the practice cards, in its
+  `<style is:global>` (it does not load the theme-pass modules). Net: no ring colour hardcoded anywhere.
+  Keep both themes, `:focus-visible` only, no motion. About has no Starlight `markdown.css` under it, so
+  the orphaned-margin geometry bug fixed on content toggles (D070) does not apply there.
 - [CONTENT] Mass-import ~50 existing writeups via the pipeline (HTB / VulnHub / PicoCTF / OTW), each as a
   flat `.mdx` with images under the parallel `src/assets` tree (D035). Once the HTB Hard folder has
   content, uncomment its (lowercase) sidebar group in `astro.config.mjs`. VulnHub's Easy, Medium and Hard
@@ -137,8 +135,8 @@
   astro runs on two copies. The fix is the Starlight 0.42 move, with `@astrojs/mdx` 8 and
   `starlight-image-zoom` 0.16; until it is decided the site stays on Starlight 0.41, below astro 7.3.3.
   What the move changes and re-checks is in `.claude/rules/spec/infra.md`, "Upgrade path".
-- [DESIGN] A redesign of home and About, the face of the site, is being weighed: the newest UI for the
-  wow. Each keeps its own bar, and the Starlight bar follows the HUD (D143; D147).
+- [DESIGN] A redesign of About, with home the face of the site, is being weighed: the newest UI for the
+  wow. It keeps its own bar, and the Starlight bar follows the HUD (D143; D147).
 - [CONTENT] Revisit a scripted content-cleaning pass only if manual polish proves to not scale;
   deliberately deferred, not abandoned.
 - [CONTENT] Surface topic tags as a browsable index (filter writeups by technique). DEFERRED by decision,
@@ -189,8 +187,8 @@
   Verify a fix with a performance trace of a pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
-- [ENG] **Developer notes ship in the production HTML.** The HTML comments in `index.astro` and
-  `about.astro` reach `/` and `/about`, the two in `badges/WriteupMeta.astro` every writeup, and
+- [ENG] **Developer notes ship in the production HTML.** The HTML comments in `about.astro` reach
+  `/about`, the two in `badges/WriteupMeta.astro` every writeup, and
   `PlatformIndex.astro`'s `<!-- HERO -->` the four platform landings. Astro comments (`{/* */}`) never
   reach the built output, so the notes move into them. Verify with a `dist/` diff in which only those
   comments disappear. The repository is public, so nothing in them is secret: this is page-source polish.
@@ -249,8 +247,8 @@
   grid go below its 280px minimum first; either needs the 320, 375 and 1280 measurement the clip pair got.
   **Open, owner to decide: do About and home join this exception?** They cut silently too. The marketing
   pages' `body { overflow-x: hidden }`, with `html` visible, propagates to the viewport, which clips and
-  offers no scroll: About's skill cards are cut from 125 percent (288px) and its practice cards from 133,
-  and home's platform cards from 133 (271px). By the exception's own reasoning they belong with the
+  offers no scroll: About's skill cards are cut from 125 percent (288px) and its practice cards from 133.
+  By the exception's own reasoning they belong with the
   landings.
 - [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope by the same
   decision:** the inline PasswordReveal value column starves once its label and Reveal button have taken

@@ -1,5 +1,5 @@
 ---
-// Standalone landing page for Idan's Cyber Lab.
+// Standalone landing page for Idan.Lab.
 // Lives OUTSIDE Starlight's layout for full creative control.
 // Owns the "/" route.
 // Self-hosted fonts (@font-face + metric-matched fallbacks) shared with the Starlight docs.
@@ -8,6 +8,8 @@
 // "not used" and the preload only shortened first-load FOUT. Do not re-add them.
 import '../styles/fonts.css';
 import ThemeColor from '@components/ThemeColor.astro';
+import DifficultyPips from '@components/badges/DifficultyPips.astro';
+import { metaOf, platformSummaries, type Level, type PlatformSummary, type Slice } from '@components/writeups';
 
 // Head strings live here, not inline in the markup, so Astro escapes them on output. Literal HTML
 // written in an .astro template passes through VERBATIM: the title's "&" stayed a bare ampersand,
@@ -41,11 +43,43 @@ const PERSON = JSON.stringify({
 // parsing it can trip on a tag-like string inside a comment, and LinkedIn kept
 // reporting "no image found" for this page while reading tags declared ABOVE the
 // comments perfectly well. Notes belong here in frontmatter, which emits nothing.
+// The body's notes are Astro comments ({/* */}) for the same reason: an HTML comment ships in the page.
 //
 // og:image is also plain property=, not the name="image" property="og:image" pair
 // from LinkedIn's docs. The plain form is what demonstrably works on /about and
 // the Starlight pages of this same site, so it is the known-good control; the
 // paired form was an untested variable introduced while debugging.
+
+// The star map: each platform's count and breakdown, from the content at build time. The landings read
+// the same module (src/components/writeups.ts), so home and a landing never disagree. Live platforms
+// keep the site's order and pending ones follow, so a pending route draws last; a platform's first
+// writeup moves it up with no code change. The sort is stable.
+const platforms: PlatformSummary[] = (await platformSummaries()).sort((a, b) => Number(a.pending) - Number(b.pending));
+
+// A breakdown bar's segments: one per slice, in proportion, 1.5 units apart on a 100-unit track.
+interface Segment {
+  slice: Slice;
+  x: string;
+  width: string;
+}
+const BAR_GAP = 1.5;
+const segmentsOf = (p: PlatformSummary): Segment[] => {
+  const track = 100 - BAR_GAP * (p.slices.length - 1);
+  let x = 0;
+  return p.slices.map((slice): Segment => {
+    const width = (track * slice.count) / p.total;
+    const segment: Segment = { slice, x: x.toFixed(1), width: width.toFixed(1) };
+    x += width + BAR_GAP;
+    return segment;
+  });
+};
+
+// The hue class a slice wears: its tier's or category's (.tx-<slug>, home's copies of the theme pass's
+// dark --tier-* and --tx-*), or, for a wargame, the platform's own (.tx-wargame).
+const hueOf = (slice: Slice): string => (slice.kind === 'wargame' ? 'tx-wargame' : `tx-${slice.slug}`);
+
+// What a slice's count is read as, after it, visually hidden ("4 machines").
+const unitOf = (p: PlatformSummary, n: number): string => metaOf(p.slug).unit[n === 1 ? 0 : 1];
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -81,30 +115,42 @@ const PERSON = JSON.stringify({
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<!-- Decorative characters (every //, ·, / and →) sit in aria-hidden spans, so a screen reader reads
-     only the words (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The labels are flex containers: an outer span keeps each label one
-     flex item, so the space after the glyph still renders. -->
+{/* Decorative characters (every // and →) sit in aria-hidden spans, and every drawing (the dots, the
+    stars, the routes, the bars, the pips and swatches) is an aria-hidden svg, so a screen reader reads
+    only the words (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). No div, p
+    or span here is empty: decoration is a pseudo-element or an svg. The bar's right column, the visit's
+    uptime, stays hidden until the script has a time to show, so it is never a frozen zero. */}
 <div class="hud">
-  <div class="live"><span class="dot"></span> SESSION ACTIVE</div>
+  <div class="live"><svg class="dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" /></svg> SESSION ACTIVE</div>
   <div>IDAN.LAB <span aria-hidden="true">//</span> SECURITY NOTES</div>
-  <div class="hud-spacer"></div>
+  <div class="hud-up" id="hud-up" hidden>UPTIME <span class="hud-clock" id="uptime">00:00:00</span></div>
 </div>
 
-<!-- The main landmark the skip link lands on. -->
+{/* The main landmark the skip link lands on. */}
 <main id="main">
 
-<!-- HERO -->
-<section class="hero">
+{/* HERO: the headline, the lede, the buttons and the solved line, then the platforms. On a wide screen
+    the script places each platform as a named star around the headline's full stop, with a route drawn
+    to it; narrower, or without script, they are a plain list under the copy. The previews are interest
+    invokers: hovering or focusing a platform opens its popover="hint", anchored by name, and a browser
+    without them shows no preview and loses nothing else. */}
+<section class="hero" id="hero">
   <canvas id="constellation" aria-hidden="true"></canvas>
-  <div class="wrap hero-inner">
-    <div class="eyebrow reveal"><span>Offensive Security <span aria-hidden="true">·</span> CTF <span aria-hidden="true">·</span> Writeups</span></div>
-    <!-- The decode span scrambles its own text for up to 1.8s, so it is aria-hidden and a visually
-         hidden copy carries the word: a screen reader reads "exploit" throughout (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The
-         copy goes BEFORE the decode span: between them and the full stop it would split the text run
-         and cost the "t." kern, moving the stop 1.8px at 1280 (measured). -->
-    <h1 class="headline reveal">
-      <span class="alt">Curiosity</span> is my <span class="sr-only">exploit</span><span class="decode" data-word="exploit" aria-hidden="true">exploit</span>.
-    </h1>
+  <svg class="routes" id="routes" aria-hidden="true">
+    <defs>
+      {platforms.map((p) => (
+        <linearGradient id={`route-${p.slug}`} class={`p-${p.slug}`} gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="route-from" />
+          <stop offset="1" class="route-to" />
+        </linearGradient>
+      ))}
+    </defs>
+    {platforms.map((p, i) => (
+      <path class:list={['route', { soon: p.pending }]} data-pf={p.slug} pathLength="1" stroke={`url(#route-${p.slug})`} style={`--i: ${i}`} />
+    ))}
+  </svg>
+  <div class="wrap hero-inner" id="hero-inner">
+    <h1 class="headline reveal" id="headline"><span class="alt">Curiosity</span> is my <span class="hl">exploit</span>.</h1>
     <p class="sub reveal">
       A living lab notebook of machine walkthroughs and capture-the-flag solutions.
       <b>Recon to root</b>, documented in full, including the dead ends that taught me the most.
@@ -113,49 +159,60 @@ const PERSON = JSON.stringify({
       <a href="/hackthebox/" class="btn btn-primary" data-magnetic>Explore Writeups <span class="arrow" aria-hidden="true">→</span></a>
       <a href="/about/" class="btn btn-ghost" data-magnetic>About Me</a>
     </div>
+    <p class="solved reveal"><b>50+ machines solved</b> so far. Writeups are published as they are refined.</p>
+    <nav class="map" id="map" aria-label="Platforms">
+      <ul>
+        {platforms.map((p, i) => (
+          <li>
+            <a
+              class:list={['pf', `p-${p.slug}`, { pending: p.pending }]}
+              href={p.href}
+              data-pf={p.slug}
+              interestfor={`pv-${p.slug}`}
+              style={`--i: ${i}; anchor-name: --pf-${p.slug}`}
+            >
+              <svg class="star" viewBox="-13 -13 26 26" aria-hidden="true">
+                {p.pending && <circle class="ping" r="9.5" />}
+                <circle class="ring" r="9.5" />
+                <circle class="core" r="4" />
+                <path class="ticks" d="M0 -13v3M0 10v3M-13 0h3M10 0h3" />
+              </svg>
+              <span class="pf-name">{p.name}</span>{' '}
+              <span class="pf-count">{p.pending ? 'first writeups in progress' : <Fragment><b>{p.total}</b> {p.unit}</Fragment>}</span>
+              <svg class="mbar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                {p.pending
+                  ? <rect class="mbar-empty" x="0.5" y="0.5" width="99" height="3" rx="1" />
+                  : segmentsOf(p).map((s) => <rect class={hueOf(s.slice)} x={s.x} width={s.width} height="4" />)}
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
+  {platforms.map((p) => (
+    <div class={`pv p-${p.slug}`} id={`pv-${p.slug}`} popover="hint" style={`position-anchor: --pf-${p.slug}`}>
+      <p class="pv-tag">{p.tagline}</p>
+      {p.pending ? (
+        <p class="pv-note">The first writeups are on the bench.</p>
+      ) : (
+        <ul>
+          {p.slices.map((s) => (
+            <li class={hueOf(s)}>
+              {s.kind === 'difficulty'
+                ? <DifficultyPips level={s.level as Level} />
+                : <svg class="sw" viewBox="0 0 9 9" aria-hidden="true"><rect width="9" height="9" rx="2" /></svg>}
+              <b>{s.label}</b>
+              <span class="pv-n">{s.count}<span class="sr-only">{` ${unitOf(p, s.count)}`}</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  ))}
 </section>
 
-<!-- STATS -->
-<section class="sec wrap">
-  <div class="sec-label reveal"><span><span aria-hidden="true">//</span> Index</span></div>
-  <h2 class="sec-title reveal">By the numbers</h2>
-  <div class="stats reveal">
-    <!-- Resting text is each stat's FINAL value (4 / 50+ / infinity) so no-JS visitors, social
-         crawlers, and search engines see the real numbers, not 0. countUp resets to the start
-         value and animates up as a progressive enhancement (see the script below). -->
-    <div class="stat"><div class="num" data-count="4">4</div><div class="lbl">Platforms</div></div>
-    <div class="stat"><div class="num" data-count="50" data-suffix="+">50+</div><div class="lbl">Machines solved</div></div>
-    <div class="stat"><div class="num" data-text="∞">∞</div><div class="lbl">Curiosity</div></div>
-  </div>
-  <p class="stats-note reveal">Writeups are published progressively as they are refined.</p>
-</section>
-
-<!-- PLATFORMS -->
-<section class="sec wrap">
-  <div class="sec-label reveal"><span><span aria-hidden="true">//</span> Arsenal</span></div>
-  <h2 class="sec-title reveal">Pick your poison</h2>
-  <div class="grid">
-    <a href="/hackthebox/" class="card htb reveal" data-tilt><span class="accent-bar"></span><span class="glare"></span>
-      <div class="idx">01 <span aria-hidden="true">/</span> HTB</div><div class="name">HackTheBox</div>
-      <div class="desc">Retired machines, full methodology from recon to root.</div>
-      <div class="go"><span>Enter <span aria-hidden="true">→</span></span></div></a>
-    <a href="/vulnhub/" class="card vh reveal" data-tilt><span class="accent-bar"></span><span class="glare"></span>
-      <div class="idx">02 <span aria-hidden="true">/</span> VH</div><div class="name">VulnHub</div>
-      <div class="desc">Offline vulnerable VMs pulled apart in my home lab.</div>
-      <div class="go"><span>Enter <span aria-hidden="true">→</span></span></div></a>
-    <a href="/picoctf/" class="card pico reveal" data-tilt><span class="accent-bar"></span><span class="glare"></span>
-      <div class="idx">03 <span aria-hidden="true">/</span> PICO</div><div class="name">PicoCTF</div>
-      <div class="desc">Web, crypto, forensics and reverse engineering.</div>
-      <div class="go"><span>Enter <span aria-hidden="true">→</span></span></div></a>
-    <a href="/overthewire/" class="card otw reveal" data-tilt><span class="accent-bar"></span><span class="glare"></span>
-      <div class="idx">04 <span aria-hidden="true">/</span> OTW</div><div class="name">OverTheWire</div>
-      <div class="desc">Wargames and the Linux fundamentals behind them.</div>
-      <div class="go"><span>Enter <span aria-hidden="true">→</span></span></div></a>
-  </div>
-</section>
-
-<!-- PIPELINE -->
+{/* PIPELINE */}
 <section class="sec wrap">
   <div class="sec-label reveal"><span><span aria-hidden="true">//</span> Methodology</span></div>
   <h2 class="sec-title reveal">How I work</h2>
@@ -167,7 +224,7 @@ const PERSON = JSON.stringify({
   </div>
 </section>
 
-<!-- CONTACT -->
+{/* CONTACT */}
 <section class="wrap footcta reveal">
   <div class="sec-label" style="justify-content:center;"><span><span aria-hidden="true">//</span> Contact</span></div>
   <h2>Let's <span class="accent">connect</span>.</h2>
@@ -181,11 +238,11 @@ const PERSON = JSON.stringify({
     </a>
     <button class="btn btn-ghost" data-magnetic type="button" data-copy="contact@idanlab.dev">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 6.5L21 6"/></svg>
-      <!-- wbr, not overflow-wrap: the address is one unbreakable word, so the button could not
-           shrink below it (it left the viewport in the root-200% simulation that motivated this; on
-           the device under Chrome page zoom the button stays inside a 360 phone's viewport to 175%
-           zoom, a 205px viewport, and leaves it by 1.2px at 200% zoom, measured 2026-09-19). The @ is the seam a reader already
-           parses. data-copy above is what the clipboard uses, so the break never ships. -->
+      {/* wbr, not overflow-wrap: the address is one unbreakable word, so the button could not
+          shrink below it (it left the viewport in the root-200% simulation that motivated this; on
+          the device under Chrome page zoom the button stays inside a 360 phone's viewport to 175%
+          zoom, a 205px viewport, and leaves it by 1.2px at 200% zoom, measured 2026-09-19). The @ is the seam a reader already
+          parses. data-copy above is what the clipboard uses, so the break never ships. */}
       <span class="btn-label">contact@<wbr aria-hidden="true" />idanlab.dev</span>
     </button>
   </div>
@@ -196,7 +253,7 @@ const PERSON = JSON.stringify({
 <footer class="footbar">
   <div class="wrap footbar-inner">
     <span>© 2026 Idan Babayan</span>
-    <span class="foot-live"><span class="dot"></span> idanlab.dev</span>
+    <span class="foot-live"><svg class="dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" /></svg> idanlab.dev</span>
     <span>Built with Astro</span>
   </div>
 </footer>
@@ -217,6 +274,36 @@ const PERSON = JSON.stringify({
     --display: 'Syne', 'Syne Fallback', 'Syne Glyph Fallback', sans-serif;
     --mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
   }
+  /* Home only, so not in the token block about.astro shares: the soft text of the lede and the
+     previews, Geist for running text (the theme pass's --body-face stack), the spring the star map
+     moves on, and the focus ring's default. */
+  :root {
+    --soft: #b3bdb8;
+    --prose: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+    --spring: linear(0, .2 5%, .6 13%, .87 20%, 1.02 28%, 1.06 35%, 1.04 45%, 1.005 60%, 1);
+    --focus-ring: var(--lime);
+  }
+  /* The platforms' hues (--c), the literals of design.md, "Platform palette and inks": a hue change
+     edits every copy. Read by a platform's star, name, route, preview and focus ring. */
+  .p-hackthebox  { --c: #b6ff3c; }
+  .p-vulnhub     { --c: #ff5c5c; }
+  .p-picoctf     { --c: #d96bff; }
+  .p-overthewire { --c: #f2e300; }
+  /* The tier and category hues (--tx), copies of the DARK --tier-* and --tx-* in src/styles/tokens.css
+     (home loads no theme pass), slug to hue as .tx-<slug> in src/styles/components.css: a retune there
+     edits these too. A wargame wears its platform's hue. */
+  .tx-easy                { --tx: #86cdff; }
+  .tx-medium              { --tx: #bf9bfc; }
+  .tx-hard                { --tx: #f070be; }
+  .tx-insane              { --tx: #ff8d65; }
+  .tx-general-skills      { --tx: #54d5ab; }
+  .tx-cryptography        { --tx: #adb3ff; }
+  .tx-web-exploitation    { --tx: #6ec4ff; }
+  .tx-forensics           { --tx: #fe8b83; }
+  .tx-reverse-engineering { --tx: #e57f4f; }
+  .tx-binary-exploitation { --tx: #fa96c3; }
+  .tx-wargame             { --tx: var(--c); }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -256,38 +343,50 @@ const PERSON = JSON.stringify({
     padding: 1rem max(1.5rem, env(safe-area-inset-right, 0px)) 1rem max(1.5rem, env(safe-area-inset-left, 0px));
     border-bottom: 1px solid var(--panel-brd);
   }
-  .hud-spacer { width: 80px; }
-  /* The masthead centred. Where the spacer shows, the two side slots are equal, so the lockup sits on
-     the bar's centre: SESSION ACTIVE is wider than the 80px spacer, which put the lockup 25.6px right
-     of centre at 768 to 1440 (measured 2026-10-18). Below 720px the spacer hides and the row keeps
-     its flex layout. */
+  /* The masthead centred (D144). Above 720px the two side columns are equal, so the lockup sits on the
+     bar's centre whatever each side holds: SESSION ACTIVE on the left, the visit's uptime on the right.
+     Below 720px the uptime hides and the row keeps its flex layout. */
   @media (width > 720px) {
     .hud { display: grid; grid-template-columns: 1fr auto 1fr; }
   }
   .hud .live { display: flex; align-items: center; gap: .5rem; color: var(--text); }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime);
+  /* The uptime: how long this visit has been open, HH:MM:SS, set by the script, which also unhides it.
+     Not a live region: it changes every second, and a screen reader reading the bar reads the time. */
+  .hud-up { justify-self: end; white-space: nowrap; }
+  .hud-clock { color: var(--text); }
+  /* The bar's and the footer's status dot: an svg disc that keeps the old dot's glow (a box-shadow on
+     its own round box) and its pulse. */
+  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; fill: var(--lime);
          box-shadow: 0 0 10px var(--lime); animation: pulse 1.8s infinite; }
   @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.8)} }
 
-  .hero { position: relative; min-height: 92vh; display: flex; align-items: center; }
+  /* HERO. Its own stacking context: the constellation, the glow, the routes and the copy stack inside
+     it, and the sections below, positioned and later, paint over it. min-height keeps room for the star
+     map on a short desktop window. */
+  .hero { position: relative; isolation: isolate; min-height: max(92vh, 720px); display: flex; align-items: center; --glow: 310px; }
   #constellation { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
+  /* The glow under the hot platform, centred just right of its star. Its layer reaches a full glow
+     radius past the hero's top and bottom, so the pool fades out whole wherever the platform sits and no
+     box edge ever shows (the landing glow's rule, D133); the bar above and the sections below paint over
+     it. It spans the hero's width, the viewport's, so a pool cut at the side is cut by the screen. */
+  .hero::after {
+    content: ""; position: absolute; inset: calc(-1 * var(--glow)) 0; z-index: 0; pointer-events: none;
+    opacity: 0; transition: opacity .45s ease;
+    background: radial-gradient(var(--glow) circle at var(--gx, 50%) calc(var(--gy, 50%) + var(--glow)),
+      color-mix(in oklab, var(--lc, transparent) 14%, transparent), transparent);
+  }
+  .hero[data-hot]::after { opacity: 1; }
   /* min-width: 0 because this is a flex item of .hero, so its default min-width: auto is its own
      min-content, and its min-content is the headline's longest unbreakable word. In the root-200%
-     simulation that motivated this the word grew with the text and carried the eyebrow, the sub and
-     the button row off the screen. A phone does not scale text that way (Chrome for Android ignores
-     the OS font size; measured on the device 2026-09-19), it narrows the viewport under page zoom
-     instead, and a flex item still has to be allowed to shrink with its container.
-     Zero diff at 100%, where the same min-content is 251.75px at 320 and never binds.
+     simulation that motivated this the word grew with the text and carried the copy and the button row
+     off the screen. A phone does not scale text that way (Chrome for Android ignores the OS font size;
+     measured on the device 2026-09-19), it narrows the viewport under page zoom instead, and a flex item
+     still has to be allowed to shrink with its container. width: 100% keeps it the column's width
+     whatever its copy, so the full stop's room to the column's edge is measured against one edge.
      padding-block, not the padding shorthand: this element is also .wrap, and a `padding: 4rem 0`
      written after .wrap zeroed its 1.5rem side gutter, so the hero ran edge to edge below 1228px
-     (measured 2026-09-18). The gutter now comes from .wrap alone, as on the About hero. */
-  .hero-inner { position: relative; z-index: 2; padding-block: 4rem; min-width: 0; }
-
-  .eyebrow {
-    font-family: var(--mono); font-size: .8rem; letter-spacing: .35em; text-transform: uppercase;
-    color: var(--lime); margin-bottom: 1.5rem; display: flex; align-items: center; gap: .8rem;
-  }
-  .eyebrow::before { content:""; width: 40px; height: 1px; background: var(--lime); display:inline-block; }
+     (measured 2026-09-18). The gutter comes from .wrap alone, as on the About hero. */
+  .hero-inner { position: relative; z-index: 2; width: 100%; padding-block: 3rem 6.5rem; min-width: 0; }
 
   /* The floor is the smaller of the authored 2.3rem and 11.5vw, so it cannot outgrow the viewport.
      A rem floor holds its pixel size while a phone's viewport narrows under Chrome page zoom (the
@@ -310,18 +409,23 @@ const PERSON = JSON.stringify({
      gutter while staying on screen: on the device this headline sits inside the viewport at every
      zoom on all three profiles measured, down to a 119px viewport (2026-09-19). That is what the rem-at-320 rule
      guarantees: the viewport, not the column. Measured on isolated builds 2026-09-18: against a
-     2.2rem floor only 320 to 480 differ at normal size; 640 and up are identical. */
+     2.2rem floor only 320 to 480 differ at normal size; 640 and up are identical.
+     text-box trims the box to the capitals' top and the baseline, so the margin under it is the space
+     the eye sees (D189). Where the property is unsupported the half-leading stays and the layout holds. */
   h1.headline {
     font-family: var(--display); font-weight: 800;
     font-size: clamp(min(2.3rem, calc(11.5 * var(--safe-vw))), calc(7 * var(--safe-vw)), 5.6rem);
-    line-height: .98; letter-spacing: -.02em; margin-bottom: 1.6rem;
+    line-height: .98; letter-spacing: -.02em; margin-bottom: 1.7rem;
+    text-box: trim-both cap alphabetic;
   }
-  .headline .decode { color: var(--lime); }
   .headline .alt { color: var(--cyan); font-style: italic; }
+  .headline .hl { color: var(--lime); }
 
-  .sub { font-size: clamp(.95rem, calc(1.4 * var(--safe-vw)), 1.12rem); color: var(--muted); max-width: 52ch;
-         margin-bottom: 2.5rem; line-height: 1.7; }
-  .sub b { color: var(--text); font-weight: 500; }
+  .sub { font-family: var(--prose); font-size: clamp(1rem, calc(1.3 * var(--safe-vw)), 1.125rem); line-height: 1.7;
+         color: var(--soft); max-width: 48ch; margin-bottom: 2.4rem; }
+  .sub b { color: var(--text); font-weight: 600; }
+  .solved { margin-top: 1.8rem; font-size: .8rem; line-height: 1.7; color: var(--muted); max-width: 44ch; }
+  .solved b { color: var(--text); font-weight: 500; }
 
   .cta-row { display: flex; gap: 1rem; flex-wrap: wrap; }
   .btn {
@@ -344,53 +448,148 @@ const PERSON = JSON.stringify({
      rule is in about.astro. */
   .btn .ext-ico { margin-inline-start: calc(-17px * 4 / 24); }
 
-  /* padding-block: every .sec is also .wrap, and the `padding: 6rem 0` shorthand written here, after
-     .wrap, zeroed its 1.5rem side gutter, so the stats, the cards and the pipeline ran edge to edge
-     below 1228px (measured 2026-09-18). */
-  .sec { padding-block: 6rem; position: relative; }
+  /* THE STAR MAP. Without script, or narrower than the map needs, the platforms are a list under the
+     copy. The script measures the headline's full stop and, on a viewport of at least 1000px with 560px
+     of room beside it, sets .sky-on and places each platform around it; until its first layout the map
+     stays hidden, so the list never flashes before the stars. */
+  .map { position: relative; margin-top: 2.6rem; }
+  .map ul { list-style: none; position: relative; display: grid; justify-items: start; gap: .3rem; }
+  .pf { position: relative; display: inline-grid; grid-template-columns: 26px auto; column-gap: 12px; align-items: center;
+        padding: .55rem .9rem .55rem 0; text-decoration: none; color: var(--text); --focus-ring: var(--c); }
+  .star { width: 26px; height: 26px; overflow: visible; }
+  .star .core { fill: var(--c); filter: drop-shadow(0 0 5px var(--c)); }
+  .star .ring { fill: none; stroke: color-mix(in oklab, var(--c) 45%, transparent); stroke-width: 1;
+                transform-box: fill-box; transform-origin: center; transition: scale .35s var(--spring), stroke .2s; }
+  .star .ticks { fill: none; stroke: var(--c); stroke-width: 1; opacity: 0; transition: opacity .25s ease; }
+  /* A platform name is one unbreakable word, so its floor is the rem floor at 320px (css.md,
+     "Display-type floors"): 1.5rem, or 7.5 safe-vw below 320. */
+  .pf-name { font: 700 clamp(min(1.5rem, calc(7.5 * var(--safe-vw))), calc(2.5 * var(--safe-vw)), 2.2rem)/1.1 var(--display);
+             letter-spacing: -.01em; transition: color .2s; }
+  .pf-count { grid-column: 2; margin-top: .3rem; font-size: .76rem; color: var(--muted); }
+  .pf-count b { color: var(--text); font-weight: 500; }
+  .mbar { grid-column: 2; display: block; width: 7.5rem; height: 3px; margin-top: .55rem; border-radius: 2px; }
+  .mbar rect { fill: var(--tx); }
+  /* Hot (under the pointer, or keyboard-focused): the name takes its hue, the ring grows on the spring
+     (not under reduced motion) and the ticks show. */
+  .pf:is(:hover, :focus-visible, .is-hot) .pf-name { color: var(--c); }
+  .pf:is(:hover, :focus-visible, .is-hot) .ring { stroke: var(--c); }
+  .pf:is(:hover, :focus-visible, .is-hot) .ticks { opacity: .9; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pf:is(:hover, :focus-visible, .is-hot) .ring { scale: 1.35; }
+  }
+  /* Pending: a platform with no writeups yet, never a 0 (D187). A dashed core with a slow ping, the
+     name dimmed, a line in its hue for the count, a dashed empty bar and a dotted, faint route. It still
+     links to its landing; its first writeup turns it into a normal star. */
+  .pf.pending .pf-name { color: color-mix(in oklab, var(--text) 62%, var(--ink)); }
+  .pf.pending:is(:hover, :focus-visible, .is-hot) .pf-name { color: var(--c); }
+  .pf.pending .pf-count { color: color-mix(in oklab, var(--c) 65%, var(--muted)); }
+  .pf.pending .core { fill: none; stroke: var(--c); stroke-width: 1.2; stroke-dasharray: 2 2; filter: none; }
+  .pf.pending .ping { fill: none; stroke: var(--c); stroke-width: 1; transform-box: fill-box; transform-origin: center;
+                      animation: ping 2.8s cubic-bezier(.2,.7,.2,1) infinite; }
+  @keyframes ping { from { scale: .55; opacity: .75; } to { scale: 1.9; opacity: 0; } }
+  .mbar .mbar-empty { fill: none; stroke: var(--c); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .6; }
+
+  /* The lock: one frame of corner ticks in the hot platform's hue, drawn by the map's ::after. It is
+     placed directly the first time and glides between platforms after; it follows keyboard focus as
+     well, beside the focus ring, never instead of it. */
+  .map::after {
+    content: ""; position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0;
+    width: var(--lw, 0px); height: var(--lh, 0px); translate: var(--lx, 0px) var(--ly, 0px);
+    --k: 11px; --t: 1.5px; --g: linear-gradient(var(--lc, var(--lime)), var(--lc, var(--lime)));
+    background:
+      var(--g) 0 0 / var(--k) var(--t) no-repeat, var(--g) 0 0 / var(--t) var(--k) no-repeat,
+      var(--g) 100% 0 / var(--k) var(--t) no-repeat, var(--g) 100% 0 / var(--t) var(--k) no-repeat,
+      var(--g) 0 100% / var(--k) var(--t) no-repeat, var(--g) 0 100% / var(--t) var(--k) no-repeat,
+      var(--g) 100% 100% / var(--k) var(--t) no-repeat, var(--g) 100% 100% / var(--t) var(--k) no-repeat;
+    transition: translate .42s var(--spring), width .42s var(--spring), height .42s var(--spring), opacity .18s;
+  }
+  .map.lock-on::after { opacity: 1; }
+  .map.lock-jump::after { transition: opacity .18s; }
+
+  /* The sky: the map covers the copy's box and each platform sits where the script puts it. */
+  .sky-on .map { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+  .sky-on .map ul { position: static; display: block; }
+  .sky-on .pf { position: absolute; left: var(--x); top: var(--y); pointer-events: auto; white-space: nowrap; }
+
+  /* The routes: cubic curves from the full stop, the text colour running into the platform's hue. */
+  .routes { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .hero:not(.sky-on) .routes { display: none; }
+  .route-from { stop-color: var(--text); }
+  .route-to { stop-color: var(--c); }
+  .route { fill: none; stroke-width: 1.25; opacity: .55; stroke-dasharray: 1; stroke-dashoffset: 1; transition: opacity .3s, stroke-width .3s; }
+  .route.soon { stroke-dasharray: .012 .012; stroke-dashoffset: 0; opacity: 0; }
+  .hero.done .route { stroke-dashoffset: 0; }
+  .hero.done .route.soon { opacity: .5; }
+  .hero[data-hot] .route { opacity: .16; }
+  .hero[data-hot] .route.is-hot { opacity: 1; stroke-width: 1.75; }
+
+  /* The load sequence (motion allowed): once the display face is in, the routes draw out one after
+     another and each platform settles in as its route arrives, the pending one last and dotted; in the
+     list the platforms settle in on the same beat. The script adds .go, then .done, the end state, which
+     reduced motion takes at once. */
+  @media (scripting: enabled) {
+    .hero:not(.ready) .map { visibility: hidden; }
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hero:not(.done) .pf { opacity: 0; }
+    .hero.go:not(.done) .route { animation: draw .85s cubic-bezier(.6,0,.2,1) forwards; animation-delay: calc(var(--i) * 110ms); }
+    .hero.go:not(.done) .route.soon { animation: appear .5s ease forwards; animation-delay: calc(.5s + var(--i) * 110ms); }
+    .hero.go:not(.done) .pf { animation: land .55s var(--spring) both; animation-delay: calc(.62s + var(--i) * 110ms); }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes appear { to { opacity: .5; } }
+  @keyframes land { from { opacity: 0; scale: .92; } to { opacity: 1; scale: 1; } }
+
+  /* The previews: popover="hint" panels a platform link opens itself (interestfor), anchored by an
+     explicit anchor-name (an implicit anchor did not resolve), below and to the right, flipping where
+     there is no room. Opaque. A browser without popovers never shows them. */
+  .pv {
+    position: fixed; inset: auto; margin: 10px 0 0;
+    position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline;
+    width: max-content; max-width: min(21rem, calc(100vw - 2rem)); padding: .95rem 1.05rem 1rem; border-radius: 12px;
+    background: var(--ink-2); color: var(--text); border: 1px solid color-mix(in oklab, var(--c) 45%, transparent);
+    box-shadow: 0 22px 60px -20px #000, 0 0 44px -28px var(--c); font: 400 .78rem/1.5 var(--mono);
+  }
+  @supports not selector(:popover-open) { .pv { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pv { opacity: 0; translate: 0 -6px;
+          transition: opacity .18s ease, translate .22s cubic-bezier(.2,.7,.2,1), overlay .22s allow-discrete, display .22s allow-discrete; }
+    .pv:popover-open { opacity: 1; translate: 0 0; }
+    @starting-style { .pv:popover-open { opacity: 0; translate: 0 -6px; } }
+  }
+  .pv-tag { font: 400 .92rem/1.45 var(--prose); color: var(--soft); margin-bottom: .7rem; }
+  .pv ul { list-style: none; display: grid; gap: .28rem; }
+  .pv li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: .6rem; --pips-c: var(--tx); }
+  .pv li b { font-weight: 500; }
+  .pv-n { padding-left: 1.4rem; }
+  .pv-note { color: var(--soft); }
+  .sw { width: 9px; height: 9px; fill: var(--tx); }
+  /* The difficulty pips: badges/DifficultyPips.astro is the only pips markup, and its geometry lives in
+     src/styles/components.css (.dpips), which home does not load. This is home's copy: change the two
+     together. The filled pips and the rings read --pips-c, which the row sets to its tier's hue. */
+  .dpips { display: inline-flex; align-items: center; gap: 3px; }
+  .dpips i { width: 5px; height: 5px; border-radius: 50%; display: block; box-sizing: border-box;
+             border: 1px solid var(--pips-c, var(--muted)); background: transparent; }
+  .dpips[data-level="1"] i:nth-child(1),
+  .dpips[data-level="2"] i:nth-child(-n+2),
+  .dpips[data-level="3"] i:nth-child(-n+3),
+  .dpips[data-level="4"] i:nth-child(-n+4) { background: var(--pips-c, var(--muted)); }
+  .dpips[data-level="1"] i:nth-child(1) { width: 6px; height: 6px; }
+  .dpips[data-level="2"] i:nth-child(2) { width: 6px; height: 6px; }
+  .dpips[data-level="3"] i:nth-child(3) { width: 7px; height: 7px; }
+  .dpips[data-level="4"] i:nth-child(4) { width: 8px; height: 8px; }
+
+  /* padding-block: every .sec is also .wrap, and the `padding: 6rem 0` shorthand once written here,
+     after .wrap, zeroed its 1.5rem side gutter, so the sections ran edge to edge below 1228px (measured
+     2026-09-18). Positioned and later than the hero, a section paints over the hero's glow. */
+  .sec { padding-block: clamp(4.5rem, 9vw, 7rem) 0; position: relative; }
   .sec-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .3em; text-transform: uppercase;
     color: var(--cyan); margin-bottom: .8rem; display: flex; }
+  /* Trimmed to the capitals and the baseline like the headline (D189), so the margin under a title is
+     the space the eye sees. */
   .sec-title { font-family: var(--display); font-weight: 700; font-size: clamp(1.8rem, calc(3.5 * var(--safe-vw)), 2.8rem);
-    letter-spacing: -.01em; margin-bottom: 3rem; }
-
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--panel-brd);
-    border: 1px solid var(--panel-brd); border-radius: 16px; overflow: hidden; }
-  .stat { background: var(--ink-2); padding: 2.5rem 1.5rem; text-align: center; }
-  .stat .num { font-family: var(--mono); font-weight: 700; font-size: clamp(2.4rem,calc(5 * var(--safe-vw)),3.5rem);
-    line-height: 1; color: var(--lime); letter-spacing: -.01em; }
-  .stat .lbl { font-family: var(--mono); font-size: .72rem; letter-spacing: .22em; text-transform: uppercase;
-    color: var(--muted); margin-top: .8rem; }
-  .stat:nth-child(2) .num { color: var(--cyan); }
-  .stat:nth-child(3) .num { color: var(--magenta); }
-  /* Caption under the stats panel. Deliberately NOT in the label register: no uppercase and no
-     tracking, so it reads as a sentence rather than as a fourth stat label. .8rem is the existing
-     .eyebrow step, one notch above .lbl (.72rem); var(--muted) is the page's de-emphasis token,
-     the same one .lbl, .sub and .foot-sub already use. No italic on purpose: the only italic on
-     this page is .headline .alt, where it marks the hero accent, so italic here would read as
-     emphasis, the opposite of the intent. */
-  .stats-note { font-family: var(--mono); font-size: .8rem; line-height: 1.7;
-    color: var(--muted); margin-top: 1rem; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 1.25rem; }
-  .card {
-    position: relative; background: var(--ink-2); border: 1px solid var(--panel-brd); border-radius: 16px;
-    padding: 2rem 1.75rem; text-decoration: none; color: var(--text); transform-style: preserve-3d;
-    transition: transform .12s ease, border-color .3s; overflow: hidden; will-change: transform;
-  }
-  .card .glare { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; pointer-events: none;
-    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), color-mix(in oklab, var(--accent) 22%, transparent), transparent 45%); }
-  .card:hover .glare { opacity: 1; }
-  .card .idx { font-family: var(--mono); font-size: .72rem; color: var(--muted); letter-spacing: .15em; }
-  .card .name { font-family: var(--display); font-weight: 700; font-size: 1.5rem; margin: 1.2rem 0 .5rem; transform: translateZ(40px); }
-  .card .desc { color: var(--muted); font-size: .88rem; transform: translateZ(20px); }
-  .card .accent-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
-  .card.htb  { --accent: #b6ff3c; }
-  .card.vh   { --accent: #ff5c5c; }
-  .card.pico { --accent: #d96bff; }
-  .card.otw  { --accent: #f2e300; }
-  .card:hover { border-color: var(--accent); }
-  .card .go { font-family: var(--mono); font-size: .8rem; color: var(--accent); margin-top: 1.5rem;
-    display: inline-flex; align-items:center; gap:.4rem; transform: translateZ(30px); }
+    line-height: 1.1; letter-spacing: -.01em; margin-bottom: clamp(2rem, 4vw, 3rem); text-wrap: balance;
+    text-box: trim-both cap alphabetic; }
 
   .pipe { display: flex; align-items: stretch; flex-wrap: wrap; border-radius: 16px; overflow: hidden; border: 1px solid var(--panel-brd); }
   .phase { flex: 1; min-width: 160px; background: var(--ink-2); padding: 1.8rem 1.5rem; position: relative; border-right: 1px solid var(--panel-brd); }
@@ -425,22 +624,22 @@ const PERSON = JSON.stringify({
     font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .foot-live { display: flex; align-items: center; gap: .5rem; }
 
-  .reveal { opacity: 0; transform: translateY(28px);
-    transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
-  .reveal.in { opacity: 1; transform: none; }
+  /* The scroll reveal, where script runs: an element starts low and clear and the script's .in brings
+     it up. Without script, or in a browser that cannot tell, everything simply shows. */
+  @media (scripting: enabled) {
+    .reveal { opacity: 0; transform: translateY(28px);
+      transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+  }
 
-  /* Keyboard focus: the site's :focus-visible ring (2px solid accent, 2px offset),
-     matching the shared content-page ring in base.css. :focus-visible only, so it shows for
-     keyboard nav and not on mouse click. var(--lime) is byte-identical to the Starlight
-     content-page accent (--sl-color-text-accent), so these pages read as the same system. */
-  .skip-link:focus-visible,
-  .btn:focus-visible,
-  .card:focus-visible {
-    outline: 2px solid var(--lime);
+  /* Keyboard focus, in the content pages' model (design.md, "Focus rings, the skip link and the main
+     landmark"): one rule draws every ring, 2px at a 2px offset, :focus-visible only, held at
+     specificity 0 by :where() so an element with a geometric need can out-rank it; its colour is
+     --focus-ring, lime by default, and an element that wears a colour sets it (a platform its hue). */
+  :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
-  /* Platform cards key the ring to their own identity accent (echoes the hover border). */
-  .card:focus-visible { outline-color: var(--accent); }
   /* Skip link, as Starlight's .sl-skip-link on every content route (src/styles/chrome.css): clipped at
      rest, and on focus one of the HUD's words in the primary button's colours, its text on the HUD's
      line, its box at the start of the HUD's row, over SESSION ACTIVE. The end padding gives back the
@@ -460,145 +659,340 @@ const PERSON = JSON.stringify({
      Tab must still reach. */
   .skip-link:focus ~ .hud > .live { opacity: 0; }
   @media (width < 30rem) { .skip-link:focus ~ .hud > * { opacity: 0; } }
-  /* Visually hidden text a screen reader still reads (the headline's settled word), the clip-rect
-     technique of the content pages' .sr-only, unselectable so a copied headline holds the word once
-     (.claude/rules/spec/components.md, "Invisible to the eye is not invisible to the clipboard"). The same rule is in about.astro. */
+  /* Visually hidden text a screen reader still reads (a preview count's unit, the pips' "Difficulty N
+     of 4", the GitHub button's new-tab note), the clip-rect technique of the content pages' .sr-only,
+     unselectable so a copy holds no hidden words (.claude/rules/spec/components.md, "Invisible to the
+     eye is not invisible to the clipboard"). The same rule is in about.astro. */
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0; user-select: none; -webkit-user-select: none; }
 
-  @media (max-width: 720px){ .stats{grid-template-columns:1fr} .phase::after{display:none} .hud-spacer{display:none} }
+  @media (max-width: 720px){ .phase::after{display:none} .hud-up{display:none} .hero-inner { padding-block: 2.5rem 4rem; } }
   /* html is named because the smooth rule above names it, and html (0-0-1) outranks the universal
      selector (0-0-0): with that alone the page still scrolled smoothly under reduced motion. The same
-     rule is in about.astro. */
+     rule is in about.astro. Reduced motion: the dots and the ping hold still, the ring does not grow,
+     the lock and the glow jump rather than glide, and the previews open without a fade. */
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none;transition:none} .dot{animation:none} html, * { scroll-behavior: auto; }
+    .pf.pending .ping { animation: none; opacity: 0; }
+    .star .ring, .star .ticks, .pf-name, .map::after, .hero::after, .route { transition: none; }
   }
 </style>
 
 <script>
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Constellation canvas */
+  /* The bar's uptime: how long this visit has been open, from the navigation's start, HH:MM:SS. Each
+     tick lands on the next whole second, so a late timer never drifts the clock; the box shows only
+     once it holds a real time. It keeps counting under reduced motion. */
+  const upBox = document.getElementById('hud-up') as HTMLElement | null;
+  const upClock = document.getElementById('uptime') as HTMLElement | null;
+  if (upBox && upClock) {
+    const two = (n: number): string => String(n).padStart(2, '0');
+    const tick = (): void => {
+      const ms = performance.now();
+      const s = Math.floor(ms / 1000);
+      upClock.textContent = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+      window.setTimeout(tick, 1000 - (ms % 1000));
+    };
+    tick();
+    upBox.hidden = false;
+  }
+
+  const hero = document.getElementById('hero') as HTMLElement | null;
+  const inner = document.getElementById('hero-inner') as HTMLElement | null;
+  const headline = document.getElementById('headline') as HTMLElement | null;
+  const map = document.getElementById('map') as HTMLElement | null;
+  const routes = document.querySelector<SVGSVGElement>('#routes');
+  const links: HTMLAnchorElement[] = map ? [...map.querySelectorAll<HTMLAnchorElement>('a.pf')] : [];
+
+  /* The stars the constellation links to, in the hero's coordinates, and the hot platform's key.
+     layout() refreshes the stars; never per frame. */
+  interface Anchor { x: number; y: number; color: string; key: string; }
+  let anchors: Anchor[] = [];
+  let hotKey: string | null = null;
+  let redrawStill = (): void => {};
+
+  /* The constellation: up to 70 points, lines under 120px, the pointer's pull, the device-pixel cap.
+     On load the points fade in and the lines connect as their reach grows over 1.3s. Points near a star
+     link to it in its hue, brighter for the hot platform, and the pointer links to the stars within
+     230px. Off-screen the loop stops (D059). Under reduced motion it draws one still frame, and again
+     on a resize or a new layout. */
   const cv = document.getElementById('constellation') as HTMLCanvasElement | null;
-  if (cv) {
+  if (hero && cv) {
     const ctx = cv.getContext('2d')!;
     let w = 0, h = 0, dpr = 1;
-    let nodes: {x:number,y:number,vx:number,vy:number}[] = [];
-    const mouse = {x:-999,y:-999};
+    let nodes: { x: number; y: number; vx: number; vy: number }[] = [];
+    const mouse = { x: -999, y: -999 };
     // Off-screen pause: track this loop's own frame id + running state so an IntersectionObserver
     // can stop the per-frame draw work when the hero scrolls out of view and resume it on return.
     // Stepping is per-frame (no time deltas), so a plain resume continues smoothly with no time jump.
     let rafId = 0;
     let running = false;
+    let t0 = 0;
     // Arrow functions (not hoisted) so TypeScript keeps cv narrowed to HTMLCanvasElement inside
-    const size = () => {
-      dpr = Math.min(window.devicePixelRatio||1, 2);
+    const size = (): void => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = cv.offsetWidth; h = cv.offsetHeight;
-      cv.width = w*dpr; cv.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const init = () => {
+    const init = (): void => {
       size();
-      const count = Math.min(70, Math.floor(w*h/16000));
-      nodes = Array.from({length:count}, () => ({
-        x: Math.random()*w, y: Math.random()*h, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25
+      const count = Math.min(70, Math.floor(w * h / 16000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
       }));
     };
     const cs = getComputedStyle(document.documentElement);
     const A = cs.getPropertyValue('--lime').trim() || '#b6ff3c';
     const B = cs.getPropertyValue('--cyan').trim() || '#41efff';
-    const draw = () => {
-      ctx.clearRect(0,0,w,h);
-      for(let i=0;i<nodes.length;i++){
-        const n = nodes[i]; n.x+=n.vx; n.y+=n.vy;
-        if(n.x<0||n.x>w) n.vx*=-1; if(n.y<0||n.y>h) n.vy*=-1;
-        const dx = mouse.x-n.x, dy = mouse.y-n.y, md = Math.hypot(dx,dy);
-        if(md<140){ n.x += dx*0.004; n.y += dy*0.004; }
-        ctx.beginPath(); ctx.arc(n.x,n.y,1.6,0,7); ctx.fillStyle = A; ctx.globalAlpha=.55; ctx.fill();
-        for(let j=i+1;j<nodes.length;j++){
-          const m = nodes[j], d = Math.hypot(n.x-m.x, n.y-m.y);
-          if(d<120){
-            ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(m.x,m.y);
-            ctx.strokeStyle = (i+j)%5===0 ? B : A; ctx.globalAlpha = (1-d/120)*.18; ctx.lineWidth=.7; ctx.stroke();
+    const draw = (now: number): void => {
+      if (!t0) t0 = now;
+      const k = reduce ? 1 : Math.min(1, (now - t0) / 1300);
+      const reach = 120 * (1 - Math.pow(1 - k, 3));
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (!reduce) {
+          n.x += n.vx; n.y += n.vy;
+          if (n.x < 0 || n.x > w) n.vx *= -1;
+          if (n.y < 0 || n.y > h) n.vy *= -1;
+        }
+        const dx = mouse.x - n.x, dy = mouse.y - n.y, md = Math.hypot(dx, dy);
+        if (md < 140 && !reduce) { n.x += dx * 0.004; n.y += dy * 0.004; }
+        ctx.beginPath(); ctx.arc(n.x, n.y, 1.6, 0, 7); ctx.fillStyle = A; ctx.globalAlpha = .55 * Math.min(1, k * 2); ctx.fill();
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j], d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < reach) {
+            ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = (i + j) % 5 === 0 ? B : A; ctx.globalAlpha = (1 - d / 120) * .18; ctx.lineWidth = .7; ctx.stroke();
           }
         }
-        if(md<140){
-          ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(mouse.x,mouse.y);
-          ctx.strokeStyle=B; ctx.globalAlpha=(1-md/140)*.4; ctx.lineWidth=.8; ctx.stroke();
+        for (const t of anchors) {
+          const d = Math.hypot(n.x - t.x, n.y - t.y);
+          if (d < 150 * k) {
+            ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(t.x, t.y);
+            ctx.strokeStyle = t.color; ctx.globalAlpha = (1 - d / 150) * .22 * (hotKey === t.key ? 2.2 : 1); ctx.lineWidth = .7; ctx.stroke();
+          }
+        }
+        if (md < 140) {
+          ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = B; ctx.globalAlpha = (1 - md / 140) * .4; ctx.lineWidth = .8; ctx.stroke();
         }
       }
-      ctx.globalAlpha=1; rafId = requestAnimationFrame(draw);
+      for (const t of anchors) {
+        const d = Math.hypot(mouse.x - t.x, mouse.y - t.y);
+        if (d < 230 && d > 14) {
+          ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(t.x, t.y);
+          ctx.strokeStyle = t.color; ctx.globalAlpha = (1 - d / 230) * .5 * k; ctx.lineWidth = .9; ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (running) rafId = requestAnimationFrame(draw);
     };
     // start/stop guard the loop so the observer never double-schedules or orphans a frame.
-    const start = () => { if(running) return; running = true; rafId = requestAnimationFrame(draw); };
-    const stop  = () => { running = false; cancelAnimationFrame(rafId); };
-    if(!reduce){
-      init(); start();
-      window.addEventListener('resize', init);
-      const host = cv.parentElement!;
-      host.addEventListener('mousemove', e=>{ const r=cv.getBoundingClientRect(); mouse.x=e.clientX-r.left; mouse.y=e.clientY-r.top; });
-      host.addEventListener('mouseleave', ()=>{ mouse.x=-999; mouse.y=-999; });
+    const start = (): void => { if (running) return; running = true; rafId = requestAnimationFrame(draw); };
+    const stop = (): void => { running = false; cancelAnimationFrame(rafId); };
+    init();
+    let seedTimer = 0;
+    if (reduce) {
+      redrawStill = (): void => { requestAnimationFrame(draw); };
+      redrawStill();
+      window.addEventListener('resize', () => {
+        window.clearTimeout(seedTimer);
+        seedTimer = window.setTimeout(() => { init(); redrawStill(); }, 120);
+      });
+    } else {
+      start();
+      window.addEventListener('resize', () => { window.clearTimeout(seedTimer); seedTimer = window.setTimeout(init, 120); });
+      hero.addEventListener('mousemove', (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+      hero.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
       // Pause the per-frame draw work while the canvas is off-screen (the observer itself is cheap
       // and always-on); resume on re-entry. The running guard keeps it to a single loop.
-      const heroVis = new IntersectionObserver((entries)=>{
-        for(const entry of entries){ if(entry.isIntersecting) start(); else stop(); }
+      const heroVis = new IntersectionObserver((entries) => {
+        for (const entry of entries) { if (entry.isIntersecting) start(); else stop(); }
       });
       heroVis.observe(cv);
-      window.addEventListener('pagehide', ()=>{ stop(); heroVis.disconnect(); }, { once: true });
+      window.addEventListener('pagehide', () => { stop(); heroVis.disconnect(); }, { once: true });
     }
   }
 
-  /* Text decode */
-  function decode(el: HTMLElement){
-    const target = el.dataset.word!; const chars='!<>-_\\/[]{}=+*^?#01'; let frame=0; const dur=38;
-    const id=setInterval(()=>{
-      el.textContent = target.split('').map((c,i)=> (frame/dur*target.length > i) ? c : chars[Math.floor(Math.random()*chars.length)]).join('');
-      if(frame++>dur){ clearInterval(id); el.textContent=target; }
-    },45);
+  /* THE STAR MAP. Each platform's offset from the full stop at scale 1, and the side its route arrives
+     from. A platform missing here keeps the whole map a list. */
+  const PLACE: Record<string, { at: [number, number]; arrive: 'left' | 'top' }> = {
+    hackthebox: { at: [250, 34], arrive: 'left' },
+    picoctf: { at: [425, 150], arrive: 'left' },
+    vulnhub: { at: [420, 280], arrive: 'left' },
+    overthewire: { at: [120, 360], arrive: 'top' },
+  };
+  const wideScreen = window.matchMedia('(min-width: 1000px)');
+  // A phone held sideways stays a phone (css.md, "A phone held sideways stays a phone").
+  const phoneSideways = window.matchMedia('(height <= 30rem) and (hover: none)');
+  const f1 = (n: number): string => n.toFixed(1);
+  const colorOf = (el: Element): string => getComputedStyle(el).getPropertyValue('--c').trim();
+  const starOf = (a: HTMLAnchorElement): Element => a.querySelector('.star') as Element;
+
+  /* Where the headline's full stop is inked: a Range over the last character for its box, canvas text
+     metrics for its ink. The right edge of the ink, and its vertical centre. */
+  const measurer = document.createElement('canvas').getContext('2d');
+  const fullStop = (): { right: number; cy: number } | null => {
+    if (!headline || !measurer) return null;
+    let node: ChildNode | null = headline.lastChild;
+    while (node && (node.nodeType !== Node.TEXT_NODE || !(node.textContent ?? '').trim())) node = node.previousSibling;
+    if (!node) return null;
+    const end = (node.textContent ?? '').trimEnd().length;
+    const range = document.createRange();
+    range.setStart(node, end - 1);
+    range.setEnd(node, end);
+    const r = range.getBoundingClientRect();
+    const cs = getComputedStyle(headline);
+    measurer.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = measurer.measureText('.');
+    const baseline = r.top + m.fontBoundingBoxAscent;
+    return { right: r.left + m.actualBoundingBoxRight, cy: baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 };
+  };
+
+  /* Layout: decide the sky or the list from the room beside the full stop, then, in the sky, place each
+     platform around the full stop, scaled by the smallest of 1, the room over 640, the space below over
+     400 and whatever keeps every platform's box inside the column (a long count line, VulnHub's, would
+     otherwise run past it at 1024), and draw its route. On load, when the fonts arrive and on a debounced
+     resize. */
+  let hot: HTMLAnchorElement | null = null;
+  const layout = (): void => {
+    if (!hero || !inner || !map || !routes) return;
+    const first = fullStop();
+    const pad = parseFloat(getComputedStyle(inner).paddingRight) || 0;
+    const room = first ? inner.getBoundingClientRect().right - pad - first.right : 0;
+    const wide = first !== null && wideScreen.matches && !phoneSideways.matches && room >= 560
+      && links.length > 0 && links.every((a) => (a.dataset.pf ?? '') in PLACE);
+    hero.classList.toggle('sky-on', wide);
+    // Read again in the layout just chosen: taking the list out of the flow moves the copy.
+    const stop = fullStop();
+    const hr = hero.getBoundingClientRect(), ir = inner.getBoundingClientRect();
+    anchors = [];
+    if (wide && stop) {
+      // Each platform's box at its own width (it does not wrap in the sky), and its star's centre in it.
+      const boxes = links.map((a) => {
+        a.style.setProperty('--x', '0px');
+        a.style.setProperty('--y', '0px');
+        const ar = a.getBoundingClientRect(), sr = starOf(a).getBoundingClientRect();
+        return { a, key: a.dataset.pf ?? '', width: ar.width, sx: sr.left + sr.width / 2 - ar.left, sy: sr.top + sr.height / 2 - ar.top };
+      });
+      const edge = ir.right - pad - (stop.right + 9);
+      let s = Math.min(1, room / 640, (hr.bottom - stop.cy - 110) / 400);
+      for (const b of boxes) {
+        const ax = PLACE[b.key].at[0];
+        if (ax > 0) s = Math.min(s, (edge - (b.width - b.sx)) / ax);
+      }
+      const O = { x: stop.right + 9 - hr.left, y: stop.cy - hr.top };
+      routes.setAttribute('viewBox', `0 0 ${f1(hr.width)} ${f1(hr.height)}`);
+      for (const { a, key, sx, sy } of boxes) {
+        const p = PLACE[key];
+        const P = { x: O.x + p.at[0] * s, y: O.y + p.at[1] * s };
+        a.style.setProperty('--x', `${f1(P.x + hr.left - ir.left - sx)}px`);
+        a.style.setProperty('--y', `${f1(P.y + hr.top - ir.top - sy)}px`);
+        const dx = P.x - O.x, dy = P.y - O.y, L = Math.hypot(dx, dy);
+        const a0 = Math.min(Math.atan2(dy, dx) * .6 + .12, .38);
+        const c1 = { x: O.x + Math.cos(a0) * L * .4, y: O.y + Math.sin(a0) * L * .4 };
+        const E = p.arrive === 'top' ? { x: P.x, y: P.y - 15 } : { x: P.x - 15, y: P.y };
+        const c2 = p.arrive === 'top' ? { x: E.x, y: E.y - L * .3 } : { x: E.x - L * .32, y: E.y };
+        routes.querySelector(`.route[data-pf="${key}"]`)?.setAttribute('d',
+          `M ${f1(O.x)} ${f1(O.y)} C ${f1(c1.x)} ${f1(c1.y)}, ${f1(c2.x)} ${f1(c2.y)}, ${f1(E.x)} ${f1(E.y)}`);
+        const g = routes.querySelector(`#route-${key}`);
+        if (g) {
+          g.setAttribute('x1', f1(O.x)); g.setAttribute('y1', f1(O.y));
+          g.setAttribute('x2', f1(E.x)); g.setAttribute('y2', f1(E.y));
+        }
+        anchors.push({ x: P.x, y: P.y, color: colorOf(a), key });
+      }
+    } else {
+      for (const a of links) {
+        const sr = starOf(a).getBoundingClientRect();
+        anchors.push({ x: sr.left + sr.width / 2 - hr.left, y: sr.top + sr.height / 2 - hr.top, color: colorOf(a), key: a.dataset.pf ?? '' });
+      }
+    }
+    hero.classList.add('ready');
+    if (hot) place(hot, true);
+    redrawStill();
+  };
+
+  /* The hot platform (under the pointer, or keyboard-focused): the lock springs to it, the glow pools
+     behind its star, its route brightens while the others dim. */
+  const place = (a: HTMLAnchorElement, jump: boolean): void => {
+    if (!hero || !map) return;
+    const mr = map.getBoundingClientRect(), hr = hero.getBoundingClientRect(), r = a.getBoundingClientRect();
+    const sr = starOf(a).getBoundingClientRect();
+    const color = colorOf(a);
+    map.classList.toggle('lock-jump', jump);
+    map.style.setProperty('--lc', color);
+    map.style.setProperty('--lx', `${f1(r.left - mr.left - 12)}px`);
+    map.style.setProperty('--ly', `${f1(r.top - mr.top - 6)}px`);
+    map.style.setProperty('--lw', `${f1(r.width + 24)}px`);
+    map.style.setProperty('--lh', `${f1(r.height + 12)}px`);
+    hero.style.setProperty('--lc', color);
+    hero.style.setProperty('--gx', `${f1(sr.left + sr.width / 2 - hr.left + 90)}px`);
+    hero.style.setProperty('--gy', `${f1(sr.top + sr.height / 2 - hr.top)}px`);
+  };
+  const setHot = (a: HTMLAnchorElement | null): void => {
+    if (a === hot || !hero || !map) return;
+    const was = hot;
+    hot = a;
+    hotKey = a ? (a.dataset.pf ?? null) : null;
+    for (const l of links) l.classList.toggle('is-hot', l === a);
+    routes?.querySelectorAll<SVGPathElement>('.route').forEach((r) => r.classList.toggle('is-hot', r.dataset.pf === hotKey));
+    if (!a) { map.classList.remove('lock-on'); delete hero.dataset.hot; return; }
+    place(a, !was);
+    if (!was) void map.offsetWidth; // the first placement lands before the lock shows, with no glide
+    map.classList.remove('lock-jump');
+    map.classList.add('lock-on');
+    hero.dataset.hot = hotKey ?? '';
+  };
+  for (const a of links) {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHot(a); });
+    a.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const f = document.activeElement;
+      setHot(f instanceof HTMLAnchorElement && f.matches('.pf:focus-visible') ? f : null);
+    });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) setHot(a); });
+    a.addEventListener('blur', () => { if (hot === a) setHot(null); });
   }
 
-  /* Count up. The resting HTML now carries each stat's FINAL value (4 / 50+ / infinity) so no-JS
-     visitors and crawlers see the real number. When countUp runs it snaps back to the start value
-     and animates up to that same final value. The start value is set synchronously here (not in the
-     first rAF frame, which is the next frame) so it lands in the same paint as the .reveal .in class
-     that reveals the stats, meaning the final value never flashes before the count begins. */
-  function countUp(el: HTMLElement){
-    const text = el.dataset.text; if(text){ el.textContent=text; return; }
-    const end = +(el.dataset.count ?? '0'), suf = el.dataset.suffix ?? ''; const dur=1400; let s: number | null = null;
-    /* Reduced motion: show the final value with no counting animation. */
-    if(reduce){ el.textContent = String(end)+suf; return; }
-    el.textContent = '0';
-    const step = (t: number) => { if(!s)s=t; const p=Math.min((t-s!)/dur,1); const e=1-Math.pow(1-p,3);
-      el.textContent = Math.floor(e*end)+(p===1?suf:''); if(p<1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }
+  /* The display face decides where the full stop sits: measure once it is in (or has failed to come),
+     and again on a debounced resize. */
+  const fontsIn: Promise<unknown> = (document.fonts
+    ? Promise.all(['800 1em Syne', '700 1em Syne'].map((q) => document.fonts.load(q))).then(() => document.fonts.ready)
+    : Promise.resolve()).catch(() => undefined);
+  layout();
+  fontsIn.then(layout);
+  let layoutTimer = 0;
+  window.addEventListener('resize', () => { window.clearTimeout(layoutTimer); layoutTimer = window.setTimeout(layout, 140); });
 
   /* Reveal + triggers */
-  const io = new IntersectionObserver((ents)=>{
-    ents.forEach(e=>{
-      if(e.isIntersecting){
+  const io = new IntersectionObserver((ents) => {
+    ents.forEach((e) => {
+      if (e.isIntersecting) {
         e.target.classList.add('in');
-        (e.target.querySelectorAll('[data-count],[data-text]') as NodeListOf<HTMLElement>).forEach(countUp);
         io.unobserve(e.target);
       }
     });
-  },{threshold:.2});
-  (document.querySelectorAll('.reveal') as NodeListOf<HTMLElement>).forEach((el,i)=>{ el.style.transitionDelay=(i%4*90)+'ms'; io.observe(el); });
+  }, { threshold: .2 });
+  (document.querySelectorAll('.reveal') as NodeListOf<HTMLElement>).forEach((el, i) => { el.style.transitionDelay = (i % 4 * 90) + 'ms'; io.observe(el); });
 
-  window.addEventListener('load', ()=>{
-    document.querySelectorAll('.hero .reveal').forEach((el,i)=> setTimeout(()=>el.classList.add('in'), 120*i));
-    const d = document.querySelector('.decode') as HTMLElement | null;
-    if(d && !reduce) setTimeout(()=>decode(d), 650); else if(d) d.textContent = d.dataset.word ?? null;
-  });
-
-  /* 3D tilt */
-  if(!reduce) (document.querySelectorAll('[data-tilt]') as NodeListOf<HTMLElement>).forEach(card=>{
-    card.addEventListener('mousemove', e=>{
-      const r = card.getBoundingClientRect();
-      const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
-      card.style.transform = `perspective(800px) rotateY(${(px-.5)*10}deg) rotateX(${(.5-py)*10}deg) translateY(-4px)`;
-      card.style.setProperty('--mx', px*100+'%'); card.style.setProperty('--my', py*100+'%');
-    });
-    card.addEventListener('mouseleave', ()=>{ card.style.transform=''; });
+  /* Load: the copy comes in as it always has, then, once the display face is in (or after 2.5s
+     without it), the routes run out from the full stop and the platforms settle in. */
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.hero .reveal').forEach((el, i) => setTimeout(() => el.classList.add('in'), 120 * i));
+    let gone = false;
+    const go = (): void => {
+      if (gone || !hero) return;
+      gone = true;
+      layout();
+      hero.classList.add('go');
+      if (reduce) hero.classList.add('done');
+      else window.setTimeout(() => hero.classList.add('done'), 1800);
+    };
+    Promise.race([fontsIn, new Promise((r) => window.setTimeout(r, 2500))])
+      .then(() => window.setTimeout(go, reduce ? 0 : 620));
   });
 
   /* Magnetic buttons */
