@@ -26,7 +26,7 @@ A rule file loads when Claude opens a matching file with the Read tool, changes 
 
 A PostToolUse hook, `.claude/hooks/check-docs.mjs`, checks these rules after every Edit or Write to `CLAUDE.md`, `.claude/rules/` or `docs/` (an edit made through the shell escapes it); `node .claude/hooks/check-docs.mjs --all` checks the whole tree, the spec pointers in the code included. `.githooks/pre-commit` runs the same checks over the commit about to be made, `--staged`, once the clone sets `git config core.hooksPath .githooks`: every file is read from the index, so an edit left unstaged plays no part, and HEAD is checked under the same rules. A commit may not introduce a finding: one HEAD lacks blocks it wherever it lands, so a renamed heading blocks on the pointer it breaks in a file the commit leaves alone. A finding HEAD already has prints as a warning, even in a staged file, a passed ROADMAP deadline is never more than a warning, and a guard that cannot run only warns.
 
-Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `chrome`, `components`, `content`, `docs`, `process` (git, release, workflow). An entry's area is the module that holds its state, so filtering INDEX by area finds every entry behind a module. `docs` and `process` have no module: their state is these rules and `CLAUDE.md`.
+Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `chrome`, `components`, `content`, `marketing`, `docs`, `process` (git, release, workflow). An entry's area is the module that holds its state, so filtering INDEX by area finds every entry behind a module. `docs` and `process` have no module: their state is these rules and `CLAUDE.md`.
 
 ## Writing a decision
 
@@ -75,7 +75,7 @@ Search INDEX first: a grep returns whole rows. Then read only the entries you ne
 - One fact, one home.
 - Each module ends with a "Settled, do not re-propose" list: one line per rejected idea, with its ID.
 - **Frontmatter:** each module opens with a `paths:` list, and every pattern matches a tracked file. A frontmatter that does not parse loads the module in every session; a pattern that matches nothing never loads it.
-- **Budget:** about 27,000 characters per module, counted in code points with LF line endings, and a hard ceiling of 40,000, because in 200K-context sessions Claude Code loads only the start of a longer on-demand rule file. A module over target may not grow, so anything added replaces or removes at least as much. `content.md` and `design.md` are over target.
+- **Budget:** about 27,000 characters per module, counted in code points with LF line endings, and a hard ceiling of 40,000, because in 200K-context sessions Claude Code loads only the start of a longer on-demand rule file. A module over target may not grow, so anything added replaces or removes at least as much. `content.md` is over target.
 - Every line passes one test: would a session make a mistake without it?
 
 ## ROADMAP

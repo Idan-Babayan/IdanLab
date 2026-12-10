@@ -138,7 +138,7 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 - **Measure search with Starlight's ranking options applied** (the built search script holds those its UI passes), never Pagefind's defaults, which rank differently.
 - **Read the header of `plugins/remark-inject-search-meta.mjs` before changing a field:** it holds how Pagefind scores one, which shapes every field.
 - **The fields come from the path,** so no writeup declares one and `badges: false` cannot drop one. Each rides on an empty `hidden` span at the content's end, with nothing to see, hear or select:
-  - **an empty `image` on every content page,** so no image or its alt text becomes a searchable field; About writes the span by hand (see `design.md`, "Marketing pages");
+  - **an empty `image` on every content page,** so no image or its alt text becomes a searchable field; About writes the span by hand (see `marketing.md`, "Site search");
   - **`level` and `login` on each wargame level** (`overthewire/<wargame>/<N>-<M>.mdx`), and **`wargame`, its title, on each hub.** A comma in a hub title is safe: Pagefind splits `key:value` at the first colon.
 - **On HackTheBox the spans precede the Principle coda,** and Starlight's sibling spacing skips an element after a `span`, so the coda's spacing comes from its own `@layer components` rule.
 - **The weights** are `pagefind.ranking.metaWeights` in `astro.config.mjs`, whose comment gives each one's reason and the fix when a level overtakes the Bandit hub (D134).

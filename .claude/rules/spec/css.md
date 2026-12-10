@@ -12,7 +12,6 @@ paths:
 
 - **Marketing pages** (`src/pages/index.astro`, `src/pages/about.astro`) are standalone, because Starlight's splash cannot carry the hero and the constellation: their own `<head>`, an inline token block, inline effects. They load `fonts.css` and no other stylesheet from `src/styles/`. See D004.
 - **Content pages** (everything in `src/content/docs/`: the writeups, the landings, the 404, `/secret`) are Starlight, restyled by the theme pass: the CSS modules in `src/styles/`, which change how Starlight looks and never what it does. Never fork or rebuild a Starlight component (see `chrome.md`, "Starlight component overrides").
-- **What binds the marketing pages.** Their CSS is unlayered and outside the theme pass, so the layer contract and the layer law do not bind them. Theme behavior, the contrast models, the viewport laws (the query pair, the phone held sideways, the 320px floor, safe areas and display-type floors), decoration and the context law do.
 - **CSS-only is a scope boundary, not a universal law.** It governs the theme pass over Starlight. It does not govern the site's own components: when a presentation problem needs structure the content does not have, add the structure, in the component or in a build-time transform when the data is already in the content (see `content.md`, "Content carries data, never presentation"), instead of encoding it as literals in CSS. See D090, D091.
 
 ## The layer contract
@@ -39,7 +38,7 @@ paths:
 
 ## Viewport laws
 
-Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`, "Safe areas and a phone held sideways"; the landings and the marketing pages in `design.md`, "Platform landings" and "Marketing pages"; the recon rail in `components.md`, "The recon rail".
+Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`, "Safe areas and a phone held sideways"; the landings in `design.md`, "Platform landings"; home and About in `marketing.md`; the recon rail in `components.md`, "The recon rail".
 
 ### The query pair
 
@@ -68,7 +67,7 @@ Type that grows with the width grows with the safe area's width: `calc(N * var(-
 
 ### The 320px floor and page zoom
 
-- **The site is supported to a 320px viewport**, in both themes. Below it is out of scope, with one named exception, the landings' silent clip (ROADMAP). About and home clip the same way; whether they join the exception is open in ROADMAP. At 320 About's 280px skill card sits 8px into its column's gutter: known and accepted, not a regression. See D121.
+- **The site is supported to a 320px viewport**, in both themes. Below it is out of scope, with one named exception, the landings' silent clip (ROADMAP). About and home clip the same way; whether they join the exception is open in ROADMAP. See D121.
 - **Phone text enlargement is page zoom.** Chrome for Android ignores the OS font size for web content. Its own enlargement is page zoom, which makes the layout viewport the device width divided by the zoom: rem stays 16px, and media and container queries follow the narrower viewport. Model enlargement as that narrower viewport, never as a raised root font size; an emulated width lays out like the device but is not pixel-exact, since a line can wrap differently at another pixel density. The model is Chrome's: Firefox for Android scales text without narrowing the viewport, so the root-font-size findings retired for Chrome would be real there, and neither it nor Samsung Internet is tested. See D122, D123.
 - **So a narrow-width defect is a hard minimum blind to its box:** a flex item whose automatic minimum is an unbreakable word, a rem `clamp()` floor that holds its pixel size while the viewport narrows, a grid track whose automatic minimum is one long token, a one-word label with no break opportunity. Answer each with something that yields with the viewport: a vw floor, `min-width: 0` on the flex item, a container query.
 
@@ -78,11 +77,8 @@ A `clamp()` floor on an unbreakable display word is its rem floor evaluated at 3
 
 ## Theme behavior
 
-- **Home is dark-only**, identical on every device: it reads no stored theme and has no toggle.
 - **About and every Starlight page switch between light and dark**, sharing Starlight's `starlight-theme` key in `localStorage` and `data-theme` on `<html>`, so a choice holds across both surfaces. One button switches it: About's `.theme-toggle`, and on Starlight's pages the ThemeSelect override (see `chrome.md`, "Starlight component overrides"). A click stores `light` or `dark`; there is no Auto. See D005, D146.
 - **With no choice stored** (nothing, or the empty string that is Starlight's value for Auto), About is dark, its bootstrap falling through to dark, while a Starlight page follows `prefers-color-scheme` live; the first click makes the choice explicit. Both are intended.
-- **About is not dark-only:** it carries a full `html[data-theme="light"]` block, so every change there is checked in both themes, never on home alone.
-- **Both marketing pages declare `color-scheme`**: `dark` in the token block's `:root`, `light` in About's light block, so the browser draws its own scrollbar and controls to match the page.
 
 ## Contrast models
 

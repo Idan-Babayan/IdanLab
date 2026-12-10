@@ -103,7 +103,7 @@
 
 ## Next (committed)
 - [ENG/DESIGN] Bring About under the `--focus-ring` token of the content pages
-  (`.claude/rules/spec/design.md`, "Focus rings, the skip link and the main landmark"; D064), as home
+  (`.claude/rules/spec/design.md`, "Focus rings and the skip link"; D064), as home
   already is. It is the last gap in the token system: About is the only place a ring colour is hardcoded.
   This folds its inline `:focus-visible` rings (`outline: 2px solid var(--lime)`, plus a per-card
   `outline-color: var(--accent)`) into home's model: an inline `:root{--focus-ring:var(--lime)}` default,

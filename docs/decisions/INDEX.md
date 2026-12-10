@@ -61,11 +61,11 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D056 | 2026-07-11 | components | Metadata system: committing to WriteupMeta, remark-plugin injection chosen (build deferred), chips non-clickable until filter routes ship | active |
 | D057 | 2026-07-11 | content | Content pipeline is manual editorial polish, not a script (retires notion_cleaner.py) | active |
 | D058 | 2026-07-11 | content | PasswordReveal migration complete | superseded by D085 |
-| D059 | 2026-07-11 | design | Constellation hero canvas pauses off-screen (IntersectionObserver, perf-only) | active |
+| D059 | 2026-07-11 | marketing | Constellation hero canvas pauses off-screen (IntersectionObserver, perf-only) | active |
 | D060 | 2026-07-12 | content | Build-time content-taxonomy guard (remark plugin) as the ruled-out astro check alternative | active |
 | D061 | 2026-07-12 | css | Code-block min-content width leak contained at `.main-pane` (min-width: 0), verified in-browser | active |
 | D062 | 2026-07-13 | design | Marketing About-page touch targets meet WCAG 2.2 minimum (24px) via layout-neutral hit-area growth | active |
-| D063 | 2026-07-13 | design | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127, D187 |
+| D063 | 2026-07-13 | marketing | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127, D187 |
 | D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127 |
 | D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
 | D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
@@ -122,7 +122,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D117 | 2026-09-18 | design | The landing caps at 80rem | active |
 | D118 | 2026-09-18 | components | The recon rail stacks under text scaling; a percentage cap on the chip track is rejected | amended by D123 |
 | D119 | 2026-09-18 | design | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123 |
-| D120 | 2026-09-18 | design | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
+| D120 | 2026-09-18 | marketing | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
 | D121 | 2026-09-19 | css | The supported floor is a 320px viewport, and the landings' clip is the one exception | amended by D165 |
 | D122 | 2026-09-19 | css | The text-scaling backlog is retired: thirteen simulated findings, four re-filed by width | amended by D165 |
 | D123 | 2026-09-19 | css | Android text enlargement is Chrome page zoom, not a root font scale | active |
@@ -144,9 +144,9 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D139 | 2026-10-11 | chrome | A marked code line shows one lime bar: Expressive Code's own, recoloured | amended by D162 |
 | D140 | 2026-10-17 | design | Screenshots take the code frames' edge, and the white captures keep their glare | active |
 | D141 | 2026-10-17 | components | The difficulty chip answers the pointer in its level's colour | active |
-| D142 | 2026-10-17 | design | About's top bar links Contact, not itself | active |
-| D143 | 2026-10-17 | design | Home and About keep their own bars | amended by D147 |
-| D144 | 2026-10-18 | design | Home's masthead lockup sits on the bar's centre | amended by D188 |
+| D142 | 2026-10-17 | marketing | About's top bar links Contact, not itself | active |
+| D143 | 2026-10-17 | marketing | Home and About keep their own bars | amended by D147 |
+| D144 | 2026-10-18 | marketing | Home's masthead lockup sits on the bar's centre | amended by D188 |
 | D145 | 2026-10-18 | chrome | The reading hairline fills on writeups only, from a typed component | amended by D163 |
 | D146 | 2026-10-18 | chrome | The theme switch is one button on every page, as on About | amended by D155 |
 | D147 | 2026-10-23 | chrome | The quiet bar: Starlight's header puts on the HUD | amended by D155 |
@@ -189,8 +189,9 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
 | D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |
 | D186 | 2026-12-10 | content | A writeup's publication date is read from git history at build time | active |
-| D187 | 2026-12-10 | design | Home's hero maps the platforms as stars wired to the headline's full stop | active |
-| D188 | 2026-12-10 | design | Home's bar shows the visit's uptime in its right column | active |
-| D189 | 2026-12-10 | design | Home's display headings trim to their letters | active |
-| D190 | 2026-12-10 | design | Home's lab log: the five newest writeups by month, each description on one faded line | active |
-| D191 | 2026-12-10 | design | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |
+| D187 | 2026-12-10 | marketing | Home's hero maps the platforms as stars wired to the headline's full stop | active |
+| D188 | 2026-12-10 | marketing | Home's bar shows the visit's uptime in its right column | active |
+| D189 | 2026-12-10 | marketing | Home's display headings trim to their letters | active |
+| D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | active |
+| D191 | 2026-12-10 | marketing | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |
+| D192 | 2026-12-10 | docs | Home and About get a spec module of their own | active |

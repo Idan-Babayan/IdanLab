@@ -12,9 +12,8 @@ paths:
 
 - The theme pass's tokens live in `src/styles/tokens.css` (dark on `:root`, light under `:root[data-theme='light']`, all in `@layer tokens`). Starlight is themed through its own tokens, set there too; headings take Syne (`--tp-display`) in `prose.css`.
 - **The raised panel on paper is the literal `#f2ede0`, with no token:** the Toggle card (`prose.css`), FlagCapture (`components.css`) and AttackPath's container (`--ap-surface` in `AttackPath.astro`) paint it, each with the same shadow, so a change edits every copy.
-- The marketing token block is duplicated in `src/pages/index.astro` and `src/pages/about.astro`: edit both copies together.
 - The bar's tokens in `tokens.css` (`--tp-glass-*`, `--tp-divider`, `--tp-hud-ink`, `--tp-name-*`) answer to `chrome.md`, "The quiet bar". `ThemeColor.astro` copies the page colour (`--sl-color-bg`, and `--ink` on home and About) as literals: a change to either changes it too.
-- About's light block alone declares `--lime-ink`, read as `var(--lime-ink, var(--lime))`, so dark and home need nothing. Its light `--lime-ink` and `--cyan` equal `--tp-lime-ink` and `--tp-cyan-ink`: keep each pair equal. Its light inks are solved on its glows, which tint the paper under its text (model C), and its light `--muted` against the HUD's "SECURITY NOTES" on the blue glow: never retune them on bare paper.
+- About's light `--lime-ink` and `--cyan` equal `--tp-lime-ink` and `--tp-cyan-ink`: keep each pair equal.
 - **Two callouts copy tokens as literals** in `components.css`: recon wears `--tp-cyan` and, on paper, `--tp-cyan-ink`, and loot `--flag-gold` and `--flag-gold-val`, the same meaning in the same colour, so keep each copy equal to its token.
 
 ## What the colours mean
@@ -34,7 +33,7 @@ paths:
 - **Coloured text on paper reads an ink, never the accent.** The light accents miss the small-text bar, so they paint display type, rings, bars and fills only. Cyan text reads `--tp-cyan-ink` (the h3, large text, `--tp-h3-ink`); lime text `--tp-lime-ink`, or `--sl-color-accent-high` on a lime tint and in its carve-outs (the sidebar's current page, AttackPath's labels); gold text `--flag-gold-val` (the flag headings, large text, `--flag-gold-display`); amber text `--pw-amber-ink`; platform text `--pf-ink`; badge labels per `components.md`, "Badge system (WriteupMeta)".
 - Each ink is solved where it lands, against the bars and models in `css.md`, "Contrast models", in OKLCH: hold the hue, drop the lightness, let chroma clamp. A dimmed text-colour mix is set per theme too, and paper takes the larger share (the 404 crumb, the `/secret/` hint). Dark needs no inks: its accents clear the bars where they land.
 
-## Focus rings, the skip link and the main landmark
+## Focus rings and the skip link
 
 The focus ring is an accessibility feature first: never removed, only aimed. One token sets every ring's colour, one rule draws every ring (D064).
 
@@ -50,9 +49,7 @@ The focus ring is an accessibility feature first: never removed, only aimed. One
 - **The image-zoom control** keeps the shared ring and, while focused, a 6px collar in `--sl-color-bg` (`components.css`), so the ring sits on page, not on the screenshot. 6px is the offset plus the ring plus 2px, a literal: a change to the ring's width or offset changes it by hand (D126).
 - A clicked wide code block shows the ring: Chromium matches `:focus-visible` on a keyboard-scrollable region even for pointer focus. Correct, not a bug.
 - **The one suppression:** `SecretTerminal`'s `.term-input` sets `outline: none`, because a terminal's indicator is its caret (`caret-color`), and it is the terminal's only, auto-focused control.
-- Home's rings follow this model inline; About's are its own, and folding them in is a ROADMAP item.
-- **Skip link and main landmark.** Starlight gives every doc both, so home and About carry their own: a "Skip to content" link first in `<body>`, clipped except while focused, landing on `<main id="main">`. Home's HUD holds no link; the skip link stays so the first Tab stop is the same on every page.
-- On focus the skip link is one of the bar's words, on every page: the HUD's capitals in the primary button's colours, in a box the search box's height, ending with its ring above the hairline. On a Starlight page it covers the name, its top computed from `--sl-nav-height` (`.sl-skip-link` in `chrome.css`). On home and About it covers the HUD's first item, coupled to `.hud`'s padding and max-width, and that item steps aside through `.skip-link:focus ~ .hud` (below 30rem the whole row), with `opacity`, never `visibility` or `display`, which would drop About's links from the tab order.
+- On focus the skip link is one of the bar's words, on every page: the HUD's capitals in the primary button's colours, in a box the search box's height, ending with its ring above the hairline. On a Starlight page it covers the name, its top computed from `--sl-nav-height` (`.sl-skip-link` in `chrome.css`).
 - The capitals reach the accessible name ("SKIP TO CONTENT"): keeping Starlight's case would take an `aria-label`, which means forking `SkipLink`.
 
 ## Type: faces and the font files
@@ -86,7 +83,7 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 ## Platform palette and inks
 
 - **One palette everywhere** (D011, D127): home's star map and log, About's cards, sidebar dots, writeup badges, landings. A platform's hue is a literal wherever it is used, with no shared token (copies in `pages.css`, `chrome.css`, `components.css` and both marketing pages): a hue change edits every copy.
-- A sidebar dot is one literal in both themes; its low contrast on the light rail is a known trade-off. About's OSINT & Recon card shares the OverTheWire class (`.accent-canary`), so it wears Canary.
+- A sidebar dot is one literal in both themes; its low contrast on the light rail is a known trade-off.
 - **Accent and ink** (D094), both in `pages.css`: the accent is the identity, never retinted, read only by display type and non-text uses; the ink is the text variant, for the body-size text the light accents miss. Dark sets `--pf-ink: var(--pf-accent)` in one rule, never four repeated hexes; the light inks are literals solved into one band, about 5.75:1 on bare paper (model A), where a new platform's ink goes too.
 - The ink's readers: `.pi-eyebrow` through `PlatformIndex`'s `--accent-ink` (falling back to the accent), and `.wc-platform` on a mixed grid. The eyebrow's `::before` line keeps the accent: it is a graphic. `.pi-name` and `.pi-num` read the accent as large text, OverTheWire's Canary included.
 - On light the hero glow pools behind the platform mark, not the type (the light `.pi-glow` rule): the wash is the accent laid under its own text, and that position keeps the eyebrow's ink at AA at full wash strength.
@@ -114,28 +111,14 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - The card description is clamped to two lines at every width (`.wc-desc`): cards in a row stay one height, and the card is a teaser (D116).
 - **The landing caps at 80rem** through `--sl-content-width` on `body:has(.pi-index)` (`pages.css`; D117).
 - **The platform name's floor** (`.pi-name`) is the one display floor fitted to its word, as 2.2rem does not fit "OverTheWire" at 320 (`css.md`, "Display-type floors"). Check the longest name at 320 whenever a platform is added; eleven characters fit with about one to spare (D119).
-- **A hero glow holds its pools whole** (D133): `.pi-glow` is a box large enough that every radial pool fades to transparent inside it, and home's glow layer reaches a full radius past its hero's top and bottom, so no box edge shows at any width.
+- **A hero glow holds its pools whole** (D133): `.pi-glow` is a box large enough that every radial pool fades to transparent inside it, so no box edge shows at any width.
 - **A landing keeps to its own pane on a desktop** (D133): from 50rem (`css.md`, "The query pair"), `.main-pane:has(.pi-index) { overflow: clip }` cuts the glow at the pane's edges, off the translucent header and the sidebar, stopping it at both hairlines by design. Below 50rem the glow under the header is part of the phone design. Everything else in the pane stays inside its gutter, clear of the cut.
 - **No sideways scroll: the clip pairs** (D110). The glow alone may overflow the viewport. `html:has(.pi-index)` and `body:has(.pi-index)`, both `overflow-x: clip` in `pages.css`, clip it, and both are required: overflow propagates to the viewport from the root, and from body only while the root is `visible`, and the box whose value propagates clips nothing itself. `clip`, never `hidden`, which makes body a scroll container and strands every sticky descendant. `html:has(.hero)` and `body:has(.hero)` do the same for any splash hero (the 404; home and About never load `pages.css`).
 
-## Marketing pages
-
-Home and About are standalone (`css.md`, "The two surfaces and the theme pass").
-
-- The three top bars are one family: home and About keep their HUDs, and Starlight's header wears the HUD (`chrome.md`, "The quiet bar"). Home's masthead sits on the bar's centre, between two equal side columns where the bar is wide enough (D144); the right one holds the visit's uptime (D188).
-- **Home's star map and lab log** (D187, D190) count from `src/components/writeups.ts`, as the landings do; a platform with no writeups is pending, never a 0. The log goes by first commit; a row is one link, its line one faded line at rest, opened after a pause, its ring inside, as the rows abut. How I work's rail runs from the first dot's centre to the last one's, its stops on the dots, and enters once (D191).
-- Home's headline and section titles trim to their letters (`text-box`, D189); the contact heading does not.
-- About's HUD fits one line at 320px, and both rows may wrap, so under page zoom every control stays on screen.
-- About's theme button is named for the theme it turns on, "Light theme", and carries its state in `aria-pressed`, as the rail pills do.
-- About's practice grid holds at most two cards per row (its track minimum is over a third of the row): four cards split two and two, never three and one.
-- **The sections keep `.wrap`'s gutter** (D120): `.sec`, `.footcta` and home's `.hero-inner` are also `.wrap`, so they set `padding-block`, never the `padding` shorthand, which zeroes `.wrap`'s side gutter on source order.
-- The contact label breaks at its `@` (a `<wbr>`), or the whole address is the button's min-content; `data-copy` keeps the address whole, and the copy feedback restores the label's own nodes, `<wbr>` included.
-- **Site search:** when any page carries `data-pagefind-body` (every Starlight doc does), Pagefind indexes marked content only, so a standalone page is searchable only if it marks itself. About marks its `<main>` (`data-pagefind-meta="title:About"`) and the footer's name line (the only place the surname is page text), and sets `data-pagefind-ignore` on its philosophy, skills and practice sections, which speak the writeups' vocabulary and would outrank them. It writes the empty `image` field by hand (see `content.md`, "Site search fields"). Home stays out: its star map and log repeat the landings' and the writeups' words, which would outrank them.
-
 ## Signature effects
 
-- Reading stays calm: no tilt or scroll-reveal on writeup body text. A landing's stat numbers rest at their final value in the HTML and count up only when motion is allowed (D067, D068). The canvas stops drawing while off-screen, through an `IntersectionObserver` (D059); under reduced motion home's draws one still frame, and How I work shows drawn.
-- Each marketing page's reduced-motion block names `html, *` for `scroll-behavior: auto`: the smooth rule names `html` (0,0,1), which outranks a bare `*`.
+- Reading stays calm: no tilt or scroll-reveal on writeup body text. A landing's stat numbers rest at their final value in the HTML and count up only when motion is allowed (D067, D068).
+
 ## Settled, do not re-propose
 
 - The blue, cyan, violet and orange writeup badge palette: rejected. See D011.
@@ -155,8 +138,6 @@ Home and About are standalone (`css.md`, "The two surfaces and the theme pass").
 - `--sl-color-accent-high` for all small lime text on paper: rejected, highlight words go near-black and AttackPath's lit run sinks into its caption. See D138.
 - `#447000` or `#426d00` as the light lime ink: rejected, the first misses AA on the darkest grid dot, the second nearly duplicates `#3e6700`. See D138.
 - Rounded screenshots, a mat, `--sl-color-hairline` as their dark edge, dimming white captures on dark, a "tap to enlarge" mark: rejected. See D140.
-- ABOUT in About's own bar, as a link or marked current: rejected, the link only reloads the page and the mark is an item that does nothing. See D142.
-- Home and About wearing the writeup header, links in home's bar, search on home or About, a GitHub mark on every bar: rejected, it takes the marketing pages' design with it. See D143.
 - Grey inline code, or a heading hierarchy carried by weight alone: rejected, the page loses its voice. See D161.
 - Lime inline code, a `##` marker on the h3, and a dimmed solid lede bar: rejected. See D161.
 - The dark h2 rule's cyan stop in the h3's soft `#9de2ea`: rejected, the neon sits better with the cyan link icon. See D163.
@@ -165,11 +146,6 @@ Home and About are standalone (`css.md`, "The two surfaces and the theme pass").
 - Section intros told apart by an outlined (ghost) card or corner brackets: rejected, the intros stay as they are. See D164.
 - The lead label in Title Case: rejected, it reads as a chip, not a callout label. See D184.
 - A negative offset drawing the image-zoom control's ring inside its chip, and thickening any ring: rejected, a ring is fixed by its colour, never its geometry or width. See D126.
-- A fixed lower floor for the platform name, `<wbr>` at its camel-case seams, and `overflow-wrap: anywhere` on the contact label: rejected, the first moves the tablet band, the second splits and widens the wordmark. See D119.
+- A fixed lower floor for the platform name, and `<wbr>` at its camel-case seams: rejected, the first moves the tablet band, the second splits and widens the wordmark. See D119.
 - Three lines, no clamp, or a phone-specific clamp for the card description: rejected. See D116.
-- One star per writeup, a fuller first screen, a signal-trace hero, VulnHub as a 0 or absent, home's decode word, stats or cards: rejected. See D187.
-- An "Updated" date or an empty right column in home's bar: rejected. See D188.
-- Per-heading negative margins for home's titles: rejected. See D189.
-- The full description, the lead quote or its first sentence, an ellipsis, the hue on the title, a note under the list: rejected for home's log. See D190.
-- How I work's rail edge to edge or faded, dots at a box's left or the outer corners, stems, one panel, stops off the dots, or a looping pulse: rejected. See D191.
 - A `max-width` on `.sl-container` for the landing cap, or a 60, 72 or 90rem cap: rejected. See D117.
