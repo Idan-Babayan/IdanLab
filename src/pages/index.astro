@@ -9,7 +9,15 @@
 import '../styles/fonts.css';
 import ThemeColor from '@components/ThemeColor.astro';
 import DifficultyPips from '@components/badges/DifficultyPips.astro';
-import { metaOf, platformSummaries, type Level, type PlatformSummary, type Slice } from '@components/writeups';
+import {
+  metaOf,
+  newestWriteups,
+  platformSummaries,
+  type Level,
+  type LoggedWriteup,
+  type PlatformSummary,
+  type Slice,
+} from '@components/writeups';
 
 // Head strings live here, not inline in the markup, so Astro escapes them on output. Literal HTML
 // written in an .astro template passes through VERBATIM: the title's "&" stayed a bare ampersand,
@@ -76,10 +84,36 @@ const segmentsOf = (p: PlatformSummary): Segment[] => {
 
 // The hue class a slice wears: its tier's or category's (.tx-<slug>, home's copies of the theme pass's
 // dark --tier-* and --tx-*), or, for a wargame, the platform's own (.tx-wargame).
-const hueOf = (slice: Slice): string => (slice.kind === 'wargame' ? 'tx-wargame' : `tx-${slice.slug}`);
+const hueOf = (slice: Pick<Slice, 'kind' | 'slug'>): string => (slice.kind === 'wargame' ? 'tx-wargame' : `tx-${slice.slug}`);
 
 // What a slice's count is read as, after it, visually hidden ("4 machines").
 const unitOf = (p: PlatformSummary, n: number): string => metaOf(p.slug).unit[n === 1 ? 0 : 1];
+
+// The lab log: the five newest writeups across every platform, by the commit that first added each
+// (newest first; one commit's writeups in title order), grouped by month. A writeup's date is that
+// commit's calendar day in the offset it was made in, so the month is read from the string, and the
+// label is formatted in UTC from that month's first day, never through the build machine's zone.
+interface LogMonth {
+  key: string;
+  label: string;
+  rows: LoggedWriteup[];
+}
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const months: LogMonth[] = [];
+for (const w of await newestWriteups(5)) {
+  const key = w.date.slice(0, 7);
+  const last = months.at(-1);
+  if (last && last.key === key) last.rows.push(w);
+  else months.push({ key, label: MONTH.format(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1)), rows: [w] });
+}
+
+// A row is one link named by its title, platform and classification, the description its accessible
+// description. A level's title arrow ("Bandit 0 → 1") is decoration: hidden where it shows, and read
+// "to" in the name.
+const spoken = (title: string): string => title.replace(/\s*→\s*/g, ' to ');
+const titleParts = (title: string): string[] => title.split(/\s*→\s*/);
+const rowName = (w: LoggedWriteup): string => `${spoken(w.title)}, ${w.platformName}, ${w.group.label}`;
+const rowDescId = (w: LoggedWriteup): string => `log-${w.id.replace(/[^a-z0-9]+/gi, '-')}`;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -212,6 +246,38 @@ const unitOf = (p: PlatformSummary, n: number): string => metaOf(p.slug).unit[n 
   ))}
 </section>
 
+{/* LAB LOG: the five newest writeups, under month labels. A row is one link: the platform's dot and name
+    in its hue (the hue's only resting place), the title, the classification and the description, cut to
+    one faded line at rest and opened in full on hover or focus after a short pause. No scroll reveal. */}
+<section class="sec wrap" id="log">
+  <p class="sec-label"><span><span aria-hidden="true">//</span> Lab log</span></p>
+  <h2 class="sec-title">Recently written up</h2>
+  <ol class="log">
+    {months.map((m) => (
+      <li class="log-g">
+        <p class="log-month"><time datetime={m.key}>{m.label}</time></p>
+        <ol>
+          {m.rows.map((w) => (
+            <li class="log-e">
+              <a class={`log-row p-${w.platform}`} href={w.href} aria-label={rowName(w)} aria-describedby={w.description ? rowDescId(w) : undefined}>
+                <span class="log-pf"><svg class="log-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" /></svg><span>{w.platformName}</span></span>
+                <span class="log-title">{titleParts(w.title).map((part, k) => (k === 0 ? part : <Fragment> <span aria-hidden="true">→</span> {part}</Fragment>))}</span>
+                <span class={`log-meta ${hueOf(w.group)}`}>
+                  {w.group.kind === 'difficulty'
+                    ? <DifficultyPips level={w.group.level as Level} />
+                    : <svg class="sw" viewBox="0 0 9 9" aria-hidden="true"><rect width="9" height="9" rx="2" /></svg>}
+                  <span>{w.group.label}</span>
+                </span>
+                {w.description && <span class="log-desc" id={rowDescId(w)}>{w.description}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </li>
+    ))}
+  </ol>
+</section>
+
 {/* PIPELINE */}
 <section class="sec wrap">
   <div class="sec-label reveal"><span><span aria-hidden="true">//</span> Methodology</span></div>
@@ -279,6 +345,7 @@ const unitOf = (p: PlatformSummary, n: number): string => metaOf(p.slug).unit[n 
      moves on, and the focus ring's default. */
   :root {
     --soft: #b3bdb8;
+    --panel-brd-2: rgba(255,255,255,.14);
     --prose: 'Geist', 'Geist Fallback', system-ui, sans-serif;
     --spring: linear(0, .2 5%, .6 13%, .87 20%, 1.02 28%, 1.06 35%, 1.04 45%, 1.005 60%, 1);
     --focus-ring: var(--lime);
@@ -591,6 +658,62 @@ const unitOf = (p: PlatformSummary, n: number): string => metaOf(p.slug).unit[n 
     line-height: 1.1; letter-spacing: -.01em; margin-bottom: clamp(2rem, 4vw, 3rem); text-wrap: balance;
     text-box: trim-both cap alphabetic; }
 
+  /* THE LAB LOG. Month labels in the kicker's cyan with a hairline to the edge, then rows. A row is one
+     link and one grid: the platform (its dot and name, the hue's only resting place), the title, which
+     stays white, the classification, and under the title the description. The rows abut, so the focus
+     ring is drawn inside the row (a geometric need). */
+  .log { list-style: none; }
+  .log-g + .log-g { margin-top: 2.2rem; }
+  .log-month { display: flex; align-items: center; gap: 1rem; margin-bottom: .2rem;
+    font: 700 .72rem/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); }
+  .log-month::after { content: ""; flex: 1; height: 1px; background: var(--panel-brd-2); }
+  .log-g ol { list-style: none; }
+  .log-e { border-bottom: 1px solid var(--panel-brd); }
+  .log-row { position: relative; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) max-content;
+    column-gap: 1.6rem; row-gap: .4rem; align-items: baseline; padding: 1.05rem .9rem 1.15rem 1.1rem;
+    color: var(--text); text-decoration: none; transition: background .25s ease; --focus-ring: var(--c); }
+  .log-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+    background: var(--c); box-shadow: 0 0 14px var(--c); opacity: 0; transition: opacity .25s ease; }
+  .log-row:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--c) 6%, transparent); }
+  .log-row:is(:hover, :focus-visible)::before { opacity: 1; }
+  .log-row:focus-visible { outline-offset: -2px; }
+  /* The platform and the classification are values: Title Case mono at 0.75rem 600 (design.md,
+     "Platform landings", the capitalisation law). */
+  .log-pf { grid-row: 1; display: inline-flex; align-items: center; gap: .5rem; font: 600 .75rem/1 var(--mono); color: var(--c); }
+  .log-dot { flex: none; width: 7px; height: 7px; fill: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+  .log-title { grid-column: 2; grid-row: 1; font: 700 1.2rem/1.25 var(--display); }
+  .log-meta { grid-column: 3; grid-row: 1; display: inline-flex; align-items: center; gap: .5rem;
+    font: 600 .75rem/1 var(--mono); color: var(--soft); white-space: nowrap; --pips-c: var(--tx); }
+  /* The line: the description on one line at rest, and where it overflows it fades out over its last
+     5rem (the script marks .is-cut), never an ellipsis, which cuts mid-word. Hover or focus opens it in
+     full after a 0.22s pause, so a pointer passing down the list opens nothing; the height slides open
+     where interpolate-size is supported and snaps elsewhere. Closing lets the text wrap while the height
+     falls, then cuts and fades it again. allow-discrete sits inside the shorthand: written as its own
+     transition-behavior, the minifier moves it ahead of the shorthand, which resets it, and white-space
+     and the mask would flip the moment the pointer arrived or left. */
+  #log { interpolate-size: allow-keywords; --fade: linear-gradient(90deg, #000 calc(100% - 5rem), transparent); }
+  .log-desc { grid-column: 2; grid-row: 2; max-width: 74ch; font: 400 .97rem/1.6 var(--prose); color: var(--soft);
+    height: 1lh; overflow: hidden; white-space: nowrap;
+    transition: height .32s cubic-bezier(.2,.8,.2,1), white-space 0s linear .32s allow-discrete, mask-image 0s linear .32s allow-discrete; }
+  .log-desc.is-cut { mask-image: var(--fade); }
+  @media (hover: hover) {
+    .log-row:is(:hover, :focus-visible) .log-desc { height: auto; white-space: normal; mask-image: none; transition-delay: .22s; }
+  }
+  /* Touch screens never hover: two lines, the second fading at its end when cut; a tap opens the writeup. */
+  @media (hover: none) {
+    .log-desc { height: auto; max-height: 2lh; white-space: normal; }
+    .log-desc.is-cut { mask-image: linear-gradient(#000, #000), var(--fade); mask-size: 100% 1lh, 100% 1lh;
+      mask-position: top, bottom; mask-repeat: no-repeat; }
+  }
+  /* Narrow, and on a phone held sideways (css.md, "A phone held sideways stays a phone"), a row stacks:
+     the platform and the classification, then the title, then the line. */
+  @media (max-width: 900px), (height <= 30rem) and (hover: none) {
+    .log-row { grid-template-columns: minmax(0, 1fr) max-content; }
+    .log-pf { grid-column: 1; }
+    .log-meta { grid-column: 2; }
+    .log-title, .log-desc { grid-column: 1 / -1; grid-row: auto; }
+  }
+
   .pipe { display: flex; align-items: stretch; flex-wrap: wrap; border-radius: 16px; overflow: hidden; border: 1px solid var(--panel-brd); }
   .phase { flex: 1; min-width: 160px; background: var(--ink-2); padding: 1.8rem 1.5rem; position: relative; border-right: 1px solid var(--panel-brd); }
   .phase:last-child { border-right: none; }
@@ -674,7 +797,9 @@ const unitOf = (p: PlatformSummary, n: number): string => metaOf(p.slug).unit[n 
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none;transition:none} .dot{animation:none} html, * { scroll-behavior: auto; }
     .pf.pending .ping { animation: none; opacity: 0; }
-    .star .ring, .star .ticks, .pf-name, .map::after, .hero::after, .route { transition: none; }
+    .star .ring, .star .ticks, .pf-name, .map::after, .hero::after, .route, .log-row, .log-row::before { transition: none; }
+    /* The log's line keeps its opening pause (the hover rule's delay outranks this) and loses its slide. */
+    .log-desc { transition-duration: 0s; transition-delay: 0s; }
   }
 </style>
 
@@ -966,6 +1091,22 @@ const unitOf = (p: PlatformSummary, n: number): string => metaOf(p.slug).unit[n 
   fontsIn.then(layout);
   let layoutTimer = 0;
   window.addEventListener('resize', () => { window.clearTimeout(layoutTimer); layoutTimer = window.setTimeout(layout, 140); });
+
+  /* The lab log: a line fades only where it is actually cut. Measured at rest, once the fonts are in and
+     whenever the log's box changes, skipping a row that is open under the pointer or focus. */
+  const logBox = document.getElementById('log') as HTMLElement | null;
+  if (logBox) {
+    const lines = [...logBox.querySelectorAll<HTMLElement>('.log-desc')];
+    const markCut = (): void => {
+      for (const d of lines) {
+        if (d.closest('a')?.matches(':hover, :focus-visible')) continue;
+        d.classList.toggle('is-cut', d.scrollWidth > d.clientWidth + 1 || d.scrollHeight > d.clientHeight + 1);
+      }
+    };
+    markCut();
+    fontsIn.then(markCut);
+    new ResizeObserver(markCut).observe(logBox);
+  }
 
   /* Reveal + triggers */
   const io = new IntersectionObserver((ents) => {

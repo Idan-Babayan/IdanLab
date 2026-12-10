@@ -29,8 +29,9 @@
 // (.claude/rules/spec/infra.md, "Hosting, domain and deploys"). A tree of its own has no history:
 // it builds with GIT_DIR set to the repository's .git (CLAUDE.md, "Verifying a change").
 //
-// CONSUMED BY BOTH NODE AND VITE: astro.config.mjs and the prebuild step load it in plain Node, and a
-// page that shows a date imports it through Vite. It imports only Node's own modules.
+// CONSUMED BY BOTH NODE AND VITE: astro.config.mjs and the prebuild step load it in plain Node, and
+// home's lab log reads it through Vite, by way of src/components/writeups.ts. It imports only Node's own
+// modules.
 
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';

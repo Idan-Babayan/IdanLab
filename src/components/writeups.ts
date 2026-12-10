@@ -8,6 +8,7 @@
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { PLATFORM_AXIS, AXIS_GROUPS } from '../lib/taxonomy.mjs';
+import { publicationDates } from '../lib/git-history.mjs';
 
 export type Entry = CollectionEntry<'docs'>;
 export type AxisKey = 'difficulty' | 'category';
@@ -127,6 +128,84 @@ export interface PlatformSummary {
 	unit: string;
 	pending: boolean;
 	slices: Slice[];
+}
+
+/** A writeup as home's lab log lists it: its classification is its group, or the wargame it is a level of. */
+export interface LoggedWriteup {
+	id: string;
+	platform: string;
+	platformName: string;
+	href: string;
+	title: string;
+	description?: string;
+	/** When it went live: the commit that first added it (src/lib/git-history.mjs), HEAD's if none yet. */
+	commit: string;
+	/** That commit's time, which orders. */
+	time: number;
+	/** That commit's calendar day, YYYY-MM-DD, in the offset it was committed in, which gives the month. */
+	date: string;
+	/** Not committed yet (a local build only): counts as newest. */
+	uncommitted: boolean;
+	group: Omit<Slice, 'count'>;
+}
+
+/**
+ * The newest writeups across every platform, newest first, by the commit that first added each (D186);
+ * writeups that arrived in one commit go in title order, and one not committed yet counts as newest, under
+ * HEAD's date, so two builds of one tree give one page. A writeup is every entry under a platform with an
+ * axis, and every page of an OverTheWire wargame but its hub, the entries the landings and home's star map
+ * count. The description is the card blurb, prefix and all stripped as on a landing card.
+ */
+export async function newestWriteups(count: number): Promise<LoggedWriteup[]> {
+	const all = await routedDocs();
+	const { head, byPath } = publicationDates();
+	const hubTitle = new Map(all.filter((e) => e.id.split('/').length === 2).map((e) => [e.id, e.data.title]));
+	const rows: LoggedWriteup[] = [];
+	for (const platform of Object.keys(PLATFORM_META)) {
+		const meta = metaOf(platform);
+		const axis = axisOf(platform);
+		for (const e of all.filter((x) => x.id.startsWith(`${platform}/`))) {
+			const parts = e.id.split('/');
+			let group: Omit<Slice, 'count'>;
+			if (axis !== null) {
+				const g = groupOf(e, platform, axis);
+				group = { kind: axis, slug: g.slug, label: g.label, level: g.level };
+			} else {
+				if (parts.length < 3) continue; // a wargame's hub
+				group = { kind: 'wargame', slug: parts[1], label: hubTitle.get(`${platform}/${parts[1]}`) ?? parts[1] };
+			}
+			// The history keys a file by its path from the repository's root, as entry.filePath gives it.
+			if (!e.filePath) throw new Error(`writeups.ts: "${e.id}" has no file path to find in the history.`);
+			const stamp = byPath.get(e.filePath);
+			rows.push({
+				id: e.id,
+				platform,
+				platformName: meta.name,
+				href: `/${e.id.toLowerCase()}/`,
+				title: e.data.title,
+				description: cardDescription(e.data.description, meta.name),
+				commit: (stamp ?? head).commit,
+				time: (stamp ?? head).time,
+				date: (stamp ?? head).date,
+				uncommitted: !stamp,
+				group,
+			});
+		}
+	}
+	// The history holds writeups and none of these is among them: a path that never matches, not a lab
+	// full of new work.
+	const historyHasDocs = [...byPath.keys()].some((p) => p.startsWith('src/content/docs/'));
+	if (historyHasDocs && rows.length > 0 && rows.every((r) => r.uncommitted)) {
+		throw new Error(
+			`writeups.ts: no writeup's path is in the git history (the first is "${rows[0].id}"), so the paths ` +
+				"and the history's keys differ: both must run from the repository's root, with forward slashes."
+		);
+	}
+	rows.sort(
+		(a, b) =>
+			Number(b.uncommitted) - Number(a.uncommitted) || b.time - a.time || a.title.localeCompare(b.title, 'en')
+	);
+	return rows.slice(0, count);
 }
 
 /**

@@ -15,8 +15,8 @@ paths:
 - **One flat `.mdx` file per writeup,** `src/content/docs/<platform>/<middle>/<slug>.mdx`, never a per-writeup folder, so autogenerate lists each as one entry and a writeup in a live tier needs no `astro.config.mjs` change (D035).
 - **The platform is the directory** (`hackthebox`, `vulnhub`, `picoctf`, `overthewire`; D080), and so is a PicoCTF category (D110): neither is ever a frontmatter field, and a `category:` key fails the build.
 - **The middle directory means something different per platform:** a difficulty tier on HackTheBox and VulnHub, a picoCTF category on PicoCTF, the wargame on OverTheWire, which has no axis. `src/lib/taxonomy.mjs` declares the axis (`PLATFORM_AXIS`) and the slugs (`DIFFICULTY_TIERS`, `PICO_CATEGORIES`). On a platform with an axis, an unknown middle directory, or none, fails the build naming the allowed values (D110).
-- **OverTheWire is three tiers:** landing, wargame hub, levels. A hub's cards open each phase's first level, and only the sidebar and the pager list levels.
-- **Directories are lowercase, and `autogenerate.directory` names them exactly:** Starlight matches case-sensitively, so a mismatch drops the tier's writeups from the sidebar while the pages still build. Windows hides a case-only difference and Cloudflare's Linux build does not.
+- **OverTheWire is three tiers:** landing, wargame hub, levels. A hub's cards open each phase's first level, and only the sidebar, the pager and home's log list levels.
+- **Directories are lowercase, and `autogenerate.directory` names them exactly:** Starlight matches case-sensitively, so a mismatch drops a tier from the sidebar while its pages still build. Windows hides a case-only difference and Cloudflare's Linux build does not.
 - **A writeup moves in a commit of its own,** by `git mv` (a case-only rename needs it, `core.ignorecase=true`), nothing else changed, so its date follows: a move that rewrites the file dates it afresh.
 - **A writeup path** is a non-index `.mdx` file under a platform directory; hubs and landings are `index` files. Nothing outside a writeup path gets a badge row or the axis rules, whatever its frontmatter.
 - **Only `.mdx`:** the content loader (`gatedDocsLoader` in `src/content.config.ts`) refuses any other non-index file under a platform directory at content sync. It must be the loader: a remark-stage throw is fatal for `.mdx` but only logged for `.md`, which ships an empty page on a green build.
@@ -52,7 +52,7 @@ paths:
 
 ## From Notion to the site
 
-- A writeup is drafted in Notion, exported as Markdown and polished into MDX by hand against these conventions (D057).
+- A writeup is drafted in Notion, exported as Markdown and polished into MDX by hand (D057).
 - A Notion `<aside>` becomes the flag or password component (below), never an admonition such as `:::tip[Answer]` (D029).
 - A push publishes (see `infra.md`, "Hosting, domain and deploys").
 
@@ -85,7 +85,7 @@ paths:
 - **The secret is a `PasswordReveal`** where it is obtained (never frontmatter, never appended at the end), with no heading above it, directly under the fence whose output masks it (`<password>` on Bandit, `<flag>` on PicoCTF, which passes `term="Flag"`). One line takes `<PasswordReveal password="..." />`; several (a private key, truncated first) go in a fenced block inside `<PasswordReveal label="Reveal private key">` (see `components.md`, "PasswordReveal and the waypoint amber"). Never a bare `<Toggle>` with a bespoke class in its place (D085).
 - **Where the recorded route left no maskable fence** (a browser solve, a response header, a flag assembled across fences or printed in readable slices), the reveal follows the prose or an image caption; under the source of a script that produces the flag is fine too. Masking wins over layout. **Never invent a terminal transcript to have something to mask,** nor reconstruct an unrecorded payload.
 - **Bandit** levels are sequential, so each carries `sidebar.order`; Bandit has no callouts.
-- **PicoCTF frontmatter:** `title`; `description`, which keeps its `PicoCTF <title>: ` prefix as the search and social string while the landing card drops it (see `design.md`, "Platform landings"); `environment: Standalone`; the rest as under "Frontmatter".
+- **PicoCTF frontmatter:** `title`; `description`, which keeps its `PicoCTF <title>: ` prefix as the search and social string while a landing card and home's log drop it (see `design.md`, "Platform landings"); `environment: Standalone`; the rest as under "Frontmatter".
 - **PicoCTF skeleton, in this order, nothing else:**
   1. `> Goal: ...`, one or two sentences naming what the artefacts are (a function, a file, a service), for a reader who has not seen the challenge.
   2. `## Approach`, opening with prose, never with a subheading; fences and prose alternate.
