@@ -188,3 +188,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D183 | 2026-12-08 | components | A sentence a writeup relies on is quoted on the page in a SourceQuote | amended by D185 |
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
 | D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |
+| D186 | 2026-12-10 | content | A writeup's publication date is read from git history at build time | active |
