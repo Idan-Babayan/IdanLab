@@ -185,5 +185,6 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D180 | 2026-11-28 | infra | /secret/ stays in the sitemap with noindex, on purpose | active |
 | D181 | 2026-11-28 | infra | The repo's robots.txt and Cloudflare's managed block compose | active |
 | D182 | 2026-12-04 | content | External links open in a new tab and show the host they lead to | active |
-| D183 | 2026-12-08 | components | A sentence a writeup relies on is quoted on the page in a SourceQuote | active |
+| D183 | 2026-12-08 | components | A sentence a writeup relies on is quoted on the page in a SourceQuote | amended by D185 |
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
+| D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |

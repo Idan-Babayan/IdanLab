@@ -105,7 +105,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 
 ## SourceQuote
 
-`<SourceQuote href from? date?>`, imported by hand, keeps a sentence a writeup relies on on the page (D183).
+`<SourceQuote href from? date?>`, imported by hand, keeps a sentence a writeup relies on on the page (D183, D185).
 
 - **HTML's model:** `<blockquote cite>` in a `<figure>` whose `<figcaption>` reads "From {from} on {host}, {Month YYYY}.", each optional part dropping out, and names the figure through `aria-labelledby`.
 - **The build fails** on an `href` not https or on the site, an empty `from` or slot, a `date` not `YYYY` or `YYYY-MM` (the source's own, D172), or any other prop.
@@ -131,7 +131,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - **Polychrome marks** (VulnHub, PicoCTF, OverTheWire, Linux) are `<img>`s from a `?url` import, as `currentColor` would flatten their fills, and load eagerly, because the row sits above the fold. Only Linux ships as a hashed file; the other three inline as `data:` URIs (see `infra.md`, "Toolchain and the browser floor").
 - **Monochrome marks** (HackTheBox, Windows, Active Directory, Progressive, Standalone) inline through `?raw` and `set:html` and tint from `--wm-c`. Inlining needs an import and `public/` is outside the import graph, so their files live in `src/assets/icons/`; Standalone is drawn in `icons.ts`.
 - **One hull-area grid holds the nine pictograms:** each viewBox is framed so its ink's convex-hull area matches a circle filling the 15px `.wm-ico` box, measured by rasterising the glyph alone, never from path data, and a sparser glyph clamps at 15px on its larger side. Only the framing moves, never the artwork. The category swatch (`categoryGlyph`) is off the grid on purpose, a colour sample smaller than the pictograms (see `design.md`, "Taxonomy palettes").
-- **`public/icons/`** holds the four platform marks that `PlatformIndex.astro` and `about.astro` read by literal `/icons/` path. They differ from the chip glyphs on purpose (the chip copies are framed for the grid, and `public/icons/htb.svg` is the brand mark where the chip's is a monochrome glyph), so a new logo edits both trees. Both HackTheBox files are framed on the ink, one squared viewBox (`299.648 183.296 424.704 424.704`): on its original canvas the brand mark read small beside the other three, so a re-export keeps that frame.
+- **`public/icons/`** holds the four platform marks that `PlatformIndex.astro` and `about.astro` read by literal `/icons/` path. They differ from the chip glyphs on purpose (the chip copies are framed for the grid, and `public/icons/htb.svg` is the brand mark where the chip's is a monochrome glyph), so a new logo edits both trees. Both HackTheBox files are framed on the ink, one squared viewBox: on its original canvas the brand mark read small beside the other three, so a re-export keeps that frame.
 - **Accessibility:** every glyph is `aria-hidden` (an `<img>` takes `alt=""`), and each value follows a visually hidden axis name ("Platform: ", "Category: ", "Operating system: ", "Environment: ") that carries `data-pagefind-ignore`.
 - **`set:html` injects a glyph verbatim,** so `inline()` in `icons.ts` strips what would reach the chip's accessible name; it is safe while no glyph holds `<text>` or `xml:space="preserve"`. A third-party credit goes in an attribute on the svg root, never in a `<metadata>` block, whose text reaches the name and the search index, or a comment, which is stripped.
 
@@ -139,7 +139,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 
 - Reusing FlagCapture for wargame passwords: rejected, a password is a waypoint the reader pastes, not a trophy. See D041.
 - A native `title` tooltip on PasswordReveal's button: rejected, it looked bad; the name lives in `aria-label`. See D041.
-- A way to hide a revealed PasswordReveal value again: rejected; the reveal is one-way by design, and from then on the same button copies. See D159.
+- A way to hide a revealed PasswordReveal value again: rejected, the reveal is one-way. See D159.
 - The PasswordReveal block's chevron in the amber accent at full strength: rejected, it would be the one chevron not drawn in its own label's ink. See D135.
 - Moving PasswordReveal's amber or the flag gold along with OverTheWire: rejected, the waypoint and the trophy share one idea and one goal, a secret or reward the reader captures, and keep their values. See D127.
 - The small-text gold ink on the flag headings: rejected, it sits far above their 3:1 bar and turns the gold brown. See D137.
@@ -158,3 +158,4 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - A borrowed sentence as a `>` quote (the author's lime card) or a build-time Markdown convention: rejected. See D183.
 - An embed, a link preview or a repository copy of a source: rejected, for the CSP, copyright and upkeep. See D183.
 - Archive copies beside a quote or a reference link: rejected, what matters lives on the page. See D183.
+- An accent, a Toggle or the citation on top for SourceQuote: rejected. See D185.
