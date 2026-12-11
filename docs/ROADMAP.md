@@ -102,15 +102,6 @@
   record the residual as accepted rather than re-attempting it. See D098.
 
 ## Next (committed)
-- [ENG/DESIGN] Bring About under the `--focus-ring` token of the content pages
-  (`.claude/rules/spec/design.md`, "Focus rings and the skip link"; D064), as home
-  already is. It is the last gap in the token system: About is the only place a ring colour is hardcoded.
-  This folds its inline `:focus-visible` rings (`outline: 2px solid var(--lime)`, plus a per-card
-  `outline-color: var(--accent)`) into home's model: an inline `:root{--focus-ring:var(--lime)}` default,
-  the shared `:where(...)` rule and `--focus-ring: var(--accent)` on the practice cards, in its
-  `<style is:global>` (it does not load the theme-pass modules). Net: no ring colour hardcoded anywhere.
-  Keep both themes, `:focus-visible` only, no motion. About has no Starlight `markdown.css` under it, so
-  the orphaned-margin geometry bug fixed on content toggles (D070) does not apply there.
 - [CONTENT] Mass-import ~50 existing writeups via the pipeline (HTB / VulnHub / PicoCTF / OTW), each as a
   flat `.mdx` with images under the parallel `src/assets` tree (D035). Once the HTB Hard folder has
   content, uncomment its (lowercase) sidebar group in `astro.config.mjs`. VulnHub's Easy, Medium and Hard
@@ -135,8 +126,6 @@
   astro runs on two copies. The fix is the Starlight 0.42 move, with `@astrojs/mdx` 8 and
   `starlight-image-zoom` 0.16; until it is decided the site stays on Starlight 0.41, below astro 7.3.3.
   What the move changes and re-checks is in `.claude/rules/spec/infra.md`, "Upgrade path".
-- [DESIGN] A redesign of About, with home the face of the site, is being weighed: the newest UI for the
-  wow. It keeps its own bar, and the Starlight bar follows the HUD (D143; D147).
 - [CONTENT] Revisit a scripted content-cleaning pass only if manual polish proves to not scale;
   deliberately deferred, not abandoned.
 - [CONTENT] Surface topic tags as a browsable index (filter writeups by technique). DEFERRED by decision,
@@ -158,7 +147,6 @@
     indexed is the landings' pill counts, numbers whose meaning the visually hidden ", N writeups" also
     carries.
 - [ENG] Starlight plugins: scroll-to-top button, mobile sidebar swipe, fullscreen code blocks.
-- [DESIGN] Replace `ethical-hacking.png` about portrait with a transparent custom SVG.
 - [ENG] Extract repeated UI into reusable Astro components (cards, badges, buttons, hero FX).
 - [ENG] CI on push: type-check, build, link-check, (later) visual-regression screenshots.
 - [CONTENT] Writeup `_template.mdx` so every new writeup starts consistent.
@@ -187,9 +175,9 @@
   Verify a fix with a performance trace of a pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
-- [ENG] **Developer notes ship in the production HTML.** The HTML comments in `about.astro` reach
-  `/about`, the two in `badges/WriteupMeta.astro` every writeup, and
-  `PlatformIndex.astro`'s `<!-- HERO -->` the four platform landings. Astro comments (`{/* */}`) never
+- [ENG] **Developer notes ship in the production HTML.** The two HTML comments in
+  `badges/WriteupMeta.astro` reach every writeup, and `PlatformIndex.astro`'s `<!-- HERO -->` the four
+  platform landings. Astro comments (`{/* */}`) never
   reach the built output, so the notes move into them. Verify with a `dist/` diff in which only those
   comments disappear. The repository is public, so nothing in them is secret: this is page-source polish.
 
@@ -246,15 +234,13 @@
   scrolls. This is the one below-320 failure inside scope, because silent truncation is a different
   category from scrolling (D121). Fix shape: move the clip onto whatever wraps the glow, or let the card
   grid go below its 280px minimum first; either needs the 320, 375 and 1280 measurement the clip pair got.
-  **Open, owner to decide: do About and home join this exception?** They cut silently too. The marketing
-  pages' `body { overflow-x: hidden }`, with `html` visible, propagates to the viewport, which clips and
-  offers no scroll: About's skill cards are cut from 125 percent (288px) and its practice cards from 133.
-  By the exception's own reasoning they belong with the
-  landings.
+  About and home stay out of it: their `body { overflow-x: hidden }` clips at the viewport too, but at
+  125 and 133 percent nothing on either page passes it, so nothing is cut.
 - [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope by the same
   decision:** the inline PasswordReveal value column starves once its label and Reveal button have taken
   the row (four lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are
   cut by its span's `overflow: hidden` with no ellipsis (the Bandit pages, the HackTheBox writeups and the
-  landings); the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288.
-  If the floor decision is ever revisited, these, the landings and About and home above are what a 240 to
-  288px layout has to answer for.
+  landings); the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288;
+  About's colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
+  If the floor decision is ever revisited, these and the landings above are what a 240 to 288px layout
+  has to answer for.

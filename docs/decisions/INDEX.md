@@ -4,11 +4,11 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | ID | Date | Area | Title | Status |
 | --- | --- | --- | --- | --- |
 | D001 | (earlier) | infra | Vite alias for @components | active |
-| D002 | (earlier) | content | No em dashes in site copy | active |
+| D002 | (earlier) | content | No em dashes in site copy | amended by D202 |
 | D003 | 2026-05-31 | content | Notion → notion_cleaner.py → MDX pipeline | superseded by D057 |
 | D004 | 2026-05-31 | css | Two surfaces: standalone marketing pages + Starlight docs | active |
 | D005 | 2026-05-31 | css | Dark-only landing; toggle on content; shared theme key | active |
-| D006 | 2026-05-31 | design | Body font is JetBrains Mono (not a proportional sans) | active |
+| D006 | 2026-05-31 | design | Body font is JetBrains Mono (not a proportional sans) | amended by D201 |
 | D007 | 2026-05-31 | chrome | Writeup theme pass is CSS-only | amended by D146 |
 | D008 | 2026-05-31 | infra | Stay on current package versions (no upgrade) | amended by D106 |
 | D009 | 2026-05-31 | chrome | Sidebar markers: CSS colored dots, not emojis | amended by D127 |
@@ -106,7 +106,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D101 | 2026-08-01 | docs | Four documents, four jobs: DECISIONS leaves the default context set | amended by D167 |
 | D102 | 2026-08-06 | process | Merges to `main` run from the command line, not through a pull request | active |
 | D103 | 2026-08-06 | docs | Supersession has two forms: `Supersedes:` archives, `Supersedes in part:` does not | superseded by D167 |
-| D104 | 2026-08-25 | infra | Open Graph and Twitter Cards on both surfaces, from a static card and an additive Head override | active |
+| D104 | 2026-08-25 | infra | Open Graph and Twitter Cards on both surfaces, from a static card and an additive Head override | amended by D203 |
 | D105 | 2026-08-29 | infra | Lightning CSS evaluates `color-mix()` at build time, so CSS bytes vary by build machine | active |
 | D106 | 2026-08-29 | infra | Astro 6 to 7 and Starlight 0.39 to 0.41, upgraded in phases against a byte-reproducible build | amended by D162 |
 | D107 | 2026-09-03 | content | The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard | active |
@@ -140,7 +140,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D135 | 2026-10-11 | components | The PasswordReveal block's chevron sits at 0.8 on paper | active |
 | D136 | 2026-10-11 | chrome | Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured | amended by D162, D163 |
 | D137 | 2026-10-11 | components | Flag golds: a display gold for the headings, the AA golds for small words, and the glyph in the TOC | active |
-| D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165 |
+| D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165, D204 |
 | D139 | 2026-10-11 | chrome | A marked code line shows one lime bar: Expressive Code's own, recoloured | amended by D162 |
 | D140 | 2026-10-17 | design | Screenshots take the code frames' edge, and the white captures keep their glare | active |
 | D141 | 2026-10-17 | components | The difficulty chip answers the pointer in its level's colour | active |
@@ -197,3 +197,13 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D192 | 2026-12-10 | docs | Home and About get a spec module of their own | active |
 | D193 | 2026-12-10 | design | Where tiers and categories meet on home, their hues may sit under dEOK 0.065 | active |
 | D194 | 2026-12-11 | marketing | Home's previews open clear of every other platform, and the lock glides | active |
+| D195 | 2026-12-11 | marketing | About is about the person, and nothing on it grows with the writeups | active |
+| D196 | 2026-12-11 | marketing | About's hero maps four traits from the headline's full stop, in the loop's colour order | active |
+| D197 | 2026-12-11 | marketing | What I work on: six capabilities in hues the site already gives those meanings, carried by their marks | active |
+| D198 | 2026-12-11 | marketing | Beyond security shows the site's own colophon, split between its two themes | active |
+| D199 | 2026-12-11 | marketing | Where I practice: four platform rings with counts from the collection | active |
+| D200 | 2026-12-11 | marketing | Where I'm headed launches from the closing line | active |
+| D201 | 2026-12-11 | design | About reads in Geist | active |
+| D202 | 2026-12-11 | content | No semicolons in site copy | active |
+| D203 | 2026-12-11 | infra | The social card follows the landing hero | active |
+| D204 | 2026-12-11 | marketing | About's text inks clear its glows where they peak | active |

@@ -13,7 +13,7 @@ paths:
 - The theme pass's tokens live in `src/styles/tokens.css` (dark on `:root`, light under `:root[data-theme='light']`, all in `@layer tokens`). Starlight is themed through its own tokens, set there too; headings take Syne (`--tp-display`) in `prose.css`.
 - **The raised panel on paper is the literal `#f2ede0`, with no token:** the Toggle card (`prose.css`), FlagCapture (`components.css`) and AttackPath's container (`--ap-surface` in `AttackPath.astro`) paint it, each with the same shadow, so a change edits every copy.
 - The bar's tokens in `tokens.css` (`--tp-glass-*`, `--tp-divider`, `--tp-hud-ink`, `--tp-name-*`) answer to `chrome.md`, "The quiet bar". `ThemeColor.astro` copies the page colour (`--sl-color-bg`, and `--ink` on home and About) as literals: a change to either changes it too.
-- About's light `--lime-ink` and `--cyan` equal `--tp-lime-ink` and `--tp-cyan-ink`: keep each pair equal.
+- About's light `--lime-ink` and `--cyan` equal `--tp-lime-ink` and `--tp-cyan-ink`, and its capability hues copy `--tx-blue` and `--tx-teal` in both themes and, in dark, the Linux chip's Tux amber (`components.css`): keep each copy equal.
 - **Two callouts copy tokens as literals** in `components.css`: recon wears `--tp-cyan` and, on paper, `--tp-cyan-ink`, and loot `--flag-gold` and `--flag-gold-val`, the same meaning in the same colour, so keep each copy equal to its token.
 
 ## What the colours mean
@@ -21,6 +21,7 @@ paths:
 - **Lime**, the site accent: the default focus ring, the h2 marker and rule, the lead label, a link under the pointer, the current h2 in the TOC. HackTheBox's hue shares its hex by coincidence, never its token.
 - **Cyan**, the universal secondary (`--tp-cyan`, `--pf-accent-2`, marketing `--cyan`): prose links and their rings, the h3 (in the softer `--tp-h3-ink`), the landing duotone's partner, and recon in a writeup (the recon callout, the port label). Toggle titles stay text-coloured so cyan stays the link colour.
 - **Magenta** (marketing `--magenta`): the marketing pages' third accent and glow; in a writeup, the vuln callout's voice and privilege in code (see `components.md`, "Callout", and `chrome.md`, "Code-block colour roles").
+- **Violet** (marketing `--violet`): the marketing pages' fourth accent, reflection: home's Reflection phase, About's fourth trait, Reporting and last arc. It is not the taxonomy's violet.
 - **Flag gold** (`--flag-gold` and its `-val`, `-display`, `-root`, `-current` tokens): the loot signal, a reward the reader captures (flag headings and TOC entries, FlagCapture, the loot callout, AttackPath's goal; `components.md`, "FlagCapture and the flag gold").
 - **Waypoint amber** (`--pw-amber` and its `-ink`, `-rgb` tokens): PasswordReveal's alone, a secret captured on the way (`components.md`, "PasswordReveal and the waypoint amber"). Gold and amber share one idea, so neither ever names a platform, a rating or a category. The amber's values are literals, never a `color-mix()` over other custom properties or the gold's tokens (D041), and `--pw-amber-rgb` sits on the bare `:root`: under a theme selector, a page with no `data-theme` would leave it undefined, voiding every `rgba()` that reads it.
 - **Platforms:** HackTheBox lime, VulnHub red, PicoCTF purple, OverTheWire Canary, a cool yellow apart from the flag gold and HackTheBox's lime (D127).
@@ -54,7 +55,7 @@ The focus ring is an accessibility feature first: never removed, only aimed. One
 
 ## Type: faces and the font files
 
-- Display **Syne**; code, chrome and UI **JetBrains Mono**, with an italic for the Principle maxim; writeup prose and home's running text **Geist**, with a drawn italic (D084).
+- Display **Syne**; code, chrome and UI **JetBrains Mono**, with an italic for the Principle maxim; writeup prose, home's running text and About's reading text **Geist**, with a drawn italic, in its shipped weights (D084, D201).
 - Self-hosted subset WOFF2 in `public/fonts/`, declared in `src/styles/fonts.css`, each family with a metric-matched fallback face; no Google Fonts origin, no font `<link rel="preload">` (D040, D047). JetBrains Mono is subset broad, as a glyph missing from terminal output reads as broken; Syne and Geist narrow.
 - **Syne's fallback is one face per weight** (D131): `Syne Fallback` declares 600, 700 and 800 over Arial Bold, each with its own size-adjust, Syne's ascent and descent carried through it and Syne's unicode-range. CSS forces this: a 600 or 700 request takes the nearest declared face at or above it, and a face declared at 600 or more is never synthesized bold.
 - `Syne Glyph Fallback`, third in every Syne stack, draws what Syne's subset lacks (the "→" in Bandit titles). Its three stacks, `--tp-display` in `tokens.css` and `--display` in both marketing token blocks, change together.
@@ -82,7 +83,7 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 
 ## Platform palette and inks
 
-- **One palette everywhere** (D011, D127): home's star map and log, About's cards, sidebar dots, writeup badges, landings. A platform's hue is a literal wherever it is used, with no shared token (copies in `pages.css`, `chrome.css`, `components.css` and both marketing pages): a hue change edits every copy.
+- **One palette everywhere** (D011, D127): home's star map and log, About's practice rings, sidebar dots, writeup badges, landings. A platform's hue is a literal wherever it is used, with no shared token (copies in `pages.css`, `chrome.css`, `components.css` and both marketing pages): a hue change edits every copy.
 - A sidebar dot is one literal in both themes; its low contrast on the light rail is a known trade-off.
 - **Accent and ink** (D094), both in `pages.css`: the accent is the identity, never retinted, read only by display type and non-text uses; the ink is the text variant, for the body-size text the light accents miss. Dark sets `--pf-ink: var(--pf-accent)` in one rule, never four repeated hexes; the light inks are literals solved into one band, about 5.75:1 on bare paper (model A), where a new platform's ink goes too.
 - The ink's readers: `.pi-eyebrow` through `PlatformIndex`'s `--accent-ink` (falling back to the accent), and `.wc-platform` on a mixed grid. The eyebrow's `::before` line keeps the accent: it is a graphic. `.pi-name` and `.pi-num` read the accent as large text, OverTheWire's Canary included.
@@ -151,3 +152,4 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - A fixed lower floor for the platform name, and `<wbr>` at its camel-case seams: rejected, the first moves the tablet band, the second splits and widens the wordmark. See D119.
 - Three lines, no clamp, or a phone-specific clamp for the card description: rejected. See D116.
 - A `max-width` on `.sl-container` for the landing cap, or a 60, 72 or 90rem cap: rejected. See D117.
+- JetBrains Mono for About's prose, and a Geist 500 face for one line: rejected, About is read, and its roles read 400. See D201.

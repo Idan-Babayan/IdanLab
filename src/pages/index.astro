@@ -31,7 +31,7 @@ const DESCRIPTION =
 const PAGE_URL = 'https://idanlab.dev/';
 const OG_IMAGE = 'https://idanlab.dev/og.jpg';
 const AUTHOR = 'Idan Babayan';
-const OG_ALT = 'Idan.Lab, a lab notebook of CTF writeups and security notes';
+const OG_ALT = 'Idan.Lab: Curiosity is my exploit, with routes from its full stop to HackTheBox, PicoCTF, VulnHub and OverTheWire';
 
 // Identity links: the site, the GitHub profile and LinkedIn name one person, so a search for the
 // name joins them. The same block sits in about.astro; keep the two in sync. JSON.stringify output
@@ -339,26 +339,28 @@ const PHASES: { name: string; does: string }[] = [
 
 <style is:global>
   :root {
-    /* Tells the browser to draw its own scrollbar and controls dark: this page is dark-only. */
+    /* The marketing token block: one text in index.astro and about.astro, so edit the two together
+       (.claude/rules/spec/marketing.md, "Tokens and themes"). Dark: home is dark-only, and About's light
+       block flips it. color-scheme has the browser draw its own scrollbar and controls to match. --soft is
+       the softer text of ledes and descriptions, --prose Geist for running text (the theme pass's
+       --body-face stack), --spring the spring motion settles on, --violet the fourth accent, the
+       Reflection phase's hue (home's How I work writes the same value as a literal), and --focus-ring the
+       focus ring's default. */
     color-scheme: dark;
     --ink: #07090a;
     --ink-2: #0d1113;
     --panel: rgba(255,255,255,.025);
     --panel-brd: rgba(255,255,255,.08);
+    --panel-brd-2: rgba(255,255,255,.14);
     --text: #e9f1ee;
+    --soft: #b3bdb8;
     --muted: #79857f;
     --lime: #b6ff3c;
     --cyan: #41efff;
     --magenta: #ff4d9d;
+    --violet: #b294d4;
     --display: 'Syne', 'Syne Fallback', 'Syne Glyph Fallback', sans-serif;
     --mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
-  }
-  /* Home only, so not in the token block about.astro shares: the soft text of the lede and the
-     previews, Geist for running text (the theme pass's --body-face stack), the spring the star map
-     moves on, and the focus ring's default. */
-  :root {
-    --soft: #b3bdb8;
-    --panel-brd-2: rgba(255,255,255,.14);
     --prose: 'Geist', 'Geist Fallback', system-ui, sans-serif;
     --spring: linear(0, .2 5%, .6 13%, .87 20%, 1.02 28%, 1.06 35%, 1.04 45%, 1.005 60%, 1);
     --focus-ring: var(--lime);

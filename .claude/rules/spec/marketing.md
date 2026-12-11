@@ -10,11 +10,14 @@ Home (`src/pages/index.astro`) and About (`src/pages/about.astro`) are standalon
 
 ## Tokens and themes
 
-- The marketing token block is duplicated in `src/pages/index.astro` and `src/pages/about.astro`: edit both copies together.
+- The marketing token block is one text in `src/pages/index.astro` and `src/pages/about.astro`: edit both copies together, and diff the two blocks after. What only About reads (its inks, glows, capability hues and light block) stays in About's own blocks.
 - **Home is dark-only**, identical on every device: it reads no stored theme and has no toggle.
 - **About is not dark-only:** it carries a full `html[data-theme="light"]` block, so every change there is checked in both themes, never on home alone.
-- **Both pages declare `color-scheme`**: `dark` in the token block's `:root`, `light` in About's light block, so the browser draws its own scrollbar and controls to match the page.
-- About's light block alone declares `--lime-ink`, read as `var(--lime-ink, var(--lime))`, so dark and home need nothing. Its light inks are solved on its glows, which tint the paper under its text (model C), and its light `--muted` against the HUD's "SECURITY NOTES" on the blue glow: never retune them on bare paper.
+- **Both pages declare `color-scheme`**: `dark` in the token block's `:root`, `light` in About's light block, and each colophon face its own, so the browser draws its own scrollbar and controls to match.
+- **About's coloured text reads an ink per accent** (`--lime-ink`, `--cyan-ink`, `--magenta-ink`, `--violet-ink`): the accent itself in dark, a literal in light. The glows are fixed to the screen, so a line meets every glow its column passes under as it scrolls: each light ink is solved on the darkest of them, never on bare paper. `--lime-ink` equals `--tp-lime-ink`; `--cyan-ink` is About's own, darker than `--tp-cyan-ink`, which misses 4.5:1 there, while the accent `--cyan` stays equal to it (D204).
+- Light `--muted` is solved against the HUD's "SECURITY NOTES" on the blue glow. `--muted-ink`, the colophon caption's, is `--muted` in light and, in dark, `--muted`'s hue lifted until it clears the lime glow's peak (D204).
+- The capability hues (`--tx-blue`, `--tx-teal`, `--tux`) copy theme-pass literals (`design.md`, "Tokens: where the values live"), except light `--tux`, About's own: the Linux chip's hue at the light accents' lightness.
+- The colophon's light face joins the light block's selector (`.tk-light`) and its dark face restates the dark values it reads (`.tk-dark`), so each face keeps its theme on either page theme: a dark value that changes changes there too.
 
 ## The bars and the skip link
 
@@ -23,7 +26,7 @@ Home (`src/pages/index.astro`) and About (`src/pages/about.astro`) are standalon
 - About's theme button is named for the theme it turns on, "Light theme", and carries its state in `aria-pressed`, as the rail pills do.
 - **Skip link and main landmark.** Starlight gives every doc both, so home and About carry their own: a "Skip to content" link first in `<body>`, clipped except while focused, landing on `<main id="main">` (everything between the HUD and the footer). Home's HUD holds no link; the skip link stays so the first Tab stop is the same on every page.
 - On focus the skip link covers the HUD's first item, coupled to `.hud`'s padding and max-width, and that item steps aside through `.skip-link:focus ~ .hud` (below 30rem the whole row), with `opacity`, never `visibility` or `display`, which would drop About's links from the tab order.
-- Home's rings follow the model in `design.md`, "Focus rings and the skip link", inline; About's are its own, and folding them in is a ROADMAP item.
+- **Both pages draw their rings in the content pages' model** (`design.md`, "Focus rings and the skip link"), inline: `--focus-ring` from the token block and one `:where()` rule. On About a platform link rings in its accent, 6px out, clear of the logo that grows under focus. The colophon's range is invisible, so its handle draws the ring on the grip, over a collar in the page colour, as the image-zoom control's collar does (D126): the face under the grip can be the other theme's.
 
 ## Home
 
@@ -35,20 +38,25 @@ Home (`src/pages/index.astro`) and About (`src/pages/about.astro`) are standalon
 
 ## About
 
-- The practice grid holds at most two cards per row (its track minimum is over a third of the row): four cards split two and two, never three and one.
-- The OSINT & Recon card shares the OverTheWire class (`.accent-canary`), so it wears Canary.
-- At 320 the 280px skill card sits 8px into its column's gutter: known and accepted, not a regression (D121).
+- **Nothing on About grows with the writeups but the four practice counts** (D195): no tool names, no writeup lists, no per-writeup facts. The kicker reads "// About".
+- **The hero** (D196): "Idan" in the lime ink, the full stop text-coloured, no decode. From 1000px, on the query pair's terms (`css.md`, "The query pair"), the four traits stand in a staggered column beside the headline, each on its star, with a route from the full stop to each star; below that they are a list, with no routes. The traits and the loop's words keep one colour order: Curious cyan, Deliberate magenta, Technically minded lime, Thorough violet, as recon, foothold, escalation and reflection.
+- **The routes and the arcs are measured from layout boxes,** the `offsetLeft`/`offsetTop` walk, never `getBoundingClientRect()`, which counts an entrance's translate and scale. A `ResizeObserver` redraws them when the copy, the traits or the launch's parts change size, and each is drawn once.
+- **What I work on** (D197): six capabilities, each in a hue the site already gives its meaning: Reconnaissance cyan, Web applications the Web Exploitation blue, Linux and Windows the Linux chip's Tux amber, Active Directory magenta, Scripting the General Skills teal, Reporting violet. The hue lives in the line glyph and the top rule; the name is text-coloured and takes its hue only while hovered, as the glyph redraws. The six glyphs paint over about the same span: each reaches 95% painted near 0.7s, all within 68ms of one another. No cards. Every stroke is a path or shape of its own, because Chrome restarts a dash pattern at each subpath, so a path of several strokes finishes early; Active Directory's strokes carry their own delays and build in order.
+- **Beyond security** (D198): the site's colophon, its type and four accents, drawn once per theme and split by a handle on an invisible range input. The handle sweeps once on first view, never under reduced motion and never after the reader has taken it. The light face is `aria-hidden` and out of the index, so the colophon is read once.
+- **Where I practice** (D199): four platform rings, in one row above 900px, two and two to 900, one column to 460: never three and one. A ring holds the platform's logo in its hue, the name, the count and the tagline, the counts from `platformSummaries()` in `src/components/writeups.ts`, as home and the landings count, singular at one. A platform with none reads "First writeups in progress" and follows the live ones.
+- **Where I'm headed** (D200): the closing line's full stop launches three dotted arcs to the "Next" roles: Penetration testing cyan, Red teaming magenta, Anywhere I get to break things for the right reasons violet; lime stays with the sentence. From 1000px, on the query pair's terms; below that the line and the roles stack, with no arcs.
 
 ## Layout and motion
 
 - **The sections keep `.wrap`'s gutter** (D120): `.sec`, `.footcta` and home's `.hero-inner` are also `.wrap`, so they set `padding-block`, never the `padding` shorthand, which zeroes `.wrap`'s side gutter on source order.
 - The contact label breaks at its `@` (a `<wbr>`), or the whole address is the button's min-content; `data-copy` keeps the address whole, and the copy feedback restores the label's own nodes, `<wbr>` included.
-- The canvas stops drawing while off-screen, through an `IntersectionObserver` (D059); under reduced motion home's draws one still frame, and How I work shows drawn.
+- The canvas stops drawing while off-screen, through an `IntersectionObserver` (D059). Under reduced motion home's draws one still frame and How I work shows drawn; About's routes, arcs and markers rest drawn and landed, the handle rests at the middle, and a glyph redraws on hover only where motion is allowed.
+- About's reveal hides kickers and titles only under `@media (scripting: enabled)`: without script they show, never waiting on a script that cannot run.
 - Each page's reduced-motion block names `html, *` for `scroll-behavior: auto`: the smooth rule names `html` (0,0,1), which outranks a bare `*`.
 
 ## Site search
 
-When any page carries `data-pagefind-body` (every Starlight doc does), Pagefind indexes marked content only, so a standalone page is searchable only if it marks itself. About marks its `<main>` (`data-pagefind-meta="title:About"`) and the footer's name line (the only place the surname is page text), and sets `data-pagefind-ignore` on its philosophy, skills and practice sections, which speak the writeups' vocabulary and would outrank them. It writes the empty `image` field by hand (see `content.md`, "Site search fields"). Home stays out: its star map and log repeat the landings' and the writeups' words, which would outrank them.
+When any page carries `data-pagefind-body` (every Starlight doc does), Pagefind indexes marked content only, so a standalone page is searchable only if it marks itself. About marks its `<main>` (`data-pagefind-meta="title:About"`) and the footer's name line (the only place the surname is page text), and sets `data-pagefind-ignore` on its philosophy, capabilities and practice sections, which speak the writeups' vocabulary and would outrank them. It writes the empty `image` field by hand (see `content.md`, "Site search fields"). Home stays out: its star map and log repeat the landings' and the writeups' words, which would outrank them.
 
 ## Settled, do not re-propose
 
@@ -63,3 +71,10 @@ When any page carries `data-pagefind-body` (every Starlight doc does), Pagefind 
 - Trimming `design.md` again for each marketing change: rejected, it cuts rules that still hold. See D192.
 - Raising the module budget: rejected, Claude Code loads only the start of a longer rule file. See D192.
 - Previews the pointer passes through (`pointer-events: none`), the sky only at a greater width, a two-column PicoCTF preview, a fixed side per platform, previews below the whole list on narrow screens, or a narrow fallback with no media query: rejected. See D194.
+- On About, tool lists, per-writeup tallies, terminal prompts, man pages, flags and like clichés, a photo, "whoami": rejected. See D195.
+- About's traits on stars placed absolutely around the full stop, in one hue, in the order cyan, violet, lime, magenta, or with new stars of their own, and the decode on its headline: rejected. See D196.
+- Lime or the Windows chip's blue for Linux and Windows, the chip's light `#6b3900`, capability names in their hue at rest, gold for Scripting, CTF challenges as a capability, capability cards: rejected. See D197.
+- The colophon alone, a two-theme specimen alone, a switch that wipes the panel between themes, a sheet of the site's parts: rejected. See D198.
+- Tilted practice cards with glare, a segmented difficulty or category bar with no legend: rejected. See D199.
+- A transit map, a trajectory from "In the lab" with the line set apart, now-and-next panels, the closing line along an arch, the arcs in the order magenta, violet, cyan or in the hero's reversed: rejected. See D200.
+- About's light cyan text on `--tp-cyan-ink`, its dark caption on the shared `--muted`, or a darker site-wide cyan ink: rejected. See D204.
