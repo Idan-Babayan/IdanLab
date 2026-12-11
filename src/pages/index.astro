@@ -527,6 +527,15 @@ const PHASES: { name: string; does: string }[] = [
      the ink, and the margin takes them back, so the ink sits as near the word as the mark's. The same
      rule is in about.astro. */
   .btn .ext-ico { margin-inline-start: calc(-17px * 4 / 24); }
+  /* From 70rem the hero's two buttons step up a size and further apart, to hold their own under the
+     display headline. Narrower they keep the smaller size: in the narrowest sky (about 1000 to 1040px
+     wide) the larger pair takes the room where VulnHub's preview opens clear of everything else. The
+     query takes the pair's clause, so a phone held sideways keeps the smaller size (css.md, "The query
+     pair"). */
+  @media (min-width: 70rem) and (height > 30rem), (min-width: 70rem) and (hover: hover) {
+    .hero .cta-row { gap: 1.25rem; }
+    .hero .btn { font-size: 1rem; padding: 1.05rem 2rem; }
+  }
 
   /* THE STAR MAP. Without script, or narrower than the map needs, the platforms are a list under the
      copy. The script measures the headline's full stop and, on a viewport of at least 1000px with 560px
@@ -597,7 +606,8 @@ const PHASES: { name: string; does: string }[] = [
   .sky-on .map ul { position: static; display: block; }
   .sky-on .pf { position: absolute; left: var(--x); top: var(--y); pointer-events: auto; white-space: nowrap; }
 
-  /* The routes: cubic curves from the full stop, the text colour running into the platform's hue. */
+  /* The routes: cubic curves out of the full stop, leaving in its white and in the platform's hue once
+     clear of it (the script sets where each gradient runs). */
   .routes { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .hero:not(.sky-on) .routes { display: none; }
   .route-from { stop-color: var(--text); }
@@ -1022,9 +1032,11 @@ const PHASES: { name: string; does: string }[] = [
   const starOf = (a: HTMLAnchorElement): Element => a.querySelector('.star') as Element;
 
   /* Where the headline's full stop is inked: a Range over the last character for its box, canvas text
-     metrics for its ink. The right edge of the ink, and its vertical centre. */
+     metrics for its ink. The ink's right edge, its centre and its vertical centre, where the headline
+     comes to rest: its entrance (a translate) is taken out, so a layout made while it is still rising
+     places nothing off by the distance it has left. */
   const measurer = document.createElement('canvas').getContext('2d');
-  const fullStop = (): { right: number; cy: number } | null => {
+  const fullStop = (): { right: number; cx: number; cy: number } | null => {
     if (!headline || !measurer) return null;
     let node: ChildNode | null = headline.lastChild;
     while (node && (node.nodeType !== Node.TEXT_NODE || !(node.textContent ?? '').trim())) node = node.previousSibling;
@@ -1037,8 +1049,13 @@ const PHASES: { name: string; does: string }[] = [
     const cs = getComputedStyle(headline);
     measurer.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const m = measurer.measureText('.');
-    const baseline = r.top + m.fontBoundingBoxAscent;
-    return { right: r.left + m.actualBoundingBoxRight, cy: baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 };
+    const shift = cs.transform && cs.transform !== 'none' ? new DOMMatrixReadOnly(cs.transform) : null;
+    const x = r.left - (shift?.m41 ?? 0), baseline = r.top - (shift?.m42 ?? 0) + m.fontBoundingBoxAscent;
+    return {
+      right: x + m.actualBoundingBoxRight,
+      cx: x + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
+      cy: baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+    };
   };
 
   /* Layout: decide the sky or the list from the room beside the full stop, then, in the sky, place each
@@ -1075,6 +1092,12 @@ const PHASES: { name: string; does: string }[] = [
         if (ax > 0) s = Math.min(s, (edge - (b.width - b.sx)) / ax);
       }
       const O = { x: stop.right + 9 - hr.left, y: stop.cy - hr.top };
+      // A route starts at the full stop's centre, under its ink (the copy paints over the routes), so it
+      // comes out of the full stop itself; the stars keep their place, measured from 9px past the ink.
+      // It leaves in the full stop's white and takes its platform's hue over its first 56px clear of it,
+      // scaled with the map.
+      const S = { x: stop.cx - hr.left, y: O.y };
+      const reach = stop.right - stop.cx + 56 * s;
       routes.setAttribute('viewBox', `0 0 ${f1(hr.width)} ${f1(hr.height)}`);
       for (const { a, key, sx, sy } of boxes) {
         const p = PLACE[key];
@@ -1087,11 +1110,13 @@ const PHASES: { name: string; does: string }[] = [
         const E = p.arrive === 'top' ? { x: P.x, y: P.y - 15 } : { x: P.x - 15, y: P.y };
         const c2 = p.arrive === 'top' ? { x: E.x, y: E.y - L * .3 } : { x: E.x - L * .32, y: E.y };
         routes.querySelector(`.route[data-pf="${key}"]`)?.setAttribute('d',
-          `M ${f1(O.x)} ${f1(O.y)} C ${f1(c1.x)} ${f1(c1.y)}, ${f1(c2.x)} ${f1(c2.y)}, ${f1(E.x)} ${f1(E.y)}`);
+          `M ${f1(S.x)} ${f1(S.y)} C ${f1(c1.x)} ${f1(c1.y)}, ${f1(c2.x)} ${f1(c2.y)}, ${f1(E.x)} ${f1(E.y)}`);
         const g = routes.querySelector(`#route-${key}`);
         if (g) {
-          g.setAttribute('x1', f1(O.x)); g.setAttribute('y1', f1(O.y));
-          g.setAttribute('x2', f1(E.x)); g.setAttribute('y2', f1(E.y));
+          // The gradient runs the way the route sets off, and past its end the hue holds.
+          const ux = c1.x - S.x, uy = c1.y - S.y, ul = Math.hypot(ux, uy) || 1;
+          g.setAttribute('x1', f1(S.x)); g.setAttribute('y1', f1(S.y));
+          g.setAttribute('x2', f1(S.x + ux / ul * reach)); g.setAttribute('y2', f1(S.y + uy / ul * reach));
         }
         anchors.push({ x: P.x, y: P.y, color: colorOf(a), key });
       }
