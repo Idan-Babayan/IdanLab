@@ -223,8 +223,9 @@
   reads as a script, so output pasted into one turns its first words into commands (the authoring rule
   is a `text` fence, `.claude/rules/spec/content.md`, "Writing a writeup"; nothing checks it); output in a
   `text` fence renders plain, without the IP, host, port and open-state colours transcript output gets
-  (none holds one); a transcript line that continues a command without a trailing `\` or backtick (a
-  heredoc body, a multi-line string) reads as output; hosts are recognized only on the plugin's top-level
+  (none holds one); a transcript line that continues a command without a trailing `\` or backtick on the
+  line before (a caret or backtick on a Windows line, where `\` ends a path), such as a heredoc body or a
+  multi-line string, reads as output; hosts are recognized only on the plugin's top-level
   domain list (htb, local, com, org, net, io, lab, corp); and the colour-pair table is keyed to
   tokyo-night and one-light as Expressive Code adjusts them, so a theme change, or an Expressive Code
   release that moves a token colour, sends that token back to the theme's own colour (it shows, it does
