@@ -2,6 +2,12 @@
 // Standalone landing page for Idan.Lab.
 // Lives OUTSIDE Starlight's layout for full creative control.
 // Owns the "/" route.
+// An inline script at the end of <head> marks the page .wait before it first paints: the reveal, the
+// platforms' entrance and the map until its first layout hide only under .wait, so nothing shows and
+// then hides again. It lifts .wait after 3s unless the page's own script has started by then
+// (data-scripted), so a script that is blocked or fails to load never leaves the page blank, as on
+// About (D211). A URL block cannot stop an inline script. (Noted here, not in the head: no HTML
+// comments in any <head>, .claude/rules/spec/infra.md, "Heads: social and SEO metadata".)
 // Self-hosted fonts (@font-face + metric-matched fallbacks) shared with the Starlight docs.
 // Fonts load via @font-face in src/styles/fonts.css with metric-matched fallbacks;
 // no <link rel="preload"> on purpose. Firefox flagged the used font preloads as
@@ -152,6 +158,13 @@ const PHASES: { name: string; does: string }[] = [
   <meta name="twitter:title" content={TITLE} />
   <meta name="twitter:description" content={DESCRIPTION} />
   <meta name="twitter:image" content={OG_IMAGE} />
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      root.classList.add('wait');
+      setTimeout(() => { if (!('scripted' in root.dataset)) root.classList.remove('wait'); }, 3000);
+    })();
+  </script>
 </head>
 <body>
 
@@ -542,7 +555,7 @@ const PHASES: { name: string; does: string }[] = [
   /* THE STAR MAP. Without script, or narrower than the map needs, the platforms are a list under the
      copy. The script measures the headline's full stop and, on a viewport of at least 1000px with 560px
      of room beside it, sets .sky-on and places each platform around it; until its first layout the map
-     stays hidden, so the list never flashes before the stars. */
+     stays hidden, so the list never flashes before the stars (below, under the head's .wait). */
   .map { position: relative; margin-top: 2.6rem; }
   /* fit-content: the list is as wide as its widest platform, so its right edge (--pf-list) is where the
      previews open beside it. */
@@ -624,15 +637,18 @@ const PHASES: { name: string; does: string }[] = [
      the script lowers the lede a step at a time (--lede-drop) under the headline's own gap. */
   .sky-on h1.headline { margin-bottom: calc(1.7rem + var(--lede-drop, 0px)); }
 
-  /* The load sequence (motion allowed): once the display face is in, the routes draw out one after
-     another and each platform settles in as its route arrives, the pending one last and dotted; in the
-     list the platforms settle in on the same beat. The script adds .go, then .done, the end state, which
-     reduced motion takes at once. */
+  /* The load sequence (motion allowed): once the display face is in and the hero shows, the routes draw
+     out one after another and each platform settles in as its route arrives, the pending one last and
+     dotted; in the list the platforms settle in on the same beat. The script adds .go, then .done, the
+     end state, which reduced motion takes at once. The map waits for its first layout wherever script
+     runs, so the list never jumps to the stars, and the platforms wait for their entrance where motion is
+     allowed, both only under the head's .wait: keyed on the scripting query alone, a blocked script left
+     every platform hidden for good (D211's rule on home). */
   @media (scripting: enabled) {
-    .hero:not(.ready) .map { visibility: hidden; }
+    :root.wait .hero:not(.ready) .map { visibility: hidden; }
   }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .hero:not(.done) .pf { opacity: 0; }
+    :root.wait .hero:not(.done) .pf { opacity: 0; }
     .hero.go:not(.done) .route { animation: draw .85s cubic-bezier(.6,0,.2,1) forwards; animation-delay: calc(var(--i) * 110ms); }
     .hero.go:not(.done) .route.soon { animation: appear .5s ease forwards; animation-delay: calc(.5s + var(--i) * 110ms); }
     .hero.go:not(.done) .pf { animation: land .55s var(--spring) both; animation-delay: calc(.62s + var(--i) * 110ms); }
@@ -827,12 +843,14 @@ const PHASES: { name: string; does: string }[] = [
     font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .foot-live { display: flex; align-items: center; gap: .5rem; }
 
-  /* The scroll reveal, where script runs: an element starts low and clear and the script's .in brings
-     it up. Without script, or in a browser that cannot tell, everything simply shows. */
-  @media (scripting: enabled) {
-    .reveal { opacity: 0; transform: translateY(28px);
-      transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
-    .reveal.in { opacity: 1; transform: none; }
+  /* The scroll reveal, where script runs and motion is allowed: an element starts low and clear and the
+     script's .in brings it up. It waits only under .wait, which the head's inline script sets before the
+     first paint and lifts after 3s unless the page's script has started: under the scripting query alone,
+     a blocked script left the headline, the lede, the buttons and the contact section hidden for good, as
+     About's were (D211). Without script, or in a browser that cannot tell, everything simply shows. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+    :root.wait .reveal:not(.in) { opacity: 0; transform: translateY(28px); }
   }
 
   /* Keyboard focus, in the content pages' model (design.md, "Focus rings, the skip link and the main
@@ -881,10 +899,37 @@ const PHASES: { name: string; does: string }[] = [
     /* The log's line keeps its opening pause (the hover rule's delay outranks this) and loses its slide. */
     .log-desc { transition-duration: 0s; transition-delay: 0s; }
   }
+  /* A Windows contrast theme forces the text but not an svg's strokes and fills, so the map, the bars, How
+     I work's dots and the small marks kept their own hues on whatever background the system chose: they
+     draw in the system's colours instead, as About's maps do (D209), the hot platform's route and ring in
+     Highlight, and the constellation, a canvas nothing can recolour, steps aside. */
+  @media (forced-colors: active) {
+    #constellation { display: none; }
+    .route { stroke: GrayText; }
+    .hero[data-hot] .route.is-hot { stroke: Highlight; }
+    .star .ring, .star .ticks, .pf.pending .ping, .mbar .mbar-empty { stroke: CanvasText; }
+    .pf:is(:hover, :focus-visible, .is-hot) :is(.ring, .ticks) { stroke: Highlight; }
+    .star .core, .mbar rect, .dot, .log-dot, .sw { fill: CanvasText; filter: none; }
+    .pf.pending .core { stroke: CanvasText; }
+    .node circle { fill: Canvas; stroke: CanvasText; filter: none; }
+    .node text { fill: CanvasText; }
+    /* The rail is a gradient, which a contrast theme drops, so it runs in GrayText as the routes do. */
+    .how-grid::before { forced-color-adjust: none; background: GrayText; }
+  }
 </style>
 
 <script>
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // First of all: the page's script has started, so the head's inline script leaves .wait in place and
+  // the reveal and the map wait for this script, which brings them in.
+  document.documentElement.dataset.scripted = '';
+  // Reduced motion as it is when something moves, not only at load, so turning it on while the page is
+  // open stills it: the constellation, the routes and platforms, How I work and the buttons, as About's
+  // maps read it (D208). The list's .matches is read once, here, and calm follows its change event after:
+  // with .matches read every frame (the constellation's draw read it), Chrome never sent the list its
+  // change event, so nothing listening heard reduced motion turn on.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let calm = still.matches;
+  still.addEventListener('change', (e) => { calm = e.matches; });
 
   /* The bar's uptime: how long this visit has been open, from the navigation's start, HH:MM:SS. Each
      tick lands on the next whole second, so a late timer never drifts the clock; the box shows only
@@ -921,7 +966,8 @@ const PHASES: { name: string; does: string }[] = [
      On load the points fade in and the lines connect as their reach grows over 1.3s. Points near a star
      link to it in its hue, brighter for the hot platform, and the pointer links to the stars within
      230px. Off-screen the loop stops (D059). Under reduced motion it draws one still frame, and again
-     on a resize or a new layout. */
+     on a resize or a new layout; turned on while the page is open, the loop stops on a still frame, and
+     turned off, it runs on. */
   const cv = document.getElementById('constellation') as HTMLCanvasElement | null;
   if (hero && cv) {
     const ctx = cv.getContext('2d')!;
@@ -952,18 +998,18 @@ const PHASES: { name: string; does: string }[] = [
     const B = cs.getPropertyValue('--cyan').trim() || '#41efff';
     const draw = (now: number): void => {
       if (!t0) t0 = now;
-      const k = reduce ? 1 : Math.min(1, (now - t0) / 1300);
+      const k = calm ? 1 : Math.min(1, (now - t0) / 1300);
       const reach = 120 * (1 - Math.pow(1 - k, 3));
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        if (!reduce) {
+        if (!calm) {
           n.x += n.vx; n.y += n.vy;
           if (n.x < 0 || n.x > w) n.vx *= -1;
           if (n.y < 0 || n.y > h) n.vy *= -1;
         }
         const dx = mouse.x - n.x, dy = mouse.y - n.y, md = Math.hypot(dx, dy);
-        if (md < 140 && !reduce) { n.x += dx * 0.004; n.y += dy * 0.004; }
+        if (md < 140 && !calm) { n.x += dx * 0.004; n.y += dy * 0.004; }
         ctx.beginPath(); ctx.arc(n.x, n.y, 1.6, 0, 7); ctx.fillStyle = A; ctx.globalAlpha = .55 * Math.min(1, k * 2); ctx.fill();
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j], d = Math.hypot(n.x - m.x, n.y - m.y);
@@ -998,27 +1044,35 @@ const PHASES: { name: string; does: string }[] = [
     const start = (): void => { if (running) return; running = true; rafId = requestAnimationFrame(draw); };
     const stop = (): void => { running = false; cancelAnimationFrame(rafId); };
     init();
-    let seedTimer = 0;
-    if (reduce) {
-      redrawStill = (): void => { requestAnimationFrame(draw); };
+    let seedTimer = 0, inView = true;
+    // One still frame under reduced motion (the loop is not running, so draw() schedules no other); the
+    // loop redraws by itself otherwise.
+    redrawStill = (): void => { if (calm) requestAnimationFrame(draw); };
+    const resume = (): void => { if (inView && !calm) start(); };
+    window.addEventListener('resize', () => {
+      window.clearTimeout(seedTimer);
+      seedTimer = window.setTimeout(() => { init(); redrawStill(); }, 120);
+    });
+    hero.addEventListener('mousemove', (e) => {
+      if (calm) return;
+      const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    });
+    hero.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+    // Pause the per-frame draw work while the canvas is off-screen (the observer itself is cheap
+    // and always-on); resume on re-entry. The running guard keeps it to a single loop.
+    const heroVis = new IntersectionObserver((entries) => {
+      for (const entry of entries) { inView = entry.isIntersecting; if (inView) resume(); else stop(); }
+    });
+    heroVis.observe(cv);
+    still.addEventListener('change', () => {
+      if (!calm) { resume(); return; }
+      stop();
+      mouse.x = -999; mouse.y = -999;
       redrawStill();
-      window.addEventListener('resize', () => {
-        window.clearTimeout(seedTimer);
-        seedTimer = window.setTimeout(() => { init(); redrawStill(); }, 120);
-      });
-    } else {
-      start();
-      window.addEventListener('resize', () => { window.clearTimeout(seedTimer); seedTimer = window.setTimeout(init, 120); });
-      hero.addEventListener('mousemove', (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-      hero.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
-      // Pause the per-frame draw work while the canvas is off-screen (the observer itself is cheap
-      // and always-on); resume on re-entry. The running guard keeps it to a single loop.
-      const heroVis = new IntersectionObserver((entries) => {
-        for (const entry of entries) { if (entry.isIntersecting) start(); else stop(); }
-      });
-      heroVis.observe(cv);
-      window.addEventListener('pagehide', () => { stop(); heroVis.disconnect(); }, { once: true });
-    }
+    });
+    window.addEventListener('pagehide', () => { stop(); heroVis.disconnect(); }, { once: true });
+    if (calm) redrawStill();
+    else start();
   }
 
   /* THE STAR MAP. Each platform's offset from the full stop at scale 1, and the side its route arrives
@@ -1124,8 +1178,11 @@ const PHASES: { name: string; does: string }[] = [
      follows PLACE. The first control point's reach grows down the fan; the lowest route reaches only as
      far as it must to clear the copy, the first of LOW_REACH that does, so where its star sits under the
      lede's end it hooks round the lede into its star. The lede drops only where that still leaves a route
-     nearer the copy than ROUTE_CLEAR, a step at a time. */
-  const GLYPH_CLEAR = 6, FAN_UNDER = .10, FAN_TOP = .33, FAN_STEP = .07, ROUTE_CLEAR = 5, DROP_STEP = 2, DROP_MAX = 24;
+     nearer the copy than ROUTE_CLEAR, a step at a time. FAN_STEP parts neighbours as they leave the ink,
+     within about 26px wherever the fan sits, so the top route may rise a little before it falls to its
+     star: half of it left them within 3.5px of each other for up to 150px where the lowest route hooks
+     round, VulnHub's bending onto OverTheWire's. */
+  const GLYPH_CLEAR = 6, FAN_UNDER = .10, FAN_TOP = .33, FAN_STEP = .14, ROUTE_CLEAR = 5, DROP_STEP = 2, DROP_MAX = 24;
   const LOW_REACH = [.55, .65, .75, .85];
   const down = Object.keys(PLACE).sort((p, q) => Math.atan2(PLACE[p].at[1], PLACE[p].at[0]) - Math.atan2(PLACE[q].at[1], PLACE[q].at[0]));
   const lowest = down[down.length - 1];
@@ -1408,10 +1465,17 @@ const PHASES: { name: string; does: string }[] = [
      1.5s with a pulse at its front that takes each phase's colour as it passes a dot, and each dot lands,
      from small and dim with a slight overshoot, as the pulse reaches it. Where there is no rail (two
      columns or one) the dots land in turn. It never loops or replays; under reduced motion the section
-     simply shows drawn. */
+     simply shows drawn, and reduced motion turned on before or during the entrance draws it at once. */
   const how = document.getElementById('how-grid') as HTMLElement | null;
-  if (how && !reduce) {
+  if (how && !calm) {
     const dots = [...how.querySelectorAll<SVGSVGElement>('.node')];
+    const runs: Animation[] = [];
+    let settled = false;
+    const settle = (): void => {
+      settled = true;
+      how.classList.remove('pre');
+      runs.splice(0).forEach((a) => a.finish());
+    };
     const measure = (): { x0: number; w: number; f: number[]; c: string[] } | null => {
       const rail = getComputedStyle(how, '::before');
       if (rail.display === 'none') return null;
@@ -1425,28 +1489,31 @@ const PHASES: { name: string; does: string }[] = [
       };
     };
     const play = (): void => {
+      if (settled || calm) { settle(); return; }
+      settled = true;
       const m = measure();
       how.classList.remove('pre');
       const pop: Keyframe[] = [{ scale: .55, opacity: .35 }, { scale: 1.18, opacity: 1, offset: .55 }, { scale: 1, opacity: 1 }];
       const ease = 'cubic-bezier(.2,.8,.2,1)';
       if (!m) {
-        dots.forEach((d, k) => d.animate(pop, { duration: 600, delay: 150 + k * 180, easing: ease, fill: 'backwards' }));
+        dots.forEach((d, k) => runs.push(d.animate(pop, { duration: 600, delay: 150 + k * 180, easing: ease, fill: 'backwards' })));
         return;
       }
       const D = 1500, delay = 250, last = dots.length - 1;
-      how.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
-        { duration: D, delay, easing: 'linear', fill: 'backwards', pseudoElement: '::before' });
+      runs.push(how.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
+        { duration: D, delay, easing: 'linear', fill: 'backwards', pseudoElement: '::before' }));
       const pulse: Keyframe[] = [{ offset: 0, left: `${m.x0 - 6}px`, opacity: 0, backgroundColor: m.c[0], color: m.c[0] }, { offset: .03, opacity: 1 }];
       for (let k = 1; k < last; k++) pulse.push({ offset: m.f[k], backgroundColor: m.c[k], color: m.c[k] });
       pulse.push({ offset: .97, opacity: 1 }, { offset: 1, left: `${m.x0 + m.w - 6}px`, opacity: 0, backgroundColor: m.c[last], color: m.c[last] });
-      how.animate(pulse, { duration: D, delay, easing: 'linear', fill: 'backwards', pseudoElement: '::after' });
-      dots.forEach((d, k) => d.animate(pop, { duration: 600, delay: delay + D * m.f[k] - 60, easing: ease, fill: 'backwards' }));
+      runs.push(how.animate(pulse, { duration: D, delay, easing: 'linear', fill: 'backwards', pseudoElement: '::after' }));
+      dots.forEach((d, k) => runs.push(d.animate(pop, { duration: 600, delay: delay + D * m.f[k] - 60, easing: ease, fill: 'backwards' })));
     };
     how.classList.add('pre');
     const seen = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); play(); }
     }, { threshold: 0, rootMargin: '0px 0px -30% 0px' });
     seen.observe(how);
+    still.addEventListener('change', () => { if (calm) settle(); });
   }
 
   /* Reveal + triggers */
@@ -1461,7 +1528,12 @@ const PHASES: { name: string; does: string }[] = [
   (document.querySelectorAll('.reveal') as NodeListOf<HTMLElement>).forEach((el, i) => { el.style.transitionDelay = (i % 4 * 90) + 'ms'; io.observe(el); });
 
   /* Load: the copy comes in as it always has, then, once the display face is in (or after 2.5s
-     without it), the routes run out from the full stop and the platforms settle in. */
+     without it) and the hero shows, the routes run out from the full stop and the platforms settle in.
+     A page restored part way down, or opened at an anchor, runs them as the reader comes back up, never
+     where no one can see them, as About's hero does (D208). The hero must still show when they start:
+     the page scrolls smoothly, so a load at an anchor or a restored position glides down from the top
+     after load, and the hero, seen in its first frames, was gone by the time the routes ran. Reduced
+     motion turned on mid-way lands them at once. */
   window.addEventListener('load', () => {
     document.querySelectorAll('.hero .reveal').forEach((el, i) => setTimeout(() => el.classList.add('in'), 120 * i));
     let gone = false;
@@ -1470,19 +1542,32 @@ const PHASES: { name: string; does: string }[] = [
       gone = true;
       layout();
       hero.classList.add('go');
-      if (reduce) hero.classList.add('done');
+      if (calm) hero.classList.add('done');
       else window.setTimeout(() => hero.classList.add('done'), 1800);
     };
-    Promise.race([fontsIn, new Promise((r) => window.setTimeout(r, 2500))])
-      .then(() => window.setTimeout(go, reduce ? 0 : 620));
+    Promise.race([fontsIn, new Promise((r) => window.setTimeout(r, 2500))]).then(() => {
+      if (!hero) return;
+      let soon = 0;
+      const shown = new IntersectionObserver((entries) => {
+        const showing = entries[entries.length - 1].isIntersecting;
+        window.clearTimeout(soon);
+        if (!showing) return;
+        soon = window.setTimeout(() => { shown.disconnect(); go(); }, calm ? 0 : 620);
+      });
+      shown.observe(hero);
+    });
   });
+  still.addEventListener('change', () => { if (calm && hero?.classList.contains('go')) hero.classList.add('done'); });
 
-  /* Magnetic buttons */
-  if(!reduce) (document.querySelectorAll('[data-magnetic]') as NodeListOf<HTMLElement>).forEach(b=>{
-    b.addEventListener('mousemove', e=>{ const r=b.getBoundingClientRect();
+  /* Magnetic buttons: they follow the pointer only while motion is allowed, and reduced motion turned on
+     sets a pulled button back. */
+  const magnets = [...document.querySelectorAll<HTMLElement>('[data-magnetic]')];
+  magnets.forEach(b=>{
+    b.addEventListener('mousemove', e=>{ if (calm) return; const r=b.getBoundingClientRect();
       b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px, ${(e.clientY-r.top-r.height/2)*.35}px)`; });
     b.addEventListener('mouseleave', ()=> b.style.transform='');
   });
+  still.addEventListener('change', () => { if (calm) magnets.forEach((b) => { b.style.transform = ''; }); });
 
   /* Click-to-copy email (avoids the OS mail-app prompt). The label's own nodes are kept from load, so
      the restore brings back its <wbr> (a textContent round trip dropped it) and a second click inside
