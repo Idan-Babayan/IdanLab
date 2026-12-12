@@ -5,6 +5,11 @@
 // localStorage key. Defaults to dark on every device; light is opt-in: only an explicit stored
 // 'light' choice overrides, applied by the inline script at the end of <head>. (Noted here, not in
 // the head: no HTML comments in any <head>, .claude/rules/spec/infra.md, "Heads: social and SEO metadata".)
+// The same inline script marks the page .wait before it first paints: the reveal, the traits and the
+// markers hide only under .wait (and only where scripting is on and motion allowed), so nothing shows
+// and then hides again. It lifts .wait after 3s unless the page's own script has started by then
+// (data-scripted), so a script that is blocked or fails to load never leaves the page blank. A URL block
+// cannot stop an inline script (D211).
 // Self-hosted fonts (@font-face + metric-matched fallbacks) shared with the Starlight docs.
 // Fonts load via @font-face in src/styles/fonts.css with metric-matched fallbacks;
 // no <link rel="preload"> on purpose. Firefox flagged the used font preloads as
@@ -113,8 +118,11 @@ const ROLES: { name: string; hue: Hue }[] = [
   <meta name="twitter:image" content={OG_IMAGE} />
   <script is:inline>
     (() => {
+      const root = document.documentElement;
       const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
-      document.documentElement.dataset.theme = stored === 'light' ? 'light' : 'dark';
+      root.dataset.theme = stored === 'light' ? 'light' : 'dark';
+      root.classList.add('wait');
+      setTimeout(() => { if (!('scripted' in root.dataset)) root.classList.remove('wait'); }, 3000);
     })();
   </script>
   <ThemeColor />
@@ -170,7 +178,7 @@ const ROLES: { name: string; hue: Hue }[] = [
           </linearGradient>
         ))}
       </defs>
-      {TRAITS.map((_, i) => <path stroke={`url(#rg${i})`} />)}
+      {TRAITS.map((_, i) => <path stroke={`url(#rg${i})`} pathLength="1" />)}
     </svg>
     <div class="hero-copy">
       <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> About</span></div>
@@ -308,8 +316,8 @@ const ROLES: { name: string; hue: Hue }[] = [
 </section>
 
 {/* HEADED. The closing line launches the roles: from 1000px a dotted arc runs from its full stop to each
-    marker, revealed once as the section comes into view, a dot riding each front, and the marker lands
-    as its dot arrives. The arcs and the markers are decoration (aria-hidden). */}
+    marker, revealed once the block is on screen, a dot riding each front, and the marker lands as its
+    dot arrives. The arcs and the markers are decoration (aria-hidden). */}
 <section class="sec wrap">
   <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Trajectory</span></div>
   <h2 class="sec-title reveal">Where I'm headed</h2>
@@ -567,11 +575,14 @@ const ROLES: { name: string; hue: Hue }[] = [
     letter-spacing: -.02em; margin-bottom: 1.8rem; text-box: trim-both cap alphabetic; }
   .headline .hl { color: var(--lime-ink); }
   .lede { max-width: 46ch; font: 400 clamp(1.04rem, calc(1.35 * var(--safe-vw)), 1.18rem)/1.7 var(--prose); color: var(--soft); }
-  /* The routes: under the copy, from the full stop's ink to the left of each star, each from a faint
-     neutral at the full stop to its trait's ink at the star. */
+  /* The routes: under the copy, from the full stop's ink to the left of each star. Each leaves the full
+     stop in its colour and has its trait's ink once clear of it (the script sets where each gradient
+     runs), as home's routes do. On paper they are drawn whole: at .7 their ends read paler than their
+     inks (D205). */
   .routes { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .routes path { fill: none; stroke-width: 1.4; stroke-linecap: round; opacity: .7; transition: opacity .3s; }
-  .routes .g0 { stop-color: var(--soft); stop-opacity: .3; }
+  html[data-theme="light"] .routes path { opacity: 1; }
+  .routes .g0 { stop-color: var(--text); }
   .routes .g1 { stop-color: var(--h); }
   .routes path.hot { opacity: 1; }
   .routes.dim path:not(.hot) { opacity: .15; }
@@ -592,23 +603,29 @@ const ROLES: { name: string; hue: Hue }[] = [
   .tdesc { display: block; margin-top: .3rem; max-width: 32ch; font: 400 .95rem/1.45 var(--prose); color: var(--soft); }
   .trait.hot .tring { scale: 1.3; }
   .trait.hot .tname { color: var(--h); }
-  /* From 1000px the copy, as wide as the headline, and the traits beside it, staggered. Armed by the
-     script, a trait waits for its route and lands as it arrives. A phone held sideways keeps the stacked
-     hero (.claude/rules/spec/css.md, "A phone held sideways stays a phone"). */
+  /* From 1000px the copy, as wide as the headline, and the traits beside it, staggered, unless the
+     script finds the traits without their room and marks the page .maps-off: then the list stays, as
+     below 1000px. Where script runs and motion is allowed, a trait waits from the first paint, under the
+     head's .wait, as home's platforms do, and lands as its route arrives (the script's .on): hidden by a
+     class the script added, it showed, faded out and came back (D208). A phone held sideways keeps the
+     stacked hero (.claude/rules/spec/css.md, "A phone held sideways stays a phone"). */
   @media (min-width: 1000px) and (height > 30rem), (min-width: 1000px) and (hover: hover) {
-    .about-hero-inner { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(2.2rem, 4vw, 3.5rem); align-items: center; }
-    .traits { grid-template-columns: minmax(0, 1fr); gap: 2.3rem; margin-top: 0; }
-    .trait:nth-child(2) { margin-left: 4rem; }
-    .trait:nth-child(3) { margin-left: 1.4rem; }
-    .trait:nth-child(4) { margin-left: 5.2rem; }
-    .tname { max-width: 11ch; }
-    .tdesc { max-width: 17ch; }
-    .traits.armed .trait { opacity: 0; scale: .92; transition: opacity .6s ease, scale .7s var(--spring); }
-    .traits.armed .trait.on { opacity: 1; scale: 1; }
+    :root:not(.maps-off) .about-hero-inner { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(2.2rem, 4vw, 3.5rem); align-items: center; }
+    :root:not(.maps-off) .traits { grid-template-columns: minmax(0, 1fr); gap: 2.3rem; margin-top: 0; }
+    :root:not(.maps-off) .trait:nth-child(2) { margin-left: 4rem; }
+    :root:not(.maps-off) .trait:nth-child(3) { margin-left: 1.4rem; }
+    :root:not(.maps-off) .trait:nth-child(4) { margin-left: 5.2rem; }
+    :root:not(.maps-off) .tname { max-width: 11ch; }
+    :root:not(.maps-off) .tdesc { max-width: 17ch; }
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      :root:not(.maps-off) .trait { transition: opacity .6s ease, scale .7s var(--spring); }
+      :root.wait:not(.maps-off) .trait:not(.on) { opacity: 0; scale: .92; }
+    }
   }
   @media (width < 1000px), (height <= 30rem) and (hover: none) {
     .routes { display: none; }
   }
+  :root.maps-off .routes { display: none; }
   @media (max-width: 640px) {
     .traits { grid-template-columns: minmax(0, 1fr); }
   }
@@ -758,7 +775,6 @@ const ROLES: { name: string; hue: Hue }[] = [
   .l-routes .arc { fill: none; stroke: var(--c); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: .1 9; }
   .l-routes .tmask { fill: none; stroke: #fff; stroke-width: 16; stroke-dasharray: 1; }
   .l-routes .comet { fill: var(--c); opacity: 0; filter: drop-shadow(0 0 6px var(--c)); }
-  .launch.armed:not(.go) .tmask { stroke-dashoffset: 1; }
   .l-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(4rem, 10vw, 8.5rem); align-items: end; }
   .love { max-width: 15ch; font: 700 clamp(min(1.8rem, calc(9 * var(--safe-vw))), calc(3.6 * var(--safe-vw)), 2.9rem)/1.14 var(--display);
     letter-spacing: -.015em; color: var(--lime-ink); text-wrap: balance; }
@@ -771,16 +787,25 @@ const ROLES: { name: string; hue: Hue }[] = [
   .l-mark svg { display: block; width: 22px; height: 22px; overflow: visible; }
   .l-mark circle { fill: #fff; stroke: var(--c); stroke-width: 4.5; }
   .l-role { max-width: 28ch; font: 400 1.08rem/1.4 var(--prose); color: var(--text); }
-  /* From 1000px, armed by the script, a marker waits for its arc and lands as its dot arrives. */
+  /* From 1000px, where script runs and motion is allowed, the arcs wait unrevealed and the markers
+     hidden from the first paint, under the head's .wait as the traits are, and a marker lands as its dot
+     arrives (D208). */
   @media (min-width: 1000px) and (height > 30rem), (min-width: 1000px) and (hover: hover) {
-    .launch.armed .l-roles li:not(.landed) .l-mark { opacity: 0; scale: .4; }
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      .launch:not(.go) .tmask { stroke-dashoffset: 1; }
+      :root.wait:not(.maps-off) .l-roles li:not(.landed) .l-mark { opacity: 0; scale: .4; }
+    }
   }
-  /* Below 1000px, and on a phone held sideways, the line and the roles stack, with no arcs. */
+  /* Below 1000px, on a phone held sideways, and wherever the hero's traits lack their room (the page's
+     .maps-off), the line and the roles stack, with no arcs. */
   @media (width < 1000px), (height <= 30rem) and (hover: none) {
     .l-grid { grid-template-columns: minmax(0, 1fr); row-gap: 2.4rem; }
     .l-routes { display: none; }
     .love { max-width: 22ch; }
   }
+  :root.maps-off .l-grid { grid-template-columns: minmax(0, 1fr); row-gap: 2.4rem; }
+  :root.maps-off .l-routes { display: none; }
+  :root.maps-off .love { max-width: 22ch; }
 
   /* BUTTONS */
   .cta-row { display: flex; gap: 1rem; flex-wrap: wrap; }
@@ -820,12 +845,14 @@ const ROLES: { name: string; hue: Hue }[] = [
     font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .foot-live { display: flex; align-items: center; gap: .5rem; }
 
-  /* REVEAL, where script runs: an element starts low and clear and the script's .in brings it up.
-     Without script, or in a browser that cannot tell, everything simply shows, as on home. */
-  @media (scripting: enabled) {
-    .reveal { opacity: 0; transform: translateY(28px);
-      transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
-    .reveal.in { opacity: 1; transform: none; }
+  /* REVEAL, where script runs and motion is allowed: an element starts low and clear and the script's .in
+     brings it up. It waits only under .wait, which the head's inline script sets before the first paint
+     and lifts after 3s unless the page's script has started: a blocked script left the headline, the
+     kickers and the titles hidden for good (D211). Without script, or in a browser that cannot tell,
+     everything simply shows, as on home. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+    :root.wait .reveal:not(.in) { opacity: 0; transform: translateY(28px); }
   }
 
   /* Keyboard focus, in the content pages' model (.claude/rules/spec/design.md, "Focus rings and the skip
@@ -871,7 +898,7 @@ const ROLES: { name: string; hue: Hue }[] = [
   /* html is named because the smooth rule above names it, and html (0-0-1) outranks the universal
      selector (0-0-0): with that alone the page still scrolled smoothly under reduced motion. The same
      rule is in index.astro. Reduced motion: the routes, the stars, the arcs and the markers rest, drawn
-     and landed (the script never arms them); the satellite stops; nothing scales or slides. */
+     and landed (nothing hides them); the satellite stops; nothing scales or slides. */
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none;transition:none} .dot{animation:none}
     body, body::before { transition: none; } html, * { scroll-behavior: auto; }
@@ -879,9 +906,23 @@ const ROLES: { name: string; hue: Hue }[] = [
     .tring, .co-sw li::before, .pl-logo, .pl-logo::after, .l-mark { transition: none; }
     .plat a:hover .pl-logo { scale: none; }
   }
+  /* A Windows contrast theme forces the text but not an svg's strokes and fills, so the maps kept their
+     own hues on whatever background the system chose: they draw in the system's colours instead, and
+     the constellation, a canvas nothing can recolour, steps aside (D209). */
+  @media (forced-colors: active) {
+    #constellation { display: none; }
+    .routes path, .l-routes .arc { stroke: GrayText; }
+    .routes path.hot { stroke: Highlight; }
+    .tring, .tick { stroke: CanvasText; }
+    .tcore, .sat, .l-routes .comet { fill: CanvasText; filter: none; }
+    .l-mark circle { fill: Canvas; stroke: CanvasText; }
+  }
 </style>
 
 <script>
+  // First of all: the page's script has started, so the head's inline script leaves .wait in place and
+  // the reveal and the maps wait for this script, which brings them in.
+  document.documentElement.dataset.scripted = '';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let refreshCanvasColors = () => {};
 
@@ -1020,7 +1061,32 @@ const ROLES: { name: string; hue: Hue }[] = [
   /* The two maps: the hero's routes and the closing line's arcs, each from a full stop. Both are drawn
      only from 1000px, as their CSS shows them; a phone held sideways stays a phone. */
   const WIDE = '(min-width: 1000px) and (height > 30rem), (min-width: 1000px) and (hover: hover)';
+  // Reduced motion as it is when a map moves, not only at load, so turning it on while the page is open
+  // stills them.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const f1 = (n: number): string => n.toFixed(1);
+
+  /* Room for the maps, home's rule in About's terms (D210): home shows its map only where 7/8 of it fits
+     beside the full stop (560 of its 640px), and About only where the traits column holds 7/8 of its
+     widest trait at full size. Larger browser text grows the copy column and squeezes the traits, so
+     there both maps step aside together, as home's does: the page is marked .maps-off, the traits stand
+     in their list and the closing line and the roles stack, with no routes or arcs. Read in the wide
+     layout, so .maps-off comes off for the moment it takes; the page ends as it was unless the answer
+     changed, so the ResizeObservers see no change of their own making. */
+  const root = document.documentElement;
+  const wideQuery = window.matchMedia(WIDE);
+  const roomy = (): boolean => {
+    const list = document.getElementById('traits') as HTMLElement | null;
+    root.classList.remove('maps-off');
+    if (!wideQuery.matches || !list) return false;
+    const column = list.getBoundingClientRect().width;
+    list.style.width = 'max-content';
+    const need = list.getBoundingClientRect().width;
+    list.style.width = '';
+    const ok = column >= need * 7 / 8;
+    root.classList.toggle('maps-off', !ok);
+    return ok;
+  };
 
   /* The display faces decide where each full stop sits: measure once they are in, or after 3s without
      them, and again when they arrive. */
@@ -1029,25 +1095,50 @@ const ROLES: { name: string; hue: Hue }[] = [
     : Promise.resolve()).catch(() => undefined);
   const firstFonts: Promise<unknown> = Promise.race([fontsIn, new Promise((done) => window.setTimeout(done, 3000))]);
 
-  /* Where an element sits in a box: the offsetLeft/offsetTop walk, which reads layout boxes, so an
-     entrance's translate or scale never moves a measurement. The box is positioned, so the walk ends on
-     it, at its padding edge, where the map's svg starts. */
-  const offsetIn = (el: HTMLElement, box: HTMLElement): { x: number; y: number } => {
-    let x = 0, y = 0;
-    for (let n: HTMLElement | null = el; n && n !== box; n = n.offsetParent as HTMLElement | null) {
-      x += n.offsetLeft;
-      y += n.offsetTop;
+  /* Where an element's box sits in a box, in fractional pixels, as layout placed it: each entrance on
+     the way (the reveal's rise, a trait's or a marker's landing) is taken out, as home takes out its
+     headline's, so a layout made mid-entrance places nothing where the entrance has it for the moment.
+     The entrances only move and scale, so that is all this undoes, from the outermost in. The box never
+     moves, and the map's svg starts at its edge. An offsetLeft/offsetTop walk reads the same boxes but
+     rounds each step to a whole pixel, which put the routes' start up to 2 device pixels off the ink
+     (D207). */
+  type Pt = [number, number];
+  const placeIn = (el: Element, box: Element): { x: number; y: number; w: number; h: number } => {
+    const chain: Element[] = [];
+    for (let n: Element | null = el; n && n !== box; n = n.parentElement) chain.unshift(n);
+    const undo: ((p: Pt) => Pt)[] = [];
+    const back = (p: Pt): Pt => undo.reduce((q, f) => f(q), p);
+    for (const n of chain) {
+      const cs = getComputedStyle(n);
+      let m = new DOMMatrix();
+      if (cs.translate !== 'none') {
+        const [tx = '0', ty = '0'] = cs.translate.split(' ');
+        m = m.translate(parseFloat(tx), parseFloat(ty));
+      }
+      if (cs.scale !== 'none') {
+        const [sx = '1', sy = sx] = cs.scale.split(' ');
+        m = m.scale(parseFloat(sx), parseFloat(sy));
+      }
+      if (cs.transform !== 'none') m = m.multiply(new DOMMatrix(cs.transform));
+      if (m.isIdentity || !m.a || !m.d) continue;
+      const r = n.getBoundingClientRect();
+      const [l, t] = back([r.left, r.top]);
+      const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+      const o: Pt = [l + m.a * ox, t + m.d * oy];
+      undo.push(([x, y]) => [o[0] - m.e + (x - o[0]) / m.a, o[1] - m.f + (y - o[1]) / m.d]);
     }
-    return { x, y };
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const [x0, y0] = back([r.left, r.top]), [x1, y1] = back([r.right, r.bottom]);
+    return { x: x0 - b.left, y: y0 - b.top, w: x1 - x0, h: y1 - y0 };
   };
 
-  /* The centre of a full stop's ink: its span's place from the walk (the top of its content area), the
-     baseline one font ascent below it, and the dot from canvas text metrics. It holds whether or not
-     the browser trims the heading's box (text-box). */
+  /* The centre of a full stop's ink: its span's box (the top of its content area), the baseline one
+     font ascent below it, and the dot from canvas text metrics. It holds whether or not the browser
+     trims the heading's box (text-box). */
   const measurer = document.createElement('canvas').getContext('2d');
-  const inkOf = (stop: HTMLElement, box: HTMLElement): { x: number; y: number } => {
-    const at = offsetIn(stop, box);
-    if (!measurer) return { x: at.x + stop.offsetWidth / 2, y: at.y + stop.offsetHeight / 2 };
+  const inkOf = (stop: HTMLElement, box: HTMLElement): { x: number; y: number; half: number } => {
+    const at = placeIn(stop, box);
+    if (!measurer) return { x: at.x + at.w / 2, y: at.y + at.h / 2, half: at.w / 2 };
     const cs = getComputedStyle(stop);
     measurer.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const m = measurer.measureText('.');
@@ -1055,13 +1146,32 @@ const ROLES: { name: string; hue: Hue }[] = [
     return {
       x: at.x + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
       y: baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+      half: (m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2,
     };
   };
 
+  /* How far a star's ink reaches left of its centre, in px: the geometry of each ring, tick or tip and
+     the stroke past it, half its width, or on the diamond's mitred tip half its width times the square
+     root of 2. The satellite circles inside the gap left before the star and is not counted. */
+  const reachOf = (star: HTMLElement): number => {
+    const svg = star.querySelector('svg') as SVGSVGElement;
+    let reach = 0;
+    for (const shape of svg.querySelectorAll<SVGGeometryElement>('.tring, .tick')) {
+      const cs = getComputedStyle(shape), half = parseFloat(cs.strokeWidth) / 2;
+      const tip = shape instanceof SVGPathElement && cs.strokeLinejoin === 'miter' && cs.strokeLinecap === 'butt' ? Math.SQRT2 : 1;
+      reach = Math.max(reach, -shape.getBBox().x + half * tip);
+    }
+    return reach * star.offsetWidth / svg.viewBox.baseVal.width;
+  };
+  /* A route stops this far short of its star's ink, whichever the star, as a route on home stops short
+     of its platform's ring (index.astro, D205). */
+  const GAP = 5;
+
   /* The hero's map: a curve from the full stop to the left of each star, redrawn whenever the hero's
-     box changes size. The first draw animates (850ms each, 130ms apart, from 700ms) and each trait lands
-     as its route arrives; later redraws are instant. Under the pointer a trait's route brightens and the
-     others dim. */
+     box changes size. The first draw waits until the hero shows, then animates (850ms each, 130ms apart,
+     from 700ms), and each trait lands as its route arrives; a redraw while it runs reshapes the routes
+     and the draw goes on, and later redraws are instant. Under the pointer a trait's route brightens and
+     the others dim. */
   const heroBox = document.getElementById('heroIn') as HTMLElement | null;
   const heroStop = document.getElementById('stop') as HTMLElement | null;
   const routeSvg = document.querySelector('#routes') as SVGSVGElement | null;
@@ -1073,12 +1183,12 @@ const ROLES: { name: string; hue: Hue }[] = [
     const map = window.matchMedia(WIDE);
     const draws: Animation[] = [];
     let ready = false, drawn = false, frame = 0;
-    if (!reduce) traitList.classList.add('armed');
     const layout = (): void => {
-      // A redraw while the first is still running ends it at once, at the new geometry.
-      draws.splice(0).forEach((a) => a.finish());
-      // Narrow, the list shows every trait; seen narrow first, a later widening draws at once.
-      if (!map.matches) {
+      // Narrow, or without room for the traits, the list shows every trait, and a draw still running ends
+      // at once; seen in the list first, a later widening draws at once. A redraw while the routes draw
+      // reshapes them, and the draw goes on.
+      if (!roomy()) {
+        draws.splice(0).forEach((a) => a.finish());
         traits.forEach((t) => t.classList.add('on'));
         drawn = true;
         return;
@@ -1086,31 +1196,56 @@ const ROLES: { name: string; hue: Hue }[] = [
       const o = inkOf(heroStop, heroBox);
       traits.forEach((t, i) => {
         const star = t.querySelector('.tstar') as HTMLElement;
-        const s = offsetIn(star, heroBox);
-        const e = { x: s.x, y: s.y + star.offsetHeight / 2 };
-        const c1 = o.x + (e.x - o.x) * .45, c2 = e.x - (e.y > o.y + 120 ? 90 : 45);
+        const s = placeIn(star, heroBox);
+        const cap = parseFloat(getComputedStyle(paths[i]).strokeWidth) / 2;
+        const e = { x: s.x + s.w / 2 - reachOf(star) - GAP - cap, y: s.y + s.h / 2 };
+        // Each route sets off toward its own star, at 0.6 of its angle and no steeper than 0.6 radians
+        // (34 degrees), as home's routes do, so the four part as they clear the ink: on one level tangent,
+        // two of them ran as one line for up to 62px (D205).
+        const a0 = Math.max(-.6, Math.min(.6, Math.atan2(e.y - o.y, e.x - o.x) * .6));
+        const c1x = o.x + (e.x - o.x) * .45, c1y = o.y + (e.x - o.x) * .45 * Math.tan(a0);
+        const c2 = e.x - (e.y > o.y + 120 ? 90 : 45);
         const p = paths[i], g = grads[i];
-        p.setAttribute('d', `M ${f1(o.x)} ${f1(o.y)} C ${f1(c1)} ${f1(o.y)}, ${f1(c2)} ${f1(e.y)}, ${f1(e.x)} ${f1(e.y)}`);
+        p.setAttribute('d', `M ${f1(o.x)} ${f1(o.y)} C ${f1(c1x)} ${f1(c1y)}, ${f1(c2)} ${f1(e.y)}, ${f1(e.x)} ${f1(e.y)}`);
+        // The gradient runs the way the route sets off, over the ink's half width and 56px past it, as on
+        // home: a route leaves the full stop in its colour and has its trait's ink as it clears the dot,
+        // and past the gradient's end the ink holds (D205).
+        const ux = c1x - o.x, uy = c1y - o.y, ul = Math.hypot(ux, uy) || 1, reach = o.half + 56;
         g.setAttribute('x1', f1(o.x));
         g.setAttribute('y1', f1(o.y));
-        g.setAttribute('x2', f1(e.x));
-        g.setAttribute('y2', f1(e.y));
-        if (drawn || reduce) {
+        g.setAttribute('x2', f1(o.x + ux / ul * reach));
+        g.setAttribute('y2', f1(o.y + uy / ul * reach));
+        if (drawn) return;
+        if (still.matches) {
           t.classList.add('on');
           return;
         }
-        const length = p.getTotalLength();
-        p.style.strokeDasharray = `${length} ${length}`;
-        const run = p.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
+        // Measured in fractions of the route (its pathLength is 1), as home's draw is, so a redraw that
+        // reshapes the route leaves the draw where it was.
+        p.style.strokeDasharray = '1 1';
+        const run = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
           { duration: 850, delay: 700 + i * 130, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
         draws.push(run);
-        run.finished.then(() => { p.style.strokeDasharray = ''; t.classList.add('on'); }).catch(() => undefined);
+        run.finished.then(() => { p.style.strokeDasharray = ''; }).catch(() => undefined);
       });
+      if (!drawn && draws.length) requestAnimationFrame(land);
       drawn = true;
+    };
+    // A trait lands once its route is within half a percent of its star, as a marker does in the
+    // launch: when the animation's clock ran out instead, the curve's tail kept it waiting 5 or 6 frames
+    // after its route looked done (D208).
+    const land = (): void => {
+      let live = false;
+      draws.forEach((run, i) => {
+        const progress = run.playState === 'finished' ? 1 : run.effect?.getComputedTiming().progress ?? 0;
+        if (progress >= .995) traits[i].classList.add('on');
+        else live = true;
+      });
+      if (live) requestAnimationFrame(land);
     };
     traits.forEach((t, i) => {
       t.addEventListener('pointerenter', () => {
-        if (!map.matches) return;
+        if (!map.matches || root.classList.contains('maps-off')) return;
         t.classList.add('hot');
         routeSvg.classList.add('dim');
         paths[i].classList.add('hot');
@@ -1132,14 +1267,26 @@ const ROLES: { name: string; hue: Hue }[] = [
     const watch = new ResizeObserver(relayout);
     [heroBox, heroBox.querySelector('.hero-copy') as HTMLElement | null, traitList, ...traits].forEach((el) => { if (el) watch.observe(el); });
     map.addEventListener('change', relayout);
-    firstFonts.then(() => { ready = true; layout(); });
+    still.addEventListener('change', () => { if (still.matches) draws.splice(0).forEach((a) => a.finish()); });
+    // The first draw waits until the hero shows: a page restored part way down, or opened at an anchor,
+    // draws it as the reader comes back up, never where no one can see it (D208).
+    firstFonts.then(() => {
+      const shown = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        shown.disconnect();
+        ready = true;
+        layout();
+      });
+      shown.observe(heroBox);
+    });
     fontsIn.then(relayout);
   }
 
   /* The closing line's arcs: from its full stop to each marker, measured as the routes are, and played
-     once as the section comes into view (its top within the viewport's upper 75%). Each arc is revealed
+     once the whole block is on screen, or as much of it as the screen holds. Each arc is revealed
      through a mask (1050ms, 230ms apart) while a dot rides its front, and the marker lands as the dot
-     arrives. Seen below 1000px, they rest drawn and landed. */
+     arrives; if the block leaves the screen first, they land at once. Seen below 1000px, they rest drawn
+     and landed. */
   const launch = document.getElementById('launch') as HTMLElement | null;
   const launchStop = document.getElementById('lStop') as HTMLElement | null;
   const arcSvg = document.querySelector('#lRoutes') as SVGSVGElement | null;
@@ -1150,22 +1297,35 @@ const ROLES: { name: string; hue: Hue }[] = [
     const arcs = [...(arcSvg.querySelectorAll('.arc') as NodeListOf<SVGPathElement>)];
     const comets = [...(arcSvg.querySelectorAll('.comet') as NodeListOf<SVGCircleElement>)];
     const map = window.matchMedia(WIDE);
+    // The dot pattern the stylesheet sets (a short dash and the space after it), read before any arc
+    // carries its own.
+    const [dash = .1, space = 9] = getComputedStyle(arcs[0]).strokeDasharray.split(/[ ,]+/).map(parseFloat);
     let ready = false, played = false, frame = 0;
     const land = (): void => roles.forEach((li) => li.classList.add('landed'));
     const settle = (): void => { played = true; launch.classList.add('go'); land(); };
-    if (!reduce) launch.classList.add('armed');
     const layout = (): void => {
-      if (!map.matches) return;
+      // The arcs step aside wherever the hero's traits do (no room, or narrow).
+      if (!roomy()) return;
       const o = inkOf(launchStop, launch);
       roles.forEach((li, i) => {
         const mark = li.querySelector('.l-mark') as HTMLElement;
-        const m = offsetIn(mark, launch);
-        const e = { x: m.x + 2, y: m.y + mark.offsetHeight / 2 };
+        const m = placeIn(mark, launch);
+        const e = { x: m.x + 2, y: m.y + m.h / 2 };
         // A shallow take-off, so the arc clears the line above the full stop, then a fall into the marker.
+        // The take-offs spread round the middle arc's, the top one steeper, the bottom one flatter, so the
+        // three part within about 35px: 2 degrees apart, they ran as one dotted trail for up to 38px (D206).
         const dx = e.x - o.x, k = roles.length - 1 - i, top = Math.min(o.y, e.y);
-        const d = `M ${f1(o.x)} ${f1(o.y)} C ${f1(o.x + dx * .42)} ${f1(o.y - dx * .21 - 10 * k)}, ${f1(e.x - dx * .3)} ${f1(top - 40 - 18 * k)}, ${f1(e.x)} ${f1(e.y)}`;
+        const d = `M ${f1(o.x)} ${f1(o.y)} C ${f1(o.x + dx * .42)} ${f1(o.y - dx * .21 - 32 * (k - 1))}, ${f1(e.x - dx * .3)} ${f1(top - 40 - 18 * k)}, ${f1(e.x)} ${f1(e.y)}`;
         arcs[i].setAttribute('d', d);
-        fronts[i].setAttribute('d', d);
+        // A whole number of steps along the arc, so a dot sits at each end, the last on the marker's ring.
+        // The last dash ends a pixel short of the arc's end: one that starts at the end paints nothing, and
+        // below device scale 1 the renderer measures the curve a little shorter than getTotalLength() (D206).
+        const span = arcs[i].getTotalLength() - dash - 1, steps = Math.max(1, Math.round(span / (dash + space)));
+        arcs[i].style.strokeDasharray = `${dash} ${(span / steps - dash).toFixed(4)}`;
+        // The mask that reveals the arc runs 4px on past its end, along its last direction: ending where
+        // the arc does, its square end cut the last dot in half, or away at device scale 1.
+        const tx = dx * .3, ty = e.y - (top - 40 - 18 * k), tl = Math.hypot(tx, ty) || 1;
+        fronts[i].setAttribute('d', `${d} l ${f1(tx / tl * 4)} ${f1(ty / tl * 4)}`);
         masks[i].setAttribute('x', '-200');
         masks[i].setAttribute('y', '-400');
         masks[i].setAttribute('width', String(launch.offsetWidth + 400));
@@ -1174,12 +1334,16 @@ const ROLES: { name: string; hue: Hue }[] = [
     };
     const play = (): void => {
       if (played) return;
-      if (reduce || !map.matches) { settle(); return; }
+      if (still.matches || !roomy()) { settle(); return; }
       played = true;
       launch.classList.add('go');
       const runs = fronts.map((front, i) => front.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
         { duration: 1050, delay: 200 + i * 230, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }));
       const tick = (): void => {
+        // A reader who scrolls the block away mid-launch finds it landed on return: nothing plays where
+        // no one can see it.
+        const r = launch.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) runs.forEach((run) => run.finish());
         let live = false;
         runs.forEach((run, i) => {
           const progress = run.effect?.getComputedTiming().progress ?? 1;
@@ -1206,14 +1370,39 @@ const ROLES: { name: string; hue: Hue }[] = [
     const watch = new ResizeObserver(relayout);
     [launch, launch.querySelector('.love') as HTMLElement | null, launch.querySelector('.l-next') as HTMLElement | null].forEach((el) => { if (el) watch.observe(el); });
     map.addEventListener('change', relayout);
+    // It plays once the whole block is on screen, or as much of it as the screen holds (a block taller
+    // than the screen plays once it fills it, D208): while any of it shows, each scroll and resize checks. Its
+    // top crossing three quarters of the screen started it with markers still below the fold.
+    const onScreen = (): boolean => {
+      const r = launch.getBoundingClientRect(), vh = window.innerHeight;
+      return Math.min(r.bottom, vh) - Math.max(r.top, 0) >= Math.min(r.height, vh) - 1;
+    };
+    let pending = 0;
+    const queue = (): void => { if (!pending) pending = requestAnimationFrame(check); };
+    const listen = (on: boolean): void => {
+      if (on) {
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+      } else {
+        window.removeEventListener('scroll', queue);
+        window.removeEventListener('resize', queue);
+      }
+    };
+    const seen = new IntersectionObserver((entries) => {
+      const showing = entries.some((e) => e.isIntersecting);
+      listen(showing);
+      if (showing) queue();
+    });
+    const check = (): void => {
+      pending = 0;
+      if (played || !onScreen()) return;
+      listen(false);
+      seen.disconnect();
+      play();
+    };
     firstFonts.then(() => {
       ready = true;
       layout();
-      const seen = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        seen.disconnect();
-        play();
-      }, { rootMargin: '0px 0px -25% 0px' });
       seen.observe(launch);
     });
     fontsIn.then(relayout);

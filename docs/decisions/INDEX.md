@@ -198,12 +198,19 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D193 | 2026-12-10 | design | Where tiers and categories meet on home, their hues may sit under dEOK 0.065 | active |
 | D194 | 2026-12-11 | marketing | Home's previews open clear of every other platform, and the lock glides | active |
 | D195 | 2026-12-11 | marketing | About is about the person, and nothing on it grows with the writeups | active |
-| D196 | 2026-12-11 | marketing | About's hero maps four traits from the headline's full stop, in the loop's colour order | active |
+| D196 | 2026-12-11 | marketing | About's hero maps four traits from the headline's full stop, in the loop's colour order | amended by D205, D210 |
 | D197 | 2026-12-11 | marketing | What I work on: six capabilities in hues the site already gives those meanings, carried by their marks | active |
 | D198 | 2026-12-11 | marketing | Beyond security shows the site's own colophon, split between its two themes | active |
 | D199 | 2026-12-11 | marketing | Where I practice: four platform rings with counts from the collection | active |
-| D200 | 2026-12-11 | marketing | Where I'm headed launches from the closing line | active |
+| D200 | 2026-12-11 | marketing | Where I'm headed launches from the closing line | amended by D206, D210 |
 | D201 | 2026-12-11 | design | About reads in Geist | active |
 | D202 | 2026-12-11 | content | No semicolons in site copy | active |
 | D203 | 2026-12-11 | infra | The social card follows the landing hero | active |
 | D204 | 2026-12-11 | marketing | About's text inks clear its glows where they peak | active |
+| D205 | 2026-12-12 | marketing | About's routes leave the full stop in its colour, part as they leave it, and stop 5px short of every star | active |
+| D206 | 2026-12-12 | marketing | Where I'm headed's arcs part as they take off and end on their markers | active |
+| D207 | 2026-12-12 | marketing | About's maps are measured in fractional pixels, each entrance taken out | active |
+| D208 | 2026-12-12 | marketing | About's maps play once, where they can be seen | amended by D211 |
+| D209 | 2026-12-12 | marketing | About's maps draw in the system's colours under forced colours | active |
+| D210 | 2026-12-12 | marketing | About's maps step aside where its traits lack their room, home's rule in About's terms | active |
+| D211 | 2026-12-12 | marketing | About's hidden parts never wait on a script that cannot run | active |

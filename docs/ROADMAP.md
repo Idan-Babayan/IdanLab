@@ -244,3 +244,8 @@
   About's colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
   If the floor decision is ever revisited, these and the landings above are what a 240 to 288px layout
   has to answer for.
+- [DESIGN] **About's "Let's connect." wraps to two lines in WebKit at a 390px viewport.** In Chrome and
+  Firefox the heading fills its 342px column to within half a pixel and stays on one line; WebKit sets
+  its glyphs a fraction wider and puts "connect." on a line of its own, 51px taller. It reads fine, so it
+  waits for a pass on the contact section: a slightly smaller floor on `.footcta h2` below about 400px, or
+  a wrap every engine takes, checked at 320 to 420 in the three engines.
