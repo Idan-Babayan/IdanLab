@@ -620,6 +620,9 @@ const PHASES: { name: string; does: string }[] = [
   .hero.done .route.soon { opacity: .5; }
   .hero[data-hot] .route { opacity: .16; }
   .hero[data-hot] .route.is-hot { opacity: 1; stroke-width: 1.75; }
+  /* The routes keep clear of the copy, by their fan first; where that alone cannot, the narrowest skies,
+     the script lowers the lede a step at a time (--lede-drop) under the headline's own gap. */
+  .sky-on h1.headline { margin-bottom: calc(1.7rem + var(--lede-drop, 0px)); }
 
   /* The load sequence (motion allowed): once the display face is in, the routes draw out one after
      another and each platform settles in as its route arrives, the pending one last and dotted; in the
@@ -1060,11 +1063,79 @@ const PHASES: { name: string; does: string }[] = [
     };
   };
 
+  /* The routes keep clear of the copy below the full stop (.claude/rules/spec/marketing.md, "Home"): the
+     lede and the line under the buttons glyph by glyph, each as its ink box (the character's box across,
+     its ink up and down from the baseline), and the buttons whole, all at rest (each entrance's rise taken
+     out), in the hero's coordinates. */
+  type Pt = { x: number; y: number };
+  const copyBelow = [...document.querySelectorAll<HTMLElement>('.hero .sub, .hero .solved')];
+  const ctaRow = document.querySelector('.hero .cta-row') as HTMLElement | null;
+  const riseOf = (el: Element): number => {
+    const t = getComputedStyle(el).transform;
+    return t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0;
+  };
+  const inkBelow = (hr: DOMRect): Box[] => {
+    const boxes: Box[] = [];
+    if (!measurer) return boxes;
+    for (const el of copyBelow) {
+      const rise = riseOf(el);
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const text = n.textContent ?? '';
+        const cs = getComputedStyle(n.parentElement as Element);
+        measurer.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        for (let i = 0; i < text.length; i++) {
+          if (!text[i].trim()) continue;
+          const range = document.createRange();
+          range.setStart(n, i);
+          range.setEnd(n, i + 1);
+          const q = range.getBoundingClientRect();
+          if (!q.width) continue;
+          const m = measurer.measureText(text[i]);
+          const base = q.top - rise + m.fontBoundingBoxAscent - hr.top;
+          boxes.push({ l: q.left - m.actualBoundingBoxLeft - hr.left, r: q.left + m.actualBoundingBoxRight - hr.left, t: base - m.actualBoundingBoxAscent, b: base + m.actualBoundingBoxDescent });
+        }
+      }
+    }
+    if (ctaRow) {
+      const rise = riseOf(ctaRow);
+      for (const btn of ctaRow.querySelectorAll('a')) {
+        const q = btn.getBoundingClientRect();
+        boxes.push({ l: q.left - hr.left, r: q.right - hr.left, t: q.top - rise - hr.top, b: q.bottom - rise - hr.top });
+      }
+    }
+    return boxes;
+  };
+  // How near a route's centre line comes to any of the boxes, the cubic sampled about every pixel.
+  const nearest = (c: Pt[], boxes: Box[]): number => {
+    const n = Math.ceil(Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y) + Math.hypot(c[2].x - c[1].x, c[2].y - c[1].y) + Math.hypot(c[3].x - c[2].x, c[3].y - c[2].y));
+    let best = Infinity;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t, w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t;
+      const x = w0 * c[0].x + w1 * c[1].x + w2 * c[2].x + w3 * c[3].x, y = w0 * c[0].y + w1 * c[1].y + w2 * c[2].y + w3 * c[3].y;
+      for (const b of boxes) best = Math.min(best, Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b)));
+    }
+    return best;
+  };
+  /* The fan. Every route leaves the full stop below the shallowest line from its centre that passes, 6px
+     clear, above and right of every glyph under it (the lede's last letters): the lowest route
+     FAN_UNDER under that line, never steeper than FAN_TOP, each route above it FAN_STEP flatter, and none
+     steeper than its own star's direction asks. The order down the arc comes from the stars' places, so it
+     follows PLACE. The first control point's reach grows down the fan; the lowest route reaches only as
+     far as it must to clear the copy, the first of LOW_REACH that does, so where its star sits under the
+     lede's end it hooks round the lede into its star. The lede drops only where that still leaves a route
+     nearer the copy than ROUTE_CLEAR, a step at a time. */
+  const GLYPH_CLEAR = 6, FAN_UNDER = .10, FAN_TOP = .33, FAN_STEP = .07, ROUTE_CLEAR = 5, DROP_STEP = 2, DROP_MAX = 24;
+  const LOW_REACH = [.55, .65, .75, .85];
+  const down = Object.keys(PLACE).sort((p, q) => Math.atan2(PLACE[p].at[1], PLACE[p].at[0]) - Math.atan2(PLACE[q].at[1], PLACE[q].at[0]));
+  const lowest = down[down.length - 1];
+  const reachAt = (i: number): number => (i < down.length - 2 ? .4 : .5);
+
   /* Layout: decide the sky or the list from the room beside the full stop, then, in the sky, place each
      platform around the full stop, scaled by the smallest of 1, the room over 640, the space below over
      400 and whatever keeps every platform's box inside the column (a long count line, VulnHub's, would
-     otherwise run past it at 1024), and draw its route. On load, when the fonts arrive and on a debounced
-     resize. */
+     otherwise run past it at 1024), and draw its route, the lede dropped a step at a time where the fan
+     alone leaves a route near it. On load, when the fonts arrive and on a debounced resize. */
   let hot: HTMLAnchorElement | null = null;
   let placed = false;
   const layout = (): void => {
@@ -1075,9 +1146,10 @@ const PHASES: { name: string; does: string }[] = [
     const wide = first !== null && wideScreen.matches && !phoneSideways.matches && room >= 560
       && links.length > 0 && links.every((a) => (a.dataset.pf ?? '') in PLACE);
     hero.classList.toggle('sky-on', wide);
+    hero.style.removeProperty('--lede-drop');
     // Read again in the layout just chosen: taking the list out of the flow moves the copy.
-    const stop = fullStop();
-    const hr = hero.getBoundingClientRect(), ir = inner.getBoundingClientRect();
+    let stop = fullStop();
+    let hr = hero.getBoundingClientRect(), ir = inner.getBoundingClientRect();
     anchors = [];
     if (wide && stop) {
       // Each platform's box at its own width (it does not wrap in the sky), and its star's centre in it.
@@ -1087,40 +1159,75 @@ const PHASES: { name: string; does: string }[] = [
         const ar = a.getBoundingClientRect(), sr = starOf(a).getBoundingClientRect();
         return { a, key: a.dataset.pf ?? '', width: ar.width, sx: sr.left + sr.width / 2 - ar.left, sy: sr.top + sr.height / 2 - ar.top };
       });
-      const edge = ir.right - pad - (stop.right + 9);
-      let s = Math.min(1, room / 640, (hr.bottom - stop.cy - 110) / 400);
-      for (const b of boxes) {
-        const ax = PLACE[b.key].at[0];
-        if (ax > 0) s = Math.min(s, (edge - (b.width - b.sx)) / ax);
-      }
-      const O = { x: stop.right + 9 - hr.left, y: stop.cy - hr.top };
-      // A route starts at the full stop's centre, under its ink (the copy paints over the routes), so it
-      // comes out of the full stop itself; the stars keep their place, measured from 9px past the ink.
-      // It leaves in the full stop's white and takes its platform's hue over its first 56px clear of it,
-      // scaled with the map.
-      const S = { x: stop.cx - hr.left, y: O.y };
-      const reach = stop.right - stop.cx + 56 * s;
-      routes.setAttribute('viewBox', `0 0 ${f1(hr.width)} ${f1(hr.height)}`);
-      for (const { a, key, sx, sy } of boxes) {
-        const p = PLACE[key];
-        const P = { x: O.x + p.at[0] * s, y: O.y + p.at[1] * s };
-        a.style.setProperty('--x', `${f1(P.x + hr.left - ir.left - sx)}px`);
-        a.style.setProperty('--y', `${f1(P.y + hr.top - ir.top - sy)}px`);
-        const dx = P.x - O.x, dy = P.y - O.y, L = Math.hypot(dx, dy);
-        const a0 = Math.min(Math.atan2(dy, dx) * .6 + .12, .38);
-        const c1 = { x: O.x + Math.cos(a0) * L * .4, y: O.y + Math.sin(a0) * L * .4 };
-        const E = p.arrive === 'top' ? { x: P.x, y: P.y - 15 } : { x: P.x - 15, y: P.y };
-        const c2 = p.arrive === 'top' ? { x: E.x, y: E.y - L * .3 } : { x: E.x - L * .32, y: E.y };
-        routes.querySelector(`.route[data-pf="${key}"]`)?.setAttribute('d',
-          `M ${f1(S.x)} ${f1(S.y)} C ${f1(c1.x)} ${f1(c1.y)}, ${f1(c2.x)} ${f1(c2.y)}, ${f1(E.x)} ${f1(E.y)}`);
-        const g = routes.querySelector(`#route-${key}`);
-        if (g) {
-          // The gradient runs the way the route sets off, and past its end the hue holds.
-          const ux = c1.x - S.x, uy = c1.y - S.y, ul = Math.hypot(ux, uy) || 1;
-          g.setAttribute('x1', f1(S.x)); g.setAttribute('y1', f1(S.y));
-          g.setAttribute('x2', f1(S.x + ux / ul * reach)); g.setAttribute('y2', f1(S.y + uy / ul * reach));
+      let fan: Record<string, number> | null = null;
+      for (let drop = 0; ; drop += DROP_STEP) {
+        if (drop) {
+          // The lede a step lower: the copy grows by it and stays centred, so read the full stop again.
+          hero.style.setProperty('--lede-drop', `${drop}px`);
+          stop = fullStop() ?? stop;
+          hr = hero.getBoundingClientRect();
+          ir = inner.getBoundingClientRect();
         }
-        anchors.push({ x: P.x, y: P.y, color: colorOf(a), key });
+        const edge = ir.right - pad - (stop.right + 9);
+        let s = Math.min(1, room / 640, (hr.bottom - stop.cy - 110) / 400);
+        for (const b of boxes) {
+          const ax = PLACE[b.key].at[0];
+          if (ax > 0) s = Math.min(s, (edge - (b.width - b.sx)) / ax);
+        }
+        const O = { x: stop.right + 9 - hr.left, y: stop.cy - hr.top };
+        // A route starts at the full stop's centre, under its ink (the copy paints over the routes), so it
+        // comes out of the full stop itself; the stars keep their place, measured from 9px past the ink.
+        // It leaves in the full stop's white and takes its platform's hue over its first 56px clear of it,
+        // scaled with the map.
+        const S = { x: stop.cx - hr.left, y: O.y };
+        const reach = stop.right - stop.cx + 56 * s;
+        const ink = inkBelow(hr);
+        const star = (key: string): Pt => ({ x: O.x + PLACE[key].at[0] * s, y: O.y + PLACE[key].at[1] * s });
+        if (!fan) {
+          // Set once, from the lede where it stands: a drop only adds room under a fan already chosen.
+          let ray = Infinity;
+          for (const b of ink) if (b.t >= S.y && b.r >= S.x - GLYPH_CLEAR) ray = Math.min(ray, Math.atan2(b.t - GLYPH_CLEAR - S.y, b.r + GLYPH_CLEAR - S.x));
+          const top = Math.min(FAN_TOP, ray - FAN_UNDER);
+          const set: Record<string, number> = {};
+          down.forEach((key, i) => { const P = star(key); set[key] = Math.min(Math.atan2(P.y - O.y, P.x - O.x) * .6 + .12, top - (down.length - 1 - i) * FAN_STEP); });
+          fan = set;
+        }
+        const departs = fan;
+        // A route's curve at a given reach of its first control point.
+        const curveOf = (key: string, k1: number): Pt[] => {
+          const p = PLACE[key], P = star(key), a0 = departs[key], L = Math.hypot(P.x - O.x, P.y - O.y);
+          const c1 = { x: O.x + Math.cos(a0) * L * k1, y: O.y + Math.sin(a0) * L * k1 };
+          const E = p.arrive === 'top' ? { x: P.x, y: P.y - 15 } : { x: P.x - 15, y: P.y };
+          const c2 = p.arrive === 'top' ? { x: E.x, y: E.y - L * .3 } : { x: E.x - L * .32, y: E.y };
+          return [S, c1, c2, E];
+        };
+        routes.setAttribute('viewBox', `0 0 ${f1(hr.width)} ${f1(hr.height)}`);
+        anchors = [];
+        let near = Infinity;
+        for (const { a, key, sx, sy } of boxes) {
+          const P = star(key);
+          a.style.setProperty('--x', `${f1(P.x + hr.left - ir.left - sx)}px`);
+          a.style.setProperty('--y', `${f1(P.y + hr.top - ir.top - sy)}px`);
+          let curve: Pt[] = [], clear = 0;
+          for (const k1 of key === lowest ? LOW_REACH : [reachAt(down.indexOf(key))]) {
+            curve = curveOf(key, k1);
+            clear = nearest(curve, ink);
+            if (clear >= ROUTE_CLEAR) break;
+          }
+          const [, c1, c2, E] = curve;
+          routes.querySelector(`.route[data-pf="${key}"]`)?.setAttribute('d',
+            `M ${f1(S.x)} ${f1(S.y)} C ${f1(c1.x)} ${f1(c1.y)}, ${f1(c2.x)} ${f1(c2.y)}, ${f1(E.x)} ${f1(E.y)}`);
+          const g = routes.querySelector(`#route-${key}`);
+          if (g) {
+            // The gradient runs the way the route sets off, and past its end the hue holds.
+            const ux = c1.x - S.x, uy = c1.y - S.y, ul = Math.hypot(ux, uy) || 1;
+            g.setAttribute('x1', f1(S.x)); g.setAttribute('y1', f1(S.y));
+            g.setAttribute('x2', f1(S.x + ux / ul * reach)); g.setAttribute('y2', f1(S.y + uy / ul * reach));
+          }
+          anchors.push({ x: P.x, y: P.y, color: colorOf(a), key });
+          near = Math.min(near, clear);
+        }
+        if (near >= ROUTE_CLEAR || drop >= DROP_MAX) break;
       }
     } else {
       for (const a of links) {

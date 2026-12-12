@@ -111,6 +111,13 @@
   Skills, Cryptography, Web Exploitation, Forensics, Binary Exploitation); Reverse Engineering stays
   commented until it gets a writeup (an `autogenerate.directory` that does not exist fails the build),
   and the archive holds none for it.
+- [DESIGN] **With VulnHub's first writeup published, home's sky takes the sidebar's order:** hardest to
+  easiest, HackTheBox, VulnHub, PicoCTF, OverTheWire, never alphabetical. `PLACE` in
+  `src/pages/index.astro` sets each star by hand, and down the arc from the top they read HackTheBox,
+  PicoCTF, VulnHub, OverTheWire, while the routes draw in the sidebar's order: swap VulnHub's and
+  PicoCTF's places. About's practice rings and home's list need nothing: they follow `PLATFORM_META`,
+  already in this order, once VulnHub is no longer pending. VulnHub's preview moves with the swap, so the
+  previews' checks (D194) and the routes' checks run again.
 - [CONTENT] Author `principle:` frontmatter on HackTheBox writeups (optional, HTB only, build-guarded;
   `.claude/rules/spec/content.md`, "Frontmatter"). Busqueda, Return, Forest and Unified carry one. The
   coda renders inside the content, with the default pager beneath it.
