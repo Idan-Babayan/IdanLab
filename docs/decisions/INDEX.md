@@ -218,3 +218,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D213 | 2026-12-13 | marketing | Home's neighbouring routes part as they leave the full stop | active |
 | D214 | 2026-12-13 | marketing | Home keeps About's rules for what waits, what moves and what colours it takes | active |
 | D215 | 2026-12-13 | marketing | Where I'm headed's markers sit on their arcs, each the last dot | active |
+| D216 | 2026-12-13 | design | The difficulty pips keep their fill under forced colours | active |
