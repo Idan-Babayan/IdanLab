@@ -120,6 +120,9 @@ const spoken = (title: string): string => title.replace(/\s*→\s*/g, ' to ');
 const titleParts = (title: string): string[] => title.split(/\s*→\s*/);
 const rowName = (w: LoggedWriteup): string => `${spoken(w.title)}, ${w.platformName}, ${w.group.label}`;
 const rowDescId = (w: LoggedWriteup): string => `log-${w.id.replace(/[^a-z0-9]+/gi, '-')}`;
+// On touch, the chevron that opens a cut line in place is a button beside the link, named for the same
+// writeup as the link, its title arrow read "to" too.
+const moreName = (w: LoggedWriteup): string => `Full description of ${rowName(w)}`;
 
 // How I work: the four phases, in order. Their hues are set in the style by position.
 const PHASES: { name: string; does: string }[] = [
@@ -269,7 +272,10 @@ const PHASES: { name: string; does: string }[] = [
 
 {/* LAB LOG: the five newest writeups, under month labels. A row is one link: the platform's dot and name
     in its hue (the hue's only resting place), the title, the classification and the description, cut to
-    one faded line at rest and opened in full on hover or focus after a short pause. No scroll reveal. */}
+    one faded line at rest and opened in full on hover or focus after a short pause. On touch the line
+    keeps two lines, and where they are cut, a chevron at their end opens and closes it in place (D218):
+    a button beside the link, never inside it (interactive content inside a link is invalid HTML), shown
+    only where the script marks the line cut. No scroll reveal. */}
 <section class="sec wrap" id="log">
   <p class="sec-label"><span><span aria-hidden="true">//</span> Lab log</span></p>
   <h2 class="sec-title">Recently written up</h2>
@@ -291,6 +297,11 @@ const PHASES: { name: string; does: string }[] = [
                 </span>
                 {w.description && <span class="log-desc" id={rowDescId(w)}>{w.description}</span>}
               </a>
+              {w.description && (
+                <button type="button" class={`log-more p-${w.platform}`} aria-expanded="false" aria-controls={rowDescId(w)} aria-label={moreName(w)}>
+                  <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.75 6 6.25l4.5-4.5" /></svg>
+                </button>
+              )}
             </li>
           ))}
         </ol>
@@ -765,11 +776,39 @@ const PHASES: { name: string; does: string }[] = [
   @media (hover: hover) {
     .log-row:is(:hover, :focus-visible) .log-desc { height: auto; white-space: normal; mask-image: none; transition-delay: .22s; }
   }
-  /* Touch screens never hover: two lines, the second fading at its end when cut; a tap opens the writeup. */
+  /* Touch screens never hover: two lines, the second fading at its end when cut, and a tap on the row
+     opens the writeup. Where the line is cut, a chevron at its end opens and closes it in place (D218): a
+     button beside the link, a 44px target round a 12 by 8 glyph in the line's colour, the fade ending
+     1.9rem short of the line's end so no text sits under the glyph. The script marks the line cut and
+     writes where it ends (--line-end, from the row's right edge): at the row's padding on a phone upright,
+     short of it in the grid's column and at the 74ch cap. Open, the line slides to its full height with no
+     pause, as a tap is deliberate (max-height to max-content, where interpolate-size is supported, and
+     snapping elsewhere), the row makes room under its last line for the chevron, and the chevron turns to
+     point up. */
+  .log-more { display: none; }
   @media (hover: none) {
-    .log-desc { height: auto; max-height: 2lh; white-space: normal; }
+    #log { --fade: linear-gradient(90deg, #000 calc(100% - 5rem), transparent calc(100% - 1.9rem)); }
+    .log-e { position: relative; }
+    .log-row { transition: background .25s ease, padding-bottom .32s cubic-bezier(.2,.8,.2,1); }
+    .log-desc { height: auto; max-height: 2lh; white-space: normal;
+      transition: max-height .32s cubic-bezier(.2,.8,.2,1), mask-image 0s linear .32s allow-discrete; }
     .log-desc.is-cut { mask-image: linear-gradient(#000, #000), var(--fade); mask-size: 100% 1lh, 100% 1lh;
       mask-position: top, bottom; mask-repeat: no-repeat; }
+    .log-e.is-open > .log-row { padding-bottom: 2.6rem; }
+    .log-e.is-open .log-desc { max-height: max-content; mask-image: none; transition-delay: 0s; }
+    /* COUPLED to .log-row's padding: the .9rem puts the target's right edge on the row's where the line
+       runs to the row's padding, and the bottom centres the target on the cut line, which ends 1.15rem
+       above the row's foot and is .97rem at a 1.6 leading tall. */
+    .log-more { position: absolute; right: calc(var(--line-end, .9rem) - .9rem); bottom: calc(1.15rem + .97rem * .8 - 22px);
+      width: 44px; height: 44px; margin: 0; padding: 0; border: 0; appearance: none; background: none;
+      color: var(--soft); touch-action: manipulation; --focus-ring: var(--c); }
+    .log-e:is(.is-open, :has(.log-desc.is-cut)) > .log-more { display: grid; place-items: center; }
+    /* The ring is a 24px square round the glyph, inside its own line: on the 44px target's edge it struck
+       through the end of the line above. */
+    .log-more:focus-visible { outline-offset: -12px; }
+    .log-more svg { width: 12px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round;
+      stroke-linejoin: round; transition: rotate .32s cubic-bezier(.2,.8,.2,1); }
+    .log-more[aria-expanded="true"] svg { rotate: 180deg; }
   }
   /* Narrow, and on a phone held sideways (css.md, "A phone held sideways stays a phone"), a row stacks:
      the platform and the classification, then the title, then the line. A wrapping flex line, so where
@@ -896,8 +935,10 @@ const PHASES: { name: string; does: string }[] = [
     .reveal{opacity:1;transform:none;transition:none} .dot{animation:none} html, * { scroll-behavior: auto; }
     .pf.pending .ping { animation: none; opacity: 0; }
     .star .ring, .star .ticks, .pf-name, .map::after, .hero::after, .route, .log-row, .log-row::before { transition: none; }
-    /* The log's line keeps its opening pause (the hover rule's delay outranks this) and loses its slide. */
+    /* The log's line keeps its opening pause (the hover rule's delay outranks this) and loses its slide.
+       On touch the line, its row's room for the chevron and the chevron's turn all snap. */
     .log-desc { transition-duration: 0s; transition-delay: 0s; }
+    .log-more svg { transition: none; }
   }
   /* A Windows contrast theme forces the text but not an svg's strokes and fills, so the map, the bars, How
      I work's dots and the small marks kept their own hues on whatever background the system chose: they
@@ -1470,20 +1511,41 @@ const PHASES: { name: string; does: string }[] = [
   let layoutTimer = 0;
   window.addEventListener('resize', () => { window.clearTimeout(layoutTimer); layoutTimer = window.setTimeout(layout, 140); });
 
-  /* The lab log: a line fades only where it is actually cut. Measured at rest, once the fonts are in and
-     whenever the log's box changes, skipping a row that is open under the pointer or focus. */
+  /* The lab log: a line fades only where it is actually cut, at rest one line where the screen hovers and
+     two on touch, where a cut line also shows its chevron (D218). Measured once the fonts are in and
+     whenever the log's box changes, skipping a row that is open, under the pointer or focus or by its
+     chevron, so an open row keeps its chevron, even once a turned phone leaves its line room to fit. The
+     text is measured against its resting lines, never against its box, so a row sliding shut is never
+     read as one that fits. On touch each row also records where its line ends, from the row's right edge
+     (--line-end), for the chevron to sit there. A tap on a chevron opens or closes its line in place:
+     rows open independently, and nothing is remembered across loads. */
   const logBox = document.getElementById('log') as HTMLElement | null;
   if (logBox) {
-    const lines = [...logBox.querySelectorAll<HTMLElement>('.log-desc')];
+    const touch = window.matchMedia('(hover: none)');
+    const rows = [...logBox.querySelectorAll<HTMLElement>('.log-e')];
     const markCut = (): void => {
-      for (const d of lines) {
-        if (d.closest('a')?.matches(':hover, :focus-visible')) continue;
-        d.classList.toggle('is-cut', d.scrollWidth > d.clientWidth + 1 || d.scrollHeight > d.clientHeight + 1);
+      for (const li of rows) {
+        const d = li.querySelector<HTMLElement>('.log-desc');
+        if (!d) continue;
+        if (touch.matches) {
+          const end = `${(li.getBoundingClientRect().right - d.getBoundingClientRect().right).toFixed(2)}px`;
+          if (li.style.getPropertyValue('--line-end') !== end) li.style.setProperty('--line-end', end);
+        }
+        if (li.classList.contains('is-open') || d.closest('a')?.matches(':hover, :focus-visible')) continue;
+        const rest = (touch.matches ? 2 : 1) * parseFloat(getComputedStyle(d).lineHeight);
+        d.classList.toggle('is-cut', d.scrollWidth > d.clientWidth + 1 || d.scrollHeight > rest + 1);
       }
     };
     markCut();
     fontsIn.then(markCut);
     new ResizeObserver(markCut).observe(logBox);
+    touch.addEventListener('change', markCut);
+    logBox.addEventListener('click', (e) => {
+      const more = (e.target as Element).closest<HTMLButtonElement>('.log-more');
+      if (!more) return;
+      const open = (more.parentElement as HTMLElement).classList.toggle('is-open');
+      more.setAttribute('aria-expanded', String(open));
+    });
   }
 
   /* How I work: the entrance, once, as the section first scrolls into view (threshold 0 with the
