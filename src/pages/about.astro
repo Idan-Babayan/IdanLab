@@ -5,12 +5,18 @@
 // localStorage key. Defaults to dark on every device; light is opt-in: only an explicit stored
 // 'light' choice overrides, applied by the inline script at the end of <head>. (Noted here, not in
 // the head: no HTML comments in any <head>, .claude/rules/spec/infra.md, "Heads: social and SEO metadata".)
+// The same inline script marks the page .wait before it first paints: the reveal, the traits and the
+// markers hide only under .wait (and only where scripting is on and motion allowed), so nothing shows
+// and then hides again. It lifts .wait after 3s unless the page's own script has started by then
+// (data-scripted), so a script that is blocked or fails to load never leaves the page blank. A URL block
+// cannot stop an inline script (D211).
 // Self-hosted fonts (@font-face + metric-matched fallbacks) shared with the Starlight docs.
 // Fonts load via @font-face in src/styles/fonts.css with metric-matched fallbacks;
 // no <link rel="preload"> on purpose. Firefox flagged the used font preloads as
 // "not used" and the preload only shortened first-load FOUT. Do not re-add them.
 import '../styles/fonts.css';
 import ThemeColor from '@components/ThemeColor.astro';
+import { metaOf, platformSummaries, type PlatformSummary } from '@components/writeups';
 
 // Head strings live here, not inline in the markup, so Astro escapes them on output. Literal text
 // in an .astro template passes through verbatim, so an "&" written there stays a bare ampersand:
@@ -22,7 +28,7 @@ const DESCRIPTION =
 const PAGE_URL = 'https://idanlab.dev/about/';
 const OG_IMAGE = 'https://idanlab.dev/og.jpg';
 const AUTHOR = 'Idan Babayan';
-const OG_ALT = 'Idan.Lab, a lab notebook of CTF writeups and security notes';
+const OG_ALT = 'Idan.Lab: Curiosity is my exploit, with routes from its full stop to HackTheBox, PicoCTF, VulnHub and OverTheWire';
 
 // Identity links: the site, the GitHub profile and LinkedIn name one person, so a search for the
 // name joins them. The same block sits in index.astro; keep the two in sync. JSON.stringify output
@@ -35,6 +41,50 @@ const PERSON = JSON.stringify({
   url: 'https://idanlab.dev',
   sameAs: PROFILES,
 });
+
+// The hero's four traits, in the loop's colour order (recon cyan, foothold magenta, escalation lime,
+// reflection violet), each with its own star. The hue names an ink: the route, the star and, under the
+// pointer, the name read it.
+type Hue = 'cyan' | 'magenta' | 'lime' | 'violet';
+interface Trait {
+  name: string;
+  line: string;
+  hue: Hue;
+  star: 'orbit' | 'ticks' | 'diamond' | 'double';
+}
+const TRAITS: Trait[] = [
+  { name: 'Curious', line: 'I want to know how it works, not just that it does.', hue: 'cyan', star: 'orbit' },
+  { name: 'Deliberate', line: 'One step, and one reason for it, at a time.', hue: 'magenta', star: 'ticks' },
+  { name: 'Technically minded', line: 'The details matter, so I get them right.', hue: 'lime', star: 'diamond' },
+  { name: 'Thorough', line: 'I keep going until it actually makes sense.', hue: 'violet', star: 'double' },
+];
+
+// Beyond security: the colophon, drawn once per theme from the same rows, so the two faces never
+// disagree. A type row's "Aa" wears its hue's ink, a swatch the accent itself.
+const TYPE_ROWS: { face: string; hue: Hue; name: string; role: string }[] = [
+  { face: 'co-syne', hue: 'lime', name: 'Syne', role: 'Headlines' },
+  { face: 'co-geist', hue: 'cyan', name: 'Geist', role: 'Reading' },
+  { face: 'co-mono', hue: 'magenta', name: 'JetBrains Mono', role: 'Interface' },
+];
+const SWATCHES: { name: string; hue: Hue }[] = [
+  { name: 'Lime', hue: 'lime' },
+  { name: 'Cyan', hue: 'cyan' },
+  { name: 'Magenta', hue: 'magenta' },
+  { name: 'Violet', hue: 'violet' },
+];
+
+// Where I practice: each platform's count from the content at build time, through the module home and
+// the landings read (src/components/writeups.ts), so the three never disagree: machines, challenges or
+// levels, singular at one, and a platform with none pending, never a 0. Live platforms keep the site's
+// order and pending ones follow, as on home; the sort is stable.
+const platforms: PlatformSummary[] = (await platformSummaries()).sort((a, b) => Number(a.pending) - Number(b.pending));
+
+// Where I'm headed: the roles the closing line launches to, each with its marker's hue.
+const ROLES: { name: string; hue: Hue }[] = [
+  { name: 'Penetration testing', hue: 'cyan' },
+  { name: 'Red teaming', hue: 'magenta' },
+  { name: 'Anywhere I get to break things for the right reasons', hue: 'violet' },
+];
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -68,8 +118,11 @@ const PERSON = JSON.stringify({
   <meta name="twitter:image" content={OG_IMAGE} />
   <script is:inline>
     (() => {
+      const root = document.documentElement;
       const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
-      document.documentElement.dataset.theme = stored === 'light' ? 'light' : 'dark';
+      root.dataset.theme = stored === 'light' ? 'light' : 'dark';
+      root.classList.add('wait');
+      setTimeout(() => { if (!('scripted' in root.dataset)) root.classList.remove('wait'); }, 3000);
     })();
   </script>
   <ThemeColor />
@@ -78,23 +131,24 @@ const PERSON = JSON.stringify({
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<!-- Decorative characters (the arrow and every //) sit in aria-hidden spans, so a screen reader reads
-     only the words (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The labels are flex containers: an outer span keeps each label one
-     flex item, so the space after the glyph still renders. Inside <main>, which site search indexes,
-     they also carry data-pagefind-ignore: Pagefind indexes aria-hidden text, so a search excerpt would
-     show the // again. -->
+{/* Decorative characters (the arrow and every //) sit in aria-hidden spans, so a screen reader reads
+    only the words (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The labels
+    are flex containers: an outer span keeps each label one flex item, so the space after the glyph still
+    renders. Inside <main>, which site search indexes, they also carry data-pagefind-ignore: Pagefind
+    indexes aria-hidden text, so a search excerpt would show the // again. The notes on this page are
+    Astro comments, so none of them ships in the HTML. */}
 
-<!-- NAV HUD -->
+{/* NAV HUD */}
 <div class="hud">
   <a class="hud-home" href="/"><span aria-hidden="true">◂</span> IDAN.LAB <span class="hud-sub"><span aria-hidden="true">//</span> SECURITY NOTES</span></a>
   <nav class="hud-nav">
     <a href="/hackthebox/">Writeups</a>
-    <!-- Jumps to the closing contact card (#contact, the last section of <main>). The bar exists only on
-         this page, so the About link it replaced could only reload the page in place, and the card sits
-         six phone screens down a page that says it is looking for a first role. -->
+    {/* Jumps to the closing contact card (#contact, the last section of <main>). The bar exists only on
+        this page, so the About link it replaced could only reload the page in place, and the card sits
+        six phone screens down a page that says it is looking for a first role. */}
     <a href="#contact">Contact</a>
-    <!-- Named for the theme it turns on, so aria-pressed (kept current by the script below) says
-         whether that theme is on. -->
+    {/* Named for the theme it turns on, so aria-pressed (kept current by the script below) says
+        whether that theme is on. */}
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Light theme" aria-pressed="false">
       <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       <svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -102,126 +156,196 @@ const PERSON = JSON.stringify({
   </nav>
 </div>
 
-<!-- The main landmark the skip link lands on. Site search indexes it (bar the philosophy, the skills
-     and the practice cards) and the footer's name line. The empty `image` field keeps Pagefind from
-     taking the portrait's file name as one, as the search-meta plugin does on every content page:
-     "ethical hacking" found this page only through that name, which the page never says. -->
+{/* The main landmark the skip link lands on. Site search indexes it (bar the philosophy, the
+    capabilities and the practice rings) and the footer's name line. The empty `image` field keeps
+    Pagefind from taking an image's file name (a platform logo's) as the page's image, as the
+    search-meta plugin does on every content page. */}
 <main id="main" data-pagefind-body data-pagefind-meta="title:About">
 <span hidden data-pagefind-meta="image:"></span>
 
-<!-- HERO -->
+{/* HERO. The traits are mapped from the headline's full stop: from 1000px a route runs from the full
+    stop to each star, drawn by the script below once the fonts are in. The routes and the stars are
+    decoration (aria-hidden); the list says the same in words. */}
 <section class="about-hero">
   <canvas id="constellation" aria-hidden="true"></canvas>
-  <div class="wrap about-hero-inner">
-    <div class="about-hero-text">
-      <div class="eyebrow reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> whoami</span></div>
-      <!-- The decode span scrambles its own text for up to 1.5s, so it is aria-hidden and a visually
-           hidden copy carries the name: a screen reader reads "Idan" throughout (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The
-           scrambling span is also out of site search, which would otherwise index the name twice. The
-           copy goes before the decode span, so nothing splits the name from the full stop's kerning,
-           as on the homepage. -->
-      <h1 class="headline reveal">Hi, I'm <span class="sr-only">Idan</span><span class="decode" data-word="Idan" aria-hidden="true" data-pagefind-ignore>Idan</span>.</h1>
-      <p class="sub reveal">
-        A 26-year-old cybersecurity enthusiast who fell hard for offensive security and never looked back.
-        This site is my <b>lab notebook made public</b>, a growing collection of machine walkthroughs,
-        CTF solutions, and the things I learn breaking (and understanding) systems.
-      </p>
+  <div class="wrap about-hero-inner" id="heroIn">
+    <svg class="routes" id="routes" aria-hidden="true">
+      <defs>
+        {TRAITS.map((t, i) => (
+          <linearGradient id={`rg${i}`} gradientUnits="userSpaceOnUse" style={`--h: var(--${t.hue}-ink)`}>
+            <stop offset="0" class="g0" />
+            <stop offset="1" class="g1" />
+          </linearGradient>
+        ))}
+      </defs>
+      {TRAITS.map((_, i) => <path stroke={`url(#rg${i})`} pathLength="1" />)}
+    </svg>
+    <div class="hero-copy">
+      <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> About</span></div>
+      <h1 class="headline reveal">Hi, I'm <span class="hl">Idan</span><span class="stop" id="stop">.</span></h1>
+      <p class="lede reveal">What keeps me in security is the investigation: getting dropped into a system I don't know, working out how it really behaves, and piecing the clues together until the problem makes sense.</p>
     </div>
-    <img src="/ethical-hacking.png" alt="" class="about-portrait reveal" loading="lazy" decoding="async" />
+    <ul class="traits" id="traits" aria-label="What I'm like">
+      {TRAITS.map((t) => (
+        <li class="trait" style={`--h: var(--${t.hue}-ink)`}>
+          <span class="tstar" aria-hidden="true">
+            <svg viewBox="-14 -14 28 28">
+              {t.star === 'orbit' && <Fragment><circle class="tring" r="9" /><g class="orbit"><circle class="sat" cx="9" cy="0" r="1.8" /></g><circle class="tcore" r="3.2" /></Fragment>}
+              {t.star === 'ticks' && <Fragment><circle class="tring" r="8.5" /><path class="tick" d="M0 -13.2V-11M0 13.2V11M-13.2 0H-11M13.2 0H11" /><circle class="tcore" r="3.2" /></Fragment>}
+              {t.star === 'diamond' && <Fragment><path class="tring" d="M0 -10.5L10.5 0L0 10.5L-10.5 0Z" /><circle class="tcore" r="3.2" /></Fragment>}
+              {t.star === 'double' && <Fragment><circle class="tring" r="10" /><circle class="tring tring-in" r="6" /><circle class="tcore" r="2.4" /></Fragment>}
+            </svg>
+          </span>
+          <span class="tt"><b class="tname">{t.name}</b> <span class="tdesc">{t.line}</span></span>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
 
-<!-- APPROACH -->
-<!-- Out of site search: its loop (recon, foothold, escalation, reflection) is the writeups' own
-     vocabulary, and indexed it ranked About above them for those words. -->
+{/* APPROACH. Out of site search: its loop (recon, foothold, escalation, reflection) is the writeups'
+    own vocabulary, and indexed it ranked About above them for those words. The loop's words wear the
+    hero's colour order. */}
 <section class="sec wrap" data-pagefind-ignore>
   <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Philosophy</span></div>
   <h2 class="sec-title reveal">How I approach things</h2>
-  <p class="prose reveal">
-    Every machine I solve follows the same loop: <b>recon, foothold, escalation, reflection.</b>
-    The writeups here aren't just "type these commands." They document my actual thought process,
-    the dead ends, and what each box taught me.
-  </p>
-  <blockquote class="pullquote reveal">
-    I don't just want to know <em>what</em> the exploit is. I want to know <em>why</em> it works,
-    what the defender missed, and how I'd catch it next time.
-  </blockquote>
-  <p class="prose reveal">
-    If a so-called "easy" box humbled me, I'll say so. That's how you actually get better.
-  </p>
+  <div class="philo">
+    <div>
+      <p class="prose">Every machine I solve follows the same loop: <b class="ph-w" style="--pc: var(--cyan-ink)">recon</b>, <b class="ph-w" style="--pc: var(--magenta-ink)">foothold</b>, <b class="ph-w" style="--pc: var(--lime-ink)">escalation</b>, <b class="ph-w" style="--pc: var(--violet-ink)">reflection</b>. I work methodically. Copying commands teaches you very little. Understanding why an exploitation path works teaches you what comes next. I care about technical accuracy, clear documentation, and writing things up so anyone can follow along and reproduce them.</p>
+      <p class="honest">If a so-called "easy" box <mark>humbled me</mark>, I'll say so. That's how you actually get better.</p>
+    </div>
+    <blockquote class="pull">I don't just want to know <em>what</em> the exploit is. I want to know <em>why</em> it works, what the defender missed, and how I'd catch it next time.</blockquote>
+  </div>
 </section>
 
-<!-- SKILLS -->
-<!-- Out of site search, like the practice cards: indexed, these headings ranked About above the
-     writeups on the very topics they name. -->
+{/* CAPABILITIES. Out of site search, like the practice rings: indexed, these headings ranked About
+    above the writeups on the very topics they name. Each capability wears a hue the site already gives
+    that meaning: recon's cyan, the Web Exploitation blue, the Linux chip's Tux amber, the vuln's
+    magenta, the General Skills teal and the reflection violet. The rule and the glyph carry it at rest;
+    the name takes its ink under the pointer, and the glyph redraws. */}
 <section class="sec wrap" data-pagefind-ignore>
   <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Capabilities</span></div>
-  <h2 class="sec-title reveal">What I work with</h2>
-  <div class="skill-grid">
-    <div class="skill-card accent-cyan reveal" data-tilt>
-      <span class="glare"></span>
-      <svg class="skill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg>
-      <h3>Web Security</h3>
-      <p>SQL injection, XSS, authentication flaws, and the logic bugs that hide in plain sight.</p>
+  <h2 class="sec-title reveal">What I work on</h2>
+  <ul class="areas">
+    <li style="--a: var(--cyan); --ai: var(--cyan-ink)">
+      <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><circle class="ln" cx="24" cy="24" r="18" pathLength="1" /><circle class="ln dim" cx="24" cy="24" r="10" pathLength="1" /><path class="ln" d="M24 24 L36.7 11.3" pathLength="1" /><circle class="nd" cx="24" cy="24" r="2.2" style="--d: 0s" /><circle class="nd" cx="31.5" cy="30.5" r="1.8" style="--d: 0.62s" /><circle class="nd" cx="14" cy="17" r="1.8" style="--d: 0.8s" /></svg>
+      <h3 class="ar-h">Reconnaissance</h3>
+      <p class="ar-t">Before touching anything, I map what's running and what's exposed. The way in is usually visible if you look carefully enough.</p>
+    </li>
+    <li style="--a: var(--tx-blue); --ai: var(--tx-blue)">
+      <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><rect class="ln" x="6" y="9" width="36" height="30" rx="4" pathLength="1" /><path class="ln" d="M6 17 H42" pathLength="1" /><circle class="nd" cx="10.5" cy="13" r="1.3" style="--d: 0.1s" /><circle class="nd" cx="14.5" cy="13" r="1.3" style="--d: 0.2s" /><circle class="nd" cx="18.5" cy="13" r="1.3" style="--d: 0.3s" /><path class="ln" d="M22 22 L22 34 L25.2 31 L28 36.6 L30.4 35.4 L27.7 30 L32 29.6 Z" pathLength="1" /></svg>
+      <h3 class="ar-h">Web applications</h3>
+      <p class="ar-t">I look for the places a site trusts its visitors more than it should: logins, uploads, forms and the APIs behind them.</p>
+    </li>
+    <li style="--a: var(--tux); --ai: var(--tux)">
+      <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><rect class="ln" x="8" y="9" width="32" height="12" rx="3" pathLength="1" /><rect class="ln" x="8" y="27" width="32" height="12" rx="3" pathLength="1" /><circle class="nd" cx="13.5" cy="15" r="1.7" style="--d: 0.4s" /><circle class="nd" cx="13.5" cy="33" r="1.7" style="--d: 0.56s" /><path class="ln dim" d="M20 15 H34" pathLength="1" /><path class="ln dim" d="M20 33 H34" pathLength="1" /></svg>
+      <h3 class="ar-h">Linux and Windows</h3>
+      <p class="ar-t">I turn a small foothold into full control of a machine, and I can explain every step that got me there.</p>
+    </li>
+    {/* Active Directory draws its strokes in order: the root node, the trunk, the bar out from the
+        middle, the three legs, the three children left to right. */}
+    <li style="--a: var(--magenta); --ai: var(--magenta-ink)">
+      <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M24 13 V23" pathLength="1" style="--ld: 0.1s; --dur: 0.18s; --le: cubic-bezier(.4,0,.6,1)" /><path class="ln" d="M24 23 H11" pathLength="1" style="--ld: 0.26s; --dur: 0.21s; --le: cubic-bezier(.4,0,.6,1)" /><path class="ln" d="M24 23 H37" pathLength="1" style="--ld: 0.26s; --dur: 0.21s; --le: cubic-bezier(.4,0,.6,1)" /><path class="ln" d="M11 23 V34" pathLength="1" style="--ld: 0.45s; --dur: 0.18s; --le: cubic-bezier(.4,0,.6,1)" /><path class="ln" d="M24 23 V34" pathLength="1" style="--ld: 0.5s; --dur: 0.18s; --le: cubic-bezier(.4,0,.6,1)" /><path class="ln" d="M37 23 V34" pathLength="1" style="--ld: 0.55s; --dur: 0.18s; --le: cubic-bezier(.4,0,.6,1)" /><circle class="nd" cx="24" cy="10" r="3.2" style="--d: 0s" /><circle class="nd" cx="11" cy="37" r="3" style="--d: 0.6s" /><circle class="nd" cx="24" cy="37" r="3" style="--d: 0.65s" /><circle class="nd" cx="37" cy="37" r="3" style="--d: 0.7s" /></svg>
+      <h3 class="ar-h">Active Directory</h3>
+      <p class="ar-t">I follow how a company's users, groups and permissions connect until I find the shortcut nobody meant to leave.</p>
+    </li>
+    <li style="--a: var(--tx-teal); --ai: var(--tx-teal)">
+      <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M18 10 C14 10 14 12 14 16 V20 C14 22.5 12.5 24 10 24 C12.5 24 14 25.5 14 28 V32 C14 36 14 38 18 38" pathLength="1" /><path class="ln" d="M30 10 C34 10 34 12 34 16 V20 C34 22.5 35.5 24 38 24 C35.5 24 34 25.5 34 28 V32 C34 36 34 38 30 38" pathLength="1" /><circle class="nd" cx="19.5" cy="24" r="1.7" style="--d: 0.62s" /><circle class="nd" cx="24" cy="24" r="1.7" style="--d: 0.72s" /><circle class="nd" cx="28.5" cy="24" r="1.7" style="--d: 0.82s" /></svg>
+      <h3 class="ar-h">Scripting</h3>
+      <p class="ar-t">I write Python and Bash to automate the boring parts, so my attention stays on the interesting ones.</p>
+    </li>
+    <li style="--a: var(--violet); --ai: var(--violet-ink)">
+      <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M13 7 H29 L36 14 V41 H13 Z" pathLength="1" /><path class="ln" d="M29 7 V14 H36" pathLength="1" /><path class="ln dim" d="M22 21 H31" pathLength="1" /><path class="ln dim" d="M22 28 H31" pathLength="1" /><path class="ln dim" d="M22 35 H28" pathLength="1" /><circle class="nd" cx="18" cy="21" r="1.6" style="--d: 0.48s" /><circle class="nd" cx="18" cy="28" r="1.6" style="--d: 0.6s" /><circle class="nd" cx="18" cy="35" r="1.6" style="--d: 0.72s" /></svg>
+      <h3 class="ar-h">Reporting</h3>
+      <p class="ar-t">I turn messy notes into clear writeups anyone can follow and reproduce. On a real engagement, the report is what the client keeps.</p>
+    </li>
+  </ul>
+</section>
+
+{/* BEYOND SECURITY. Indexed: it is about the person, not the writeups' topics. The colophon is drawn
+    twice, once per theme, each face declaring the tokens it reads (.tk-dark, .tk-light); the light face
+    sits on top, cut at --split, which the range input moves. Dark stays on the left on either theme.
+    The light face repeats the dark one, so it is hidden from screen readers and from site search; the
+    range is the only control, named for what it does. */}
+<section class="sec wrap">
+  <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Beyond security</span></div>
+  <div class="build">
+    <div class="build-copy">
+      <h2 class="build-big reveal">I like building things as much as taking them apart.</h2>
+      <p class="prose">Software, technology and personal projects. This site is one of them: designed and built from the ground up, from its design system to the pipeline that turns my notes into writeups.</p>
+      <p class="prose">It's also more than a portfolio. It's where I document what I learn, sharpen how I think about it, and hold my work to the standard I want it to meet.</p>
     </div>
-    <div class="skill-card accent-magenta reveal" data-tilt>
-      <span class="glare"></span>
-      <svg class="skill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/></svg>
-      <h3>Reverse Engineering</h3>
-      <p>Binary analysis, understanding what a program really does beneath the surface.</p>
-    </div>
-    <div class="skill-card accent-lime reveal" data-tilt>
-      <span class="glare"></span>
-      <svg class="skill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 21h4v-4h4v-4h4V9h4V5"/><path d="M14 5h5v5"/></svg>
-      <h3>Privilege Escalation</h3>
-      <p>Linux and Windows privesc: misconfigurations, relative paths, and overlooked permissions.</p>
-    </div>
-    <div class="skill-card accent-canary reveal" data-tilt>
-      <span class="glare"></span>
-      <svg class="skill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <h3>OSINT &amp; Recon</h3>
-      <p>Mapping an attack surface before touching it. Information is the first foothold.</p>
-    </div>
-    <div class="skill-card accent-purple reveal" data-tilt>
-      <span class="glare"></span>
-      <svg class="skill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      <h3>Cryptography</h3>
-      <p>Breaking weak implementations and understanding the math that protects (or fails) us.</p>
-    </div>
-    <div class="skill-card accent-red reveal" data-tilt>
-      <span class="glare"></span>
-      <svg class="skill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 8 4 4-4 4M12 16h7"/><rect x="2" y="3" width="20" height="18" rx="2"/></svg>
-      <h3>Tooling &amp; Scripting</h3>
-      <p>Kali Linux daily-driver, Python and Bash for automating the boring parts.</p>
-    </div>
+    <figure class="build-fig">
+      <div class="cmp">
+        {['Dark', 'Light'].map((theme) => (
+          <div class={theme === 'Dark' ? 'colophon tk-dark' : 'colophon tk-light cmp-top'} {...(theme === 'Light' ? { 'aria-hidden': 'true', 'data-pagefind-ignore': '' } : {})}>
+            <ul class="co-type">
+              {TYPE_ROWS.map((r) => (
+                <li style={`--s: var(--${r.hue}-ink)`}><span class={`co-aa ${r.face}`} aria-hidden="true" data-pagefind-ignore>Aa</span> <span class="co-name">{r.name}</span> <span class="co-role">{r.role}</span></li>
+              ))}
+            </ul>
+            <ul class="co-sw">
+              {SWATCHES.map((s) => <li style={`--s: var(--${s.hue})`}>{s.name}</li>)}
+            </ul>
+            <p class={theme === 'Dark' ? 'co-theme' : 'co-theme co-theme-r'} aria-hidden="true" data-pagefind-ignore>{theme}</p>
+          </div>
+        ))}
+        {/* Before the handle, so the handle's ring can follow the range's keyboard focus with a sibling
+            selector. autocomplete="off" keeps a browser from restoring a dragged value on Back while the
+            cut starts at 50%. */}
+        <input class="cmp-range" type="range" min="0" max="100" value="50" autocomplete="off" aria-label="Compare the dark and light themes" />
+        <span class="cmp-handle" aria-hidden="true"><svg class="cmp-grip" viewBox="0 0 36 36"><circle class="grip-collar" cx="18" cy="18" r="23.25" /><circle class="grip-ring" cx="18" cy="18" r="20.25" /><circle class="grip-disc" cx="18" cy="18" r="16.5" /><path d="M14.5 12.5 L9 18 L14.5 23.5 M21.5 12.5 L27 18 L21.5 23.5" /></svg></span>
+      </div>
+      <figcaption class="co-foot">One design system, in both dark and light. Drag to compare.</figcaption>
+    </figure>
   </div>
 </section>
 
-<!-- PRACTICE -->
-<!-- Out of site search: each card points at a landing that search already finds. -->
+{/* PRACTICE. Out of site search: each ring links to a landing that search already finds. */}
 <section class="sec wrap" data-pagefind-ignore>
-  <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Proving Grounds</span></div>
+  <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Proving grounds</span></div>
   <h2 class="sec-title reveal">Where I practice</h2>
-  <p class="prose reveal">Everything here happens in <b>legal, controlled environments</b>: CTF competitions, intentionally vulnerable labs, and personal VMs.</p>
-  <div class="practice-grid">
-    <a href="/hackthebox/" class="practice accent-lime reveal" data-tilt><span class="glare"></span><img src="/icons/htb.svg" alt="" data-zoom-off /><div><strong>HackTheBox</strong><span>Retired machines, full methodology breakdowns.</span></div></a>
-    <a href="/vulnhub/" class="practice accent-red reveal" data-tilt><span class="glare"></span><img src="/icons/vulnhub.svg" alt="" data-zoom-off /><div><strong>VulnHub</strong><span>Offline vulnerable VMs in my home lab.</span></div></a>
-    <a href="/picoctf/" class="practice accent-purple reveal" data-tilt><span class="glare"></span><img src="/icons/picoctf.svg" alt="" data-zoom-off /><div><strong>PicoCTF</strong><span>Where I built my CTF fundamentals.</span></div></a>
-    <a href="/overthewire/" class="practice accent-canary reveal" data-tilt><span class="glare"></span><img src="/icons/overthewire.svg" alt="" data-zoom-off /><div><strong>OverTheWire</strong><span>Wargames that taught me more Linux than any course.</span></div></a>
-  </div>
+  <p class="prose">Everything happens in <b>legal, controlled environments</b>: CTF platforms, intentionally vulnerable labs, and my own virtual machines.</p>
+  <ul class="plats">
+    {platforms.map((p) => (
+      <li class:list={['plat', `p-${p.slug}`, { pending: p.pending }]}>
+        <a href={p.href}><span class="pl-logo"><img src={metaOf(p.slug).icon} alt="" width="52" height="52" /></span> <b class="pl-name">{p.name}</b> <span class="pl-count">{p.pending ? 'First writeups in progress' : `${p.total} ${p.unit}`}</span> <span class="pl-tag">{p.tagline}</span></a>
+      </li>
+    ))}
+  </ul>
 </section>
 
-<!-- HEADED -->
+{/* HEADED. The closing line launches the roles: from 1000px a dotted arc runs from its full stop into each
+    marker, revealed once the block is on screen, a dot riding each front, and the marker lands as its
+    dot arrives. The arcs and the markers are decoration (aria-hidden). */}
 <section class="sec wrap">
   <div class="sec-label reveal"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Trajectory</span></div>
   <h2 class="sec-title reveal">Where I'm headed</h2>
-  <div class="headed-panel reveal">
-    <p class="headed-main">I'm actively sharpening my skills toward my first role in security: pentesting, red teaming, or anywhere I get to break things for the right reasons.</p>
-    <p class="headed-em">I learn fast, I document everything, and I genuinely love this work.</p>
+  <div class="launch" id="launch">
+    <svg class="l-routes" id="lRoutes" aria-hidden="true">
+      <defs>
+        {ROLES.map((_, i) => <mask id={`lm${i}`} maskUnits="userSpaceOnUse"><path class="tmask" pathLength="1" /><circle class="tcut" r="0" /></mask>)}
+      </defs>
+      {ROLES.map((r, i) => <path class="arc" mask={`url(#lm${i})`} style={`--c: var(--${r.hue}-ink)`} />)}
+      {ROLES.map((r) => <circle class="comet" r="5" style={`--c: var(--${r.hue}-ink)`} />)}
+      <g class="pins">{ROLES.map((r) => <circle class="pin" r="7" style={`--c: var(--${r.hue}-ink)`} />)}</g>
+    </svg>
+    <div class="l-grid">
+      <p class="love">I learn fast, I document everything, and I genuinely love this work<span class="stop" id="lStop">.</span></p>
+      <div class="l-next">
+        <p class="l-tag">Next</p>
+        <p class="l-h">A first role in security</p>
+        <ul class="l-roles">
+          {ROLES.map((r) => (
+            <li style={`--c: var(--${r.hue}-ink)`}><span class="l-mark" aria-hidden="true"><svg viewBox="-11 -11 22 22"><circle r="7" /></svg></span> <span class="l-role">{r.name}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- CONTACT -->
+{/* CONTACT */}
 <section id="contact" class="wrap footcta reveal">
   <div class="sec-label" style="justify-content:center;"><span><span aria-hidden="true" data-pagefind-ignore>//</span> Contact</span></div>
   <h2>Let's <span class="accent">connect</span>.</h2>
@@ -235,11 +359,11 @@ const PERSON = JSON.stringify({
     </a>
     <button class="btn btn-ghost" data-magnetic type="button" data-copy="contact@idanlab.dev">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 6.5L21 6"/></svg>
-      <!-- wbr, not overflow-wrap: the address is one unbreakable word, so the button could not
-           shrink below it (it left the viewport in the root-200% simulation that motivated this; on
-           the device under Chrome page zoom the button stays inside a 360 phone's viewport to 175%
-           zoom, a 205px viewport, and leaves it by 1.2px at 200% zoom, measured 2026-09-19). The @ is the seam a reader already
-           parses. data-copy above is what the clipboard uses, so the break never ships. -->
+      {/* wbr, not overflow-wrap: the address is one unbreakable word, so the button could not
+          shrink below it (it left the viewport in the root-200% simulation that motivated this; on
+          the device under Chrome page zoom the button stays inside a 360 phone's viewport to 175%
+          zoom, a 205px viewport, and leaves it by 1.2px at 200% zoom, measured 2026-09-19). The @ is the seam a reader already
+          parses. data-copy above is what the clipboard uses, so the break never ships. */}
       <span class="btn-label">contact@<wbr aria-hidden="true" />idanlab.dev</span>
     </button>
   </div>
@@ -249,7 +373,7 @@ const PERSON = JSON.stringify({
 
 <footer class="footbar">
   <div class="wrap footbar-inner">
-    <!-- Site search indexes this line too: it is the only place the surname is page text. -->
+    {/* Site search indexes this line too: it is the only place the surname is page text. */}
     <span data-pagefind-body>© 2026 Idan Babayan</span>
     <span class="foot-live"><span class="dot"></span> idanlab.dev</span>
     <span>Built with Astro</span>
@@ -258,51 +382,93 @@ const PERSON = JSON.stringify({
 
 <style is:global>
   :root {
-    /* Tells the browser to draw its own scrollbar and controls dark; the light block flips it. */
+    /* The marketing token block: one text in index.astro and about.astro, so edit the two together
+       (.claude/rules/spec/marketing.md, "Tokens and themes"). Dark: home is dark-only, and About's light
+       block flips it. color-scheme has the browser draw its own scrollbar and controls to match. --soft is
+       the softer text of ledes and descriptions, --prose Geist for running text (the theme pass's
+       --body-face stack), --spring the spring motion settles on, --violet the fourth accent, the
+       Reflection phase's hue (home's How I work writes the same value as a literal), and --focus-ring the
+       focus ring's default. */
     color-scheme: dark;
-    --ink: #07090a; --ink-2: #0d1113;
-    --panel: rgba(255,255,255,.025); --panel-brd: rgba(255,255,255,.08);
-    --text: #e9f1ee; --muted: #79857f;
-    --lime: #b6ff3c; --cyan: #41efff; --magenta: #ff4d9d;
-    --btn-primary-text: #06251a;
-    /* Background-glow hues — kept separate from text accents so each theme
-       can have its own atmospheric palette without hurting contrast. */
-    --glow-1: #41efff; --glow-2: #b6ff3c; --glow-3: #ff4d9d;
-    --display: 'Syne', 'Syne Fallback', 'Syne Glyph Fallback', sans-serif; --mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    --ink: #07090a;
+    --ink-2: #0d1113;
+    --panel: rgba(255,255,255,.025);
+    --panel-brd: rgba(255,255,255,.08);
+    --panel-brd-2: rgba(255,255,255,.14);
+    --text: #e9f1ee;
+    --soft: #b3bdb8;
+    --muted: #79857f;
+    --lime: #b6ff3c;
+    --cyan: #41efff;
+    --magenta: #ff4d9d;
+    --violet: #b294d4;
+    --display: 'Syne', 'Syne Fallback', 'Syne Glyph Fallback', sans-serif;
+    --mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    --prose: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+    --spring: linear(0, .2 5%, .6 13%, .87 20%, 1.02 28%, 1.06 35%, 1.04 45%, 1.005 60%, 1);
+    --focus-ring: var(--lime);
   }
-  /* LIGHT THEME — warm paper, darkened accents for contrast, soft pastel glows */
-  html[data-theme="light"] {
+  /* About only. The primary button's text; the background glows' hues, kept apart from the text
+     accents so each theme tunes its atmosphere without touching contrast; an ink per accent for
+     coloured text, in dark the accent itself, which clears the bars where it lands; --muted-ink, the
+     colophon caption's muted, which in dark holds --muted's hue and lifts its lightness to 4.80:1 on
+     the lime glow's peak (model B; 4.56, model C), where --muted reads 4.20; the capability hues,
+     copies of the theme pass's literals (.claude/rules/spec/design.md, "Tokens: where the values
+     live"): --tx-blue and --tx-teal from src/styles/tokens.css, --tux the Linux chip's Tux amber from
+     src/styles/components.css; and the card shadow under the colophon. */
+  :root {
+    --btn-primary-text: #06251a;
+    --glow-1: #41efff; --glow-2: #b6ff3c; --glow-3: #ff4d9d;
+    --lime-ink: var(--lime); --cyan-ink: var(--cyan); --magenta-ink: var(--magenta); --violet-ink: var(--violet);
+    --muted-ink: #838f89;
+    --tx-blue: #6ec4ff; --tx-teal: #54d5ab; --tux: #ffa95d;
+    --card-shadow: 0 30px 60px -32px rgba(0,0,0,.7);
+  }
+  /* LIGHT THEME: warm paper, darkened accents, soft pastel glows. The colophon's light face (.tk-light)
+     wears it on either theme. The accents paint display type, rings, rules and marks; coloured text
+     reads an ink, solved on the glows, which tint the paper under it (model C). The glows are fixed to
+     the screen, so a line meets every glow its column passes under as it scrolls: each ink is solved on
+     the darkest of them, the blue and pink peaks. --lime-ink is the theme pass's --tp-lime-ink, 4.63:1
+     at its tightest (the "Next" label, model B; 4.58, model C). --cyan stays the theme pass's
+     --tp-cyan-ink, 4.35:1 there (model C), so --cyan-ink is About's own, the same hue darker: 4.59:1 at
+     its tightest (a kicker, model B; 4.57, model C). --magenta-ink reads 4.75:1 and --violet-ink 5.43:1
+     at their tightest (model B). --muted holds its hue and drops lightness until the HUD's "SECURITY
+     NOTES" clears AA on the blue glow (4.40 to 4.96:1, model C). The capability hues colour only the
+     large names, --tux the tightest at 3.69:1 (model B). */
+  html[data-theme="light"], .tk-light {
     color-scheme: light;
     --ink: #ece9e0; --ink-2: #f7f5ee;
-    --panel: rgba(0,0,0,.03); --panel-brd: rgba(0,0,0,.12);
-    --text: #12181a; --muted: #515c59;
-    --lime: #4d7c0f; --cyan: #08697a; --magenta: #c41d6f;
-    /* Lime TEXT on About, read as var(--lime-ink, var(--lime)): the eyebrow, the HUD's hover and
-       active states, and the pull quote's emphasis. The glows tint the paper under them, where the
-       accent reads 3.50 to 4.03:1 (model C), under AA. This is the theme pass's --tp-lime-ink, the
-       same value: 4.68:1 at its tightest, the HUD wordmark under the pointer on the blue glow
-       (model C; floor 4.55), and 4.86:1 behind the pull quote's "why" when the quote reaches the
-       bottom of the screen on the pink glow below 1200px, where it stops being large text (model C;
-       floor 4.77). --muted holds its hue and drops lightness until the HUD's "SECURITY NOTES" clears
-       AA on the blue glow (4.40 to 4.96:1, model C). --cyan is the theme pass's --tp-cyan-ink (3.92
-       to 5.22:1 on the page, model B). */
-    --lime-ink: #3e6700;
+    --panel: rgba(0,0,0,.03); --panel-brd: rgba(0,0,0,.12); --panel-brd-2: rgba(0,0,0,.2);
+    --text: #12181a; --soft: #3c4643; --muted: #515c59;
+    --lime: #4d7c0f; --cyan: #08697a; --magenta: #c41d6f; --violet: #7a5bb0;
+    --lime-ink: #3e6700; --cyan-ink: #016677; --magenta-ink: #ad1660; --violet-ink: #5d4394;
+    --muted-ink: var(--muted);
+    --tx-blue: #045077; --tx-teal: #02553f; --tux: #a25900;
     --btn-primary-text: #f6f4ec;
     --glow-1: #7cc9ff; --glow-2: #a9dd6a; --glow-3: #ff9ec9;
+    --card-shadow: 0 24px 50px -30px rgba(60,50,20,.35);
   }
-  /* Theme-aware accents (used by skill + practice cards) */
-  .accent-cyan    { --accent: #41efff; }
-  .accent-magenta { --accent: #ff4d9d; }
-  .accent-lime    { --accent: #b6ff3c; }
-  .accent-canary  { --accent: #f2e300; }
-  .accent-purple  { --accent: #d96bff; }
-  .accent-red     { --accent: #ff5c5c; }
-  html[data-theme="light"] .accent-cyan    { --accent: #0b8ca0; }
-  html[data-theme="light"] .accent-magenta { --accent: #c41d6f; }
-  html[data-theme="light"] .accent-lime    { --accent: #5a8f12; }
-  html[data-theme="light"] .accent-canary  { --accent: #797100; }
-  html[data-theme="light"] .accent-purple  { --accent: #8b3dc4; }
-  html[data-theme="light"] .accent-red     { --accent: #d12f2f; }
+  /* The colophon's dark face: the dark values it reads, restated, so it stays dark on a light page.
+     COUPLED to the two :root blocks above: a dark value that changes there changes here. */
+  .tk-dark {
+    color-scheme: dark;
+    --ink-2: #0d1113; --panel-brd: rgba(255,255,255,.08);
+    --text: #e9f1ee; --soft: #b3bdb8; --muted: #79857f;
+    --lime: #b6ff3c; --cyan: #41efff; --magenta: #ff4d9d; --violet: #b294d4;
+    --lime-ink: #b6ff3c; --cyan-ink: #41efff; --magenta-ink: #ff4d9d; --violet-ink: #b294d4;
+  }
+  /* A platform's hue, the literals the platform palette writes everywhere (.claude/rules/spec/design.md,
+     "Platform palette and inks"): the accent (--c) for its ring, glow and focus ring, the ink (--ci) for
+     its count. Dark's ink is the accent; light's are the landings' --pf-ink values. */
+  .p-hackthebox  { --c: #b6ff3c; }
+  .p-vulnhub     { --c: #ff5c5c; }
+  .p-picoctf     { --c: #d96bff; }
+  .p-overthewire { --c: #f2e300; }
+  .plat { --ci: var(--c); }
+  html[data-theme="light"] .p-hackthebox  { --c: #4d7c0f; --ci: #3b6400; }
+  html[data-theme="light"] .p-vulnhub     { --c: #d12f2f; --ci: #b60115; }
+  html[data-theme="light"] .p-picoctf     { --c: #8b3dc4; --ci: #7f30b7; }
+  html[data-theme="light"] .p-overthewire { --c: #797100; --ci: #615b00; }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -381,91 +547,277 @@ const PERSON = JSON.stringify({
     box-shadow: 0 0 10px var(--lime); animation: pulse 1.8s infinite; }
   @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.8)} }
 
-  /* HERO */
-  .about-hero { position: relative; padding: 4rem 0 3rem; min-height: 56vh; display: flex; align-items: center; }
-  #constellation { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
-  /* min-width: 0 for the same reason as .hero-inner on the homepage: this is a flex item of
-     .about-hero, so its default min-width: auto is its own min-content, which under the 780px
-     media query (column-reverse) is the headline's longest unbreakable word. In the root-200%
-     simulation that motivated this the item grew with the text and pushed the headline, the sub and
-     the eyebrow off the screen; a phone narrows the viewport under page zoom instead (device,
-     2026-09-19), and the item still has to be allowed to shrink with it.
-     Zero diff at 100%, where the same min-content never binds. */
-  .about-hero-inner { position: relative; z-index: 2; display: flex; align-items: center; gap: 3rem; min-width: 0; }
-  .about-hero-text { flex: 1; }
-  .about-portrait { width: 200px; height: 200px; object-fit: contain; flex-shrink: 0; border-radius: 18px;
-    filter: drop-shadow(0 10px 30px rgba(0,0,0,.4)); }
-
-  .eyebrow { font-family: var(--mono); font-size: .8rem; letter-spacing: .35em; text-transform: uppercase;
-    color: var(--lime-ink, var(--lime)); margin-bottom: 1.3rem; display: flex; align-items: center; gap: .8rem; }
-  .eyebrow::before { content:""; width: 40px; height: 1px; background: var(--lime); display:inline-block; }
-  /* The floor is the smaller of the authored 2.4rem and 12vw, the rule the homepage headline uses:
-     12vw is 2.4rem evaluated at 320px, so it never binds at or above 320 (measured identical from
-     320 to 2560) and below 320, where Chrome page zoom takes a phone (288px at 125%, 180 at 200%),
-     it lets the floor yield with the viewport instead of holding 38.4px. On the device it sits inside
-     the viewport at every zoom measured to 200% on a 360 phone and at each level measured on a 411
-     one (100, 200, 300%), and passes by 4.8px only at a 119px viewport (2026-09-19). The figure this
-     comment first carried came from the root-200% simulation and is retired. */
-  h1.headline { font-family: var(--display); font-weight: 800;
-    font-size: clamp(min(2.4rem, calc(12 * var(--safe-vw))), calc(6 * var(--safe-vw)), 4.6rem);
-    line-height: 1; letter-spacing: -.02em; margin-bottom: 1.5rem; }
-  .headline .decode { color: var(--lime); }
-  .sub { font-size: clamp(.95rem, calc(1.3 * var(--safe-vw)), 1.08rem); color: var(--muted); max-width: 54ch; line-height: 1.75; }
-  .sub b { color: var(--text); font-weight: 500; }
-
   /* SECTIONS */
-  /* padding-block: every .sec is also .wrap, and the `padding: 4.5rem 0` shorthand written here,
-     after .wrap, zeroed its 1.5rem side gutter, so the skill cards, the practice cards and the
-     headed panel ran edge to edge below 1148px while the hero kept its 24px (measured 2026-09-18). */
-  .sec { padding-block: 4.5rem; position: relative; }
-  .sec-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .3em; text-transform: uppercase;
-    color: var(--cyan); margin-bottom: .8rem; display: flex; }
-  .sec-title { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, calc(3.5 * var(--safe-vw)), 2.6rem);
-    letter-spacing: -.01em; margin-bottom: 2rem; }
-  .prose { color: var(--muted); max-width: 64ch; line-height: 1.8; margin-bottom: 1.3rem; font-size: .98rem; }
+  /* padding-block: every .sec is also .wrap, and a `padding` shorthand written here, after .wrap,
+     would zero its side gutter. The bottom is 0: the next section's top is the gap. */
+  .sec { padding-block: clamp(4.5rem, 9vw, 7rem) 0; position: relative; }
+  .sec-label { font: 500 .75rem/1 var(--mono); letter-spacing: .3em; text-transform: uppercase;
+    color: var(--cyan-ink); margin-bottom: .95rem; display: flex; }
+  /* Display type: each floor is its rem size at 320px, so below 320, where Chrome page zoom takes a
+     phone, it yields with the viewport (.claude/rules/spec/css.md, "Display-type floors"). Titles trim
+     to their letters, as home's do. */
+  .sec-title { font: 700 clamp(min(1.8rem, calc(9 * var(--safe-vw))), calc(3.5 * var(--safe-vw)), 2.7rem)/1.1 var(--display);
+    letter-spacing: -.01em; margin-bottom: clamp(1.7rem, 3vw, 2.4rem); text-wrap: balance; text-box: trim-both cap alphabetic; }
+  /* Running text reads in Geist. */
+  .prose { font: 400 clamp(1rem, calc(1.2 * var(--safe-vw)), 1.1rem)/1.75 var(--prose); color: var(--soft); max-width: 62ch; }
   .prose b { color: var(--text); font-weight: 600; }
+  .prose + .prose { margin-top: 1.1rem; }
 
-  .pullquote { border-left: 3px solid var(--lime); padding: .6rem 0 .6rem 1.5rem; margin: 1.8rem 0;
-    font-family: var(--display); font-weight: 600; font-size: clamp(1.15rem, calc(2 * var(--safe-vw)), 1.5rem);
-    line-height: 1.45; color: var(--text); max-width: 60ch; }
-  .pullquote em { color: var(--lime-ink, var(--lime)); font-style: italic; }
+  /* HERO */
+  .about-hero { position: relative; display: flex; align-items: center; min-height: min(80vh, 760px); }
+  #constellation { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
+  /* min-width: 0, as .hero-inner on the homepage: this is a flex item of .about-hero, so its
+     automatic minimum would be its min-content, the headline's longest word, and under page zoom a
+     phone narrows the viewport below it. The routes are measured inside this box (its padding edge),
+     so it is the walk's end and stays positioned. */
+  .about-hero-inner { position: relative; z-index: 2; width: 100%; min-width: 0; padding-block: 4.5rem 4rem; }
+  .hero-copy, .traits { position: relative; z-index: 1; }
+  .headline { font: 800 clamp(min(2.8rem, calc(14 * var(--safe-vw))), calc(6.6 * var(--safe-vw)), 5.2rem)/1 var(--display);
+    letter-spacing: -.02em; margin-bottom: 1.8rem; text-box: trim-both cap alphabetic; }
+  .headline .hl { color: var(--lime-ink); }
+  .lede { max-width: 46ch; font: 400 clamp(1.04rem, calc(1.35 * var(--safe-vw)), 1.18rem)/1.7 var(--prose); color: var(--soft); }
+  /* The routes: under the copy, from the full stop's ink to the left of each star. Each leaves the full
+     stop in its colour and has its trait's ink once clear of it (the script sets where each gradient
+     runs), as home's routes do. On paper they are drawn whole: at .7 their ends read paler than their
+     inks (D205). */
+  .routes { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .routes path { fill: none; stroke-width: 1.4; stroke-linecap: round; opacity: .7; transition: opacity .3s; }
+  html[data-theme="light"] .routes path { opacity: 1; }
+  .routes .g0 { stop-color: var(--text); }
+  .routes .g1 { stop-color: var(--h); }
+  .routes path.hot { opacity: 1; }
+  .routes.dim path:not(.hot) { opacity: .15; }
+  .traits { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2rem; margin-top: 2.6rem; }
+  .trait { display: flex; align-items: flex-start; gap: .8rem; }
+  .tstar { display: block; flex: none; width: 30px; height: 30px; margin-top: -.1rem; }
+  .tstar svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .tring { fill: none; stroke: var(--h); stroke-width: 1.3; opacity: .8; transform-box: fill-box; transform-origin: center; transition: scale .5s var(--spring); }
+  .tring-in { opacity: .5; }
+  .tcore, .sat { fill: var(--h); }
+  .tcore { filter: drop-shadow(0 0 5px var(--h)); }
+  html[data-theme="light"] .tcore { filter: none; }
+  .tick { stroke: var(--h); stroke-width: 1.5; stroke-linecap: round; }
+  /* The satellite circles the star's centre, the view box's origin. */
+  .orbit { transform-box: view-box; transform-origin: 0 0; animation: orbit 9s linear infinite; }
+  @keyframes orbit { to { rotate: 360deg; } }
+  .tname { display: block; font: 700 1.2rem/1.15 var(--display); color: var(--text); transition: color .3s; }
+  .tdesc { display: block; margin-top: .3rem; max-width: 32ch; font: 400 .95rem/1.45 var(--prose); color: var(--soft); }
+  .trait.hot .tring { scale: 1.3; }
+  .trait.hot .tname { color: var(--h); }
+  /* From 1000px the copy, as wide as the headline, and the traits beside it, staggered, unless the
+     script finds the traits without their room and marks the page .maps-off: then the list stays, as
+     below 1000px. Where script runs and motion is allowed, a trait waits from the first paint, under the
+     head's .wait, as home's platforms do, and lands as its route arrives (the script's .on): hidden by a
+     class the script added, it showed, faded out and came back (D208). A phone held sideways keeps the
+     stacked hero (.claude/rules/spec/css.md, "A phone held sideways stays a phone"). */
+  @media (min-width: 1000px) and (height > 30rem), (min-width: 1000px) and (hover: hover) {
+    :root:not(.maps-off) .about-hero-inner { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(2.2rem, 4vw, 3.5rem); align-items: center; }
+    :root:not(.maps-off) .traits { grid-template-columns: minmax(0, 1fr); gap: 2.3rem; margin-top: 0; }
+    :root:not(.maps-off) .trait:nth-child(2) { margin-left: 4rem; }
+    :root:not(.maps-off) .trait:nth-child(3) { margin-left: 1.4rem; }
+    :root:not(.maps-off) .trait:nth-child(4) { margin-left: 5.2rem; }
+    :root:not(.maps-off) .tname { max-width: 11ch; }
+    :root:not(.maps-off) .tdesc { max-width: 17ch; }
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      :root:not(.maps-off) .trait { transition: opacity .6s ease, scale .7s var(--spring); }
+      :root.wait:not(.maps-off) .trait:not(.on) { opacity: 0; scale: .92; }
+    }
+  }
+  @media (width < 1000px), (height <= 30rem) and (hover: none) {
+    .routes { display: none; }
+  }
+  :root.maps-off .routes { display: none; }
+  @media (max-width: 640px) {
+    .traits { grid-template-columns: minmax(0, 1fr); }
+  }
 
-  /* SKILLS */
-  .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1.1rem; }
-  .skill-card { position: relative; background: var(--ink-2); border: 1px solid var(--panel-brd);
-    border-radius: 16px; padding: 1.75rem; transform-style: preserve-3d;
-    transition: transform .12s ease, border-color .3s; overflow: hidden; will-change: transform; }
-  .skill-card:hover { border-color: var(--accent); }
-  .skill-card .glare { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; pointer-events: none;
-    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), color-mix(in oklab, var(--accent) 20%, transparent), transparent 45%); }
-  .skill-card:hover .glare { opacity: 1; }
-  .skill-icon { width: 30px; height: 30px; color: var(--accent); margin-bottom: 1rem; transform: translateZ(30px); }
-  .skill-card h3 { font-family: var(--display); font-weight: 700; font-size: 1.2rem; margin-bottom: .5rem; transform: translateZ(25px); }
-  .skill-card p { color: var(--muted); font-size: .88rem; line-height: 1.6; transform: translateZ(15px); }
+  /* APPROACH */
+  .philo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .prose b.ph-w { color: var(--pc); }
+  .honest { margin-top: 1.8rem; font: 600 clamp(1.12rem, calc(1.7 * var(--safe-vw)), 1.4rem)/1.5 var(--display); color: var(--text); max-width: 44ch; }
+  .honest mark { color: inherit; padding-inline: .06em;
+    background: linear-gradient(transparent 58%, color-mix(in oklab, var(--magenta) 40%, transparent) 58% 90%, transparent 90%); }
+  .pull { position: relative; padding-left: clamp(2.2rem, 4vw, 3.1rem); color: var(--text); text-wrap: pretty;
+    font: 700 clamp(min(1.45rem, calc(7.25 * var(--safe-vw))), calc(2.6 * var(--safe-vw)), 2.15rem)/1.28 var(--display); letter-spacing: -.012em; }
+  /* The opening mark is decoration: the empty alternative keeps it out of the accessible name, after a
+     plain declaration for a browser that cannot parse one. */
+  .pull::before { content: "\201C"; content: "\201C" / ""; position: absolute; left: 0; top: -.08em;
+    font: 800 clamp(3.2rem, calc(5.6 * var(--safe-vw)), 4.5rem)/1 var(--display); color: var(--lime); }
+  .pull em { font-style: italic; color: var(--lime-ink); }
+  @media (max-width: 900px) {
+    .philo { grid-template-columns: minmax(0, 1fr); }
+  }
 
-  /* PRACTICE — now with the same 3D tilt + glare as the homepage cards */
-  /* A card is never narrower than just over a third of the row (34%), so three never fit on one and
-     the four split 2 + 2 rather than 3 + 1. Below two 260px columns they stack, as before. */
-  .practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(260px, 34%), 1fr)); gap: 1rem; margin-top: 1.5rem; }
-  .practice { position: relative; display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.4rem; border-radius: 14px;
-    background: var(--ink-2); border: 1px solid var(--panel-brd); text-decoration: none; color: var(--text);
-    transform-style: preserve-3d; transition: transform .12s ease, border-color .3s; overflow: hidden; will-change: transform; }
-  .practice:hover { border-color: var(--accent); }
-  .practice .glare { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; pointer-events: none;
-    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), color-mix(in oklab, var(--accent) 22%, transparent), transparent 50%); }
-  .practice:hover .glare { opacity: 1; }
-  .practice img { width: 40px; height: 40px; flex-shrink: 0; transform: translateZ(28px); }
-  .practice div { transform: translateZ(18px); }
-  .practice strong { font-family: var(--display); font-size: 1.05rem; display: block; }
-  .practice span { color: var(--muted); font-size: .82rem; }
+  /* CAPABILITIES */
+  .areas { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2.4rem, 4vw, 3.4rem) clamp(1.8rem, 3.5vw, 3rem); }
+  .areas li { position: relative; padding-top: 1.5rem; }
+  .areas li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 1px;
+    background: linear-gradient(90deg, var(--a), color-mix(in oklab, var(--a) 0%, transparent) 80%); opacity: .7; }
+  .glyph { display: block; width: 50px; height: 50px; overflow: visible; color: var(--ai); margin-bottom: 1.1rem; }
+  html:not([data-theme="light"]) .glyph { filter: drop-shadow(0 0 7px color-mix(in oklab, var(--a) 50%, transparent)); }
+  .glyph .ln { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .glyph .dim { opacity: .5; }
+  .glyph .nd { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+  .ar-h { font: 700 clamp(min(1.2rem, calc(6 * var(--safe-vw))), calc(1.8 * var(--safe-vw)), 1.42rem)/1.2 var(--display); color: var(--text); transition: color .3s; }
+  .areas li:hover .ar-h { color: var(--ai); }
+  .ar-t { margin-top: .5rem; max-width: 36ch; font: 400 1rem/1.55 var(--prose); color: var(--soft); }
+  /* The glyph redraws under the pointer only: never on load, never on touch, never under reduced
+     motion. A stroke takes 1.05s, so every glyph paints over about the same span; Active Directory's
+     strokes carry their own delay, length and curve. Every stroke is a path or shape of its own: Chrome
+     restarts a dash pattern at each subpath, so a path holding several strokes would finish early. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .areas li:hover .glyph .ln { animation: draw var(--dur, 1.05s) var(--le, cubic-bezier(.4,.2,.2,1)) var(--ld, 0s) both; }
+    .areas li:hover .glyph .nd { animation: pop .5s var(--spring) var(--d, .25s) both; }
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @keyframes pop { from { opacity: 0; scale: .2; } }
+  @media (max-width: 900px) {
+    .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .areas { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .areas li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 1rem; }
+    .glyph { grid-row: span 2; width: 44px; height: 44px; margin: 0; }
+  }
 
-  /* HEADED — wide, balanced two-column panel */
-  .headed-panel { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: center;
-    background: var(--ink-2); border: 1px solid var(--panel-brd); border-left: 3px solid var(--lime);
-    border-radius: 16px; padding: 2.5rem 3rem; }
-  .headed-main { color: var(--muted); line-height: 1.8; font-size: 1.05rem; }
-  .headed-em { font-family: var(--display); font-weight: 700; color: var(--lime);
-    font-size: clamp(1.2rem, calc(1.9 * var(--safe-vw)), 1.55rem); line-height: 1.4; }
+  /* BEYOND SECURITY */
+  .build { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .build-big { margin-bottom: 1.5rem; font: 700 clamp(min(1.8rem, calc(9 * var(--safe-vw))), calc(3.4 * var(--safe-vw)), 2.7rem)/1.14 var(--display);
+    letter-spacing: -.015em; text-wrap: balance; }
+  .colophon { --mark: color-mix(in oklab, var(--lime) 80%, transparent); position: relative; padding: clamp(1.4rem, 3vw, 2rem); color: var(--text);
+    background:
+      linear-gradient(var(--mark), var(--mark)) 10px 10px / 16px 1.5px no-repeat, linear-gradient(var(--mark), var(--mark)) 10px 10px / 1.5px 16px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 10px) 10px / 16px 1.5px no-repeat, linear-gradient(var(--mark), var(--mark)) calc(100% - 10px) 10px / 1.5px 16px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 10px calc(100% - 10px) / 16px 1.5px no-repeat, linear-gradient(var(--mark), var(--mark)) 10px calc(100% - 10px) / 1.5px 16px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 10px) calc(100% - 10px) / 16px 1.5px no-repeat, linear-gradient(var(--mark), var(--mark)) calc(100% - 10px) calc(100% - 10px) / 1.5px 16px no-repeat,
+      repeating-linear-gradient(0deg, color-mix(in oklab, var(--cyan) 7%, transparent) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--cyan) 7%, transparent) 0 1px, transparent 1px 28px),
+      var(--ink-2); }
+  .co-type { list-style: none; display: grid; }
+  .co-type li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr) auto; align-items: baseline; column-gap: 1rem; padding: .7rem .2rem; }
+  .co-type li + li { border-top: 1px solid var(--panel-brd); }
+  .co-aa { font-size: 2.5rem; line-height: 1; color: var(--s); }
+  .co-syne { font-family: var(--display); font-weight: 800; font-size: 2.3rem; }
+  .co-geist { font-family: var(--prose); font-weight: 600; }
+  .co-mono { font-family: var(--mono); font-weight: 500; font-size: 2.2rem; }
+  .co-name { font: 600 1.02rem/1.3 var(--prose); color: var(--text); }
+  .co-role { font: 500 .75rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .co-sw { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--panel-brd); }
+  .co-sw li { display: grid; justify-items: center; gap: .6rem; font: 500 .75rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+  .co-sw li::before { content: ""; width: 44px; height: 44px; border-radius: 50%; background: var(--s);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--s) 18%, transparent), 0 8px 24px -6px color-mix(in oklab, var(--s) 60%, transparent); transition: scale .45s var(--spring); }
+  .co-sw li:hover::before { scale: 1.1; }
+  .co-theme { margin-top: 1.1rem; font: 500 .64rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .co-theme-r { text-align: right; }
+  /* The split: the dark face in the flow, the light face over it cut at --split, the handle on the cut,
+     and the range over the whole panel, invisible, so a drag anywhere moves the cut and the arrow keys
+     step it. touch-action: pan-y keeps a vertical swipe a scroll. */
+  .cmp { --split: 50%; position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--panel-brd), var(--card-shadow); }
+  .cmp-top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split)); }
+  .cmp-handle { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--split); width: 2px; translate: -1px 0;
+    background: var(--lime); box-shadow: 0 0 12px var(--lime); pointer-events: none; }
+  .cmp-grip { position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; translate: -50% -50%; overflow: visible; }
+  .cmp-grip .grip-disc { fill: var(--ink); stroke: var(--lime); stroke-width: 1.5; }
+  .cmp-grip path { fill: none; stroke: var(--lime); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* The range is invisible, so its keyboard focus shows on the grip: the site's ring, 2px at a 2px
+     offset from the disc's outer edge (16.5 + .75 + 2 + 1). The grip sits on both faces, and on the
+     face in the other theme's colours the page's ring can vanish (dark's lime on the light face reads
+     1.11:1), so while focused a collar in the page colour runs 2px past the ring, as the image-zoom
+     control's does (.claude/rules/spec/design.md, "Focus rings and the skip link"): the ring then sits
+     on the page colour, 16:1 in dark and 4.11:1 in light (model B). */
+  .cmp-grip .grip-collar { fill: var(--ink); opacity: 0; }
+  .cmp-grip .grip-ring { fill: none; stroke: var(--focus-ring); stroke-width: 2; opacity: 0; }
+  .cmp-range:focus-visible ~ .cmp-handle :is(.grip-collar, .grip-ring) { opacity: 1; }
+  .cmp-range { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .co-foot { margin-top: 1.4rem; text-align: center; font: 400 .9rem/1.5 var(--prose); color: var(--muted-ink); }
+  @media (max-width: 900px) {
+    .build { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 420px) {
+    .co-type li { grid-template-columns: 4.4rem minmax(0, 1fr); }
+    .co-role { grid-column: 2; margin-top: .35rem; }
+    .co-aa { grid-row: span 2; font-size: 2.1rem; }
+    .co-syne { font-size: 1.95rem; }
+    .co-mono { font-size: 1.9rem; }
+  }
+
+  /* PRACTICE: a glowing ring per platform's logo, its name, one count and its tagline. */
+  .plats { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2rem); margin-top: clamp(2rem, 3.5vw, 2.8rem); }
+  .plat a { --focus-ring: var(--c); display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; text-decoration: none; color: var(--text); padding: .4rem 0 1rem; }
+  /* The ring keeps clear of the logo as it grows under focus: 6px out, not 2. */
+  .plat a:focus-visible { outline-offset: 6px; border-radius: 6px; }
+  .pl-logo { position: relative; display: grid; place-items: center; width: 92px; height: 92px; margin-bottom: .5rem; border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 18%, transparent), transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 45%, transparent); transition: box-shadow .35s, scale .45s var(--spring); }
+  .pl-logo::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px dashed color-mix(in oklab, var(--c) 35%, transparent);
+    opacity: 0; transition: opacity .35s, rotate 6s linear; }
+  .plat a:hover .pl-logo, .plat a:focus-visible .pl-logo { scale: 1.06; box-shadow: inset 0 0 0 1px var(--c), 0 0 34px color-mix(in oklab, var(--c) 40%, transparent); }
+  .plat a:hover .pl-logo::after { opacity: 1; rotate: 90deg; }
+  .pl-logo img { width: 52px; height: 52px; }
+  .pl-name { font: 700 1.2rem/1.2 var(--display); }
+  .pl-count { font: 500 .8rem/1.2 var(--mono); letter-spacing: .08em; color: var(--ci); }
+  .pl-tag { font: 400 1rem/1.5 var(--prose); color: var(--soft); }
+  /* A platform with no writeups yet: a dashed ring, its logo dimmed, its count a softer ink. */
+  .plat.pending .pl-logo { box-shadow: none; background: none; }
+  .plat.pending .pl-logo::after { opacity: 1; inset: 0; border-color: color-mix(in oklab, var(--c) 55%, transparent); }
+  .plat.pending .pl-logo img { opacity: .6; }
+  .plat.pending .pl-count { color: color-mix(in oklab, var(--ci) 75%, var(--muted)); }
+  @media (max-width: 900px) {
+    .plats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
+  }
+  @media (max-width: 460px) {
+    .plats { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* HEADED */
+  .launch { position: relative; }
+  .l-routes { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .l-routes .arc { fill: none; stroke: var(--c); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: .1 9; }
+  .l-routes .tmask { fill: none; stroke: #fff; stroke-width: 16; stroke-dasharray: 1; }
+  /* The disc that keeps the dash under a marker's ring out of the mask, so none of it shows (the script
+     sets its place and size). */
+  .l-routes .tcut { fill: #000; }
+  .l-routes .comet { fill: var(--c); opacity: 0; filter: drop-shadow(0 0 6px var(--c)); }
+  /* Where the arcs draw, the markers are drawn here, over their arcs' ends, each at its role's marker box
+     (the script's .pinned), so a marker and its arc are painted in one coordinate space: drawn in each
+     role's own svg, the browser set each on the device-pixel grid on its own, up to a device pixel and a
+     half off its arc. The role's own marker keeps the place, and shows wherever the arcs do not draw. */
+  .l-routes .pin { visibility: hidden; transform-box: fill-box; transform-origin: center; transition: opacity .35s ease, scale .6s var(--spring); }
+  .launch.pinned .l-routes .pin { visibility: visible; }
+  .l-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(4rem, 10vw, 8.5rem); align-items: end; }
+  .love { max-width: 15ch; font: 700 clamp(min(1.8rem, calc(9 * var(--safe-vw))), calc(3.6 * var(--safe-vw)), 2.9rem)/1.14 var(--display);
+    letter-spacing: -.015em; color: var(--lime-ink); text-wrap: balance; }
+  .love .stop { color: var(--text); }
+  .l-tag { font: 500 .72rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--lime-ink); }
+  .l-h { margin-top: .7rem; font: 700 clamp(min(1.4rem, calc(7 * var(--safe-vw))), calc(2.4 * var(--safe-vw)), 1.85rem)/1.15 var(--display); color: var(--text); }
+  .l-roles { list-style: none; display: grid; gap: 1.35rem; margin-top: 1.7rem; }
+  .l-roles li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 1rem; align-items: center; }
+  .l-mark { display: block; transition: opacity .35s ease, scale .6s var(--spring); }
+  .l-mark svg { display: block; width: 22px; height: 22px; overflow: visible; }
+  .l-mark circle, .l-routes .pin { fill: #fff; stroke: var(--c); stroke-width: 4.5; }
+  .l-role { max-width: 28ch; font: 400 1.08rem/1.4 var(--prose); color: var(--text); }
+  /* From 1000px, where script runs and motion is allowed, the arcs wait unrevealed and the markers
+     hidden from the first paint, under the head's .wait as the traits are, and a marker lands as its dot
+     arrives (D208). */
+  @media (min-width: 1000px) and (height > 30rem), (min-width: 1000px) and (hover: hover) {
+    :root:not(.maps-off) .launch.pinned .l-mark { visibility: hidden; }
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      .launch:not(.go) .tmask { stroke-dashoffset: 1; }
+      :root.wait:not(.maps-off) .l-roles li:not(.landed) .l-mark { opacity: 0; scale: .4; }
+      :root.wait:not(.maps-off) .l-routes .pin:not(.landed) { opacity: 0; scale: .4; }
+    }
+  }
+  /* Below 1000px, on a phone held sideways, and wherever the hero's traits lack their room (the page's
+     .maps-off), the line and the roles stack, with no arcs. */
+  @media (width < 1000px), (height <= 30rem) and (hover: none) {
+    .l-grid { grid-template-columns: minmax(0, 1fr); row-gap: 2.4rem; }
+    .l-routes { display: none; }
+    .love { max-width: 22ch; }
+  }
+  :root.maps-off .l-grid { grid-template-columns: minmax(0, 1fr); row-gap: 2.4rem; }
+  :root.maps-off .l-routes { display: none; }
+  :root.maps-off .love { max-width: 22ch; }
 
   /* BUTTONS */
   .cta-row { display: flex; gap: 1rem; flex-wrap: wrap; }
@@ -505,22 +857,23 @@ const PERSON = JSON.stringify({
     font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .foot-live { display: flex; align-items: center; gap: .5rem; }
 
-  /* REVEAL */
-  .reveal { opacity: 0; transform: translateY(28px);
-    transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
-  .reveal.in { opacity: 1; transform: none; }
+  /* REVEAL, where script runs and motion is allowed: an element starts low and clear and the script's .in
+     brings it up. It waits only under .wait, which the head's inline script sets before the first paint
+     and lifts after 3s unless the page's script has started: a blocked script left the headline, the
+     kickers and the titles hidden for good (D211). Without script, or in a browser that cannot tell,
+     everything simply shows, as on home. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+    :root.wait .reveal:not(.in) { opacity: 0; transform: translateY(28px); }
+  }
 
-  /* Keyboard focus: the site's :focus-visible ring (2px solid accent, 2px offset),
-     matching the shared content-page ring in base.css. :focus-visible only, so it shows for
-     keyboard nav and not on mouse click. var(--lime) is theme-aware and matches the
-     Starlight content-page accent (bright lime on dark ink, deep olive on light paper). */
-  .skip-link:focus-visible,
-  .hud-home:focus-visible,
-  .hud-nav a:focus-visible,
-  .theme-toggle:focus-visible,
-  .btn:focus-visible,
-  .practice:focus-visible {
-    outline: 2px solid var(--lime);
+  /* Keyboard focus, in the content pages' model (.claude/rules/spec/design.md, "Focus rings and the skip
+     link"), as on home: one rule draws every ring, 2px at a 2px offset, :focus-visible only, held at
+     specificity 0 by :where() so an element with a geometric need can out-rank it; its colour is
+     --focus-ring, lime by default (the light lime on paper), and an element that wears a colour sets it
+     (a platform its hue). The same rule is in index.astro. */
+  :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
   /* Skip link, as Starlight's .sl-skip-link on every content route (src/styles/chrome.css): clipped at
@@ -542,35 +895,46 @@ const PERSON = JSON.stringify({
      and the next Tab from here lands on the home link. The same rule is in index.astro. */
   .skip-link:focus ~ .hud > .hud-home { opacity: 0; }
   @media (width < 30rem) { .skip-link:focus ~ .hud > * { opacity: 0; } }
-  /* Visually hidden text a screen reader still reads (the headline's settled name), the clip-rect
-     technique of the content pages' .sr-only, unselectable so a copied headline holds the name once
-     (.claude/rules/spec/components.md, "Invisible to the eye is not invisible to the clipboard"). The same rule is in index.astro. */
+  /* Visually hidden text a screen reader still reads (the GitHub button's new-tab note), the clip-rect
+     technique of the content pages' .sr-only, unselectable so a copy holds no hidden words
+     (.claude/rules/spec/components.md, "Invisible to the eye is not invisible to the clipboard"). The same
+     rule is in index.astro. */
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0; user-select: none; -webkit-user-select: none; }
-  /* Platform practice cards key the ring to their identity accent (echoes the hover border). */
-  .practice:focus-visible { outline-color: var(--accent); }
 
-  /* A phone held sideways keeps this stacked hero, as Safari's safe area kept it on an iPhone 17 Pro
-     (750px): a screen 30rem tall or less that cannot hover (src/styles/chrome.css, "A phone held
-     sideways"; owner, 2026-11-09). */
+  /* The HUD drops its subtitle below 780px and on a phone held sideways (src/styles/chrome.css, "A phone
+     held sideways"). */
   @media (max-width: 780px), (height <= 30rem) and (hover: none) {
-    .about-hero-inner { flex-direction: column-reverse; text-align: center; gap: 1.5rem; }
-    .eyebrow { justify-content: center; }
-    .sub { margin: 0 auto; }
-    .about-portrait { width: 150px; height: 150px; }
     .hud-sub { display: none; }
-    .headed-panel { grid-template-columns: 1fr; gap: 1.2rem; padding: 1.75rem 2rem; }
   }
   /* html is named because the smooth rule above names it, and html (0-0-1) outranks the universal
      selector (0-0-0): with that alone the page still scrolled smoothly under reduced motion. The same
-     rule is in index.astro. */
+     rule is in index.astro. Reduced motion: the routes, the stars, the arcs and the markers rest, drawn
+     and landed (nothing hides them); the satellite stops; nothing scales or slides. */
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none;transition:none} .dot{animation:none}
     body, body::before { transition: none; } html, * { scroll-behavior: auto; }
+    .orbit { animation: none; }
+    .tring, .co-sw li::before, .pl-logo, .pl-logo::after, .l-mark, .l-routes .pin { transition: none; }
+    .plat a:hover .pl-logo { scale: none; }
+  }
+  /* A Windows contrast theme forces the text but not an svg's strokes and fills, so the maps kept their
+     own hues on whatever background the system chose: they draw in the system's colours instead, and
+     the constellation, a canvas nothing can recolour, steps aside (D209). */
+  @media (forced-colors: active) {
+    #constellation { display: none; }
+    .routes path, .l-routes .arc { stroke: GrayText; }
+    .routes path.hot { stroke: Highlight; }
+    .tring, .tick { stroke: CanvasText; }
+    .tcore, .sat, .l-routes .comet { fill: CanvasText; filter: none; }
+    .l-mark circle, .l-routes .pin { fill: Canvas; stroke: CanvasText; }
   }
 </style>
 
 <script>
+  // First of all: the page's script has started, so the head's inline script leaves .wait in place and
+  // the reveal and the maps wait for this script, which brings them in.
+  document.documentElement.dataset.scripted = '';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let refreshCanvasColors = () => {};
 
@@ -667,15 +1031,6 @@ const PERSON = JSON.stringify({
     refreshCanvasColors();
   });
 
-  /* Text decode */
-  function decode(el: HTMLElement){
-    const target = el.dataset.word!; const chars='!<>-_\\/[]{}=+*^?#01'; let frame=0; const dur=32;
-    const id=setInterval(()=>{
-      el.textContent = target.split('').map((c,i)=> (frame/dur*target.length > i) ? c : chars[Math.floor(Math.random()*chars.length)]).join('');
-      if(frame++>dur){ clearInterval(id); el.textContent=target; }
-    },45);
-  }
-
   /* Reveal */
   const io = new IntersectionObserver((ents)=>{
     ents.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -684,19 +1039,6 @@ const PERSON = JSON.stringify({
 
   window.addEventListener('load', ()=>{
     document.querySelectorAll('.about-hero .reveal').forEach((el,i)=> setTimeout(()=>el.classList.add('in'), 110*i));
-    const d = document.querySelector('.decode') as HTMLElement | null;
-    if(d && !reduce) setTimeout(()=>decode(d), 500); else if(d) d.textContent = d.dataset.word ?? null;
-  });
-
-  /* 3D tilt (skill + practice cards) */
-  if(!reduce) (document.querySelectorAll('[data-tilt]') as NodeListOf<HTMLElement>).forEach(card=>{
-    card.addEventListener('mousemove', e=>{
-      const r = card.getBoundingClientRect();
-      const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
-      card.style.transform = `perspective(800px) rotateY(${(px-.5)*8}deg) rotateX(${(.5-py)*8}deg) translateY(-3px)`;
-      card.style.setProperty('--mx', px*100+'%'); card.style.setProperty('--my', py*100+'%');
-    });
-    card.addEventListener('mouseleave', ()=>{ card.style.transform=''; });
   });
 
   /* Magnetic buttons */
@@ -726,6 +1068,439 @@ const PERSON = JSON.stringify({
       clearTimeout(restore);
       restore = window.setTimeout(()=>{ lbl.replaceChildren(...label); btn.style.borderColor = ''; }, 1600);
     });
+  });
+
+  /* The two maps: the hero's routes and the closing line's arcs, each from a full stop. Both are drawn
+     only from 1000px, as their CSS shows them; a phone held sideways stays a phone. */
+  const WIDE = '(min-width: 1000px) and (height > 30rem), (min-width: 1000px) and (hover: hover)';
+  // Reduced motion as it is when a map moves, not only at load, so turning it on while the page is open
+  // stills them.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const f1 = (n: number): string => n.toFixed(1);
+
+  /* Room for the maps, home's rule in About's terms (D210): home shows its map only where 7/8 of it fits
+     beside the full stop (560 of its 640px), and About only where the traits column holds 7/8 of its
+     widest trait at full size. Larger browser text grows the copy column and squeezes the traits, so
+     there both maps step aside together, as home's does: the page is marked .maps-off, the traits stand
+     in their list and the closing line and the roles stack, with no routes or arcs. Read in the wide
+     layout, so .maps-off comes off for the moment it takes; the page ends as it was unless the answer
+     changed, so the ResizeObservers see no change of their own making. */
+  const root = document.documentElement;
+  const wideQuery = window.matchMedia(WIDE);
+  const roomy = (): boolean => {
+    const list = document.getElementById('traits') as HTMLElement | null;
+    root.classList.remove('maps-off');
+    if (!wideQuery.matches || !list) return false;
+    const column = list.getBoundingClientRect().width;
+    list.style.width = 'max-content';
+    const need = list.getBoundingClientRect().width;
+    list.style.width = '';
+    const ok = column >= need * 7 / 8;
+    root.classList.toggle('maps-off', !ok);
+    return ok;
+  };
+
+  /* The display faces decide where each full stop sits: measure once they are in, or after 3s without
+     them, and again when they arrive. */
+  const fontsIn: Promise<unknown> = (document.fonts
+    ? Promise.all(['800 1em Syne', '700 1em Syne', '400 1em Geist'].map((q) => document.fonts.load(q))).then(() => document.fonts.ready)
+    : Promise.resolve()).catch(() => undefined);
+  const firstFonts: Promise<unknown> = Promise.race([fontsIn, new Promise((done) => window.setTimeout(done, 3000))]);
+
+  /* Where an element's box sits in a box, in fractional pixels, as layout placed it: each entrance on
+     the way (the reveal's rise, a trait's or a marker's landing) is taken out, as home takes out its
+     headline's, so a layout made mid-entrance places nothing where the entrance has it for the moment.
+     The entrances only move and scale, so that is all this undoes, from the outermost in. The box never
+     moves, and the map's svg starts at its edge. An offsetLeft/offsetTop walk reads the same boxes but
+     rounds each step to a whole pixel, which put the routes' start up to 2 device pixels off the ink
+     (D207). Layout places boxes on a grid of 64ths of a pixel (60ths in Firefox), and taking an entrance
+     out leaves a few millionths of one behind, so each value is set back on the 64ths: the maps are then
+     a function of the settled layout alone, and a layout made mid-entrance draws them byte for byte as
+     one at rest does. */
+  type Pt = [number, number];
+  const snap = (v: number): number => Math.round(v * 64) / 64;
+  const placeIn = (el: Element, box: Element): { x: number; y: number; w: number; h: number } => {
+    const chain: Element[] = [];
+    for (let n: Element | null = el; n && n !== box; n = n.parentElement) chain.unshift(n);
+    const undo: ((p: Pt) => Pt)[] = [];
+    const back = (p: Pt): Pt => undo.reduce((q, f) => f(q), p);
+    for (const n of chain) {
+      const cs = getComputedStyle(n);
+      let m = new DOMMatrix();
+      if (cs.translate !== 'none') {
+        const [tx = '0', ty = '0'] = cs.translate.split(' ');
+        m = m.translate(parseFloat(tx), parseFloat(ty));
+      }
+      if (cs.scale !== 'none') {
+        const [sx = '1', sy = sx] = cs.scale.split(' ');
+        m = m.scale(parseFloat(sx), parseFloat(sy));
+      }
+      if (cs.transform !== 'none') m = m.multiply(new DOMMatrix(cs.transform));
+      if (m.isIdentity || !m.a || !m.d) continue;
+      const r = n.getBoundingClientRect();
+      const [l, t] = back([r.left, r.top]);
+      const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+      const o: Pt = [l + m.a * ox, t + m.d * oy];
+      undo.push(([x, y]) => [o[0] - m.e + (x - o[0]) / m.a, o[1] - m.f + (y - o[1]) / m.d]);
+    }
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const [x0, y0] = back([r.left, r.top]), [x1, y1] = back([r.right, r.bottom]);
+    return { x: snap(x0 - b.left), y: snap(y0 - b.top), w: snap(x1 - x0), h: snap(y1 - y0) };
+  };
+
+  /* The centre of a full stop's ink: its span's box (the top of its content area), the baseline one
+     font ascent below it, and the dot from canvas text metrics. It holds whether or not the browser
+     trims the heading's box (text-box). */
+  const measurer = document.createElement('canvas').getContext('2d');
+  const inkOf = (stop: HTMLElement, box: HTMLElement): { x: number; y: number; half: number } => {
+    const at = placeIn(stop, box);
+    if (!measurer) return { x: at.x + at.w / 2, y: at.y + at.h / 2, half: at.w / 2 };
+    const cs = getComputedStyle(stop);
+    measurer.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = measurer.measureText('.');
+    const baseline = at.y + m.fontBoundingBoxAscent;
+    return {
+      x: at.x + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
+      y: baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+      half: (m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2,
+    };
+  };
+
+  /* How far a star's ink reaches left of its centre, in px: the geometry of each ring, tick or tip and
+     the stroke past it, half its width, or on the diamond's mitred tip half its width times the square
+     root of 2. The satellite circles inside the gap left before the star and is not counted. */
+  const reachOf = (star: HTMLElement): number => {
+    const svg = star.querySelector('svg') as SVGSVGElement;
+    let reach = 0;
+    for (const shape of svg.querySelectorAll<SVGGeometryElement>('.tring, .tick')) {
+      const cs = getComputedStyle(shape), half = parseFloat(cs.strokeWidth) / 2;
+      const tip = shape instanceof SVGPathElement && cs.strokeLinejoin === 'miter' && cs.strokeLinecap === 'butt' ? Math.SQRT2 : 1;
+      reach = Math.max(reach, -shape.getBBox().x + half * tip);
+    }
+    return reach * star.offsetWidth / svg.viewBox.baseVal.width;
+  };
+  /* A route stops this far short of its star's ink, whichever the star, as a route on home stops short
+     of its platform's ring (index.astro, D205). */
+  const GAP = 5;
+
+  /* The hero's map: a curve from the full stop to the left of each star, redrawn whenever the hero's
+     box changes size. The first draw waits until the hero has shown for 700ms, then animates (850ms each,
+     130ms apart), and each trait lands as its route arrives; a redraw while it runs reshapes the routes
+     and the draw goes on, and later redraws are instant. Under the pointer a trait's route brightens and
+     the others dim. */
+  const heroBox = document.getElementById('heroIn') as HTMLElement | null;
+  const heroStop = document.getElementById('stop') as HTMLElement | null;
+  const routeSvg = document.querySelector('#routes') as SVGSVGElement | null;
+  const traitList = document.getElementById('traits') as HTMLElement | null;
+  if (heroBox && heroStop && routeSvg && traitList) {
+    const traits = [...(traitList.querySelectorAll('.trait') as NodeListOf<HTMLElement>)];
+    const paths = [...(routeSvg.querySelectorAll('path') as NodeListOf<SVGPathElement>)];
+    const grads = [...(routeSvg.querySelectorAll('linearGradient') as NodeListOf<SVGLinearGradientElement>)];
+    const map = window.matchMedia(WIDE);
+    const draws: Animation[] = [];
+    let ready = false, drawn = false, frame = 0;
+    const layout = (): void => {
+      // Narrow, or without room for the traits, the list shows every trait, and a draw still running ends
+      // at once; seen in the list first, a later widening draws at once. A redraw while the routes draw
+      // reshapes them, and the draw goes on.
+      if (!roomy()) {
+        draws.splice(0).forEach((a) => a.finish());
+        traits.forEach((t) => t.classList.add('on'));
+        drawn = true;
+        return;
+      }
+      const o = inkOf(heroStop, heroBox);
+      traits.forEach((t, i) => {
+        const star = t.querySelector('.tstar') as HTMLElement;
+        const s = placeIn(star, heroBox);
+        const cap = parseFloat(getComputedStyle(paths[i]).strokeWidth) / 2;
+        const e = { x: s.x + s.w / 2 - reachOf(star) - GAP - cap, y: s.y + s.h / 2 };
+        // Each route sets off toward its own star, at 0.6 of its angle and no steeper than 0.6 radians
+        // (34 degrees), as home's routes do, so the four part as they clear the ink: on one level tangent,
+        // two of them ran as one line for up to 62px (D205).
+        const a0 = Math.max(-.6, Math.min(.6, Math.atan2(e.y - o.y, e.x - o.x) * .6));
+        const c1x = o.x + (e.x - o.x) * .45, c1y = o.y + (e.x - o.x) * .45 * Math.tan(a0);
+        const c2 = e.x - (e.y > o.y + 120 ? 90 : 45);
+        const p = paths[i], g = grads[i];
+        p.setAttribute('d', `M ${f1(o.x)} ${f1(o.y)} C ${f1(c1x)} ${f1(c1y)}, ${f1(c2)} ${f1(e.y)}, ${f1(e.x)} ${f1(e.y)}`);
+        // The gradient runs the way the route sets off, over the ink's half width and 56px past it, as on
+        // home: a route leaves the full stop in its colour and has its trait's ink as it clears the dot,
+        // and past the gradient's end the ink holds (D205).
+        const ux = c1x - o.x, uy = c1y - o.y, ul = Math.hypot(ux, uy) || 1, reach = o.half + 56;
+        g.setAttribute('x1', f1(o.x));
+        g.setAttribute('y1', f1(o.y));
+        g.setAttribute('x2', f1(o.x + ux / ul * reach));
+        g.setAttribute('y2', f1(o.y + uy / ul * reach));
+        if (drawn) return;
+        if (still.matches) {
+          t.classList.add('on');
+          return;
+        }
+        // Measured in fractions of the route (its pathLength is 1), as home's draw is, so a redraw that
+        // reshapes the route leaves the draw where it was.
+        p.style.strokeDasharray = '1 1';
+        const run = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+          { duration: 850, delay: i * 130, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+        draws.push(run);
+        run.finished.then(() => { p.style.strokeDasharray = ''; }).catch(() => undefined);
+      });
+      if (!drawn && draws.length) requestAnimationFrame(land);
+      drawn = true;
+    };
+    // A trait lands once its route is within half a percent of its star, as a marker does in the
+    // launch: when the animation's clock ran out instead, the curve's tail kept it waiting 5 or 6 frames
+    // after its route looked done (D208).
+    const land = (): void => {
+      let live = false;
+      draws.forEach((run, i) => {
+        const progress = run.playState === 'finished' ? 1 : run.effect?.getComputedTiming().progress ?? 0;
+        if (progress >= .995) traits[i].classList.add('on');
+        else live = true;
+      });
+      if (live) requestAnimationFrame(land);
+    };
+    traits.forEach((t, i) => {
+      t.addEventListener('pointerenter', () => {
+        if (!map.matches || root.classList.contains('maps-off')) return;
+        t.classList.add('hot');
+        routeSvg.classList.add('dim');
+        paths[i].classList.add('hot');
+      });
+      t.addEventListener('pointerleave', () => {
+        t.classList.remove('hot');
+        routeSvg.classList.remove('dim');
+        paths[i].classList.remove('hot');
+      });
+    });
+    const relayout = (): void => {
+      if (!ready) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layout);
+    };
+    // Anything that moves the full stop or a star redraws: the hero's box, and inside it the copy column
+    // (its lede scales with the width, and the row centres it), the list and each trait, which can move
+    // while the hero's box keeps its size.
+    const watch = new ResizeObserver(relayout);
+    [heroBox, heroBox.querySelector('.hero-copy') as HTMLElement | null, traitList, ...traits].forEach((el) => { if (el) watch.observe(el); });
+    map.addEventListener('change', relayout);
+    still.addEventListener('change', () => { if (still.matches) draws.splice(0).forEach((a) => a.finish()); });
+    // The first draw waits until the hero shows: a page restored part way down, or opened at an anchor,
+    // draws it as the reader comes back up, never where no one can see it (D208). The hero must still
+    // show when the routes start, 700ms on, as on home: the page scrolls smoothly, so a load at an anchor
+    // or a restored position glides down from the top after load, and the hero, seen in the glide's first
+    // frames, was gone by the time the routes ran. Under reduced motion the traits land at once.
+    firstFonts.then(() => {
+      let soon = 0;
+      const shown = new IntersectionObserver((entries) => {
+        const showing = entries[entries.length - 1].isIntersecting;
+        window.clearTimeout(soon);
+        if (!showing) return;
+        soon = window.setTimeout(() => {
+          shown.disconnect();
+          ready = true;
+          layout();
+        }, still.matches ? 0 : 700);
+      });
+      shown.observe(heroBox);
+    });
+    fontsIn.then(relayout);
+  }
+
+  /* The closing line's arcs: from its full stop into each marker, measured as the routes are, and played
+     once the whole block is on screen, or as much of it as the screen holds. Each arc is revealed
+     through a mask (1050ms, 230ms apart) while a dot rides its front, and the marker lands as the dot
+     arrives under it; if the block leaves the screen first, they land at once. Seen below 1000px, they
+     rest drawn and landed. */
+  const launch = document.getElementById('launch') as HTMLElement | null;
+  const launchStop = document.getElementById('lStop') as HTMLElement | null;
+  const arcSvg = document.querySelector('#lRoutes') as SVGSVGElement | null;
+  if (launch && launchStop && arcSvg) {
+    const roles = [...(launch.querySelectorAll('.l-roles li') as NodeListOf<HTMLElement>)];
+    const masks = [...(arcSvg.querySelectorAll('mask') as NodeListOf<SVGMaskElement>)];
+    const fronts = [...(arcSvg.querySelectorAll('.tmask') as NodeListOf<SVGPathElement>)];
+    const cuts = [...(arcSvg.querySelectorAll('.tcut') as NodeListOf<SVGCircleElement>)];
+    const arcs = [...(arcSvg.querySelectorAll('.arc') as NodeListOf<SVGPathElement>)];
+    const comets = [...(arcSvg.querySelectorAll('.comet') as NodeListOf<SVGCircleElement>)];
+    const map = window.matchMedia(WIDE);
+    // The dot pattern the stylesheet sets (a short dash and the space after it), read before any arc
+    // carries its own, and the round cap that makes each dash a dot.
+    const [dash = .1, space = 9] = getComputedStyle(arcs[0]).strokeDasharray.split(/[ ,]+/).map(parseFloat);
+    const cap = parseFloat(getComputedStyle(arcs[0]).strokeWidth) / 2;
+    // A dot reads a little inside its drawn edge, its round caps a pixel or two across, while a ring's thick
+    // stroke reads at its own: measured at half coverage across About's matrix, 0.8 to 2x in three
+    // engines, the gaps between dots read 0.05 to 0.27px wider than the last gap drawn equal to them. The
+    // last gap is drawn this much wider, so the two read alike.
+    const EDGE = .15;
+    // How far a marker's ring reaches from its centre: its circle's radius and half its stroke, in the
+    // svg's units, scaled to the marker's box.
+    const ringOf = (mark: HTMLElement): number => {
+      const svg = mark.querySelector('svg') as SVGSVGElement, circle = svg.querySelector('circle') as SVGCircleElement;
+      return (circle.r.baseVal.value + parseFloat(getComputedStyle(circle).strokeWidth) / 2) * mark.offsetWidth / svg.viewBox.baseVal.width;
+    };
+    const pins = [...(arcSvg.querySelectorAll('.pin') as NodeListOf<SVGCircleElement>)];
+    let ready = false, played = false, frame = 0;
+    // A role lands with its marker, the one drawn over its arc's end where the arcs draw.
+    const landOne = (i: number): void => { roles[i].classList.add('landed'); pins[i].classList.add('landed'); };
+    const land = (): void => roles.forEach((_, i) => landOne(i));
+    const settle = (): void => { played = true; launch.classList.add('go'); land(); };
+    const layout = (): void => {
+      // The arcs step aside wherever the hero's traits do (no room, or narrow), and the roles' own markers
+      // show again.
+      if (!roomy()) { launch.classList.remove('pinned'); return; }
+      const o = inkOf(launchStop, launch);
+      roles.forEach((li, i) => {
+        const mark = li.querySelector('.l-mark') as HTMLElement, arc = arcs[i];
+        const m = placeIn(mark, launch);
+        // The arc runs into the marker's centre along its own curve and the marker is drawn over its end,
+        // at the role's marker box, so the marker reads as the next point of the same flight: ending at the
+        // ring, level with the centre while still falling, the curve carried on passed 4 to 6px under it.
+        const c = { x: +f1(m.x + m.w / 2), y: +f1(m.y + m.h / 2) };
+        pins[i].setAttribute('cx', f1(c.x));
+        pins[i].setAttribute('cy', f1(c.y));
+        const own = mark.querySelector('svg') as SVGSVGElement;
+        pins[i].setAttribute('r', String((own.querySelector('circle') as SVGCircleElement).r.baseVal.value * mark.offsetWidth / own.viewBox.baseVal.width));
+        // A shallow take-off, so the arc clears the line above the full stop, then a fall into the marker.
+        // The take-offs spread round the middle arc's, the top one steeper, the bottom one flatter, so the
+        // three part within about 35px: 2 degrees apart, they ran as one dotted trail for up to 38px (D206).
+        const dx = c.x - o.x, k = roles.length - 1 - i, top = Math.min(o.y, c.y);
+        const d = `M ${f1(o.x)} ${f1(o.y)} C ${f1(o.x + dx * .42)} ${f1(o.y - dx * .21 - 32 * (k - 1))}, ${f1(c.x - dx * .3)} ${f1(top - 40 - 18 * k)}, ${f1(c.x)} ${f1(c.y)}`;
+        arc.setAttribute('d', d);
+        // The marker is the last dot: the dots step evenly from the full stop, and the last one before the
+        // marker stands off its ring by the gap between dots, edge to edge, as they read. The number of
+        // steps is the one nearest the stylesheet's step, and the step is stretched or squeezed until the
+        // last dot's front edge, a cap's radius past the end of its dash, sits that gap (and EDGE) from the
+        // ring. With a dot on the ring (D206), the last one sat a pixel into it, a crammed pair at the marker.
+        const L = arc.getTotalLength(), R = ringOf(mark);
+        const n = Math.max(2, Math.round((L + cap - R - EDGE) / (dash + space)));
+        const off = (p: number): number => {
+          const q = arc.getPointAtLength(Math.min(L, (n - 1) * p + dash));
+          return Math.hypot(q.x - c.x, q.y - c.y) - cap - R - (p - dash - 2 * cap) - EDGE;
+        };
+        let lo = (dash + space) * .7, hi = (dash + space) * 1.3;
+        for (let j = 0; j < 32; j++) { const mid = (lo + hi) / 2; if (off(mid) > 0) lo = mid; else hi = mid; }
+        const step = (lo + hi) / 2;
+        arc.style.strokeDasharray = `${dash} ${(step - dash).toFixed(4)}`;
+        // The mask that reveals the arc runs 4px on past its end, under the marker, along its last
+        // direction (D206), and a disc in it, out to half a gap past the ring, keeps out the one dash that
+        // falls under the ring, so none of it shows before the marker lands or round its edge after.
+        const tx = dx * .3, ty = c.y - (top - 40 - 18 * k), tl = Math.hypot(tx, ty) || 1;
+        fronts[i].setAttribute('d', `${d} l ${f1(tx / tl * 4)} ${f1(ty / tl * 4)}`);
+        cuts[i].setAttribute('cx', f1(c.x));
+        cuts[i].setAttribute('cy', f1(c.y));
+        cuts[i].setAttribute('r', (R + (step - dash - 2 * cap + EDGE) / 2).toFixed(2));
+        masks[i].setAttribute('x', '-200');
+        masks[i].setAttribute('y', '-400');
+        masks[i].setAttribute('width', String(launch.offsetWidth + 400));
+        masks[i].setAttribute('height', String(launch.offsetHeight + 600));
+      });
+      launch.classList.add('pinned');
+    };
+    const play = (): void => {
+      if (played) return;
+      if (still.matches || !roomy()) { settle(); return; }
+      played = true;
+      launch.classList.add('go');
+      const runs = fronts.map((front, i) => front.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+        { duration: 1050, delay: 200 + i * 230, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }));
+      const tick = (): void => {
+        // A reader who scrolls the block away mid-launch finds it landed on return: nothing plays where
+        // no one can see it.
+        const r = launch.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) runs.forEach((run) => run.finish());
+        let live = false;
+        runs.forEach((run, i) => {
+          const progress = run.effect?.getComputedTiming().progress ?? 1;
+          if (progress < .995) live = true;
+          else landOne(i);
+          const arc = arcs[i], comet = comets[i];
+          const at = arc.getPointAtLength(Math.max(0, Math.min(1, progress)) * arc.getTotalLength());
+          comet.setAttribute('cx', f1(at.x));
+          comet.setAttribute('cy', f1(at.y));
+          comet.style.opacity = progress > .01 && progress < .995 ? '1' : '0';
+        });
+        if (live) requestAnimationFrame(tick);
+        else land();
+      };
+      requestAnimationFrame(tick);
+    };
+    const relayout = (): void => {
+      if (!ready) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layout);
+    };
+    // The line and the roles can move while the block keeps its size (the line's type scales with the
+    // width), so both are watched with it.
+    const watch = new ResizeObserver(relayout);
+    [launch, launch.querySelector('.love') as HTMLElement | null, launch.querySelector('.l-next') as HTMLElement | null].forEach((el) => { if (el) watch.observe(el); });
+    map.addEventListener('change', relayout);
+    // It plays once the whole block is on screen, or as much of it as the screen holds (a block taller
+    // than the screen plays once it fills it, D208): while any of it shows, each scroll and resize checks. Its
+    // top crossing three quarters of the screen started it with markers still below the fold.
+    const onScreen = (): boolean => {
+      const r = launch.getBoundingClientRect(), vh = window.innerHeight;
+      return Math.min(r.bottom, vh) - Math.max(r.top, 0) >= Math.min(r.height, vh) - 1;
+    };
+    let pending = 0;
+    const queue = (): void => { if (!pending) pending = requestAnimationFrame(check); };
+    const listen = (on: boolean): void => {
+      if (on) {
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+      } else {
+        window.removeEventListener('scroll', queue);
+        window.removeEventListener('resize', queue);
+      }
+    };
+    const seen = new IntersectionObserver((entries) => {
+      const showing = entries.some((e) => e.isIntersecting);
+      listen(showing);
+      if (showing) queue();
+    });
+    const check = (): void => {
+      pending = 0;
+      if (played || !onScreen()) return;
+      listen(false);
+      seen.disconnect();
+      play();
+    };
+    firstFonts.then(() => {
+      ready = true;
+      layout();
+      seen.observe(launch);
+    });
+    fontsIn.then(relayout);
+  }
+
+  /* The theme split: a drag, or the arrow keys, move the cut. The first time the panel is shown it
+     sweeps once (50, 70, 30, 50 over 1.9s, from 350ms), unless the reader got to it first; never under
+     reduced motion. */
+  (document.querySelectorAll('.cmp') as NodeListOf<HTMLElement>).forEach((cmp) => {
+    const range = cmp.querySelector('.cmp-range') as HTMLInputElement | null;
+    if (!range) return;
+    let touched = false;
+    const set = (v: number): void => {
+      cmp.style.setProperty('--split', `${v}%`);
+      range.value = String(v);
+    };
+    const take = (): void => { touched = true; };
+    range.addEventListener('input', () => { touched = true; set(Number(range.value)); });
+    range.addEventListener('pointerdown', take);
+    range.addEventListener('focus', take);
+    if (reduce) return;
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      const t0 = performance.now() + 350, D = 1900;
+      const step = (now: number): void => {
+        if (touched) return;
+        const k = Math.max(0, Math.min(1, (now - t0) / D));
+        const eased = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        set(Math.round((50 + 20 * Math.sin(eased * Math.PI * 2)) * 10) / 10);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { rootMargin: '0px 0px -20% 0px' });
+    seen.observe(cmp);
   });
 </script>
 </body>

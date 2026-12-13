@@ -102,17 +102,6 @@
   record the residual as accepted rather than re-attempting it. See D098.
 
 ## Next (committed)
-- [ENG/DESIGN] Unify the two marketing pages (home, About) under the `--focus-ring` token of the content
-  pages (`.claude/rules/spec/design.md`, "Focus rings, the skip link and the main landmark"; D064). It is
-  the last gap in the token system: every content-page ring flows through `--focus-ring`, so the marketing
-  pages are the only place a ring colour is hardcoded. The token system is content-only by decision; this
-  step folds their inline `:focus-visible` rings (`outline: 2px solid var(--lime)`, plus a per-card
-  `outline-color: var(--accent)`) into the same model: an inline `:root{--focus-ring:var(--lime)}`
-  default, the shared `:where(...)` rule and `--focus-ring: var(--accent)` on the platform cards, in EACH
-  page's `<style is:global>` (they do not load the theme-pass modules). Net: no ring colour hardcoded
-  anywhere. Keep both themes, `:focus-visible` only, no motion. The marketing pages have no Starlight
-  `markdown.css` under them, so the orphaned-margin geometry bug fixed on content toggles (D070) does not
-  apply there.
 - [CONTENT] Mass-import ~50 existing writeups via the pipeline (HTB / VulnHub / PicoCTF / OTW), each as a
   flat `.mdx` with images under the parallel `src/assets` tree (D035). Once the HTB Hard folder has
   content, uncomment its (lowercase) sidebar group in `astro.config.mjs`. VulnHub's Easy, Medium and Hard
@@ -122,6 +111,13 @@
   Skills, Cryptography, Web Exploitation, Forensics, Binary Exploitation); Reverse Engineering stays
   commented until it gets a writeup (an `autogenerate.directory` that does not exist fails the build),
   and the archive holds none for it.
+- [DESIGN] **With VulnHub's first writeup published, home's sky takes the sidebar's order:** hardest to
+  easiest, HackTheBox, VulnHub, PicoCTF, OverTheWire, never alphabetical. `PLACE` in
+  `src/pages/index.astro` sets each star by hand, and down the arc from the top they read HackTheBox,
+  PicoCTF, VulnHub, OverTheWire, while the routes draw in the sidebar's order: swap VulnHub's and
+  PicoCTF's places. About's practice rings and home's list need nothing: they follow `PLATFORM_META`,
+  already in this order, once VulnHub is no longer pending. VulnHub's preview moves with the swap, so the
+  previews' checks (D194) and the routes' checks run again.
 - [CONTENT] Author `principle:` frontmatter on HackTheBox writeups (optional, HTB only, build-guarded;
   `.claude/rules/spec/content.md`, "Frontmatter"). Busqueda, Return, Forest and Unified carry one. The
   coda renders inside the content, with the default pager beneath it.
@@ -137,8 +133,6 @@
   astro runs on two copies. The fix is the Starlight 0.42 move, with `@astrojs/mdx` 8 and
   `starlight-image-zoom` 0.16; until it is decided the site stays on Starlight 0.41, below astro 7.3.3.
   What the move changes and re-checks is in `.claude/rules/spec/infra.md`, "Upgrade path".
-- [DESIGN] A redesign of home and About, the face of the site, is being weighed: the newest UI for the
-  wow. Each keeps its own bar, and the Starlight bar follows the HUD (D143; D147).
 - [CONTENT] Revisit a scripted content-cleaning pass only if manual polish proves to not scale;
   deliberately deferred, not abandoned.
 - [CONTENT] Surface topic tags as a browsable index (filter writeups by technique). DEFERRED by decision,
@@ -160,7 +154,6 @@
     indexed is the landings' pill counts, numbers whose meaning the visually hidden ", N writeups" also
     carries.
 - [ENG] Starlight plugins: scroll-to-top button, mobile sidebar swipe, fullscreen code blocks.
-- [DESIGN] Replace `ethical-hacking.png` about portrait with a transparent custom SVG.
 - [ENG] Extract repeated UI into reusable Astro components (cards, badges, buttons, hero FX).
 - [ENG] CI on push: type-check, build, link-check, (later) visual-regression screenshots.
 - [CONTENT] Writeup `_template.mdx` so every new writeup starts consistent.
@@ -189,9 +182,9 @@
   Verify a fix with a performance trace of a pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
-- [ENG] **Developer notes ship in the production HTML.** The HTML comments in `index.astro` and
-  `about.astro` reach `/` and `/about`, the two in `badges/WriteupMeta.astro` every writeup, and
-  `PlatformIndex.astro`'s `<!-- HERO -->` the four platform landings. Astro comments (`{/* */}`) never
+- [ENG] **Developer notes ship in the production HTML.** The two HTML comments in
+  `badges/WriteupMeta.astro` reach every writeup, and `PlatformIndex.astro`'s `<!-- HERO -->` the four
+  platform landings. Astro comments (`{/* */}`) never
   reach the built output, so the notes move into them. Verify with a `dist/` diff in which only those
   comments disappear. The repository is public, so nothing in them is secret: this is page-source polish.
 
@@ -225,8 +218,9 @@
   reads as a script, so output pasted into one turns its first words into commands (the authoring rule
   is a `text` fence, `.claude/rules/spec/content.md`, "Writing a writeup"; nothing checks it); output in a
   `text` fence renders plain, without the IP, host, port and open-state colours transcript output gets
-  (none holds one); a transcript line that continues a command without a trailing `\` or backtick (a
-  heredoc body, a multi-line string) reads as output; hosts are recognized only on the plugin's top-level
+  (none holds one); a transcript line that continues a command without a trailing `\` or backtick on the
+  line before (a caret or backtick on a Windows line, where `\` ends a path), such as a heredoc body or a
+  multi-line string, reads as output; hosts are recognized only on the plugin's top-level
   domain list (htb, local, com, org, net, io, lab, corp); and the colour-pair table is keyed to
   tokyo-night and one-light as Expressive Code adjusts them, so a theme change, or an Expressive Code
   release that moves a token colour, sends that token back to the theme's own colour (it shows, it does
@@ -247,15 +241,18 @@
   scrolls. This is the one below-320 failure inside scope, because silent truncation is a different
   category from scrolling (D121). Fix shape: move the clip onto whatever wraps the glow, or let the card
   grid go below its 280px minimum first; either needs the 320, 375 and 1280 measurement the clip pair got.
-  **Open, owner to decide: do About and home join this exception?** They cut silently too. The marketing
-  pages' `body { overflow-x: hidden }`, with `html` visible, propagates to the viewport, which clips and
-  offers no scroll: About's skill cards are cut from 125 percent (288px) and its practice cards from 133,
-  and home's platform cards from 133 (271px). By the exception's own reasoning they belong with the
-  landings.
+  About and home stay out of it: their `body { overflow-x: hidden }` clips at the viewport too, but at
+  125 and 133 percent nothing on either page passes it, so nothing is cut.
 - [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope by the same
   decision:** the inline PasswordReveal value column starves once its label and Reveal button have taken
   the row (four lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are
   cut by its span's `overflow: hidden` with no ellipsis (the Bandit pages, the HackTheBox writeups and the
-  landings); the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288.
-  If the floor decision is ever revisited, these, the landings and About and home above are what a 240 to
-  288px layout has to answer for.
+  landings); the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288;
+  About's colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
+  If the floor decision is ever revisited, these and the landings above are what a 240 to 288px layout
+  has to answer for.
+- [DESIGN] **About's "Let's connect." wraps to two lines in WebKit at a 390px viewport.** In Chrome and
+  Firefox the heading fills its 342px column to within half a pixel and stays on one line; WebKit sets
+  its glyphs a fraction wider and puts "connect." on a line of its own, 51px taller. It reads fine, so it
+  waits for a pass on the contact section: a slightly smaller floor on `.footcta h2` below about 400px, or
+  a wrap every engine takes, checked at 320 to 420 in the three engines.

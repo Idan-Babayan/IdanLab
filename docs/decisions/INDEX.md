@@ -4,11 +4,11 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | ID | Date | Area | Title | Status |
 | --- | --- | --- | --- | --- |
 | D001 | (earlier) | infra | Vite alias for @components | active |
-| D002 | (earlier) | content | No em dashes in site copy | active |
+| D002 | (earlier) | content | No em dashes in site copy | amended by D202 |
 | D003 | 2026-05-31 | content | Notion → notion_cleaner.py → MDX pipeline | superseded by D057 |
 | D004 | 2026-05-31 | css | Two surfaces: standalone marketing pages + Starlight docs | active |
 | D005 | 2026-05-31 | css | Dark-only landing; toggle on content; shared theme key | active |
-| D006 | 2026-05-31 | design | Body font is JetBrains Mono (not a proportional sans) | active |
+| D006 | 2026-05-31 | design | Body font is JetBrains Mono (not a proportional sans) | amended by D201 |
 | D007 | 2026-05-31 | chrome | Writeup theme pass is CSS-only | amended by D146 |
 | D008 | 2026-05-31 | infra | Stay on current package versions (no upgrade) | amended by D106 |
 | D009 | 2026-05-31 | chrome | Sidebar markers: CSS colored dots, not emojis | amended by D127 |
@@ -61,16 +61,16 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D056 | 2026-07-11 | components | Metadata system: committing to WriteupMeta, remark-plugin injection chosen (build deferred), chips non-clickable until filter routes ship | active |
 | D057 | 2026-07-11 | content | Content pipeline is manual editorial polish, not a script (retires notion_cleaner.py) | active |
 | D058 | 2026-07-11 | content | PasswordReveal migration complete | superseded by D085 |
-| D059 | 2026-07-11 | design | Constellation hero canvas pauses off-screen (IntersectionObserver, perf-only) | active |
+| D059 | 2026-07-11 | marketing | Constellation hero canvas pauses off-screen (IntersectionObserver, perf-only) | active |
 | D060 | 2026-07-12 | content | Build-time content-taxonomy guard (remark plugin) as the ruled-out astro check alternative | active |
 | D061 | 2026-07-12 | css | Code-block min-content width leak contained at `.main-pane` (min-width: 0), verified in-browser | active |
 | D062 | 2026-07-13 | design | Marketing About-page touch targets meet WCAG 2.2 minimum (24px) via layout-neutral hit-area growth | active |
-| D063 | 2026-07-13 | design | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127 |
+| D063 | 2026-07-13 | marketing | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127, D187 |
 | D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127 |
 | D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
 | D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
-| D067 | 2026-07-17 | design | Landing stats: resting HTML holds final values, no flash | active |
-| D068 | 2026-07-17 | design | Gate landing-page stat count-up under prefers-reduced-motion | active |
+| D067 | 2026-07-17 | design | Landing stats: resting HTML holds final values, no flash | amended by D187 |
+| D068 | 2026-07-17 | design | Gate landing-page stat count-up under prefers-reduced-motion | amended by D187 |
 | D069 | 2026-07-17 | components | ToggleAll keeps its cyan ring, routed through `--focus-ring` (resolves the ROADMAP item) | active |
 | D070 | 2026-07-17 | design | Toggle focus ring aligns to its tab (re-pairs Starlight's orphaned summary margin) | active |
 | D071 | 2026-07-17 | design | Code-block focus ring wraps the whole EC frame, not just the `<pre>` | active |
@@ -106,13 +106,13 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D101 | 2026-08-01 | docs | Four documents, four jobs: DECISIONS leaves the default context set | amended by D167 |
 | D102 | 2026-08-06 | process | Merges to `main` run from the command line, not through a pull request | active |
 | D103 | 2026-08-06 | docs | Supersession has two forms: `Supersedes:` archives, `Supersedes in part:` does not | superseded by D167 |
-| D104 | 2026-08-25 | infra | Open Graph and Twitter Cards on both surfaces, from a static card and an additive Head override | active |
+| D104 | 2026-08-25 | infra | Open Graph and Twitter Cards on both surfaces, from a static card and an additive Head override | amended by D203 |
 | D105 | 2026-08-29 | infra | Lightning CSS evaluates `color-mix()` at build time, so CSS bytes vary by build machine | active |
 | D106 | 2026-08-29 | infra | Astro 6 to 7 and Starlight 0.39 to 0.41, upgraded in phases against a byte-reproducible build | amended by D162 |
 | D107 | 2026-09-03 | content | The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard | active |
 | D108 | 2026-09-03 | chrome | A component override in `astro.config.mjs` silently disables a Starlight plugin's override of the same component | active |
 | D109 | 2026-09-03 | content | WriteupMeta `os` becomes optional: a web challenge has no target operating system | active |
-| D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157 |
+| D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157, D193 |
 | D111 | 2026-09-12 | components | A writeup link is filtered by the same rule that emits its route | active |
 | D112 | 2026-09-12 | content | Busqueda is the golden standard for HackTheBox writeups | active |
 | D113 | 2026-09-12 | content | The AttackPath ships on every HackTheBox writeup | active |
@@ -122,7 +122,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D117 | 2026-09-18 | design | The landing caps at 80rem | active |
 | D118 | 2026-09-18 | components | The recon rail stacks under text scaling; a percentage cap on the chip track is rejected | amended by D123 |
 | D119 | 2026-09-18 | design | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123 |
-| D120 | 2026-09-18 | design | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
+| D120 | 2026-09-18 | marketing | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
 | D121 | 2026-09-19 | css | The supported floor is a 320px viewport, and the landings' clip is the one exception | amended by D165 |
 | D122 | 2026-09-19 | css | The text-scaling backlog is retired: thirteen simulated findings, four re-filed by width | amended by D165 |
 | D123 | 2026-09-19 | css | Android text enlargement is Chrome page zoom, not a root font scale | active |
@@ -140,13 +140,13 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D135 | 2026-10-11 | components | The PasswordReveal block's chevron sits at 0.8 on paper | active |
 | D136 | 2026-10-11 | chrome | Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured | amended by D162, D163 |
 | D137 | 2026-10-11 | components | Flag golds: a display gold for the headings, the AA golds for small words, and the glyph in the TOC | active |
-| D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165 |
+| D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165, D204 |
 | D139 | 2026-10-11 | chrome | A marked code line shows one lime bar: Expressive Code's own, recoloured | amended by D162 |
 | D140 | 2026-10-17 | design | Screenshots take the code frames' edge, and the white captures keep their glare | active |
 | D141 | 2026-10-17 | components | The difficulty chip answers the pointer in its level's colour | active |
-| D142 | 2026-10-17 | design | About's top bar links Contact, not itself | active |
-| D143 | 2026-10-17 | design | Home and About keep their own bars | amended by D147 |
-| D144 | 2026-10-18 | design | Home's masthead lockup sits on the bar's centre | active |
+| D142 | 2026-10-17 | marketing | About's top bar links Contact, not itself | active |
+| D143 | 2026-10-17 | marketing | Home and About keep their own bars | amended by D147 |
+| D144 | 2026-10-18 | marketing | Home's masthead lockup sits on the bar's centre | amended by D188 |
 | D145 | 2026-10-18 | chrome | The reading hairline fills on writeups only, from a typed component | amended by D163 |
 | D146 | 2026-10-18 | chrome | The theme switch is one button on every page, as on About | amended by D155 |
 | D147 | 2026-10-23 | chrome | The quiet bar: Starlight's header puts on the HUD | amended by D155 |
@@ -188,3 +188,33 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D183 | 2026-12-08 | components | A sentence a writeup relies on is quoted on the page in a SourceQuote | amended by D185 |
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
 | D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |
+| D186 | 2026-12-10 | content | A writeup's publication date is read from git history at build time | active |
+| D187 | 2026-12-10 | marketing | Home's hero maps the platforms as stars wired to the headline's full stop | amended by D212, D214 |
+| D188 | 2026-12-10 | marketing | Home's bar shows the visit's uptime in its right column | active |
+| D189 | 2026-12-10 | marketing | Home's display headings trim to their letters | active |
+| D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | active |
+| D191 | 2026-12-10 | marketing | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |
+| D192 | 2026-12-10 | docs | Home and About get a spec module of their own | active |
+| D193 | 2026-12-10 | design | Where tiers and categories meet on home, their hues may sit under dEOK 0.065 | active |
+| D194 | 2026-12-11 | marketing | Home's previews open clear of every other platform, and the lock glides | active |
+| D195 | 2026-12-11 | marketing | About is about the person, and nothing on it grows with the writeups | active |
+| D196 | 2026-12-11 | marketing | About's hero maps four traits from the headline's full stop, in the loop's colour order | amended by D205, D210 |
+| D197 | 2026-12-11 | marketing | What I work on: six capabilities in hues the site already gives those meanings, carried by their marks | active |
+| D198 | 2026-12-11 | marketing | Beyond security shows the site's own colophon, split between its two themes | active |
+| D199 | 2026-12-11 | marketing | Where I practice: four platform rings with counts from the collection | active |
+| D200 | 2026-12-11 | marketing | Where I'm headed launches from the closing line | amended by D206, D210 |
+| D201 | 2026-12-11 | design | About reads in Geist | active |
+| D202 | 2026-12-11 | content | No semicolons in site copy | active |
+| D203 | 2026-12-11 | infra | The social card follows the landing hero | active |
+| D204 | 2026-12-11 | marketing | About's text inks clear its glows where they peak | active |
+| D205 | 2026-12-12 | marketing | About's routes leave the full stop in its colour, part as they leave it, and stop 5px short of every star | active |
+| D206 | 2026-12-12 | marketing | Where I'm headed's arcs part as they take off and end on their markers | amended by D215 |
+| D207 | 2026-12-12 | marketing | About's maps are measured in fractional pixels, each entrance taken out | amended by D215 |
+| D208 | 2026-12-12 | marketing | About's maps play once, where they can be seen | amended by D211 |
+| D209 | 2026-12-12 | marketing | About's maps draw in the system's colours under forced colours | active |
+| D210 | 2026-12-12 | marketing | About's maps step aside where its traits lack their room, home's rule in About's terms | active |
+| D211 | 2026-12-12 | marketing | About's hidden parts never wait on a script that cannot run | active |
+| D212 | 2026-12-12 | marketing | Home's routes fan out clear of the copy, the lede dropping only where the fan cannot | amended by D213 |
+| D213 | 2026-12-13 | marketing | Home's neighbouring routes part as they leave the full stop | active |
+| D214 | 2026-12-13 | marketing | Home keeps About's rules for what waits, what moves and what colours it takes | active |
+| D215 | 2026-12-13 | marketing | Where I'm headed's markers sit on their arcs, each the last dot | active |

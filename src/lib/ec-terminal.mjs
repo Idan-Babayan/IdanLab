@@ -71,6 +71,11 @@ function tokenRole(style) {
 const SHELLS = new Set(['bash', 'sh', 'shell', 'zsh', 'console', 'powershell', 'ps1', 'pwsh', 'ps', 'cmd', 'bat', 'batch']);
 const WINDOWS_SHELLS = new Set(['powershell', 'ps1', 'pwsh', 'ps', 'cmd', 'bat', 'batch']);
 const MARKUP = new Set(['html', 'php', 'xml', 'svg', 'vue', 'astro', 'svelte']);
+// The continuation characters, which run a command line on into the next. On a Windows line a trailing
+// backslash ends a path (`copy a.lnk \\host\share\`), never the command: cmd continues on a caret,
+// PowerShell on a backtick.
+const CONTINUATION = /[\\`]\s*$/;
+const CONTINUATION_WINDOWS = /[`^]\s*$/;
 
 // ── 1c. Prompts: [pattern, role per capture group, mark]. First match wins; `null` is not prompt. ──
 const PROMPTS = [
@@ -80,7 +85,7 @@ const PROMPTS = [
   [/^(\*Evil-WinRM\*\s+PS\s+[^>]*>)(\s?)/d, ['pr', null], 'windows'],
   [/^(PS\s+[A-Za-z]:\\[^>]*>)(\s?)/d, ['pr', null], 'windows'],
   [/^([A-Za-z]:\\[^>]*>)(\s?)/d, ['pr', null], 'windows'],
-  [/^(\(gdb\)|msf\d*(?:\s+\S+\([^)]*\))?\s*>|meterpreter\s*>|smb:\s*\S*>|(?:mysql|MariaDB \[[^\]]*\]|sqlite|ftp|sftp)>|>>|\$)(\s)/d, ['pr', null]],
+  [/^(\(gdb\)|\(Penelope\)(?:─\(Session \[\d+\]\))?>|msf\d*(?:\s+\S+\([^)]*\))?\s*>|meterpreter\s*>|smb:\s*\S*>|(?:mysql|MariaDB \[[^\]]*\]|sqlite|ftp|sftp)>|>>|\$)(\s)/d, ['pr', null]],
 ];
 
 function matchPrompt(text) {
@@ -108,7 +113,9 @@ function classify(codeBlock) {
   const kinds = texts.map((text, i) => {
     const prompt = prompts[i];
     let kind;
-    if (prev && (prev.kind === 'prompt' || prev.kind === 'cont' || prev.kind === 'script') && /[\\`]\s*$/.test(prev.text)) {
+    // `windows` is still the shell of the line before.
+    const continuation = windows ? CONTINUATION_WINDOWS : CONTINUATION;
+    if (prev && (prev.kind === 'prompt' || prev.kind === 'cont' || prev.kind === 'script') && continuation.test(prev.text)) {
       kind = 'cont';
     } else if (prompt) {
       kind = prompt.mark === 'prompt-only' ? 'prompt-only' : 'prompt';

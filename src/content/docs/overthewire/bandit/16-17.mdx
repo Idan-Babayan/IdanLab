@@ -71,11 +71,11 @@ PORT      STATE SERVICE     VERSION
 31960/tcp open  echo
 1 service unrecognized despite returning data. If you know the service/version, please submit
 the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
-SF-Port31790-TCP:V=7.94SVN%T=SSL%I=7%D=8/9%Time=6896B874%P=x86_64-pc-linux
+SF-Port31790-TCP:V=7.94SVN%T=SSL%I=7%D=...%Time=...%P=x86_64-pc-linux
 SF:-gnu%r(GenericLines,32,"Wrong!\x20Please\x20enter\x20the\x20correct\x20
 SF:current\x20password\.\n")%r(GetRequest,32,"Wrong!\x20Please\x20enter\x2
 SF:0the\x20correct\x20current\x20password\.\n");
-Nmap done: 1 IP address (1 host up) scanned in 162.59 seconds
+
 bandit16@bandit:~$ openssl s_client -connect localhost:31790 -quiet
 depth=0 CN = SnakeOil
 verify error:num=18:self-signed certificate

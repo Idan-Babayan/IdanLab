@@ -14,6 +14,7 @@ import remarkTransformReconRail from './plugins/remark-transform-recon-rail.mjs'
 import remarkInjectSearchMeta from './plugins/remark-inject-search-meta.mjs';
 import remarkTransformLead from './plugins/remark-transform-lead.mjs';
 import validateDecorativeGlyphs from './plugins/validate-decorative-glyphs.mjs';
+import { checkHistory } from './src/lib/git-history.mjs';
 
 export default defineConfig({
   site: 'https://idanlab.dev',
@@ -94,6 +95,17 @@ export default defineConfig({
   },
 
   integrations: [
+    // Fails a build that cannot read the repository's full history (no repository, or a shallow
+    // clone), naming the fix: a writeup's publication date is the commit that first added it, read
+    // from that history (src/lib/git-history.mjs). First, so it fails before anything else runs.
+    {
+      name: 'git-history',
+      hooks: {
+        'astro:config:setup': ({ command }) => {
+          if (command === 'build') checkHistory();
+        },
+      },
+    },
     starlight({
       expressiveCode: {
         // Both themes stay pinned because src/lib/ec-terminal.mjs maps the colour pairs they render to

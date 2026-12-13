@@ -18,13 +18,27 @@
  * platform's registry fails the build naming the allowed values, and a platform that
  * renders in writeups mode without an axis fails too, so a fifth platform is a decision.
  *
+ * The data comes from ./writeups.ts, which home reads too, so a landing and home never disagree: the
+ * draft rule, the entries, each one's group, the platform names and taglines, and the card blurb.
+ *
  * Effects (3D tilt + glare, scroll-reveal stagger, count-up, one-time decode)
- * are ported from src/pages/index.astro so these pages feel identical, not
+ * were ported from the homepage of the time so the pages felt identical, not
  * reinvented. Everything is prefers-reduced-motion aware.
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
 import WriteupCard from './WriteupCard.astro';
-import { PLATFORM_AXIS, AXIS_GROUPS } from '../lib/taxonomy.mjs';
+import {
+	axisOf,
+	cardDescription,
+	groupOf,
+	groupsOf,
+	metaOf,
+	routedDocs,
+	type AxisKey,
+	type Entry,
+	type Group,
+	type PlatformMeta,
+	type WriteupGroup,
+} from './writeups';
 
 interface Props {
 	platform: string;
@@ -39,112 +53,35 @@ interface Props {
 const { platform, mode = 'writeups' } = Astro.props;
 const isWargames: boolean = mode === 'wargames';
 
-type AxisKey = 'difficulty' | 'category';
-interface Group {
-	slug: string;
-	label: string;
-	level?: number;
-}
-/** The card's view of a group (mirrors WriteupCard's CardGroup; the level is narrowed there). */
-interface CardGroup {
-	key: AxisKey;
-	slug: string;
-	label: string;
-	level?: 1 | 2 | 3 | 4;
-}
-
 // The axis is dereferenced ONLY in writeups mode: OverTheWire renders in wargames mode and has no
 // entry in the table on purpose.
-const axis: AxisKey | null = isWargames
-	? null
-	: ((PLATFORM_AXIS as Record<string, AxisKey | undefined>)[platform] ?? null);
+const axis: AxisKey | null = isWargames ? null : axisOf(platform);
 if (!isWargames && axis === null) {
 	throw new Error(
 		`PlatformIndex: platform "${platform}" renders in writeups mode but declares no axis in src/lib/taxonomy.mjs. ` +
 			`Add it to PLATFORM_AXIS (difficulty or category) or render it with mode="wargames".`
 	);
 }
-const groups: Group[] = axis === null ? [] : (AXIS_GROUPS as Record<AxisKey, Group[]>)[axis];
+const groups: Group[] = axis === null ? [] : groupsOf(axis);
 
-interface PlatformMeta {
-	name: string;
-	tagline: string; // one line, no em dashes
-	icon: string;
-}
-const PLATFORM_META: Record<string, PlatformMeta> = {
-	hackthebox: { name: 'HackTheBox', tagline: 'Retired machines, owned and documented.', icon: '/icons/htb.svg' },
-	vulnhub: { name: 'VulnHub', tagline: 'Vulnerable VMs, pulled apart in my home lab.', icon: '/icons/vulnhub.svg' },
-	picoctf: { name: 'PicoCTF', tagline: 'Where I built my CTF fundamentals.', icon: '/icons/picoctf.svg' },
-	overthewire: { name: 'OverTheWire', tagline: 'Wargames that taught me Linux the hard way.', icon: '/icons/overthewire.svg' },
-};
-const meta: PlatformMeta = PLATFORM_META[platform] ?? {
-	name: platform,
-	tagline: '',
-	icon: `/icons/${platform}.svg`,
-};
-
-type Entry = CollectionEntry<'docs'>;
+const meta: PlatformMeta = metaOf(platform);
 
 interface CardModel {
 	href: string;
 	title: string;
 	description?: string;
-	group: CardGroup;
+	group: WriteupGroup;
 	os?: string;
 	environment?: string;
 }
 
-/**
- * The entry's group on the platform's axis, from the DIRECTORY: {platform}/{group}/{slug}.
- * The directory is authoritative (as it is for the sidebar and for the injected badge row), so a
- * card, the rail count and the filter can never disagree. Anything else fails the build.
- */
-function groupOf(entry: Entry): CardGroup {
-	const parts = entry.id.split('/');
-	if (parts.length < 3) {
-		throw new Error(
-			`PlatformIndex: "${entry.id}" sits directly under ${platform}/ with no ${axis} directory. ` +
-				`Expected ${platform}/<${axis}>/<slug>, where <${axis}> is one of: ${groups.map((g) => g.slug).join(', ')}.`
-		);
-	}
-	const slug = parts[1];
-	const found = groups.find((g) => g.slug === slug);
-	if (!found) {
-		throw new Error(
-			`PlatformIndex: "${entry.id}" sits under unknown ${axis} directory "${slug}". ` +
-				`Expected one of: ${groups.map((g) => g.slug).join(', ')} (src/lib/taxonomy.mjs). There is no fallback tier.`
-		);
-	}
-	return { key: axis as AxisKey, slug: found.slug, label: found.label, level: found.level as 1 | 2 | 3 | 4 | undefined };
-}
 const rankOf = (slug: string): number => groups.findIndex((g) => g.slug === slug);
 
-/**
- * Card copy. A PicoCTF description opens "PicoCTF <Title>: ..." because that string is the SEO and
- * Open Graph description, and it stays exactly as authored; the card, which already shows the title,
- * does not repeat it. The prefix is matched as the platform name followed by up to eighty non-colon
- * characters and a colon, NOT as the title itself, because a title can differ from what the
- * description repeats ("EVEN RSA CAN BE BROKEN???" does not match its own description prefix).
- * HackTheBox descriptions never match and pass through; wargame cards never call this.
- */
-function cardDescription(description: string | undefined): string | undefined {
-	if (!description) return description;
-	const escaped = meta.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const prefix = new RegExp(`^${escaped}\\s+[^:]{1,80}:\\s*`, 'i');
-	const stripped = description.replace(prefix, '');
-	if (stripped === description) return description;
-	return stripped.charAt(0).toUpperCase() + stripped.slice(1);
-}
-
-// Drafts: this is Starlight's own route filter, copied (utils/routing/index.ts). It drops a
-// `draft: true` writeup in production and keeps it in dev, so a card can never outlive the route it
-// points at. Without it the card ships to `dist/` while the page does not, and the break is
-// invisible in `npm run dev`, where the route exists and the link works. The same two lines sit in
-// SecretTerminal.astro; anything else that renders a writeup LINK needs them too.
-const all = await getCollection(
-	'docs',
-	({ data }) => import.meta.env.MODE !== 'production' || data.draft === false
-);
+// Drafts: Starlight's own route filter (writeups.ts), so a card can never outlive the route it points
+// at. Without it the card ships to `dist/` while the page does not, and the break is invisible in
+// `npm run dev`, where the route exists and the link works. Anything else that renders a writeup LINK
+// reads the same filter.
+const all: Entry[] = await routedDocs();
 
 // Everything under this platform. The platform index page's id is exactly `{platform}`
 // (no trailing segment), so `startsWith('{platform}/')` excludes it cleanly.
@@ -178,8 +115,8 @@ const cards: CardModel[] = isWargames
 			// Starlight lowercases doc URLs even though entry ids preserve folder casing.
 			href: `/${e.id.toLowerCase()}/`,
 			title: e.data.title,
-			description: cardDescription(e.data.description),
-			group: groupOf(e),
+			description: cardDescription(e.data.description, meta.name),
+			group: groupOf(e, platform, axis as AxisKey),
 			os: e.data.os,
 			environment: e.data.environment,
 		}))

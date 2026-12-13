@@ -49,7 +49,7 @@ Starlight's header wears the HUD of home and About: one height, one hairline, on
 ### The name, the words and the tab order
 
 - **The name** fades from `--tp-name-from` toward `--tp-name-to`: flat without `color-mix`, the system text colour under forced colours; `h1#_top` keeps the full gradient. Every other word is set in the HUD's type, in `--tp-hud-ink`, and the accent under the pointer (an ink for text on paper).
-- **Tab order:** skip link, name, search, GitHub, theme (no GitHub on a splash page below 50rem). On focus the skip link joins the bar (see `design.md`, "Focus rings, the skip link and the main landmark"). See D147.
+- **Tab order:** skip link, name, search, GitHub, theme (no GitHub on a splash page below 50rem). On focus the skip link joins the bar (see `design.md`, "Focus rings and the skip link"). See D147.
 
 ### Search and the right-hand end
 
@@ -90,7 +90,7 @@ These apply the viewport laws (see `css.md`, "Viewport laws"). See D160.
 
 ### The colour ladder
 
-- **The current entry** (`aria-current="true"`) takes its heading's hue: the title and h2 `--sl-color-text-accent` (`--tp-lime-ink` on paper), h3 `--tp-h3-ink` (`--tp-cyan-ink` on paper, a step deeper), h4 and deeper `--sl-color-gray-2`, the flags gold. Only the current entry changes colour. The rungs are the headings' colours (see `design.md`, "Prose and chrome type"), and the focus rings follow the same heading (see `design.md`, "Focus rings, the skip link and the main landmark"). See D031, D051, D054, D161.
+- **The current entry** (`aria-current="true"`) takes its heading's hue: the title and h2 `--sl-color-text-accent` (`--tp-lime-ink` on paper), h3 `--tp-h3-ink` (`--tp-cyan-ink` on paper, a step deeper), h4 and deeper `--sl-color-gray-2`, the flags gold. Only the current entry changes colour. The rungs are the headings' colours (see `design.md`, "Prose and chrome type"), and the focus rings follow the same heading (see `design.md`, "Focus rings and the skip link"). See D031, D051, D054, D161.
 - **One copy per surface, every rung the site's own,** because inside `starlight.core` Starlight's desktop hover outranks its own `a[aria-current]`, so even the current h2 needs its rule. The phone panel's selectors match the inline `style="--depth: N;"` Starlight writes on each entry, so a change to that format breaks all of them.
 - **Flags** match by slug (`#user-flag`, `#root-flag`) and are kept out of the h3 rules, though they sit at h3 depth. At rest they read a quieter gold, and `--flag-gold-current` when current or hovered: a flag cannot change hue as the others do, so its shade steps clearly. The flag glyph before each (`--flag-glyph`) is the same in every state, so colour stays the only state signal. See D137.
 

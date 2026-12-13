@@ -14,9 +14,10 @@
  * paper (the old --sl-color-gray-5 disc measured about 1.3:1 there).
  *
  * The discs are aria-hidden; the visually hidden text is the accessible rendering. `.sr-only` is
- * scoped to .sl-markdown-content (utilities.css), which is where every current consumer renders
- * (writeup rows and the platform landings). A future marketing-surface consumer (a standalone
- * /writeups page) would need its own sr-only rule; note it here rather than discover it.
+ * scoped to .sl-markdown-content (utilities.css), which is where the Starlight consumers render
+ * (writeup rows and the platform landings). Home, a marketing page that loads no theme pass, renders it
+ * too, with its own .sr-only rule and its own copy of the .dpips geometry (src/pages/index.astro); any
+ * other standalone consumer needs the same.
  */
 interface Props {
   /** 1 (Easy) to 4 (Insane). The same scale as difficultyLevel in ./icons.ts. */
