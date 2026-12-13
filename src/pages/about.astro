@@ -1184,8 +1184,8 @@ const ROLES: { name: string; hue: Hue }[] = [
   const GAP = 5;
 
   /* The hero's map: a curve from the full stop to the left of each star, redrawn whenever the hero's
-     box changes size. The first draw waits until the hero shows, then animates (850ms each, 130ms apart,
-     from 700ms), and each trait lands as its route arrives; a redraw while it runs reshapes the routes
+     box changes size. The first draw waits until the hero has shown for 700ms, then animates (850ms each,
+     130ms apart), and each trait lands as its route arrives; a redraw while it runs reshapes the routes
      and the draw goes on, and later redraws are instant. Under the pointer a trait's route brightens and
      the others dim. */
   const heroBox = document.getElementById('heroIn') as HTMLElement | null;
@@ -1240,7 +1240,7 @@ const ROLES: { name: string; hue: Hue }[] = [
         // reshapes the route leaves the draw where it was.
         p.style.strokeDasharray = '1 1';
         const run = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-          { duration: 850, delay: 700 + i * 130, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+          { duration: 850, delay: i * 130, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
         draws.push(run);
         run.finished.then(() => { p.style.strokeDasharray = ''; }).catch(() => undefined);
       });
@@ -1285,13 +1285,21 @@ const ROLES: { name: string; hue: Hue }[] = [
     map.addEventListener('change', relayout);
     still.addEventListener('change', () => { if (still.matches) draws.splice(0).forEach((a) => a.finish()); });
     // The first draw waits until the hero shows: a page restored part way down, or opened at an anchor,
-    // draws it as the reader comes back up, never where no one can see it (D208).
+    // draws it as the reader comes back up, never where no one can see it (D208). The hero must still
+    // show when the routes start, 700ms on, as on home: the page scrolls smoothly, so a load at an anchor
+    // or a restored position glides down from the top after load, and the hero, seen in the glide's first
+    // frames, was gone by the time the routes ran. Under reduced motion the traits land at once.
     firstFonts.then(() => {
+      let soon = 0;
       const shown = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        shown.disconnect();
-        ready = true;
-        layout();
+        const showing = entries[entries.length - 1].isIntersecting;
+        window.clearTimeout(soon);
+        if (!showing) return;
+        soon = window.setTimeout(() => {
+          shown.disconnect();
+          ready = true;
+          layout();
+        }, still.matches ? 0 : 700);
       });
       shown.observe(heroBox);
     });
