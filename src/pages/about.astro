@@ -1023,7 +1023,11 @@ const ROLES: { name: string; hue: Hue }[] = [
         for(const entry of entries){ if(entry.isIntersecting) start(); else stop(); }
       });
       heroVis.observe(cv);
-      window.addEventListener('pagehide', ()=>{ stop(); heroVis.disconnect(); }, { once: true });
+      // Leaving stops the loop and the observer. A page that Back or Forward restores from the
+      // back/forward cache observes the canvas again, and the observer's first report resumes the loop
+      // if the hero is on screen.
+      window.addEventListener('pagehide', ()=>{ stop(); heroVis.disconnect(); });
+      window.addEventListener('pageshow', e=>{ if(e.persisted) heroVis.observe(cv); });
     }
   }
 

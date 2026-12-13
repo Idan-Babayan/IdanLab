@@ -1092,7 +1092,11 @@ const PHASES: { name: string; does: string }[] = [
       mouse.x = -999; mouse.y = -999;
       redrawStill();
     });
-    window.addEventListener('pagehide', () => { stop(); heroVis.disconnect(); }, { once: true });
+    // Leaving stops the loop and the observer. Back or Forward can restore the page from the
+    // back/forward cache as it was left, so a restore observes the canvas again, and the observer's
+    // first report resumes the loop if the hero is on screen.
+    window.addEventListener('pagehide', () => { stop(); heroVis.disconnect(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) heroVis.observe(cv); });
     if (calm) redrawStill();
     else start();
   }
