@@ -971,8 +971,10 @@ const PHASES: { name: string; does: string }[] = [
      On load the points fade in and the lines connect as their reach grows over 1.3s. Points near a star
      link to it in its hue, brighter for the hot platform, and the pointer links to the stars within
      230px. Off-screen the loop stops (D059). Under reduced motion it draws one still frame, and again
-     on a resize or a new layout; turned on while the page is open, the loop stops on a still frame, and
-     turned off, it runs on. */
+     when its box changes or on a new layout; turned on while the page is open, the loop stops on a
+     still frame, and turned off, it runs on. The points are seeded once per load: the canvas sizes from
+     its own box, never from the window's resize, which a phone fires as its toolbar moves on scroll
+     while the hero, in vh, holds still (D217). */
   const cv = document.getElementById('constellation') as HTMLCanvasElement | null;
   if (hero && cv) {
     const ctx = cv.getContext('2d')!;
@@ -986,35 +988,47 @@ const PHASES: { name: string; does: string }[] = [
     let running = false;
     let t0 = 0;
     // Arrow functions (not hoisted) so TypeScript keeps cv narrowed to HTMLCanvasElement inside
-    const size = (): void => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = cv.offsetWidth; h = cv.offsetHeight;
-      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    const init = (): void => {
-      size();
+    const star = (): { x: number; y: number; vx: number; vy: number } => ({
+      x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
+    });
+    /* Fits the canvas to its box and device scale. False when neither changed, or while the canvas is
+       hidden (forced colours), which keeps the points for its return. The points scale with the box and
+       their count tops up or trims to one per 16000 square px; the backing store is reset, which clears
+       it, only when its whole-pixel size changes. */
+    const fit = (): boolean => {
+      const nw = cv.offsetWidth, nh = cv.offsetHeight, nd = Math.min(window.devicePixelRatio || 1, 2);
+      if (!nw || !nh || (nw === w && nh === h && nd === dpr)) return false;
+      if (w && h) for (const n of nodes) { n.x *= nw / w; n.y *= nh / h; }
+      w = nw; h = nh; dpr = nd;
+      const bw = Math.floor(w * dpr), bh = Math.floor(h * dpr);
+      if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const count = Math.min(70, Math.floor(w * h / 16000));
-      nodes = Array.from({ length: count }, () => ({
-        x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
-      }));
+      if (nodes.length > count) nodes.length = count;
+      while (nodes.length < count) nodes.push(star());
+      return true;
     };
     const cs = getComputedStyle(document.documentElement);
     const A = cs.getPropertyValue('--lime').trim() || '#b6ff3c';
     const B = cs.getPropertyValue('--cyan').trim() || '#41efff';
-    const draw = (now: number): void => {
+    /* Paints the points where they are. With move, each point steps, and takes the pointer's pull, just
+       before it is drawn, so its lines run to the later points where the last frame left them: a full
+       split, every step before any drawing, would move each line's far end by a step. A repaint never
+       moves them. */
+    const paint = (now: number, move: boolean): void => {
       if (!t0) t0 = now;
       const k = calm ? 1 : Math.min(1, (now - t0) / 1300);
       const reach = 120 * (1 - Math.pow(1 - k, 3));
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        if (!calm) {
+        if (move) {
           n.x += n.vx; n.y += n.vy;
           if (n.x < 0 || n.x > w) n.vx *= -1;
           if (n.y < 0 || n.y > h) n.vy *= -1;
         }
         const dx = mouse.x - n.x, dy = mouse.y - n.y, md = Math.hypot(dx, dy);
-        if (md < 140 && !calm) { n.x += dx * 0.004; n.y += dy * 0.004; }
+        if (md < 140 && move) { n.x += dx * 0.004; n.y += dy * 0.004; }
         ctx.beginPath(); ctx.arc(n.x, n.y, 1.6, 0, 7); ctx.fillStyle = A; ctx.globalAlpha = .55 * Math.min(1, k * 2); ctx.fill();
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j], d = Math.hypot(n.x - m.x, n.y - m.y);
@@ -1043,21 +1057,24 @@ const PHASES: { name: string; does: string }[] = [
         }
       }
       ctx.globalAlpha = 1;
+    };
+    const draw = (now: number): void => {
+      paint(now, !calm);
       if (running) rafId = requestAnimationFrame(draw);
     };
     // start/stop guard the loop so the observer never double-schedules or orphans a frame.
     const start = (): void => { if (running) return; running = true; rafId = requestAnimationFrame(draw); };
     const stop = (): void => { running = false; cancelAnimationFrame(rafId); };
-    init();
-    let seedTimer = 0, inView = true;
+    fit();
+    let inView = true;
     // One still frame under reduced motion (the loop is not running, so draw() schedules no other); the
     // loop redraws by itself otherwise.
     redrawStill = (): void => { if (calm) requestAnimationFrame(draw); };
     const resume = (): void => { if (inView && !calm) start(); };
-    window.addEventListener('resize', () => {
-      window.clearTimeout(seedTimer);
-      seedTimer = window.setTimeout(() => { init(); redrawStill(); }, 120);
-    });
+    // A change of the canvas's own box refits it and repaints in the observer's callback, after layout
+    // and before the frame is painted, so no frame shows it cleared; it starts no loop. The first call,
+    // with the box fit() has just read, changes nothing.
+    new ResizeObserver(() => { if (fit()) paint(performance.now(), false); }).observe(cv);
     hero.addEventListener('mousemove', (e) => {
       if (calm) return;
       const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;

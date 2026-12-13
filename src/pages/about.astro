@@ -938,7 +938,8 @@ const ROLES: { name: string; hue: Hue }[] = [
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let refreshCanvasColors = () => {};
 
-  /* Constellation canvas */
+  /* Constellation canvas: seeded once per load and sized from its own box, never from the window's
+     resize, which a phone fires as its toolbar moves on scroll while the hero, in vh, holds still (D217). */
   const cv = document.getElementById('constellation') as HTMLCanvasElement | null;
   if (cv) {
     const ctx = cv.getContext('2d')!;
@@ -964,25 +965,31 @@ const ROLES: { name: string; hue: Hue }[] = [
     };
     readColors();
     refreshCanvasColors = readColors;
-    const size = () => {
-      dpr = Math.min(window.devicePixelRatio||1, 2);
-      w = cv.offsetWidth; h = cv.offsetHeight;
-      cv.width = w*dpr; cv.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    };
-    const init = () => {
-      size();
+    const star = () => ({ x: Math.random()*w, y: Math.random()*h, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25 });
+    // Fits the canvas to its box and device scale, as home's does: false when neither changed or while
+    // the canvas is hidden (forced colours); the points scale with the box and top up or trim to one per
+    // 16000 square px; the backing store is reset, which clears it, only when its whole-pixel size changes.
+    const fit = () => {
+      const nw = cv.offsetWidth, nh = cv.offsetHeight, nd = Math.min(window.devicePixelRatio||1, 2);
+      if(!nw || !nh || (nw===w && nh===h && nd===dpr)) return false;
+      if(w && h) for(const n of nodes){ n.x *= nw/w; n.y *= nh/h; }
+      w = nw; h = nh; dpr = nd;
+      const bw = Math.floor(w*dpr), bh = Math.floor(h*dpr);
+      if(cv.width!==bw || cv.height!==bh){ cv.width = bw; cv.height = bh; }
+      ctx.setTransform(dpr,0,0,dpr,0,0);
       const count = Math.min(60, Math.floor(w*h/16000));
-      nodes = Array.from({length:count}, () => ({
-        x: Math.random()*w, y: Math.random()*h, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25
-      }));
+      if(nodes.length>count) nodes.length = count;
+      while(nodes.length<count) nodes.push(star());
+      return true;
     };
-    const draw = () => {
+    // Paints the points where they are; with move, each steps just before it is drawn, as home's do.
+    const paint = (move: boolean) => {
       ctx.clearRect(0,0,w,h);
       for(let i=0;i<nodes.length;i++){
-        const n = nodes[i]; n.x+=n.vx; n.y+=n.vy;
-        if(n.x<0||n.x>w) n.vx*=-1; if(n.y<0||n.y>h) n.vy*=-1;
+        const n = nodes[i];
+        if(move){ n.x+=n.vx; n.y+=n.vy; if(n.x<0||n.x>w) n.vx*=-1; if(n.y<0||n.y>h) n.vy*=-1; }
         const dx = mouse.x-n.x, dy = mouse.y-n.y, md = Math.hypot(dx,dy);
-        if(md<140){ n.x += dx*0.004; n.y += dy*0.004; }
+        if(md<140 && move){ n.x += dx*0.004; n.y += dy*0.004; }
         ctx.beginPath(); ctx.arc(n.x,n.y,1.6,0,7); ctx.fillStyle = A; ctx.globalAlpha=nodeA; ctx.fill();
         for(let j=i+1;j<nodes.length;j++){
           const m = nodes[j], d = Math.hypot(n.x-m.x, n.y-m.y);
@@ -996,14 +1003,17 @@ const ROLES: { name: string; hue: Hue }[] = [
           ctx.strokeStyle=B; ctx.globalAlpha=(1-md/140)*mouseA; ctx.lineWidth=.8; ctx.stroke();
         }
       }
-      ctx.globalAlpha=1; rafId = requestAnimationFrame(draw);
+      ctx.globalAlpha=1;
     };
+    const draw = () => { paint(true); rafId = requestAnimationFrame(draw); };
     // start/stop guard the loop so the observer never double-schedules or orphans a frame.
     const start = () => { if(running) return; running = true; rafId = requestAnimationFrame(draw); };
     const stop  = () => { running = false; cancelAnimationFrame(rafId); };
     if(!reduce){
-      init(); start();
-      window.addEventListener('resize', init);
+      fit(); start();
+      // A change of the canvas's own box refits it and repaints in the observer's callback, so no frame
+      // shows it cleared; it starts no loop.
+      new ResizeObserver(()=>{ if(fit()) paint(false); }).observe(cv);
       const host = cv.parentElement!;
       host.addEventListener('mousemove', e=>{ const r=cv.getBoundingClientRect(); mouse.x=e.clientX-r.left; mouse.y=e.clientY-r.top; });
       host.addEventListener('mouseleave', ()=>{ mouse.x=-999; mouse.y=-999; });
