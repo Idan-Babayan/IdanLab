@@ -315,7 +315,7 @@ const ROLES: { name: string; hue: Hue }[] = [
   </ul>
 </section>
 
-{/* HEADED. The closing line launches the roles: from 1000px a dotted arc runs from its full stop to each
+{/* HEADED. The closing line launches the roles: from 1000px a dotted arc runs from its full stop into each
     marker, revealed once the block is on screen, a dot riding each front, and the marker lands as its
     dot arrives. The arcs and the markers are decoration (aria-hidden). */}
 <section class="sec wrap">
@@ -324,10 +324,11 @@ const ROLES: { name: string; hue: Hue }[] = [
   <div class="launch" id="launch">
     <svg class="l-routes" id="lRoutes" aria-hidden="true">
       <defs>
-        {ROLES.map((_, i) => <mask id={`lm${i}`} maskUnits="userSpaceOnUse"><path class="tmask" pathLength="1" /></mask>)}
+        {ROLES.map((_, i) => <mask id={`lm${i}`} maskUnits="userSpaceOnUse"><path class="tmask" pathLength="1" /><circle class="tcut" r="0" /></mask>)}
       </defs>
       {ROLES.map((r, i) => <path class="arc" mask={`url(#lm${i})`} style={`--c: var(--${r.hue}-ink)`} />)}
       {ROLES.map((r) => <circle class="comet" r="5" style={`--c: var(--${r.hue}-ink)`} />)}
+      <g class="pins">{ROLES.map((r) => <circle class="pin" r="7" style={`--c: var(--${r.hue}-ink)`} />)}</g>
     </svg>
     <div class="l-grid">
       <p class="love">I learn fast, I document everything, and I genuinely love this work<span class="stop" id="lStop">.</span></p>
@@ -774,7 +775,16 @@ const ROLES: { name: string; hue: Hue }[] = [
   .l-routes { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .l-routes .arc { fill: none; stroke: var(--c); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: .1 9; }
   .l-routes .tmask { fill: none; stroke: #fff; stroke-width: 16; stroke-dasharray: 1; }
+  /* The disc that keeps the dash under a marker's ring out of the mask, so none of it shows (the script
+     sets its place and size). */
+  .l-routes .tcut { fill: #000; }
   .l-routes .comet { fill: var(--c); opacity: 0; filter: drop-shadow(0 0 6px var(--c)); }
+  /* Where the arcs draw, the markers are drawn here, over their arcs' ends, each at its role's marker box
+     (the script's .pinned), so a marker and its arc are painted in one coordinate space: drawn in each
+     role's own svg, the browser set each on the device-pixel grid on its own, up to a device pixel and a
+     half off its arc. The role's own marker keeps the place, and shows wherever the arcs do not draw. */
+  .l-routes .pin { visibility: hidden; transform-box: fill-box; transform-origin: center; transition: opacity .35s ease, scale .6s var(--spring); }
+  .launch.pinned .l-routes .pin { visibility: visible; }
   .l-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(4rem, 10vw, 8.5rem); align-items: end; }
   .love { max-width: 15ch; font: 700 clamp(min(1.8rem, calc(9 * var(--safe-vw))), calc(3.6 * var(--safe-vw)), 2.9rem)/1.14 var(--display);
     letter-spacing: -.015em; color: var(--lime-ink); text-wrap: balance; }
@@ -785,15 +795,17 @@ const ROLES: { name: string; hue: Hue }[] = [
   .l-roles li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 1rem; align-items: center; }
   .l-mark { display: block; transition: opacity .35s ease, scale .6s var(--spring); }
   .l-mark svg { display: block; width: 22px; height: 22px; overflow: visible; }
-  .l-mark circle { fill: #fff; stroke: var(--c); stroke-width: 4.5; }
+  .l-mark circle, .l-routes .pin { fill: #fff; stroke: var(--c); stroke-width: 4.5; }
   .l-role { max-width: 28ch; font: 400 1.08rem/1.4 var(--prose); color: var(--text); }
   /* From 1000px, where script runs and motion is allowed, the arcs wait unrevealed and the markers
      hidden from the first paint, under the head's .wait as the traits are, and a marker lands as its dot
      arrives (D208). */
   @media (min-width: 1000px) and (height > 30rem), (min-width: 1000px) and (hover: hover) {
+    :root:not(.maps-off) .launch.pinned .l-mark { visibility: hidden; }
     @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
       .launch:not(.go) .tmask { stroke-dashoffset: 1; }
       :root.wait:not(.maps-off) .l-roles li:not(.landed) .l-mark { opacity: 0; scale: .4; }
+      :root.wait:not(.maps-off) .l-routes .pin:not(.landed) { opacity: 0; scale: .4; }
     }
   }
   /* Below 1000px, on a phone held sideways, and wherever the hero's traits lack their room (the page's
@@ -903,7 +915,7 @@ const ROLES: { name: string; hue: Hue }[] = [
     .reveal{opacity:1;transform:none;transition:none} .dot{animation:none}
     body, body::before { transition: none; } html, * { scroll-behavior: auto; }
     .orbit { animation: none; }
-    .tring, .co-sw li::before, .pl-logo, .pl-logo::after, .l-mark { transition: none; }
+    .tring, .co-sw li::before, .pl-logo, .pl-logo::after, .l-mark, .l-routes .pin { transition: none; }
     .plat a:hover .pl-logo { scale: none; }
   }
   /* A Windows contrast theme forces the text but not an svg's strokes and fills, so the maps kept their
@@ -915,7 +927,7 @@ const ROLES: { name: string; hue: Hue }[] = [
     .routes path.hot { stroke: Highlight; }
     .tring, .tick { stroke: CanvasText; }
     .tcore, .sat, .l-routes .comet { fill: CanvasText; filter: none; }
-    .l-mark circle { fill: Canvas; stroke: CanvasText; }
+    .l-mark circle, .l-routes .pin { fill: Canvas; stroke: CanvasText; }
   }
 </style>
 
@@ -1101,8 +1113,12 @@ const ROLES: { name: string; hue: Hue }[] = [
      The entrances only move and scale, so that is all this undoes, from the outermost in. The box never
      moves, and the map's svg starts at its edge. An offsetLeft/offsetTop walk reads the same boxes but
      rounds each step to a whole pixel, which put the routes' start up to 2 device pixels off the ink
-     (D207). */
+     (D207). Layout places boxes on a grid of 64ths of a pixel (60ths in Firefox), and taking an entrance
+     out leaves a few millionths of one behind, so each value is set back on the 64ths: the maps are then
+     a function of the settled layout alone, and a layout made mid-entrance draws them byte for byte as
+     one at rest does. */
   type Pt = [number, number];
+  const snap = (v: number): number => Math.round(v * 64) / 64;
   const placeIn = (el: Element, box: Element): { x: number; y: number; w: number; h: number } => {
     const chain: Element[] = [];
     for (let n: Element | null = el; n && n !== box; n = n.parentElement) chain.unshift(n);
@@ -1129,7 +1145,7 @@ const ROLES: { name: string; hue: Hue }[] = [
     }
     const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
     const [x0, y0] = back([r.left, r.top]), [x1, y1] = back([r.right, r.bottom]);
-    return { x: x0 - b.left, y: y0 - b.top, w: x1 - x0, h: y1 - y0 };
+    return { x: snap(x0 - b.left), y: snap(y0 - b.top), w: snap(x1 - x0), h: snap(y1 - y0) };
   };
 
   /* The centre of a full stop's ink: its span's box (the top of its content area), the baseline one
@@ -1282,11 +1298,11 @@ const ROLES: { name: string; hue: Hue }[] = [
     fontsIn.then(relayout);
   }
 
-  /* The closing line's arcs: from its full stop to each marker, measured as the routes are, and played
+  /* The closing line's arcs: from its full stop into each marker, measured as the routes are, and played
      once the whole block is on screen, or as much of it as the screen holds. Each arc is revealed
      through a mask (1050ms, 230ms apart) while a dot rides its front, and the marker lands as the dot
-     arrives; if the block leaves the screen first, they land at once. Seen below 1000px, they rest drawn
-     and landed. */
+     arrives under it; if the block leaves the screen first, they land at once. Seen below 1000px, they
+     rest drawn and landed. */
   const launch = document.getElementById('launch') as HTMLElement | null;
   const launchStop = document.getElementById('lStop') as HTMLElement | null;
   const arcSvg = document.querySelector('#lRoutes') as SVGSVGElement | null;
@@ -1294,43 +1310,82 @@ const ROLES: { name: string; hue: Hue }[] = [
     const roles = [...(launch.querySelectorAll('.l-roles li') as NodeListOf<HTMLElement>)];
     const masks = [...(arcSvg.querySelectorAll('mask') as NodeListOf<SVGMaskElement>)];
     const fronts = [...(arcSvg.querySelectorAll('.tmask') as NodeListOf<SVGPathElement>)];
+    const cuts = [...(arcSvg.querySelectorAll('.tcut') as NodeListOf<SVGCircleElement>)];
     const arcs = [...(arcSvg.querySelectorAll('.arc') as NodeListOf<SVGPathElement>)];
     const comets = [...(arcSvg.querySelectorAll('.comet') as NodeListOf<SVGCircleElement>)];
     const map = window.matchMedia(WIDE);
     // The dot pattern the stylesheet sets (a short dash and the space after it), read before any arc
-    // carries its own.
+    // carries its own, and the round cap that makes each dash a dot.
     const [dash = .1, space = 9] = getComputedStyle(arcs[0]).strokeDasharray.split(/[ ,]+/).map(parseFloat);
+    const cap = parseFloat(getComputedStyle(arcs[0]).strokeWidth) / 2;
+    // A dot reads a little inside its drawn edge, its round caps a pixel or two across, while a ring's thick
+    // stroke reads at its own: measured at half coverage across About's matrix, 0.8 to 2x in three
+    // engines, the gaps between dots read 0.05 to 0.27px wider than the last gap drawn equal to them. The
+    // last gap is drawn this much wider, so the two read alike.
+    const EDGE = .15;
+    // How far a marker's ring reaches from its centre: its circle's radius and half its stroke, in the
+    // svg's units, scaled to the marker's box.
+    const ringOf = (mark: HTMLElement): number => {
+      const svg = mark.querySelector('svg') as SVGSVGElement, circle = svg.querySelector('circle') as SVGCircleElement;
+      return (circle.r.baseVal.value + parseFloat(getComputedStyle(circle).strokeWidth) / 2) * mark.offsetWidth / svg.viewBox.baseVal.width;
+    };
+    const pins = [...(arcSvg.querySelectorAll('.pin') as NodeListOf<SVGCircleElement>)];
     let ready = false, played = false, frame = 0;
-    const land = (): void => roles.forEach((li) => li.classList.add('landed'));
+    // A role lands with its marker, the one drawn over its arc's end where the arcs draw.
+    const landOne = (i: number): void => { roles[i].classList.add('landed'); pins[i].classList.add('landed'); };
+    const land = (): void => roles.forEach((_, i) => landOne(i));
     const settle = (): void => { played = true; launch.classList.add('go'); land(); };
     const layout = (): void => {
-      // The arcs step aside wherever the hero's traits do (no room, or narrow).
-      if (!roomy()) return;
+      // The arcs step aside wherever the hero's traits do (no room, or narrow), and the roles' own markers
+      // show again.
+      if (!roomy()) { launch.classList.remove('pinned'); return; }
       const o = inkOf(launchStop, launch);
       roles.forEach((li, i) => {
-        const mark = li.querySelector('.l-mark') as HTMLElement;
+        const mark = li.querySelector('.l-mark') as HTMLElement, arc = arcs[i];
         const m = placeIn(mark, launch);
-        const e = { x: m.x + 2, y: m.y + m.h / 2 };
+        // The arc runs into the marker's centre along its own curve and the marker is drawn over its end,
+        // at the role's marker box, so the marker reads as the next point of the same flight: ending at the
+        // ring, level with the centre while still falling, the curve carried on passed 4 to 6px under it.
+        const c = { x: +f1(m.x + m.w / 2), y: +f1(m.y + m.h / 2) };
+        pins[i].setAttribute('cx', f1(c.x));
+        pins[i].setAttribute('cy', f1(c.y));
+        const own = mark.querySelector('svg') as SVGSVGElement;
+        pins[i].setAttribute('r', String((own.querySelector('circle') as SVGCircleElement).r.baseVal.value * mark.offsetWidth / own.viewBox.baseVal.width));
         // A shallow take-off, so the arc clears the line above the full stop, then a fall into the marker.
         // The take-offs spread round the middle arc's, the top one steeper, the bottom one flatter, so the
         // three part within about 35px: 2 degrees apart, they ran as one dotted trail for up to 38px (D206).
-        const dx = e.x - o.x, k = roles.length - 1 - i, top = Math.min(o.y, e.y);
-        const d = `M ${f1(o.x)} ${f1(o.y)} C ${f1(o.x + dx * .42)} ${f1(o.y - dx * .21 - 32 * (k - 1))}, ${f1(e.x - dx * .3)} ${f1(top - 40 - 18 * k)}, ${f1(e.x)} ${f1(e.y)}`;
-        arcs[i].setAttribute('d', d);
-        // A whole number of steps along the arc, so a dot sits at each end, the last on the marker's ring.
-        // The last dash ends a pixel short of the arc's end: one that starts at the end paints nothing, and
-        // below device scale 1 the renderer measures the curve a little shorter than getTotalLength() (D206).
-        const span = arcs[i].getTotalLength() - dash - 1, steps = Math.max(1, Math.round(span / (dash + space)));
-        arcs[i].style.strokeDasharray = `${dash} ${(span / steps - dash).toFixed(4)}`;
-        // The mask that reveals the arc runs 4px on past its end, along its last direction: ending where
-        // the arc does, its square end cut the last dot in half, or away at device scale 1.
-        const tx = dx * .3, ty = e.y - (top - 40 - 18 * k), tl = Math.hypot(tx, ty) || 1;
+        const dx = c.x - o.x, k = roles.length - 1 - i, top = Math.min(o.y, c.y);
+        const d = `M ${f1(o.x)} ${f1(o.y)} C ${f1(o.x + dx * .42)} ${f1(o.y - dx * .21 - 32 * (k - 1))}, ${f1(c.x - dx * .3)} ${f1(top - 40 - 18 * k)}, ${f1(c.x)} ${f1(c.y)}`;
+        arc.setAttribute('d', d);
+        // The marker is the last dot: the dots step evenly from the full stop, and the last one before the
+        // marker stands off its ring by the gap between dots, edge to edge, as they read. The number of
+        // steps is the one nearest the stylesheet's step, and the step is stretched or squeezed until the
+        // last dot's front edge, a cap's radius past the end of its dash, sits that gap (and EDGE) from the
+        // ring. With a dot on the ring (D206), the last one sat a pixel into it, a crammed pair at the marker.
+        const L = arc.getTotalLength(), R = ringOf(mark);
+        const n = Math.max(2, Math.round((L + cap - R - EDGE) / (dash + space)));
+        const off = (p: number): number => {
+          const q = arc.getPointAtLength(Math.min(L, (n - 1) * p + dash));
+          return Math.hypot(q.x - c.x, q.y - c.y) - cap - R - (p - dash - 2 * cap) - EDGE;
+        };
+        let lo = (dash + space) * .7, hi = (dash + space) * 1.3;
+        for (let j = 0; j < 32; j++) { const mid = (lo + hi) / 2; if (off(mid) > 0) lo = mid; else hi = mid; }
+        const step = (lo + hi) / 2;
+        arc.style.strokeDasharray = `${dash} ${(step - dash).toFixed(4)}`;
+        // The mask that reveals the arc runs 4px on past its end, under the marker, along its last
+        // direction (D206), and a disc in it, out to half a gap past the ring, keeps out the one dash that
+        // falls under the ring, so none of it shows before the marker lands or round its edge after.
+        const tx = dx * .3, ty = c.y - (top - 40 - 18 * k), tl = Math.hypot(tx, ty) || 1;
         fronts[i].setAttribute('d', `${d} l ${f1(tx / tl * 4)} ${f1(ty / tl * 4)}`);
+        cuts[i].setAttribute('cx', f1(c.x));
+        cuts[i].setAttribute('cy', f1(c.y));
+        cuts[i].setAttribute('r', (R + (step - dash - 2 * cap + EDGE) / 2).toFixed(2));
         masks[i].setAttribute('x', '-200');
         masks[i].setAttribute('y', '-400');
         masks[i].setAttribute('width', String(launch.offsetWidth + 400));
         masks[i].setAttribute('height', String(launch.offsetHeight + 600));
       });
+      launch.classList.add('pinned');
     };
     const play = (): void => {
       if (played) return;
@@ -1348,7 +1403,7 @@ const ROLES: { name: string; hue: Hue }[] = [
         runs.forEach((run, i) => {
           const progress = run.effect?.getComputedTiming().progress ?? 1;
           if (progress < .995) live = true;
-          else roles[i].classList.add('landed');
+          else landOne(i);
           const arc = arcs[i], comet = comets[i];
           const at = arc.getPointAtLength(Math.max(0, Math.min(1, progress)) * arc.getTotalLength());
           comet.setAttribute('cx', f1(at.x));

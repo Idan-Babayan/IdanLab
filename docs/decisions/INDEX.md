@@ -189,7 +189,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
 | D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |
 | D186 | 2026-12-10 | content | A writeup's publication date is read from git history at build time | active |
-| D187 | 2026-12-10 | marketing | Home's hero maps the platforms as stars wired to the headline's full stop | amended by D212 |
+| D187 | 2026-12-10 | marketing | Home's hero maps the platforms as stars wired to the headline's full stop | amended by D212, D214 |
 | D188 | 2026-12-10 | marketing | Home's bar shows the visit's uptime in its right column | active |
 | D189 | 2026-12-10 | marketing | Home's display headings trim to their letters | active |
 | D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | active |
@@ -208,10 +208,13 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D203 | 2026-12-11 | infra | The social card follows the landing hero | active |
 | D204 | 2026-12-11 | marketing | About's text inks clear its glows where they peak | active |
 | D205 | 2026-12-12 | marketing | About's routes leave the full stop in its colour, part as they leave it, and stop 5px short of every star | active |
-| D206 | 2026-12-12 | marketing | Where I'm headed's arcs part as they take off and end on their markers | active |
-| D207 | 2026-12-12 | marketing | About's maps are measured in fractional pixels, each entrance taken out | active |
+| D206 | 2026-12-12 | marketing | Where I'm headed's arcs part as they take off and end on their markers | amended by D215 |
+| D207 | 2026-12-12 | marketing | About's maps are measured in fractional pixels, each entrance taken out | amended by D215 |
 | D208 | 2026-12-12 | marketing | About's maps play once, where they can be seen | amended by D211 |
 | D209 | 2026-12-12 | marketing | About's maps draw in the system's colours under forced colours | active |
 | D210 | 2026-12-12 | marketing | About's maps step aside where its traits lack their room, home's rule in About's terms | active |
 | D211 | 2026-12-12 | marketing | About's hidden parts never wait on a script that cannot run | active |
-| D212 | 2026-12-12 | marketing | Home's routes fan out clear of the copy, the lede dropping only where the fan cannot | active |
+| D212 | 2026-12-12 | marketing | Home's routes fan out clear of the copy, the lede dropping only where the fan cannot | amended by D213 |
+| D213 | 2026-12-13 | marketing | Home's neighbouring routes part as they leave the full stop | active |
+| D214 | 2026-12-13 | marketing | Home keeps About's rules for what waits, what moves and what colours it takes | active |
+| D215 | 2026-12-13 | marketing | Where I'm headed's markers sit on their arcs, each the last dot | active |
