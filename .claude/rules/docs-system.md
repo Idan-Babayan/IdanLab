@@ -32,7 +32,7 @@ Areas, used as INDEX tags and as spec module names: `infra`, `css`, `design`, `c
 
 Only when the owner asks, and only after proposing the entry in chat.
 
-An entry is warranted by a choice with a rejected alternative a future session might re-propose, a change readers of the site can see, or an amendment to an earlier entry. Bookkeeping and mechanical rules go straight into the spec.
+An entry is warranted by a choice with a rejected alternative a future session might re-propose, a change readers of the site can see, or an amendment to an earlier entry. A bug fix takes no entry, even when it changes what an earlier entry describes or what readers see, unless the way it fixes rejects an alternative a future session might re-propose (D216). Bookkeeping and mechanical rules go straight into the spec.
 
 1. A proposed entry carries no ID. The ID is assigned when the entry is written: the last INDEX row plus one.
 2. Append the entry to the current quarter's file (at a quarter boundary, create the file with the same two-line header as the others), and append its INDEX row.
