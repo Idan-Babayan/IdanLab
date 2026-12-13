@@ -910,6 +910,11 @@ const PHASES: { name: string; does: string }[] = [
     .star .ring, .star .ticks, .pf.pending .ping, .mbar .mbar-empty { stroke: CanvasText; }
     .pf:is(:hover, :focus-visible, .is-hot) :is(.ring, .ticks) { stroke: Highlight; }
     .star .core, .mbar rect, .dot, .log-dot, .sw { fill: CanvasText; filter: none; }
+    /* The pips' fills are backgrounds, which a contrast theme forces to the page colour, so every rating
+       read as four empty rings: as on every page (components.css), the glyph steps out of the forcing and
+       draws its rings and fills in CanvasText. */
+    .dpips { --pips-c: CanvasText; }
+    .dpips i { forced-color-adjust: none; }
     .pf.pending .core { stroke: CanvasText; }
     .node circle { fill: Canvas; stroke: CanvasText; filter: none; }
     .node text { fill: CanvasText; }

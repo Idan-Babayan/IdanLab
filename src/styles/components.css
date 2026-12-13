@@ -236,6 +236,14 @@
 .dpips[data-level="2"] i:nth-child(2) { width: 6px; height: 6px; }
 .dpips[data-level="3"] i:nth-child(3) { width: 7px; height: 7px; }
 .dpips[data-level="4"] i:nth-child(4) { width: 8px; height: 8px; }
+/* A contrast theme forces a background to the page colour, while the rings, being borders, take the
+   text colour, so every rating read as four empty rings: the glyph steps out of the forcing and draws
+   its rings and fills in the system's text colour, as home's small marks do, so the count still carries
+   the rating. Home's copy carries the same rule. */
+@media (forced-colors: active) {
+  .dpips { --pips-c: CanvasText; }
+  .dpips i { forced-color-adjust: none; }
+}
 
 /* ── Taxonomy vocabulary: slug to hue, declared once ──────────────────────────
    The ten value classes every taxonomy consumer carries (the rail pill, the card meta line, the
