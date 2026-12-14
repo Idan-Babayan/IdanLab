@@ -892,8 +892,8 @@ const PHASES: { name: string; does: string }[] = [
     :root.wait .reveal:not(.in) { opacity: 0; transform: translateY(28px); }
   }
 
-  /* Keyboard focus, in the content pages' model (design.md, "Focus rings, the skip link and the main
-     landmark"): one rule draws every ring, 2px at a 2px offset, :focus-visible only, held at
+  /* Keyboard focus, in the content pages' model (.claude/rules/spec/design.md, "Focus rings and the
+     skip link"): one rule draws every ring, 2px at a 2px offset, :focus-visible only, held at
      specificity 0 by :where() so an element with a geometric need can out-rank it; its colour is
      --focus-ring, lime by default, and an element that wears a colour sets it (a platform its hue). */
   :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
