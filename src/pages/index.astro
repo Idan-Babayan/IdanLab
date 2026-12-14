@@ -784,18 +784,19 @@ const PHASES: { name: string; does: string }[] = [
      short of it in the grid's column and at the 74ch cap. Open, the line slides to its full height with no
      pause, as a tap is deliberate (max-height to max-content, where interpolate-size is supported, and
      snapping elsewhere), the row makes room under its last line for the chevron, and the chevron turns to
-     point up. */
+     point up. Closing cuts and fades the line at once, its fade pinned to the second line from the top so
+     it is in place at any height, and only the emptied room slides shut: a fade that waits for the slide's
+     end, as a pointer screen's does, leaves the chevron on bare text meanwhile. */
   .log-more { display: none; }
   @media (hover: none) {
     #log { --fade: linear-gradient(90deg, #000 calc(100% - 5rem), transparent calc(100% - 1.9rem)); }
     .log-e { position: relative; }
     .log-row { transition: background .25s ease, padding-bottom .32s cubic-bezier(.2,.8,.2,1); }
-    .log-desc { height: auto; max-height: 2lh; white-space: normal;
-      transition: max-height .32s cubic-bezier(.2,.8,.2,1), mask-image 0s linear .32s allow-discrete; }
+    .log-desc { height: auto; max-height: 2lh; white-space: normal; transition: max-height .32s cubic-bezier(.2,.8,.2,1); }
     .log-desc.is-cut { mask-image: linear-gradient(#000, #000), var(--fade); mask-size: 100% 1lh, 100% 1lh;
-      mask-position: top, bottom; mask-repeat: no-repeat; }
+      mask-position: 0 0, 0 1lh; mask-repeat: no-repeat; }
     .log-e.is-open > .log-row { padding-bottom: 2.6rem; }
-    .log-e.is-open .log-desc { max-height: max-content; mask-image: none; transition-delay: 0s; }
+    .log-e.is-open .log-desc { max-height: max-content; mask-image: none; }
     /* COUPLED to .log-row's padding: the .9rem puts the target's right edge on the row's where the line
        runs to the row's padding, and the bottom centres the target on the cut line, which ends 1.15rem
        above the row's foot and is .97rem at a 1.6 leading tall. */
@@ -1518,7 +1519,8 @@ const PHASES: { name: string; does: string }[] = [
      text is measured against its resting lines, never against its box, so a row sliding shut is never
      read as one that fits. On touch each row also records where its line ends, from the row's right edge
      (--line-end), for the chevron to sit there. A tap on a chevron opens or closes its line in place:
-     rows open independently, and nothing is remembered across loads. */
+     rows open independently, and nothing is remembered across loads. A line is measured again the moment
+     it closes, so one a turned phone has given room to fit closes with no fade and no chevron. */
   const logBox = document.getElementById('log') as HTMLElement | null;
   if (logBox) {
     const touch = window.matchMedia('(hover: none)');
@@ -1545,6 +1547,7 @@ const PHASES: { name: string; does: string }[] = [
       if (!more) return;
       const open = (more.parentElement as HTMLElement).classList.toggle('is-open');
       more.setAttribute('aria-expanded', String(open));
+      if (!open) markCut();
     });
   }
 
