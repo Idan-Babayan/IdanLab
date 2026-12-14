@@ -192,7 +192,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D187 | 2026-12-10 | marketing | Home's hero maps the platforms as stars wired to the headline's full stop | amended by D212, D214 |
 | D188 | 2026-12-10 | marketing | Home's bar shows the visit's uptime in its right column | active |
 | D189 | 2026-12-10 | marketing | Home's display headings trim to their letters | active |
-| D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | active |
+| D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | amended by D218 |
 | D191 | 2026-12-10 | marketing | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |
 | D192 | 2026-12-10 | docs | Home and About get a spec module of their own | active |
 | D193 | 2026-12-10 | design | Where tiers and categories meet on home, their hues may sit under dEOK 0.065 | active |
@@ -220,3 +220,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D215 | 2026-12-13 | marketing | Where I'm headed's markers sit on their arcs, each the last dot | active |
 | D216 | 2026-12-13 | design | The difficulty pips keep their fill under forced colours | active |
 | D217 | 2026-12-13 | marketing | Both constellations size from their own canvas, never from the window's resize event | active |
+| D218 | 2026-12-13 | marketing | On touch, a chevron opens a lab log row's full description in place | active |
