@@ -13,6 +13,12 @@
 // a screen reader reads the visible label first ("recon"), then the box, as a sighted reader sees it.
 // Not role="note" (announced inconsistently) or role="group" (adds "grouping" to every box), and not
 // aria-labelledby on an aside, which reads the label twice. Principle.astro stays an <aside>, named.
+//
+// A SOURCE goes in a <SourceLine> inside the callout, where the line belongs (SourceLine.astro).
+//
+// PROPS: type, which the taxonomy guard checks, and optionally label. astro build does not type-check
+// props, so any other fails the build here, naming the file: a Callout given a source's props would
+// otherwise drop them in silence.
 
 type CalloutType = 'recon' | 'loot' | 'intel' | 'defense' | 'vuln';
 
@@ -21,6 +27,13 @@ interface Props {
   label?: string;
 }
 
+const where: string = Astro.locals.starlightRoute?.entry?.filePath ?? Astro.url.pathname;
+const PROPS: ReadonlySet<string> = new Set(['type', 'label']);
+for (const name of Object.keys(Astro.props)) {
+  if (!PROPS.has(name)) {
+    throw new Error(`[Callout] ${where}: unknown prop "${name}". A Callout takes type and optionally label: a source goes in a <SourceLine> inside it.`);
+  }
+}
 const { type, label } = Astro.props;
 const text: string = label ?? type;
 
