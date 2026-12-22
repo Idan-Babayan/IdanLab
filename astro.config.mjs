@@ -15,7 +15,7 @@ import remarkInjectSearchMeta from './plugins/remark-inject-search-meta.mjs';
 import remarkTransformLead from './plugins/remark-transform-lead.mjs';
 import validateDecorativeGlyphs from './plugins/validate-decorative-glyphs.mjs';
 import { checkHistory } from './src/lib/git-history.mjs';
-import { writeupGroups } from './src/lib/sidebar.mjs';
+import { platformGroups } from './src/lib/sidebar.mjs';
 
 export default defineConfig({
   site: 'https://idanlab.dev',
@@ -199,33 +199,8 @@ export default defineConfig({
           link: '/about/',
           attrs: { class: 'sb-about' },
         },
-        // A platform is its landing, then the groups its content earns (src/lib/sidebar.mjs), never one
-        // autogenerate over its whole directory, which would list the landing as a second entry of the
-        // platform's name and label each group with its raw directory name ("binary-exploitation").
-        // Each landing's entry names what the platform holds, in its page's own words (a wargame's hub
-        // does it through its frontmatter), never the platform itself: the group heading above already
-        // does. Every label is distinct because each is also the pager's link text, where no heading
-        // sits above it.
-        {
-          label: 'HackTheBox',
-          collapsed: true,
-          items: [{ label: 'Machines', link: '/hackthebox/' }, ...writeupGroups('hackthebox')],
-        },
-        {
-          label: 'VulnHub',
-          collapsed: true,
-          items: [{ label: 'VMs', link: '/vulnhub/' }, ...writeupGroups('vulnhub')],
-        },
-        {
-          label: 'PicoCTF',
-          collapsed: true,
-          items: [{ label: 'Challenges', link: '/picoctf/' }, ...writeupGroups('picoctf')],
-        },
-        {
-          label: 'OverTheWire',
-          collapsed: true,
-          items: [{ label: 'Wargames', link: '/overthewire/' }, ...writeupGroups('overthewire')],
-        },
+        // The platforms, from src/lib/taxonomy.mjs, each with the groups its content earns.
+        ...platformGroups(),
       ],
     }),
     // After the build, fails it when a decorative character (an arrow, a //, a dot between words)

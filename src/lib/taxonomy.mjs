@@ -1,18 +1,85 @@
 // src/lib/taxonomy.mjs
-// What a writeup's MIDDLE directory means, per platform, in one dependency-free table.
+// The platforms, and what a writeup's MIDDLE directory means on each, in one dependency-free module.
 //
-// A writeup lives at src/content/docs/<platform>/<middle>/<slug>.mdx, and the middle tier means
-// something different on each platform: a DIFFICULTY tier on HackTheBox and VulnHub, a picoCTF
-// CATEGORY on PicoCTF, a wargame on OverTheWire (which renders in wargames mode and never consults
-// this table). PlatformIndex used to assume difficulty everywhere and coerce anything else to a
-// "misc" tier that existed nowhere in the content, which is how 21 PicoCTF challenges rendered as
-// misc. There is no fallback here on purpose: a middle directory outside its platform's list is a
-// content error and fails the build, naming the allowed values.
+// A writeup lives at src/content/docs/<platform>/<middle>/<slug>.mdx. PLATFORMS is the one list of the
+// platforms: the content loader, the plugins, the sidebar and the components read it, and none keeps a
+// list of its own. The loader fails the build on a page in any other folder (src/content.config.ts). What
+// cannot read it, the CSS hues, home's star and the social card's alt text, one search finds
+// (.claude/rules/spec/content.md, "Taxonomy: where a writeup lives").
 //
-// CONSUMED BY BOTH NODE AND VITE. plugins/remark-inject-writeupmeta.mjs imports this at config
-// load (plain Node, outside Vite's pipeline) and the Astro components import it through Vite, so
-// this file imports NOTHING: no Vite-only "?url" or "?raw" assets, no TypeScript, no other module.
-// That constraint is the reason the table is not part of src/components/badges/icons.ts.
+// The middle directory means something different per platform, its AXIS: a DIFFICULTY tier on HackTheBox
+// and VulnHub, a picoCTF CATEGORY on PicoCTF. OverTheWire has none: its middle directory is a wargame, a
+// name and not a taxonomy, and its landing renders in wargames mode. There is no fallback on purpose: a
+// middle directory outside its platform's groups is a content error and fails the build, naming the
+// allowed values.
+//
+// CONSUMED BY BOTH NODE AND VITE. astro.config.mjs and the plugins import this at config load (plain
+// Node, outside Vite's pipeline) and the components import it through Vite, so this file imports
+// NOTHING: no Vite-only "?url" or "?raw" assets, no TypeScript, no other module. That constraint is the
+// reason the badge marks stay in src/components/badges/icons.ts, keyed by a platform's name.
+
+/**
+ * @typedef {object} PlatformRow
+ * @property {string} slug its directory, its URL, and the end of its .pf-<slug> and .p-<slug> classes
+ * @property {string} name
+ * @property {'difficulty' | 'category' | null} axis what its middle directory means; null, a wargame
+ * @property {string} holds what its landing lists, in the page's own words: the landing's sidebar entry
+ * @property {[string, string]} unit what one writeup is called where home and About count them, singular then plural
+ * @property {string} tagline one line
+ * @property {string} icon its mark in public/icons/, on its landing and on About
+ * @property {string} chip its chip's class on the badge row
+ */
+
+/**
+ * The platforms in the site's order, hardest to easiest: the sidebar's, and home's and About's, which
+ * list a platform with no writeups after the rest.
+ * @type {PlatformRow[]}
+ */
+export const PLATFORMS = [
+  {
+    slug: 'hackthebox',
+    name: 'HackTheBox',
+    axis: 'difficulty',
+    holds: 'Machines',
+    unit: ['machine', 'machines'],
+    tagline: 'Retired machines, owned and documented.',
+    icon: '/icons/htb.svg',
+    chip: 'pf-htb',
+  },
+  {
+    slug: 'vulnhub',
+    name: 'VulnHub',
+    axis: 'difficulty',
+    holds: 'VMs',
+    unit: ['machine', 'machines'],
+    tagline: 'Vulnerable VMs, pulled apart in my home lab.',
+    icon: '/icons/vulnhub.svg',
+    chip: 'pf-vh',
+  },
+  {
+    slug: 'picoctf',
+    name: 'PicoCTF',
+    axis: 'category',
+    holds: 'Challenges',
+    unit: ['challenge', 'challenges'],
+    tagline: 'Where I built my CTF fundamentals.',
+    icon: '/icons/picoctf.svg',
+    chip: 'pf-pico',
+  },
+  {
+    slug: 'overthewire',
+    name: 'OverTheWire',
+    axis: null,
+    holds: 'Wargames',
+    unit: ['level', 'levels'],
+    tagline: 'Wargames that taught me Linux the hard way.',
+    icon: '/icons/overthewire.svg',
+    chip: 'pf-otw',
+  },
+];
+
+/** A platform's row by its directory name, or undefined for a folder that is no platform. @param {string | undefined} slug */
+export const findPlatform = (slug) => PLATFORMS.find((p) => p.slug === slug);
 
 // Ordinal. The level feeds the difficulty pips (filled count = level) and is the same 1 to 4 that
 // src/components/badges/icons.ts records as difficultyLevel for the frontmatter enum.
@@ -34,16 +101,6 @@ export const PICO_CATEGORIES = [
   { slug: 'reverse-engineering', label: 'Reverse Engineering' },
   { slug: 'binary-exploitation', label: 'Binary Exploitation' },
 ];
-
-// Which axis each platform groups by. OverTheWire is absent on purpose: it renders in wargames
-// mode (PlatformIndex mode="wargames") and its middle tier is a wargame name, not a taxonomy. A
-// platform missing from this table that renders in writeups mode fails the build in PlatformIndex
-// rather than defaulting, so a fifth platform is a decision, not an accident.
-export const PLATFORM_AXIS = {
-  hackthebox: 'difficulty',
-  vulnhub: 'difficulty',
-  picoctf: 'category',
-};
 
 // The registry an axis resolves against.
 export const AXIS_GROUPS = {

@@ -1,18 +1,18 @@
 // plugins/remark-transform-lead.mjs
-// Names the page's LEAD at build time. The lead is the first block of a page under one of the four
-// platform directories, past its imports, MDX comments and the injected badge row. When that block is
-// a quote it is the page's goal or its overview, and the page itself says which: a quote that opens
-// with "Goal:" (any case) is a goal, any other quote is an overview. Every Bandit level and PicoCTF
-// writeup opens with its "> Goal:" line, the first step of their template; the HackTheBox writeups and
-// the Bandit hub open with an overview; the landings open with a component and have no lead.
+// Names the page's LEAD at build time. The lead is the first block of a page under a platform
+// directory, past its imports, MDX comments and the injected badge row. When that block is a quote it
+// is the page's goal or its overview, and the page itself says which: a quote that opens with "Goal:"
+// (any case) is a goal, any other quote is an overview. Every Bandit level and PicoCTF writeup opens
+// with its "> Goal:" line, the first step of their template; the HackTheBox writeups and the Bandit hub
+// open with an overview; the landings open with a component and have no lead.
 //
 // WHY A REMARK PLUGIN. CSS cannot read text, so no selector can tell a goal from an overview. And the
 // table of contents is outside the markdown: Starlight adds its first entry itself (the #_top link,
 // labelled from the tableOfContents.overview UI string), so no remark plugin can rename it. This pass
 // DECIDES and records the verdict; overrides/PageSidebar.astro APPLIES it to the TOC.
 //
-// Gate: files under src/content/docs/{hackthebox,vulnhub,picoctf,overthewire}/, index pages (hubs and
-// landings) included. Windows backslashes are normalised first. Any other file is left untouched.
+// Gate: files under a platform directory (a row of PLATFORMS in src/lib/taxonomy.mjs), index pages (hubs
+// and landings) included. Windows backslashes are normalised first. Any other file is left untouched.
 //
 // Outputs, on a page with a lead:
 //   - the quote is marked data-lead="goal" or data-lead="overview" through data.hProperties (merged
@@ -30,17 +30,15 @@
 //   - a "> Goal:" quote anywhere but the first block, with its line: a goal opens its page.
 //
 // Coupling: src/styles/prose.css keys the label and the edge on [data-lead], so a quote this pass does
-// not mark (a section intro) stays as it is. The PageSidebar override's LEAD_PAGE path test names the
-// same four directories as PLATFORM_DIRS below: keep the two in step.
+// not mark (a section intro) stays as it is. The PageSidebar override reads the verdict only on a page
+// under a platform directory, by the same table.
 //
 // Dependencies: unist-util-visit, declared in package.json so this plugin and the pipeline resolve
-// one copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile").
+// one copy (.claude/rules/spec/infra.md, "Dependencies and the lockfile"). taxonomy.mjs is plain data.
 
 import { visit, SKIP } from "unist-util-visit";
+import { findPlatform } from "../src/lib/taxonomy.mjs";
 
-// The four platform directories. The PageSidebar override's LEAD_PAGE test names the same four:
-// keep the two in step.
-const PLATFORM_DIRS = ["hackthebox", "vulnhub", "picoctf", "overthewire"];
 // "Goal:" in any case, and the spaces after it, at the very start of the quote's first text.
 const GOAL_PREFIX = /^goal:[ \t]*/i;
 // The plugin-frontmatter key the override reads back through render(entry).
@@ -48,7 +46,7 @@ const KEY = "leadKind";
 
 const onPlatform = (filePath) => {
   const match = filePath.replace(/\\/g, "/").match(/\/src\/content\/docs\/([^/]+)\//);
-  return match !== null && PLATFORM_DIRS.includes(match[1]);
+  return match !== null && findPlatform(match[1]) !== undefined;
 };
 
 // What renders nothing at the top of a page, or is generated there: imports, MDX comments and

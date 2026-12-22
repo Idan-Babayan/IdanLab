@@ -1,10 +1,10 @@
 ---
 import {
-  platformLogos, platformIcons, osLogos, osIcons, environmentIcons, categoryGlyph, platformSlug, difficultyLevel,
+  platformLogos, platformIcons, osLogos, osIcons, environmentIcons, categoryGlyph, difficultyLevel,
   type Platform, type OS, type Environment, type Difficulty,
 } from './icons';
 import DifficultyPips from './DifficultyPips.astro';
-import { findGroup } from '../../lib/taxonomy.mjs';
+import { PLATFORMS, findGroup } from '../../lib/taxonomy.mjs';
 
 interface Props {
   platform: Platform;
@@ -27,10 +27,6 @@ interface Props {
   category?: string;
 }
 const { platform, os, environment, difficulty, category } = Astro.props;
-
-const platformClass: Record<Platform, string> = {
-  HackTheBox: 'pf-htb', VulnHub: 'pf-vh', PicoCTF: 'pf-pico', OverTheWire: 'pf-otw',
-};
 
 // The four axes are string-literal unions, but `astro build` does not type-check .astro props and
 // this repo has no `astro check` (it would pull in @astrojs/check + typescript). So the unions are
@@ -57,6 +53,12 @@ for (const [name, value, registries] of axes) {
     const known = registries.flatMap((r) => Object.keys(r));
     throw new Error(`WriteupMeta: unknown ${name} "${value}". Expected one of: ${known.join(', ')}.`);
   }
+}
+
+// The platform's row, for its chip's class (and its slug, once the filter routes ship).
+const platformRow = PLATFORMS.find((p) => p.name === platform);
+if (platformRow === undefined) {
+  throw new Error(`WriteupMeta: "${platform}" has a mark in icons.ts but no row in src/lib/taxonomy.mjs.`);
 }
 
 // Category is validated against the taxonomy registry rather than an icon registry: it has ONE shared
@@ -111,7 +113,7 @@ const envClass = `wm-env-${envSlug}`; // wm-env-standalone | wm-env-active-direc
         attrs then (they exist only to stop Starlight prefetching dead routes). The category anchor
         points at the platform landing's rail rather than a filter route, since the landing already
         filters by category client-side.
-    <a class={`wm-chip ${platformClass[platform]}`} href={`/platform/${platformSlug[platform]}`} data-astro-prefetch="false">
+    <a class={`wm-chip ${platformRow.chip}`} href={`/platform/${platformRow.slug}`} data-astro-prefetch="false">
       {platform === 'HackTheBox'
         ? <span class="wm-ico" set:html={platformIcons.HackTheBox} />
         : <img class="wm-ico wm-ico-logo" src={platformLogos[platform]} alt="" width="15" height="15" loading="eager" decoding="async" />}{platform}
@@ -134,7 +136,7 @@ const envClass = `wm-env-${envSlug}`; // wm-env-standalone | wm-env-active-direc
         search entry and excerpt; .sr-only carries user-select: none, so they stay off the clipboard.
         The two logo images load eagerly: the row sits right under the h1, above the fold at every
         width, so lazy loading only made the browser wait to learn that before fetching them. */}
-    <span class={`wm-chip ${platformClass[platform]}`}>
+    <span class={`wm-chip ${platformRow.chip}`}>
       {platform === 'HackTheBox'
         ? <span class="wm-ico" set:html={platformIcons.HackTheBox} />
         : <img class="wm-ico wm-ico-logo" src={platformLogos[platform]} alt="" width="15" height="15" loading="eager" decoding="async" />}<span class="sr-only" data-pagefind-ignore>{'Platform: '}</span>{platform}

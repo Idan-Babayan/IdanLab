@@ -12,14 +12,12 @@
  * THE AXIS IS PER PLATFORM (src/lib/taxonomy.mjs, 2026-09-07). What a writeup's middle
  * directory MEANS differs by platform: a difficulty tier on HackTheBox and VulnHub, a
  * picoCTF category on PicoCTF, a wargame on OverTheWire (mode="wargames", which never
- * consults the axis). This component used to assume difficulty everywhere and coerce
- * anything else to a "misc" tier that existed nowhere in the content, which rendered 21
- * PicoCTF challenges as misc. There is no fallback now: a middle directory outside its
- * platform's registry fails the build naming the allowed values, and a platform that
- * renders in writeups mode without an axis fails too, so a fifth platform is a decision.
+ * consults the axis). There is no fallback: a middle directory outside its platform's
+ * registry fails the build naming the allowed values, a platform the table lacks fails,
+ * and so does one that renders in writeups mode without an axis.
  *
  * The data comes from ./writeups.ts, which home reads too, so a landing and home never disagree: the
- * draft rule, the entries, each one's group, the platform names and taglines, and the card blurb.
+ * draft rule, the entries, each one's group, and the card blurb.
  *
  * Effects (3D tilt + glare, scroll-reveal stagger, count-up, one-time decode)
  * were ported from the homepage of the time so the pages felt identical, not
@@ -36,9 +34,9 @@ import {
 	type AxisKey,
 	type Entry,
 	type Group,
-	type PlatformMeta,
 	type WriteupGroup,
 } from './writeups';
+import type { PlatformRow } from '../lib/taxonomy.mjs';
 
 interface Props {
 	platform: string;
@@ -53,18 +51,18 @@ interface Props {
 const { platform, mode = 'writeups' } = Astro.props;
 const isWargames: boolean = mode === 'wargames';
 
-// The axis is dereferenced ONLY in writeups mode: OverTheWire renders in wargames mode and has no
-// entry in the table on purpose.
+// The axis is dereferenced ONLY in writeups mode: OverTheWire renders in wargames mode and has none on
+// purpose.
 const axis: AxisKey | null = isWargames ? null : axisOf(platform);
 if (!isWargames && axis === null) {
 	throw new Error(
-		`PlatformIndex: platform "${platform}" renders in writeups mode but declares no axis in src/lib/taxonomy.mjs. ` +
-			`Add it to PLATFORM_AXIS (difficulty or category) or render it with mode="wargames".`
+		`PlatformIndex: platform "${platform}" renders in writeups mode but its row in src/lib/taxonomy.mjs has no axis. ` +
+			`Give it one (difficulty or category) or render it with mode="wargames".`
 	);
 }
 const groups: Group[] = axis === null ? [] : groupsOf(axis);
 
-const meta: PlatformMeta = metaOf(platform);
+const meta: PlatformRow = metaOf(platform);
 
 interface CardModel {
 	href: string;

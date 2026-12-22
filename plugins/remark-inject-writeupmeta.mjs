@@ -28,32 +28,24 @@
 
 import { visit } from "unist-util-visit";
 import { parse } from "acorn";
-import { PLATFORM_AXIS, AXIS_GROUPS, findGroup } from "../src/lib/taxonomy.mjs";
+import { AXIS_GROUPS, findGroup, findPlatform } from "../src/lib/taxonomy.mjs";
 
 const COMPONENT_NAME = "WriteupMeta";
 const IMPORT_SPECIFIER = "@components/badges/WriteupMeta.astro";
-
-// SINGLE SOURCE OF TRUTH for platform. The directory is authoritative: a writeup's platform is a
-// fact about where it lives, not a value an author restates (and can mistype) in frontmatter.
-// Keys are the on-disk lowercase directory names under src/content/docs/.
-const DIR_TO_PLATFORM = {
-  hackthebox: "HackTheBox",
-  vulnhub: "VulnHub",
-  picoctf: "PicoCTF",
-  overthewire: "OverTheWire",
-};
 
 // Frontmatter axes forwarded to the component, in the order they are rendered.
 const OPTIONAL_FIELDS = ["os", "environment", "difficulty"];
 
 const CONTENT_ROOT = "/src/content/docs/";
 
-// A file is a writeup, and gets the badge row, only when it sits under one of the four platform
-// directories and is not a section index. Hubs (index.mdx) and everything outside those directories
-// are exempt, so a stray os/environment field elsewhere can never trigger an injection.
-// Returns { platform, dir, segments } for a writeup, or null when the file is not one. `dir` is the
-// on-disk platform directory (the key of DIR_TO_PLATFORM and of PLATFORM_AXIS); `segments` is the
-// path under the content root, so segments[1] is the middle directory when there is one.
+// A file is a writeup, and gets the badge row, only when it sits under a platform directory (a row of
+// PLATFORMS in src/lib/taxonomy.mjs) and is not a section index. Hubs (index.mdx) and everything outside
+// those directories are exempt, so a stray os/environment field elsewhere can never trigger an injection.
+// The directory is authoritative: a writeup's platform is a fact about where it lives, not a value an
+// author restates (and can mistype) in frontmatter.
+// Returns { platform, axis, dir, segments } for a writeup, or null when the file is not one. `platform`
+// is the platform's name, `axis` what its middle directory means, `dir` the on-disk platform directory;
+// `segments` is the path under the content root, so segments[1] is the middle directory when there is one.
 const writeupLocation = (filePath) => {
   const normalized = String(filePath ?? "").replace(/\\/g, "/");
   const at = normalized.lastIndexOf(CONTENT_ROOT);
@@ -63,14 +55,14 @@ const writeupLocation = (filePath) => {
   if (segments.length < 2) return null;
 
   const dir = segments[0];
-  const platform = DIR_TO_PLATFORM[dir];
-  if (!platform) return null;
+  const row = findPlatform(dir);
+  if (!row) return null;
 
   const filename = segments[segments.length - 1];
   if (!/\.mdx$/i.test(filename)) return null;
   if (/^index\.mdx$/i.test(filename)) return null;
 
-  return { platform, dir, segments };
+  return { platform: row.name, axis: row.axis, dir, segments };
 };
 
 // Absent means "no usable value": undefined, null (an empty `os:` parses to null), a non-string, or
@@ -174,8 +166,7 @@ const allowedSlugs = (axis) => AXIS_GROUPS[axis].map((group) => group.slug).join
 // returns the extra attributes to forward to the component: today that is `category` on a
 // category-axis platform, nothing on the others. Runs on every writeup, BEFORE the badges opt-out,
 // because these are content-shape rules and hold whether or not a badge row renders.
-const applyAxisRules = ({ platform, dir, segments, frontmatter, filePath }) => {
-  const axis = PLATFORM_AXIS[dir];
+const applyAxisRules = ({ platform, axis, dir, segments, frontmatter, filePath }) => {
   // The middle directory, or null for a file placed directly under the platform (picoctf/x.mdx).
   const middle = segments.length >= 3 ? segments[1] : null;
   const shape = `src/content/docs/${dir}/<${axis ?? "middle"}>/<slug>.mdx`;

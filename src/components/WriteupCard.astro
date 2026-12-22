@@ -25,6 +25,7 @@
  * Matches the homepage card WOW: accent bar, cursor glare, 3D tilt, reveal stagger.
  */
 import DifficultyPips from './badges/DifficultyPips.astro';
+import { findPlatform } from '../lib/taxonomy.mjs';
 
 /**
  * The writeup's group on its platform's axis, computed by PlatformIndex from the DIRECTORY and
@@ -66,17 +67,13 @@ const {
 	showEnvironment = false, tags = [], showPlatform = false,
 } = Astro.props;
 
-const PLATFORM_LABEL: Record<string, string> = {
-	hackthebox: 'HackTheBox',
-	vulnhub: 'VulnHub',
-	picoctf: 'PicoCTF',
-	overthewire: 'OverTheWire',
-};
-const platformLabel: string = PLATFORM_LABEL[platform] ?? platform;
-
 // `astro build` does not type-check .astro props and this repo has no `astro check`, so the shape
-// the filter hook and the glyph depend on is checked here rather than shipped as a card with no
-// data-* attribute, no pips and an accessible name reading "undefined".
+// the hues, the filter hook and the glyph depend on is checked here rather than shipped as a card with
+// no platform, no data-* attribute, no pips and an accessible name reading "undefined".
+const platformLabel: string | undefined = findPlatform(platform)?.name;
+if (platformLabel === undefined) {
+	throw new Error(`WriteupCard: "${title}" names "${platform}", which is no platform in src/lib/taxonomy.mjs.`);
+}
 if (!group || (group.key !== 'difficulty' && group.key !== 'category') || !group.slug || !group.label) {
 	throw new Error(`WriteupCard: "${title}" needs a group { key, slug, label }; got ${JSON.stringify(group)}.`);
 }

@@ -1,13 +1,13 @@
 /**
  * writeups.ts: the writeups as the site lists them, one module for every page that lists them.
  *
- * The platform landings (PlatformIndex) and home read the content through here, so a landing's cards and
- * counts and home's star map can never disagree: the draft rule, which entries a platform holds, where
- * each sits on its platform's axis, the platform names and taglines, and the card blurb. It imports
- * `astro:content`, so it runs only under Vite; the modules Node also imports stay in src/lib.
+ * Each such page reads the content through here, so a landing's cards and counts and home's star map can
+ * never disagree: the draft rule, what a writeup is, which entries a platform holds, where each sits on
+ * its platform's axis, and the card blurb. The platforms themselves are the rows of src/lib/taxonomy.mjs.
+ * It imports `astro:content`, so it runs only under Vite; the modules Node also imports stay in src/lib.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { PLATFORM_AXIS, AXIS_GROUPS } from '../lib/taxonomy.mjs';
+import { AXIS_GROUPS, PLATFORMS, findPlatform, type PlatformRow } from '../lib/taxonomy.mjs';
 import { publicationDates } from '../lib/git-history.mjs';
 
 export type Entry = CollectionEntry<'docs'>;
@@ -29,38 +29,36 @@ export interface WriteupGroup {
 	level?: Level;
 }
 
-export interface PlatformMeta {
-	name: string;
-	tagline: string; // one line, no em dashes
-	icon: string;
-	/** What one writeup is called where home counts them, singular then plural. */
-	unit: readonly [string, string];
+/** A platform's row. A name the table lacks is a typo in a page's props, and fails the build. */
+export function metaOf(platform: string): PlatformRow {
+	const row = findPlatform(platform);
+	if (!row) {
+		throw new Error(
+			`writeups.ts: unknown platform "${platform}". ` +
+				`Expected one of: ${PLATFORMS.map((p) => p.slug).join(', ')} (src/lib/taxonomy.mjs).`
+		);
+	}
+	return row;
 }
-
-/** The platforms in the site's order (the sidebar's), the order home's star map draws them in. */
-export const PLATFORM_META: Record<string, PlatformMeta> = {
-	hackthebox: { name: 'HackTheBox', tagline: 'Retired machines, owned and documented.', icon: '/icons/htb.svg', unit: ['machine', 'machines'] },
-	vulnhub: { name: 'VulnHub', tagline: 'Vulnerable VMs, pulled apart in my home lab.', icon: '/icons/vulnhub.svg', unit: ['machine', 'machines'] },
-	picoctf: { name: 'PicoCTF', tagline: 'Where I built my CTF fundamentals.', icon: '/icons/picoctf.svg', unit: ['challenge', 'challenges'] },
-	overthewire: { name: 'OverTheWire', tagline: 'Wargames that taught me Linux the hard way.', icon: '/icons/overthewire.svg', unit: ['level', 'levels'] },
-};
-
-/** A platform's meta, or a bare stand-in for one the table lacks, which PlatformIndex still renders. */
-export const metaOf = (platform: string): PlatformMeta =>
-	PLATFORM_META[platform] ?? { name: platform, tagline: '', icon: `/icons/${platform}.svg`, unit: ['writeup', 'writeups'] };
 
 /**
  * Every docs entry with a route in this build: Starlight's own route filter, copied from its
  * utils/routing. A `draft: true` page has no route in production, so nothing may list it there; in dev it
- * keeps its route and its listing, which hides the break. SecretTerminal copies the same two lines. Re-read
- * both against Starlight's on every upgrade (.claude/rules/spec/infra.md, "Upgrade path").
+ * keeps its route and its listing, which hides the break. Re-read it against Starlight's on every upgrade
+ * (.claude/rules/spec/infra.md, "Upgrade path").
  */
 export const routedDocs = (): Promise<Entry[]> =>
 	getCollection('docs', ({ data }) => import.meta.env.MODE !== 'production' || data.draft === false);
 
+/**
+ * Whether an entry is a writeup, {platform}/{middle}/{slug}. A landing is {platform} and a wargame's hub
+ * {platform}/{wargame}, and a page outside a platform sits at the root: the content loader refuses any
+ * other folder.
+ */
+export const isWriteup = (entry: Entry): boolean => entry.id.split('/').length > 2;
+
 /** The axis a platform groups by, or null where it has none (OverTheWire, whose middle tier is a wargame). */
-export const axisOf = (platform: string): AxisKey | null =>
-	(PLATFORM_AXIS as Record<string, AxisKey | undefined>)[platform] ?? null;
+export const axisOf = (platform: string): AxisKey | null => metaOf(platform).axis;
 
 /** The groups an axis resolves against, in their canonical order. */
 export const groupsOf = (axis: AxisKey): Group[] => (AXIS_GROUPS as Record<AxisKey, Group[]>)[axis];
@@ -161,18 +159,16 @@ export async function newestWriteups(count: number): Promise<LoggedWriteup[]> {
 	const { head, byPath } = publicationDates();
 	const hubTitle = new Map(all.filter((e) => e.id.split('/').length === 2).map((e) => [e.id, e.data.title]));
 	const rows: LoggedWriteup[] = [];
-	for (const platform of Object.keys(PLATFORM_META)) {
-		const meta = metaOf(platform);
-		const axis = axisOf(platform);
+	for (const { slug: platform, name, axis } of PLATFORMS) {
 		for (const e of all.filter((x) => x.id.startsWith(`${platform}/`))) {
-			const parts = e.id.split('/');
 			let group: Omit<Slice, 'count'>;
 			if (axis !== null) {
 				const g = groupOf(e, platform, axis);
 				group = { kind: axis, slug: g.slug, label: g.label, level: g.level };
 			} else {
-				if (parts.length < 3) continue; // a wargame's hub
-				group = { kind: 'wargame', slug: parts[1], label: hubTitle.get(`${platform}/${parts[1]}`) ?? parts[1] };
+				if (!isWriteup(e)) continue; // a wargame's hub
+				const wargame = e.id.split('/')[1];
+				group = { kind: 'wargame', slug: wargame, label: hubTitle.get(`${platform}/${wargame}`) ?? wargame };
 			}
 			// The history keys a file by its path from the repository's root, as entry.filePath gives it.
 			if (!e.filePath) throw new Error(`writeups.ts: "${e.id}" has no file path to find in the history.`);
@@ -180,10 +176,10 @@ export async function newestWriteups(count: number): Promise<LoggedWriteup[]> {
 			rows.push({
 				id: e.id,
 				platform,
-				platformName: meta.name,
+				platformName: name,
 				href: `/${e.id.toLowerCase()}/`,
 				title: e.data.title,
-				description: cardDescription(e.data.description, meta.name),
+				description: cardDescription(e.data.description, name),
 				commit: (stamp ?? head).commit,
 				time: (stamp ?? head).time,
 				date: (stamp ?? head).date,
@@ -215,10 +211,8 @@ export async function newestWriteups(count: number): Promise<LoggedWriteup[]> {
  */
 export async function platformSummaries(): Promise<PlatformSummary[]> {
 	const all = await routedDocs();
-	return Object.keys(PLATFORM_META).map((platform): PlatformSummary => {
-		const meta = metaOf(platform);
+	return PLATFORMS.map(({ slug: platform, name, axis, tagline, unit }): PlatformSummary => {
 		const entries = all.filter((e) => e.id.startsWith(`${platform}/`));
-		const axis = axisOf(platform);
 		let slices: Slice[];
 		if (axis !== null) {
 			const counts = new Map<string, number>();
@@ -244,11 +238,11 @@ export async function platformSummaries(): Promise<PlatformSummary[]> {
 		const total = slices.reduce((n, s) => n + s.count, 0);
 		return {
 			slug: platform,
-			name: meta.name,
-			tagline: meta.tagline,
+			name,
+			tagline,
 			href: `/${platform}/`,
 			total,
-			unit: total === 1 ? meta.unit[0] : meta.unit[1],
+			unit: total === 1 ? unit[0] : unit[1],
 			pending: total === 0,
 			slices,
 		};
