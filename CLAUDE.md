@@ -71,6 +71,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **TypeScript in `.astro` `<script>` blocks uses explicit assertions** (`as NodeListOf<HTMLElement>`, `as HTMLElement | null`, `!`, `?? ''`), so VS Code shows no problems.
 - **Decorative characters** (`//`, `#`, arrows, dots, `~`) keep their look but never reach a screen reader as themselves: silent, or read as what they mean ("// SECURITY NOTES" is read "SECURITY NOTES", "cd ~" is read "cd home"). Check each one, existing or new, in Chrome's accessibility tree; the build guard covers only part (D130; `css.md`, "Decoration says nothing to a screen reader").
 - **A change that makes a spec module or a ROADMAP line untrue updates it in the same commit.**
+- **Write what decides a thing, never how it stands today.** In the docs, a code comment or a new ledger entry, give no count, no list of which pages or files have something, and no "yet" for anything that changes as content is added: state the rule, or point to the code that knows. A number or a name stays when it is a limit, a layout rule, a closed set the build enforces, a model to copy (Busqueda), or a dated measurement in the ledger.
 
 ## Git policy
 
