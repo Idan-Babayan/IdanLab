@@ -1,6 +1,25 @@
 @layer starlight, tokens, base, prose, chrome, components, pages, utilities;
-/* Utilities: single-purpose helpers that must sit above the named layers, today .sr-only.
+/* Utilities: single-purpose rules that must win over every named layer, the components' included.
    Layer order, not file order, decides precedence. */
+/* A HEADING OWNS THE SPACE UNDER IT. The heading's bottom margin (--heading-space-below, on
+   .sl-heading-wrapper in prose.css) and the top margin of the block after it collapse to the larger of the
+   two, so a block that brings more than the heading asks takes the gap over: a code block's own 1.4rem
+   under an h2 stood at 22.4px where the heading asks 17.5. So the block after a heading gives its top
+   margin up, and it does so HERE because this is the last layer: one selector beats a margin declared in
+   any other, whatever its weight, so no component moves its margin to suit a heading, and one added later
+   is covered as it lands.
+   Two margins stay out of reach. A component's own scoped style is unlayered, so AttackPath keeps the
+   room it asks for. And a margin INSIDE the block still collapses out through its top: a <Steps> list
+   opens on its first paragraph's, the paragraph gap.
+   Deliberately UNGUARDED by :not(:where(.not-content *)): this sets external rhythm on whatever block
+   follows a heading, component roots included; spacing BETWEEN blocks is the surrounding context's
+   business, and the guard convention covers only rules that reach into a component's internals. */
+@layer utilities {
+.sl-markdown-content .sl-heading-wrapper + * {
+  margin-top: 0;
+}
+} /* @layer utilities */
+
 /* Visually hidden aria-live region (omit if an .sr-only utility already exists in the file). */
 @layer utilities {
 .sl-markdown-content .sr-only {

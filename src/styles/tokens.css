@@ -224,6 +224,9 @@ html[data-theme="dark"] {
                                card's edge, so after a toggle, a callout or a quote the eye sees 39px
                                above an h3 and 31 below it (37 and 28 on a phone). At 18px, the paragraph
                                gap, the heading would sit nearer that card than its own text.
+                               BELOW is the whole gap, whatever follows: utilities.css, the last layer,
+                               zeroes the top margin of the block after a heading, which would otherwise
+                               collapse with this one to the larger. It names the two it cannot reach.
                                INVARIANT, keep it when tuning: the space BELOW stays under
                                --prose-paragraph-gap at every level, so a heading binds to its text more
                                tightly than paragraphs bind to each other. At 0.5em that holds while a

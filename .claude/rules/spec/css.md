@@ -20,6 +20,7 @@ paths:
 - **Every other module opens with that exact statement** (all but `fonts.css`, which holds only `@font-face`), so any chunk order establishes the same order. A new module does the same.
 - **Never author a layered rule in a component `<style>` or in a stylesheet emitted as its own chunk:** a layer block there can arrive ahead of the statement and declare its layer out of order. Reordering `customCss` in `astro.config.mjs` changes nothing: the minifier merges each layer's blocks in the declared order.
 - **Layer order decides precedence**, not file order and not selector weight, so a rule never needs to out-specify a rule in an earlier layer. See D086.
+- **`utilities` holds what must win over every component,** at any weight: `.sr-only` made unselectable (see `components.md`, "Invisible to the eye is not invisible to the clipboard"), and the zeroed top margin of whatever block follows a heading, so the heading alone sets the gap under it and no component moves its margin to suit one.
 - **`overrides.css` is the only unlayered surface** (next section).
 
 ## The layer law and the tail contract
