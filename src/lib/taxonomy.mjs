@@ -13,11 +13,6 @@
 // load (plain Node, outside Vite's pipeline) and the Astro components import it through Vite, so
 // this file imports NOTHING: no Vite-only "?url" or "?raw" assets, no TypeScript, no other module.
 // That constraint is the reason the table is not part of src/components/badges/icons.ts.
-//
-// COUPLING TO KEEP IN STEP: the PicoCTF category labels and their order are also written as
-// literals in the astro.config.mjs sidebar (deliberately untouched, see .claude/rules/spec/content.md, "Taxonomy: where a writeup lives"). If the sidebar
-// is reordered or a label changes, change it here too; the filter rail and the writeup chip read
-// this table, the sidebar reads its own.
 
 // Ordinal. The level feeds the difficulty pips (filled count = level) and is the same 1 to 4 that
 // src/components/badges/icons.ts records as difficultyLevel for the frontmatter enum.

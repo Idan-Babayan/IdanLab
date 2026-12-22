@@ -3,7 +3,7 @@ paths:
   - "src/content/**"
   - "src/assets/**"
   - "src/content.config.ts"
-  - "src/lib/{taxonomy,chip-units,external-links,git-history}.mjs"
+  - "src/lib/{taxonomy,sidebar,chip-units,external-links,git-history}.mjs"
   - "plugins/**"
   - "astro.config.mjs"
 ---
@@ -12,17 +12,16 @@ paths:
 
 ## Taxonomy: where a writeup lives
 
-- **One flat `.mdx` file per writeup,** `src/content/docs/<platform>/<middle>/<slug>.mdx`, never a per-writeup folder, so autogenerate lists each as one entry and a writeup in a live tier needs no `astro.config.mjs` change (D035).
+- **One flat `.mdx` file per writeup,** `src/content/docs/<platform>/<middle>/<slug>.mdx`, never a per-writeup folder, so autogenerate lists each as one entry (D035).
 - **The platform is the directory** (`hackthebox`, `vulnhub`, `picoctf`, `overthewire`; D080), and so is a PicoCTF category (D110): neither is ever a frontmatter field, and a `category:` key fails the build.
 - **The middle directory means something different per platform:** a difficulty tier on HackTheBox and VulnHub, a picoCTF category on PicoCTF, the wargame on OverTheWire, which has no axis. `src/lib/taxonomy.mjs` declares the axis (`PLATFORM_AXIS`) and the slugs (`DIFFICULTY_TIERS`, `PICO_CATEGORIES`). On a platform with an axis, an unknown middle directory, or none, fails the build naming the allowed values (D110).
 - **OverTheWire is three tiers:** landing, wargame hub, levels. A hub's cards open each phase's first level, and only the sidebar, the pager and home's log list levels.
-- **Directories are lowercase, and `autogenerate.directory` names them exactly:** Starlight matches case-sensitively, so a mismatch drops a tier from the sidebar while its pages still build. Windows hides a case-only difference and Cloudflare's Linux build does not.
+- **Directories are lowercase:** a tier or category in another case fails the build. Elsewhere, in an image's path say, Windows hides a case-only difference and Cloudflare's Linux build does not.
 - **A writeup moves in a commit of its own,** by `git mv` (a case-only rename needs it, `core.ignorecase=true`), nothing else changed, so its date follows: a move that rewrites the file dates it afresh.
 - **A writeup path** is a non-index `.mdx` file under a platform directory; hubs and landings are `index` files. Nothing outside a writeup path gets a badge row or the axis rules, whatever its frontmatter.
 - **Only `.mdx`:** the content loader (`gatedDocsLoader` in `src/content.config.ts`) refuses any other non-index file under a platform directory at content sync. It must be the loader: a remark-stage throw is fatal for `.mdx` but only logged for `.md`, which ships an empty page on a green build.
 - **Images** go in the parallel, non-routed tree `src/assets/<platform>/<middle>/<slug>/`, renamed `<slug>-1.png` onward, referenced by a relative Markdown path four levels up (`../../../../assets/...`) in plain Markdown image syntax, never `<Image />` or an absolute `/public` path, so `astro:assets` optimizes and hashes them (D035).
 - **The four directories are listed in code that moves together:** `PLATFORM_DIRS` in `src/content.config.ts` mirrors `DIR_TO_PLATFORM` in `plugins/remark-inject-writeupmeta.mjs`, and `PLATFORM_DIRS` in `plugins/remark-transform-lead.mjs` mirrors `LEAD_PAGE` in `src/components/overrides/PageSidebar.astro`. A new platform also needs a sidebar group, a `PLATFORM_AXIS` entry if it groups by an axis, its `PLATFORM_META` entry (`writeups.ts`), home's hue and star place, and its name checked at 320px (see `design.md`, "Platform landings").
-- **PicoCTF's category labels and order are written twice,** in `PICO_CATEGORIES` and in the sidebar's groups in `astro.config.mjs`: change both.
 - **Re-check two colour kinships as their first writeups land:** the first Reverse Engineering writeup puts ring orange (`--tx-orange`) beside the amber's light ink (`--pw-amber-ink`), the first Hard writeup the vuln callout beside `--tier-hard` (see `design.md`, "Taxonomy palettes").
 
 ## Frontmatter
@@ -126,11 +125,10 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 
 ## Sidebar and hidden pages
 
-- **Every platform group is a manual structure** in `astro.config.mjs`, never an autogenerate over the platform directory, which lists raw directory names and the landing twice.
+- **A platform's groups build themselves** (`src/lib/sidebar.mjs`): after its landing, one collapsed group per tier, category or wargame folder that holds a published writeup, in the taxonomy's order and labels, a wargame's label its hub's title. So a first writeup needs no config edit, and a level with no hub fails the build. A folder with only drafts gets no group, because Starlight renders one with no pages, or no folder, as an empty toggle on a green build. Never an autogenerate over the platform directory, which lists raw directory names and the landing twice.
 - **The top-level order is positional:** each group's dot and focus ring key on `ul.top-level > li:nth-child(n)` in `chrome.css`, so adding or reordering a top-level group needs its dot and ring there (see `chrome.md`, "The sidebar").
 - **Each group opens on its landing,** labelled with what it holds in the page's own words (Bandit's hub through `sidebar.label`), never the platform's name. Keep the labels distinct: each is also the pager's link text where Prev/Next reaches a landing (D129).
-- **A tier or category is a collapsed group over its directory,** commented out while its directory holds no writeup: an `autogenerate.directory` that does not exist fails the build. A writeup in a tier with no live group shows on its landing, never in the sidebar, so the first one uncomments or adds its group.
-- **PicoCTF:** each category is a named group, in `PICO_CATEGORIES` order, with no index page of its own (the group is the tier). Within a category autogenerate's alphabetical order stands and no page carries `sidebar.order`: the challenges are standalone.
+- **A PicoCTF category has no index page of its own:** the group is the tier. Within it autogenerate's alphabetical order stands and no page carries `sidebar.order`: the challenges are standalone.
 - **Hiding a page:** a page in no autogenerated directory stays out of the sidebar if unlisted (`/secret`, the 404). To keep it out of search too, set `pagefind: false` and a `noindex` robots meta in its frontmatter `head` (D178).
 
 ## Site search fields

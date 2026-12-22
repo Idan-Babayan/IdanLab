@@ -102,14 +102,7 @@
 
 ## Next (committed)
 - [CONTENT] Mass-import ~50 existing writeups via the pipeline (HTB / VulnHub / PicoCTF / OTW), each as a
-  flat `.mdx` with images under the parallel `src/assets` tree (D035). Once the HTB Hard folder has
-  content, uncomment its (lowercase) sidebar group in `astro.config.mjs`. VulnHub's Easy, Medium and Hard
-  groups are written there too, all commented because there are no VulnHub writeups yet: uncomment each
-  with its tier's first writeup, which otherwise builds and shows on the VulnHub landing but never reaches
-  the sidebar. PicoCTF's six per-category groups are written in `astro.config.mjs`, five live (General
-  Skills, Cryptography, Web Exploitation, Forensics, Binary Exploitation); Reverse Engineering stays
-  commented until it gets a writeup (an `autogenerate.directory` that does not exist fails the build),
-  and the archive holds none for it.
+  flat `.mdx` with images under the parallel `src/assets` tree (D035).
 - [DESIGN] **With VulnHub's first writeup published, home's sky takes the sidebar's order:** hardest to
   easiest, HackTheBox, VulnHub, PicoCTF, OverTheWire, never alphabetical. `PLACE` in
   `src/pages/index.astro` sets each star by hand, and down the arc from the top they read HackTheBox,
