@@ -33,8 +33,10 @@
 //
 // PLACEMENT. A <SourceLine> (src/components/SourceLine.astro) names the source of what a callout says,
 // so it sits directly inside a Callout, on a line of its own, and never in a recon callout: recon
-// reports the writeup's own scan, and its last paragraph is the Assessment. Only this stage sees the
-// nesting: a component cannot see its parent.
+// reports the writeup's own scan, and its last paragraph is the Assessment. A <SourceQuote> never sits
+// inside a Callout, at any depth: in the box it would say again what the callout says, so the callout
+// cites its source with a SourceLine instead (D219). Only this stage sees the nesting: a component
+// cannot see its parent.
 
 import { visit } from 'unist-util-visit';
 
@@ -223,6 +225,19 @@ export default function remarkValidateContentTaxonomy() {
             node,
           );
         }
+      }
+
+      // 4. Placement: no SourceQuote anywhere inside a Callout, however deep (a list item, a Toggle).
+      if (node.name === 'Callout') {
+        visit(node, (inner) => {
+          if (inner !== node && JSX_NODE_TYPES.has(inner.type) && inner.name === 'SourceQuote') {
+            fail(
+              'SourceQuote inside a Callout: in the box it would say again what the callout says. Cite the source ' +
+                'with a <SourceLine> inside the callout, or, when the page relies on the exact words, move the quote out of it.',
+              inner,
+            );
+          }
+        });
       }
     });
 

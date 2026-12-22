@@ -6,6 +6,11 @@
 // puts attribution outside the blockquote). The caption is SourceCaption.astro's line, which a Callout's
 // source shares: "From <from> on <host>, <Month YYYY>.", each optional part dropping out cleanly.
 //
+// WHERE IT MAY GO: never inside a Callout, at any depth. In the box it would say again what the callout
+// says, so the callout cites its source with a SourceLine (SourceLine.astro) instead (D219). Only the
+// taxonomy guard sees the nesting, so the check lives there
+// (plugins/remark-validate-content-taxonomy.mjs).
+//
 // PROPS, each checked because astro build does not type-check them, and a bad one fails the build
 // naming the file and the prop (.claude/rules/spec/components.md, "Every component"):
 //   href  required: an https URL off the site, the page the words come from.
