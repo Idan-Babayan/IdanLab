@@ -144,7 +144,7 @@ results/10.129.16.68/scans/tcp139/enum4linux.txt
 
 </Toggle>
 
-`enum4linux`, over NetBIOS on port 139, asking the same anonymous question I just asked by hand. Most of what it returned is Exchange talking to itself, so I keep the handful that look like accounts a person would use.
+The door was port 139: `enum4linux`, over NetBIOS, asking the same anonymous question I just asked by hand. Most of what it returned is Exchange talking to itself, so I keep the handful that look like accounts a person would use.
 
 <Toggle label="Saving the account names <code>users.txt</code>">
 
@@ -189,7 +189,7 @@ One of the seven answers, and it answers with a hash. The other six stay silent,
 
 <Callout type="vuln">
 
-`svc-alfresco` has Kerberos pre-authentication disabled, so the KDC will hand out an AS-REP for it to anyone who asks, and part of that reply is encrypted with a key derived from the account's password. That part is an offline-crackable hash: no interaction with the account, no failed logons, no lockout, just request and crack, though the request itself still lands in the DC's log.
+Kerberos pre-authentication is disabled for `svc-alfresco`, so the KDC will hand out an AS-REP for it to anyone who asks, and part of that reply is encrypted with a key derived from the account's password. That part is an offline-crackable hash: no interaction with the account, no failed logons, no lockout, just request and crack, though the request itself still lands in the DC's log.
 
 </Callout>
 

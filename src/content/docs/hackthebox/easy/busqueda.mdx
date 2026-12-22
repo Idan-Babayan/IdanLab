@@ -358,7 +358,7 @@ f84a6b33fb5a   mysql:8              "docker-entrypoint.s…"   3 years ago   Up 
 
 </Toggle>
 
-`docker-inspect` takes a format string and a container name, letting me read a container's full configuration, including environment variables. I pull Gitea's config and pipe it through `jq` for readability.
+The script's `docker-inspect` action takes a format string and a container name, letting me read a container's full configuration, including environment variables. I pull Gitea's config and pipe it through `jq` for readability.
 
 <Toggle label="Container environment <code>docker-inspect gitea</code>">
 

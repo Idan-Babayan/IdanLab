@@ -140,7 +140,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D135 | 2026-10-11 | components | The PasswordReveal block's chevron sits at 0.8 on paper | active |
 | D136 | 2026-10-11 | chrome | Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured | amended by D162, D163 |
 | D137 | 2026-10-11 | components | Flag golds: a display gold for the headings, the AA golds for small words, and the glyph in the TOC | active |
-| D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165, D204 |
+| D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165, D204, D219 |
 | D139 | 2026-10-11 | chrome | A marked code line shows one lime bar: Expressive Code's own, recoloured | amended by D162 |
 | D140 | 2026-10-17 | design | Screenshots take the code frames' edge, and the white captures keep their glare | active |
 | D141 | 2026-10-17 | components | The difficulty chip answers the pointer in its level's colour | active |
@@ -185,7 +185,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D180 | 2026-11-28 | infra | /secret/ stays in the sitemap with noindex, on purpose | active |
 | D181 | 2026-11-28 | infra | The repo's robots.txt and Cloudflare's managed block compose | active |
 | D182 | 2026-12-04 | content | External links open in a new tab and show the host they lead to | active |
-| D183 | 2026-12-08 | components | A sentence a writeup relies on is quoted on the page in a SourceQuote | amended by D185 |
+| D183 | 2026-12-08 | components | A sentence a writeup relies on is quoted on the page in a SourceQuote | amended by D185, D219 |
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
 | D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |
 | D186 | 2026-12-10 | content | A writeup's publication date is read from git history at build time | active |
@@ -221,3 +221,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D216 | 2026-12-13 | design | The difficulty pips keep their fill under forced colours | active |
 | D217 | 2026-12-13 | marketing | Both constellations size from their own canvas, never from the window's resize event | active |
 | D218 | 2026-12-13 | marketing | On touch, a chevron opens a lab log row's full description in place | active |
+| D219 | 2026-12-22 | components | A callout carries its own source in a SourceLine, set where the writer puts it | active |

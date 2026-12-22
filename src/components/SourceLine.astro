@@ -1,0 +1,46 @@
+---
+// src/components/SourceLine.astro
+//
+// A callout's source: one line, "From <from> on <host>, <Month YYYY>.", set inside a Callout where the
+// author puts it, most often right after the paragraph it backs, or last. It is SourceQuote's caption
+// line, drawn and checked by the same component (SourceCaption.astro), for a callout that already says
+// what the source says, in the writeup's own words. Only the attribution sits on the tint, so the tint
+// still means the writeup speaking; a sentence the page relies on word for word is a SourceQuote,
+// outside the callout (.claude/rules/spec/components.md, "SourceQuote").
+//
+// WHERE IT MAY GO is checked at build time, where the MDX nesting is visible
+// (plugins/remark-validate-content-taxonomy.mjs): directly inside a Callout, on a line of its own, and
+// never in a recon callout, which reports the writeup's own scan and ends on the Assessment. A screen
+// reader reads it where it stands, after the words it backs, with no ARIA.
+//
+// PROPS, checked here because astro build does not type-check them, a bad one failing the build naming
+// the file and the prop: href, required, and optionally from and date, as SourceCaption.astro states
+// them. Any other prop, or any content between the tags, fails too.
+import SourceCaption from './SourceCaption.astro';
+
+interface Props {
+  href: string;
+  from?: string;
+  date?: string;
+}
+
+const where: string = Astro.locals.starlightRoute?.entry?.filePath ?? Astro.url.pathname;
+function fail(message: string): never {
+  throw new Error(`[SourceLine] ${where}: ${message}`);
+}
+
+const PROPS: ReadonlySet<string> = new Set(['href', 'from', 'date']);
+for (const name of Object.keys(Astro.props)) {
+  if (!PROPS.has(name)) fail(`unknown prop "${name}". A SourceLine takes href, and optionally from and date.`);
+}
+const { href, from, date } = Astro.props;
+
+if (typeof href !== 'string' || href.trim() === '') {
+  fail('href is required: the https URL of the page the source is.');
+}
+if (Astro.slots.has('default')) {
+  fail('a SourceLine takes no content: its line is built from href, from and date.');
+}
+---
+
+<p class="cl-source"><SourceCaption of="SourceLine" href={href} from={from} date={date} /></p>

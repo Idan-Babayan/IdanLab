@@ -83,7 +83,7 @@ export default defineConfig({
   // rehypeExternalLinks: every link that leaves the site opens in a new tab and says so (the glyph its
   // generated class paints, a hidden "(opens in a new tab)"), and a bare URL shows its readable form;
   // any other external link fails the build (the rules are src/lib/external-links.mjs, shared with
-  // SourceQuote.astro). REHYPE, so it also sees an <a> written as JSX in MDX. Appended LAST, after the
+  // SourceCaption.astro). REHYPE, so it also sees an <a> written as JSX in MDX. Appended LAST, after the
   // chip pass, so grouping decides on the authored text and never sees the hidden note this appends.
   // For a bare URL either order builds the same pages: grouping reads only a link's edge characters,
   // and the readable form and the note leave both edges glue, as the URL's own are.

@@ -13,9 +13,9 @@ paths:
 ## Every component
 
 - **No build-time randomness:** component frontmatter runs at build time, so a random value is baked into the HTML and changes with every build, and upgrades are verified against byte-identical builds (D106). Derive it from the content: FlagCapture seeds its cipher from the flag, AttackPath hashes its chain for its ids. A client script may use randomness (FlagCapture's decode).
-- **Bad props fail the build:** `astro build` does not type-check `.astro` props, so AttackPath, PasswordReveal, SourceQuote, WriteupMeta, DifficultyPips and Toggle's label grouping throw, naming the fault. Callout's and FlagCapture's `type` are checked by the taxonomy guard instead (see `content.md`, "Build-time plugins and guards"), so a new `type` joins its list.
+- **Bad props fail the build:** `astro build` does not type-check `.astro` props, so AttackPath, Callout, PasswordReveal, SourceLine, SourceQuote, WriteupMeta, DifficultyPips and Toggle's label grouping throw, naming the fault. Callout's and FlagCapture's `type` are checked by the taxonomy guard instead (see `content.md`, "Build-time plugins and guards"), so a new `type` joins its list.
 - **A component whose children are running prose joins `PROSE_COMPONENTS`** in `src/lib/chip-units.mjs`, or the inline-code chips inside it never group (see `content.md`, "Build-time plugins and guards").
-- **A component that lists writeups reads them through Starlight's draft filter,** the expression Starlight's `utils/routing` uses for routes: `getCollection('docs', ({ data }) => import.meta.env.MODE !== 'production' || data.draft === false)`. Unfiltered, production ships a card or a `/secret` target for a draft that has no route, and `npm run dev`, where drafts keep theirs, hides the break. `routedDocs()` in `writeups.ts` serves `PlatformIndex` and home; `SecretTerminal` copies it (D111).
+- **A component that lists writeups reads them through Starlight's draft filter,** the expression Starlight's `utils/routing` uses for routes, in `routedDocs()` (`writeups.ts`), which `SecretTerminal` copies (D111). Unfiltered, production ships a card or a `/secret` target for a draft that has no route, and `npm run dev`, where drafts keep theirs, hides the break.
 - **The raised panel on paper is a literal with no token,** copied by several components (see `design.md`, "Tokens: where the values live").
 
 ## AttackPath
@@ -38,13 +38,14 @@ A guided infographic for a privilege-escalation chain: nodes climbing toward the
 
 `<Callout type label?>` from `Callout.astro`, styled by `.cl` and `.cl-<type>` in `components.css`, for `recon`, `loot`, `intel`, `vuln` and `defense` (D026). Where each type goes in a writeup is set by the content rules (see `content.md`, "Machine writeups: HackTheBox and VulnHub").
 
-- **The root is a `<div>`, not an `<aside>`:** an `<aside>` inside `<main>` is an unnamed complementary landmark, and Reader View drops it; as a div, a screen reader reads the label first (D132).
+- **The root is a `<div>`, not an `<aside>`** (D132): a screen reader reads the label, then the box in order, with no ARIA.
 - **The recon rail transform finds the callout by its MDX name and `type="recon"`** (see `content.md`, "Build-time plugins and guards"): renaming either turns every rail back into bullets.
-- **The glyphs are the site's own family,** drawn to the rules in `Callout.astro`'s comment, in `currentColor` so the callout's colours reach them with no glyph CSS; the svg is `aria-hidden`, and the component imports nothing from Starlight. The Standalone and Active Directory chips and the lead's goal glyph share the family; a new glyph joins it.
+- **The glyphs are the site's own family,** drawn to the rules in `Callout.astro`'s comment; the svg is `aria-hidden`, and the component imports nothing from Starlight. The Standalone and Active Directory chips and the lead's goal glyph share the family; a new glyph joins it.
 - **Five voices** (D125): a callout wears a colour the page already owns only where it means the same thing, never a platform's identity. Recon is the cyan secondary (links, port labels); loot the flag gold, because credentials are loot; vuln the magenta sudo wears (`.cx-priv`, privilege), one ink with it on paper (see `chrome.md`, "Code-block colour roles"); intel the one new hue, a lavender told from PicoCTF's purple by lightness and chroma; defense its own green. Intel's nearness to the medium-tier and Cryptography violets is accepted because every farther slot is near white, vuln's to the hard-tier magenta only because no page ships the hard tier.
 - **On paper** the border reads `--cl-bar` (3:1) and the glyph and label `--cl-ink` (4.5:1 on its own tint, model B, and on the darkest grid dot, model C), each solved from its dark hue (see `design.md`, "Light mode: paper and text inks"). Recon and loot copy their tokens (see `design.md`, "Tokens: where the values live").
 - **Inline code** takes `--cl-code-ink`, declared on `.cl` per theme because on paper body-size code needs 4.5:1 on the tint; its fill is a tint of the same accent, with no hairline.
 - **Bold is ink, not weight:** `<strong>` drops to 400 and takes `--cl-emph`, the callout's hue leaned into the body text, so it reads as the callout's, not as a shout or a link. On paper it leans the undeepened `--cl-ink`, never `--cl-code-ink`, which would dull it twice.
+- **A source is a `<SourceLine href from? date?>`** (D219): SourceQuote's caption alone, on its own line after the words it backs, never in recon.
 
 ## The recon rail
 
@@ -108,8 +109,8 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 `<SourceQuote href from? date?>`, imported by hand, keeps a sentence a writeup relies on on the page (D183, D185).
 
 - **HTML's model:** `<blockquote cite>` in a `<figure>` whose `<figcaption>` reads "From {from} on {host}, {Month YYYY}.", each optional part dropping out, and names the figure through `aria-labelledby`.
-- **The build fails** on an `href` not https or on the site, an empty `from` or slot, a `date` not `YYYY` or `YYYY-MM` (the source's own, D172), or any other prop.
-- **Typography, not a surface** (`.source-quote` in `components.css`, no `not-content`), its caption's link from `src/lib/external-links.mjs`.
+- **The build fails** on an `href` not https or on the site, an empty `from` or SourceQuote, a SourceLine with content, a `date` not `YYYY` or `YYYY-MM` (the source's own, D172), or any other prop.
+- **Typography, not a surface** (`.source-quote` and `.cl-source` in `components.css`, no `not-content`), both captions from `SourceCaption.astro`.
 
 ## Badge system (WriteupMeta)
 
@@ -159,3 +160,4 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - An embed, a link preview or a repository copy of a source: rejected, for the CSP, copyright and upkeep. See D183.
 - Archive copies beside a quote or a reference link: rejected, what matters lives on the page. See D183.
 - An accent, a Toggle or the citation on top for SourceQuote: rejected. See D185.
+- A source as Callout props, or a SourceQuote inside a Callout: rejected. See D219.

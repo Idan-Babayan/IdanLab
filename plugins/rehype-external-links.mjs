@@ -1,8 +1,8 @@
 // plugins/rehype-external-links.mjs
 // Decorates every link in content that leaves idanlab.dev, and fails the build on one whose text could
 // hide where it goes. The rules (what is external, the readable form, the attributes, the hidden note,
-// the class) live in src/lib/external-links.mjs, which SourceQuote.astro shares for its caption's link,
-// so the two cannot drift. This file only finds the links and applies them.
+// the class) live in src/lib/external-links.mjs, which SourceCaption.astro shares for the link in a
+// source line (SourceQuote's caption, a callout's source), so the two cannot drift. This file only finds the links and applies them.
 //
 // EACH EXTERNAL LINK GETS target="_blank", rel="noopener" merged into any rel it already carries, the
 // generated class and, last inside the link, a visually hidden " (opens in a new tab)" that site
@@ -40,8 +40,9 @@ import {
 // The forms a page allows, as the failure states them.
 const ALLOWED =
   'An external link in content is a bare URL on a reference line, "- Label: https://...", which the ' +
-  'build shows as its host and path and opens in a new tab, or the source of a sentence the page ' +
-  'relies on, quoted in a <SourceQuote href="https://...">.';
+  'build shows as its host and path and opens in a new tab, or a source: of a sentence the page relies ' +
+  'on, quoted in a <SourceQuote href="https://...">, or of a callout that says it in the writeup\'s own ' +
+  'words, a <SourceLine href="https://..." /> inside it.';
 
 const isJsx = (node) => node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
 const isLink = (node) => (node.type === 'element' && node.tagName === 'a') || (isJsx(node) && node.name === 'a');

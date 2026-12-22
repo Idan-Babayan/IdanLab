@@ -1,0 +1,74 @@
+---
+// src/components/SourceCaption.astro
+//
+// The line that says where borrowed words come from, one implementation for its two callers: SourceQuote
+// sets it in the <figcaption> under the quoted words, and SourceLine inside a callout, after the
+// writeup's own words about the source. It reads "From <from> on <host>, <Month YYYY>.", each optional part dropping
+// out cleanly ("From <host>." with neither), and names the source's own date, never the day it was read
+// (D172).
+//
+// PROPS, each checked here because astro build does not type-check them, and a bad one fails the build
+// naming the file, the caller and the prop (.claude/rules/spec/components.md, "Every component"):
+//   of    the calling component, named in every failure.
+//   href  an https URL off the site, the page the source is. Each caller says whether it is required.
+//   from  optional: who said it, in the writer's words. Absent, the line opens "From <host>".
+//   date  optional: YYYY or YYYY-MM, the source's own date, shown as "2016" or "October 2016".
+//
+// The link comes from src/lib/external-links.mjs, so it carries what every external link in content
+// carries (the new tab, rel, class, hidden note and glyph), with the host alone as its text.
+//
+// It renders the line alone, with no element of its own: each caller wraps it in the element its place
+// needs, on the caller's own template line, so no whitespace enters the line. The Fragment is what keeps
+// it out here: Astro drops whitespace before a root element, but keeps it, as a newline, before root
+// text. No <style>: the look is components.css's.
+import {
+  EXTERNAL_CLASS,
+  NEW_TAB_REL,
+  NEW_TAB_TARGET,
+  NEW_TAB_TEXT,
+  NOTE_CLASS,
+  TAIL_CLASS,
+  hostOf,
+  isExternal,
+  textPieces,
+} from '../lib/external-links.mjs';
+
+interface Props {
+  of: 'SourceQuote' | 'SourceLine';
+  href: string;
+  from?: string;
+  date?: string;
+}
+
+const { of, href, from, date } = Astro.props;
+const where: string = Astro.locals.starlightRoute?.entry?.filePath ?? Astro.url.pathname;
+function fail(message: string): never {
+  throw new Error(`[${of}] ${where}: ${message}`);
+}
+
+let url: URL | null = null;
+try {
+  url = new URL(href);
+} catch {
+  url = null;
+}
+if (url === null || url.protocol !== 'https:') fail(`href "${href}" is not an https URL.`);
+if (!isExternal(href)) fail(`href "${href}" is on this site: a source is a page elsewhere.`);
+
+if (from !== undefined && (typeof from !== 'string' || from.trim() === '')) {
+  fail('from is empty: name who said it, or leave the prop out.');
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dated: RegExpExecArray | null = date === undefined ? null : /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(date);
+if (date !== undefined && dated === null) {
+  fail(`date "${date}" is not YYYY or YYYY-MM: give the source's own year, or year and month.`);
+}
+const year: string = dated?.[1] ?? '';
+const month: string | undefined = dated?.[2];
+const shownDate: string | null = dated === null ? null : month === undefined ? year : `${MONTHS[Number(month) - 1] ?? ''} ${year}`;
+
+const { runs, last } = textPieces(hostOf(href));
+---
+
+<Fragment>From {from !== undefined && <Fragment>{from} on </Fragment>}<a href={href} class={EXTERNAL_CLASS} target={NEW_TAB_TARGET} rel={NEW_TAB_REL}>{runs.map((run) => (run.endsWith('/') ? <Fragment>{run}<wbr aria-hidden="true" /></Fragment> : run))}<span class={TAIL_CLASS}>{last}</span><span class={NOTE_CLASS} data-pagefind-ignore>{NEW_TAB_TEXT}</span></a>{shownDate !== null && <Fragment>, <time datetime={date}>{shownDate}</time></Fragment>}.</Fragment>

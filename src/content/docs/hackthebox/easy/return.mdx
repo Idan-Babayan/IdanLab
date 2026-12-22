@@ -262,7 +262,7 @@ SeTimeZonePrivilege           Change the time zone                Enabled
 
 </Toggle>
 
-`SeBackupPrivilege`, `SeRestorePrivilege`, and `SeLoadDriverPrivilege` on a print service account are already a red flag. Rights like these are almost never granted to a user directly: they arrive with a group. So the next question is which groups this account carries.
+On a print service account, `SeBackupPrivilege`, `SeRestorePrivilege`, and `SeLoadDriverPrivilege` are already a red flag. Rights like these are almost never granted to a user directly: they arrive with a group. So the next question is which groups this account carries.
 
 <Toggle label="Group membership <code>whoami /groups</code>">
 
@@ -380,11 +380,11 @@ SERVICE_NAME: vss
 
 </Toggle>
 
-`BINARY_PATH_NAME` is the field I rewrite, and `SERVICE_START_NAME` is the reason rewriting it is worth anything: whatever sits at that path runs as `LocalSystem`.
+The field I rewrite is `BINARY_PATH_NAME`, and `SERVICE_START_NAME` is the reason rewriting it is worth anything: whatever sits at that path runs as `LocalSystem`.
 
 All three calls use `sc.exe` and not `sc`, because Windows PowerShell, which is what the WinRM endpoint drops me into, keeps `sc` as an alias for `Set-Content`. The bare name would quietly write a file instead of talking to the service manager.
 
-`sc.exe start` then hangs, which looks like failure and is not. A raw reverse shell never speaks the service control protocol, so it never reports itself running, the manager waits out its thirty second start timeout, and the call dies with error 1053.
+Then `sc.exe start` hangs, which looks like failure and is not. A raw reverse shell never speaks the service control protocol, so it never reports itself running, the manager waits out its thirty second start timeout, and the call dies with error 1053.
 
 That verdict lands on the handshake, not on the process. Windows starts my binary as `LocalSystem` the moment the request arrives.
 

@@ -3,36 +3,29 @@
 //
 // A sentence a writeup relies on, quoted on the page, so it outlives its source. HTML's own model: the
 // words in a <blockquote cite>, the attribution in the <figcaption> of the <figure> around it (WHATWG
-// puts attribution outside the blockquote). The caption names who said it, the host and the source's
-// own date, never the day it was read (D172): "From <from> on <host>, <Month YYYY>.", each optional
-// part dropping out cleanly ("From <host>." with neither).
+// puts attribution outside the blockquote). The caption is SourceCaption.astro's line, which a Callout's
+// source shares: "From <from> on <host>, <Month YYYY>.", each optional part dropping out cleanly.
 //
-// PROPS, each checked here because astro build does not type-check them, and a bad one fails the build
+// WHERE IT MAY GO: never inside a Callout, at any depth. In the box it would say again what the callout
+// says, so the callout cites its source with a SourceLine (SourceLine.astro) instead (D219). Only the
+// taxonomy guard sees the nesting, so the check lives there
+// (plugins/remark-validate-content-taxonomy.mjs).
+//
+// PROPS, each checked because astro build does not type-check them, and a bad one fails the build
 // naming the file and the prop (.claude/rules/spec/components.md, "Every component"):
 //   href  required: an https URL off the site, the page the words come from.
 //   from  optional: who said it, in the writer's words. Absent, the caption opens "From <host>".
 //   date  optional: YYYY or YYYY-MM, the source's own date, shown as "2016" or "October 2016".
 //   the slot, required: the quoted words, in Markdown.
-// Any other prop fails too, so a stray `archive` cannot slip through unseen.
-//
-// The caption's link comes from src/lib/external-links.mjs, so it carries what every external link in
-// content carries (the new tab, rel, class, hidden note and glyph), with the host alone as its text.
+// Any other prop fails too, so a stray `archive` cannot slip through unseen. Here: the prop names, a
+// missing href and an empty slot. href's form, from and date are checked in SourceCaption.astro, the
+// one implementation the two callers share.
 //
 // It wears no surface. Its look is components.css's (.source-quote, in @layer components, which beats
 // the prose layer's blockquote card), so there is no <style> here, and no not-content on the root: the
 // excerpt is prose. SourceQuote is in PROSE_COMPONENTS (src/lib/chip-units.mjs), so inline code in
 // the excerpt groups like any other.
-import {
-  EXTERNAL_CLASS,
-  NEW_TAB_REL,
-  NEW_TAB_TARGET,
-  NEW_TAB_TEXT,
-  NOTE_CLASS,
-  TAIL_CLASS,
-  hostOf,
-  isExternal,
-  textPieces,
-} from '../lib/external-links.mjs';
+import SourceCaption from './SourceCaption.astro';
 
 interface Props {
   href: string;
@@ -54,34 +47,11 @@ const { href, from, date } = Astro.props;
 if (typeof href !== 'string' || href.trim() === '') {
   fail('href is required: the https URL of the page the words come from.');
 }
-let url: URL | null = null;
-try {
-  url = new URL(href);
-} catch {
-  url = null;
-}
-if (url === null || url.protocol !== 'https:') fail(`href "${href}" is not an https URL.`);
-if (!isExternal(href)) fail(`href "${href}" is on this site: a SourceQuote quotes a source elsewhere.`);
-
-if (from !== undefined && (typeof from !== 'string' || from.trim() === '')) {
-  fail('from is empty: name who said it, or leave the prop out.');
-}
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const dated: RegExpExecArray | null = date === undefined ? null : /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(date);
-if (date !== undefined && dated === null) {
-  fail(`date "${date}" is not YYYY or YYYY-MM: give the source's own year, or year and month.`);
-}
-const year: string = dated?.[1] ?? '';
-const month: string | undefined = dated?.[2];
-const shownDate: string | null = dated === null ? null : month === undefined ? year : `${MONTHS[Number(month) - 1] ?? ''} ${year}`;
 
 const quoted: string = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
 if (quoted.replace(/<[^>]*>/g, '').trim() === '') {
   fail('the quoted words are missing: put them between <SourceQuote> and </SourceQuote>.');
 }
-
-const { runs, last } = textPieces(hostOf(href));
 
 // The figure is named by its caption through aria-labelledby: Chrome names no figure from its
 // figcaption on its own (measured, Chrome 158). The id comes from the quote itself, as AttackPath's do,
@@ -93,5 +63,5 @@ const captionId = `sq-${hash.toString(36)}`;
 
 <figure class="source-quote" aria-labelledby={captionId}>
   <blockquote cite={href} set:html={quoted} />
-  <figcaption id={captionId}>From {from !== undefined && <Fragment>{from} on </Fragment>}<a href={href} class={EXTERNAL_CLASS} target={NEW_TAB_TARGET} rel={NEW_TAB_REL}>{runs.map((run) => (run.endsWith('/') ? <Fragment>{run}<wbr aria-hidden="true" /></Fragment> : run))}<span class={TAIL_CLASS}>{last}</span><span class={NOTE_CLASS} data-pagefind-ignore>{NEW_TAB_TEXT}</span></a>{shownDate !== null && <Fragment>, <time datetime={date}>{shownDate}</time></Fragment>}.</figcaption>
+  <figcaption id={captionId}><SourceCaption of="SourceQuote" href={href} from={from} date={date} /></figcaption>
 </figure>

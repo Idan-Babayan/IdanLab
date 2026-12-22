@@ -30,6 +30,13 @@
 // green build, which is the exact failure this guard exists to catch. Only task- remains a live
 // hand-authored family. port- is the recon rail's: the rail writes `port-label` after this guard has
 // run, so any hand-authored port- token fails the build too (D175).
+//
+// PLACEMENT. A <SourceLine> (src/components/SourceLine.astro) names the source of what a callout says,
+// so it sits directly inside a Callout, on a line of its own, and never in a recon callout: recon
+// reports the writeup's own scan, and its last paragraph is the Assessment. A <SourceQuote> never sits
+// inside a Callout, at any depth: in the box it would say again what the callout says, so the callout
+// cites its source with a SourceLine instead (D219). Only this stage sees the nesting: a component
+// cannot see its parent.
 
 import { visit } from 'unist-util-visit';
 
@@ -141,7 +148,7 @@ export default function remarkValidateContentTaxonomy() {
       throw new Error(`[content-taxonomy-guard] ${message}\n  at ${locationOf(node)}`);
     };
 
-    visit(tree, (node) => {
+    visit(tree, (node, _index, parent) => {
       if (!JSX_NODE_TYPES.has(node.type)) return;
       const attributes = Array.isArray(node.attributes) ? node.attributes : [];
 
@@ -200,6 +207,37 @@ export default function remarkValidateContentTaxonomy() {
             );
           }
         }
+      }
+
+      // 3. Placement: a SourceLine directly inside a Callout that is not recon.
+      if (node.name === 'SourceLine') {
+        if (node.type === 'mdxJsxTextElement') {
+          fail('SourceLine inside a sentence: it is a line of its own, so start it on a new line, after the words it backs.', node);
+        }
+        if (parent?.type !== 'mdxJsxFlowElement' || parent.name !== 'Callout') {
+          fail('SourceLine sits directly inside a Callout: it names the source of what that callout says.', node);
+        }
+        const typeAttr = (parent.attributes ?? []).find((a) => a.type === 'mdxJsxAttribute' && a.name === 'type');
+        if (typeAttr?.value === 'recon') {
+          fail(
+            'SourceLine in a recon callout: recon reports the writeup\'s own scan, so it takes no source. ' +
+              'Put it in the callout that explains the claim.',
+            node,
+          );
+        }
+      }
+
+      // 4. Placement: no SourceQuote anywhere inside a Callout, however deep (a list item, a Toggle).
+      if (node.name === 'Callout') {
+        visit(node, (inner) => {
+          if (inner !== node && JSX_NODE_TYPES.has(inner.type) && inner.name === 'SourceQuote') {
+            fail(
+              'SourceQuote inside a Callout: in the box it would say again what the callout says. Cite the source ' +
+                'with a <SourceLine> inside the callout, or, when the page relies on the exact words, move the quote out of it.',
+              inner,
+            );
+          }
+        });
       }
     });
 

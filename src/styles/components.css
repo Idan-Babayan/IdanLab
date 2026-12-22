@@ -401,7 +401,10 @@ html[data-theme="dark"] .port-label {
      darkest grid dot (model C) 9.72, 4.98 and 3.59.
    - The caption is the prose face in italic, a step under the prose size, with its own leading
      (.claude/rules/spec/css.md, "A pinned size implies a pinned leading"). Its link is an ordinary
-     external link (prose.css): cyan, the glyph, the hidden note.
+     external link (prose.css): cyan, the glyph, the hidden note. A callout's source (.cl-source) is
+     the same line from the same component (SourceCaption.astro), so it shares these rules; on the
+     callout tints its ink reads, at the lowest: dark 5.40:1 (loot), paper 4.96 and on the darkest dot
+     4.74 (vuln), and its link takes the callout's deeper inks (below).
    - The date keeps its line: a month broken from its year reads as two facts, and a long caption
      breaks it in the desktop column as a short one does on a phone.
    - Two paragraphs in one quote keep the prose gap, which the prose layer zeroes in every blockquote. */
@@ -420,23 +423,28 @@ html[data-theme="dark"] .port-label {
 .sl-markdown-content .source-quote > blockquote > p + p {
   margin-block-start: var(--prose-paragraph-gap);
 }
-.sl-markdown-content .source-quote > figcaption {
+.sl-markdown-content .source-quote > figcaption,
+.sl-markdown-content .cl > .cl-source {
   margin-block-start: 0.6rem;
-  padding-inline-start: calc(var(--blockquote-pad-x) + 3px);
   font-family: var(--body-face);
   font-style: italic;
   font-size: 1rem;
   line-height: 1.6;
   color: color-mix(in oklab, var(--sl-color-text) 58%, transparent);
 }
-.sl-markdown-content .source-quote > figcaption > time {
+.sl-markdown-content .source-quote > figcaption {
+  padding-inline-start: calc(var(--blockquote-pad-x) + 3px);
+}
+.sl-markdown-content .source-quote > figcaption > time,
+.sl-markdown-content .cl > .cl-source > time {
   white-space: nowrap;
 }
 html[data-theme="light"] .sl-markdown-content .source-quote > blockquote {
   border-inline-start-color: color-mix(in oklab, var(--sl-color-text) 55%, transparent);
   color: color-mix(in oklab, var(--sl-color-text) 88%, transparent);
 }
-html[data-theme="light"] .sl-markdown-content .source-quote > figcaption {
+html[data-theme="light"] .sl-markdown-content .source-quote > figcaption,
+html[data-theme="light"] .sl-markdown-content .cl > .cl-source {
   color: color-mix(in oklab, var(--sl-color-text) 66%, transparent);
 }
 } /* @layer components */
@@ -474,6 +482,10 @@ html[data-theme="light"] .sl-markdown-content .source-quote > figcaption {
   text-transform: uppercase;
 }
 .sl-markdown-content .cl > :last-child { margin-bottom: 0; }
+/* A callout's source (SourceLine.astro) is SourceQuote's caption line, its look shared through the
+   SourceQuote rules above. It sits 0.6rem under the block it backs, as a caption sits under its quote,
+   so that block gives up its bottom margin. */
+.sl-markdown-content .cl > :has(+ .cl-source) { margin-block-end: 0; }
 
 /* Per-type accent (border + icon + label), dark mode. Five voices, and a callout may wear a colour the
    page already owns only when it means the same thing there, never a platform's identity:
@@ -545,6 +557,18 @@ html[data-theme="light"] .sl-markdown-content .cl :not(pre) > code {
   color: var(--cl-code-ink);
   background-color: color-mix(in oklab, var(--acc) 13%, transparent);
   border-color: transparent;
+}
+/* A link on a callout's tint, on paper (a callout's source line holds one). The prose inks clear 4.5:1
+   on every tint (model B) but not on the darkest grid dot of the deepest (model C): on vuln the cyan
+   reads 4.20 there and the hover's lime 4.43. So inside a callout each ink is mixed 95% with black,
+   which holds its hue, as --cl-code-ink deepens --cl-ink. Lowest on vuln's tint, resting and under the
+   pointer: 5.12 and 5.39 (model B), 4.64 and 4.89 on the darkest dot (model C). Dark needs nothing: its
+   cyan clears 11:1 on every tint. */
+html[data-theme="light"] .sl-markdown-content .cl a:not(:where(.not-content *)) {
+  color: color-mix(in oklab, var(--tp-cyan-ink) 95%, #000);
+}
+html[data-theme="light"] .sl-markdown-content .cl a:not(:where(.not-content *)):hover {
+  color: color-mix(in oklab, var(--tp-lime-ink) 95%, #000);
 }
 
 /* --cl-emph is to BOLD PROSE what --cl-code-ink is to code, and it is deliberately a weaker value. Code
