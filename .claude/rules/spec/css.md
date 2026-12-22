@@ -90,7 +90,7 @@ A contrast ratio is a statement about a pair, and the backdrop is the half that 
 
 ## Decoration says nothing to a screen reader
 
-A character on the page for its look (the `//` before a label, the `#` before a heading, an arrow, a dot between two words, the `~` in a command) keeps that look exactly and never reaches a screen reader as itself: silent where it only decorates, read as what it stands for where it means something. "// SECURITY NOTES" is read "SECURITY NOTES", "# Recon" is read "Recon", the 404's "cd ~" is read "cd home". Characters that are content keep their voice: code, notation in writeup prose (`22/tcp`, a URL, a file name), `©`, `&`, the `@` in an address, `50+`, `∞`. Check every such character, existing or new, in Chrome's accessibility tree; the build checks only part of it. See D130.
+A character on the page for its look (the `//` before a label, the `#` before a heading, an arrow, a dot between two words, the `~` in a command) keeps that look exactly and never reaches a screen reader as itself: silent where it only decorates, read as what it stands for where it means something. "// SECURITY NOTES" is read "SECURITY NOTES", "# Recon" is read "Recon", the 404's "cd ~" is read "cd home". Characters that are content keep their voice: code, notation in writeup prose (`22/tcp`, a URL, a file name), `©`, `&`, the `@` in an address, `100+`, `∞`. Check every such character, existing or new, in Chrome's accessibility tree; the build checks only part of it. See D130.
 
 - **Generated content** is part of the accessible name. A decorative `content` carries an empty alternative, after a plain declaration as its fallback:
 
