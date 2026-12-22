@@ -38,7 +38,7 @@ rtt min/avg/max/mdev = 74.482/76.807/82.769/3.457 ms
 
 </Toggle>
 
-Four pings, four replies, the first a little slow and the rest steady at about 75 ms. Each one carries `ttl=63`, which is Linux's 64 with a single hop knocked off. The scan settles the rest.
+The host answers with `ttl=63`, which is Linux's 64 with a single hop knocked off. The scan settles the rest.
 
 <Toggle label="Aggressive scan, OS detection & extended service enumeration <code>nmap</code>">
 
@@ -194,7 +194,7 @@ YmFzaCAtYyBiYXNoIC1pID4mL2Rldi90Y3AvMTAuMTAuMTUuMTk5Lzg4ODggMD4mMQ=
 
 </Toggle>
 
-`rogue-jndi` takes the encoded one-liner as its `--command`. It does not hand that command over in just one form.
+The encoded one-liner goes to `rogue-jndi` as its `--command`. The server does not hand that command over in just one form.
 
 It publishes several payloads, each at its own `o=` path. Each one is built for a different library the target might have. The path in my lookup, the spot where `test` sat earlier, decides which payload comes back.
 
@@ -293,7 +293,7 @@ local     0.000GB
 
 </Toggle>
 
-`mongo` never asks who I am. No username, no password, and it still lists five databases.
+The `mongo` shell never asks who I am. No username, no password, and it still lists five databases.
 
 Ubiquiti's own forum says which one is the controller's.
 
@@ -303,7 +303,7 @@ Ubiquiti's own forum says which one is the controller's.
   date="2016-10"
 >
 
-`unifi.db.name` This will default to ace...
+**unifi.db.name** This will default to ace...
 
 </SourceQuote>
 
@@ -405,7 +405,7 @@ WriteResult({ "nMatched" : 1, "nUpserted" : 0, "nModified" : 1 })
 
 </Toggle>
 
-`nModified` is 1, so the hash stored for `administrator` is now one I made, and the password behind it is mine.
+With `nModified` at 1, the hash stored for `administrator` is now one I made, and the password behind it is mine.
 
 ![The UniFi Network 6.4.54 login filled with the username administrator and a masked password](../../../../assets/hackthebox/easy/unified/unified-4.png)
 *Back at the UniFi login, signing in as administrator with that password.*

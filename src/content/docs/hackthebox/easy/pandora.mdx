@@ -114,7 +114,7 @@ With the name resolving, the site loads.
 
 Four links, none of them leaving the page, and nothing anywhere that accepts a value. The website is decoration. SNMP is the service I have only fingerprinted, not interrogated, and if it is running the default community, a single query will describe the whole host.
 
-`snmp-check` walks the host's management tree over the `public` community and prints it back section by section.
+Over the `public` community, `snmp-check` walks the host's management tree and prints it back section by section.
 
 <Toggle label="Enumerating the host over SNMP <code>snmp-check</code>">
 
@@ -279,7 +279,7 @@ available databases [2]:
 
 </Toggle>
 
-`sqlmap` reports back what the advisory promised: `session_id` is injectable as a GET parameter, three different ways, against a MySQL back end. Of the two databases, `pandora` is the application's own.
+As the advisory promised, `sqlmap` finds `session_id` injectable as a GET parameter, three different ways, against a MySQL back end. Of the two databases, `pandora` is the application's own.
 
 Most of the `pandora` schema is monitoring data, none of it a way past the login. A session is, and sessions are exactly what this injection point trusts. Pandora FMS keeps every one in a single table, `tsessions_php`, each a serialized blob naming its user. If anyone else has logged in, they are in there.
 
@@ -311,7 +311,7 @@ The install on disk belongs to matt, whose console account has administrator rig
 
 <Callout type="vuln">
 
-`chart_generator.php` initialises a Pandora FMS session from whatever `session_id` it is handed. Nothing authenticates the request, and nothing checks that the caller owns the session.
+In this build, `chart_generator.php` initialises a Pandora FMS session from whatever `session_id` it is handed. Nothing authenticates the request, and nothing checks that the caller owns the session.
 
 Crafted input to that parameter runs as a blind injection against the console's own database. The session table is the natural thing to read. Dumping `tsessions_php` hands over matt's live session identifier, and with it administrator rights in the console, without a single login.
 
