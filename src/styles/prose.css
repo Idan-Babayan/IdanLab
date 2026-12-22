@@ -276,11 +276,13 @@ html[data-theme="light"] .sl-markdown-content details {
   margin-block: var(--prose-paragraph-gap);
 }
 /* A HEADING OWNS THE SPACE ON BOTH SIDES OF ITSELF. Starlight wraps every markdown heading in
-   .sl-heading-wrapper and gives the wrapper the heading's own font-size, so em declared here resolves in
-   the heading's context and both values scale per level with no per-level rule (measured: 52.5 / 17.5 on
-   h2 at 35px, 43.5 / 14.5 on h3 at 29px). The ABOVE value reproduces Starlight's existing 1.5em exactly,
-   so that side is a deliberate zero-diff: it is declared not to change anything but to put both halves of
-   the heading's spacing in one place, under one token pair, instead of leaving the top half implicit.
+   .sl-heading-wrapper and gives the wrapper the heading's own font-size, so an em read here resolves in
+   the heading's context: the space below, 0.5em, scales per level with no per-level rule (17.5 on h2 at
+   35px, 14.5 on h3 at 29px). The space above is one line of prose, 30.6px, at every level under an h2 and
+   every width; the h2 keeps 1.5em (52.5), Starlight's own value, by redeclaring the token on its wrapper
+   (the level-h2 rule below). Why one line, and why no lower: the token's note in tokens.css.
+   CHANGE THE TOKEN, NEVER THE MARGIN. A margin-top on a level's own wrapper, (0,3,0), outranks the
+   follower rule below, so an h3 straight under an h2 would go from the h2's 17.5px to 30.6px.
 
    This replaced --prose-heading-gap, an em declared on the FOLLOWING element. That is the context defect
    (see .claude/rules/spec/css.md, "The context law"): it resolved against the follower's font-size rather than the heading's, so
@@ -367,9 +369,12 @@ html[data-theme="light"] .sl-markdown-content details {
    it flows on one line with the anchor link, which means an h2 is only as wide as its text;
    a rule on the h2 would shrink-wrap. The wrapper (.sl-heading-wrapper.level-h2) is the
    full-width block that owns both the h2 and its anchor, so the rule spans the whole column
-   AND stays out of the inline flow (no anchor wrapping). padding-bottom reserves the gap. */
+   AND stays out of the inline flow (no anchor wrapping). padding-bottom reserves the gap.
+   The h2 opens a section, so it keeps the larger space above, 1.5em of its own size: three times the
+   space below it, a ratio the h2 alone holds. Every level under it takes the token's default. */
 @layer prose {
 .sl-markdown-content .sl-heading-wrapper.level-h2 {
+  --heading-space-above: 1.5em;
   position: relative;
   padding-bottom: 0.4rem;
 }

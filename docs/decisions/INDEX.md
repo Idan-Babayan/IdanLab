@@ -91,7 +91,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D086 | 2026-07-26 | css | The theme pass moves to declared cascade layers and splits into per-layer modules | active |
 | D087 | 2026-07-26 | design | OverTheWire amber splits into an identity accent and an AA text ink | amended by D127 |
 | D088 | 2026-07-26 | process | `dev` holds the finished CSS refactor and does NOT merge to `main` until the Geist retune lands | superseded by D093 |
-| D089 | 2026-07-27 | css | A heading owns the space on both sides of itself | active |
+| D089 | 2026-07-27 | css | A heading owns the space on both sides of itself | amended by D220 |
 | D090 | 2026-07-27 | css | The context law: a font-relative length that governs another context is wrong | active |
 | D091 | 2026-07-27 | content | The recon rail, in three attempts: grid on the list, two components, then a remark transform | amended by D125 |
 | D092 | 2026-07-27 | components | The rail's column rule gets a gutter, so its clearance is symmetric by construction | amended by D118, D123 |
@@ -222,3 +222,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D217 | 2026-12-13 | marketing | Both constellations size from their own canvas, never from the window's resize event | active |
 | D218 | 2026-12-13 | marketing | On touch, a chevron opens a lab log row's full description in place | active |
 | D219 | 2026-12-22 | components | A callout carries its own source in a SourceLine, set where the writer puts it | active |
+| D220 | 2026-12-22 | design | One line of prose above every heading under an H2 | active |

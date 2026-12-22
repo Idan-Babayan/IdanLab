@@ -23,9 +23,8 @@
      derivation rather than nudging one. Still genuine eye-calls on a real screen: `--prose-strong-weight`
      (600 or 700 against Geist), the two toggle-title dials `--toggle-title-face` (`var(--body-face)` reads
      as a content label, `var(--sl-font-mono)` as terminal voice) and `--toggle-title-weight` (600 or 700),
-     `--blockquote-pad-y`, and the heading pair `--heading-space-above` and `--heading-space-below`, where
-     the space below stays under `--prose-paragraph-gap` at every level. Also confirm italic prose renders
-     Geist's drawn italic rather than a slant. Both themes, wide and 375px.
+     and `--blockquote-pad-y`. Also confirm italic prose renders Geist's drawn italic rather than a slant.
+     Both themes, wide and 375px.
   2. **The rest of the design against the body face.** The surfaces around the body are tuned for mono:
      the measure, the vertical rhythm between prose and components, and how the mono chrome (badges,
      callout labels, code frames, the Principle coda) reads beside a proportional face. Not started.
