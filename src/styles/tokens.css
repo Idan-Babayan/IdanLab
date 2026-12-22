@@ -25,8 +25,8 @@
    into the shared rule. Adding a new identity element later is just setting --focus-ring on it.
 
    SCOPE: the theme modules style Starlight CONTENT pages only. The two standalone marketing pages (home,
-   about) carry their own equivalent rings inline; folding them into this same token is a deliberate
-   follow-up, not part of this pass. */
+   about) load none of them and draw their rings in the same model inline: a --focus-ring token of their
+   own and one :where() rule (.claude/rules/spec/marketing.md, "The bars and the skip link"). */
 @layer tokens {
 :root {
   --focus-ring: var(--sl-color-text-accent);
@@ -97,12 +97,12 @@ html[data-theme="dark"] {
    and teal are deepened past the solver (L 0.41 and 0.40) to add a lightness axis against the light
    cyan ink and the light lime ink respectively, the Linux/OverTheWire precedent.
 
-   Recorded kinships, deliberately unfixed because the pairs share no page today: ring teal against the
-   Progressive chip (dEOK 0.016 dark; Progressive renders on OverTheWire rows only), ring violet against
-   the Active Directory chip (0.033; AD renders on HackTheBox rows only, ring violet on PicoCTF), and ring
-   orange against the waypoint amber's light ink (--pw-amber-ink, 0.057; ring orange is Reverse
-   Engineering, which has no writeup yet, and a PicoCTF flag is a PasswordReveal, so the first one will
-   put the pair on one page). Four arc and ring pairs do share a page, home, and stay because a tier and
+   Recorded kinships, deliberately unfixed. Two pairs share no page: ring teal against the Progressive
+   chip (dEOK 0.016 dark; Progressive renders on OverTheWire rows only) and ring violet against the Active
+   Directory chip (0.033; AD renders on machine rows only, ring violet on PicoCTF). A third meets on every
+   Reverse Engineering writeup, so it is judged with the first (.claude/rules/spec/content.md, "Taxonomy:
+   where a writeup lives"): ring orange against the waypoint amber's light ink (--pw-amber-ink, 0.057), as
+   a PicoCTF flag is a PasswordReveal. Four arc and ring pairs share home, and stay because a tier and
    a category are exempt from each other (D193): Easy against Web Exploitation (0.036 dark), Insane
    against Forensics (0.038), the arc's orange against the ring's (0.061; Insane against Reverse
    Engineering) and Medium against Cryptography (0.062). Home is dark-only, so no light pair meets.

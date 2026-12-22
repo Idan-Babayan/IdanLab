@@ -133,11 +133,11 @@ const optedOut = (frontmatter, filePath) => {
 
 // `principle` is a HackTheBox-only frontmatter field: the closing coda, rendered by
 // src/components/overrides/MarkdownContent.astro. Anywhere else it is a BUILD ERROR, not a silent
-// no-op. Bandit is a minigame and never carries one, and at 50+ writeups a field that is quietly
-// ignored on the wrong page is how drift starts. Runs on EVERY file, ahead of the writeup gate, so a
-// principle on a hub page or a non-content page is caught too. A non-string or empty value is also
-// rejected (an empty `principle:` parses to null), so a blank coda cannot ship. Optional on
-// HackTheBox by decision (2026-09-03): to make it required later, add one check after the platform
+// no-op. Bandit is a minigame and never carries one, and a field that is quietly ignored on the wrong
+// page is how drift starts. Runs on EVERY file, ahead of the writeup gate, so a principle on a hub page
+// or a non-content page is caught too. A non-string or empty value is also rejected (an empty
+// `principle:` parses to null), so a blank coda cannot ship. Every HackTheBox writeup carries one, and the
+// guard does not ask for it by decision (2026-09-03): to make it ask, add one check after the platform
 // gate in the transformer that throws when platform === PRINCIPLE_PLATFORM and the key is absent.
 const PRINCIPLE_PLATFORM = "HackTheBox";
 

@@ -643,7 +643,7 @@ nav.sidebar summary {
   #tp-progress { left: 0; }
 }
 
-/* ── Code blocks: a touch more presence (syntax colors stay from your EC themes) ── */
+/* ── Code blocks: a touch more presence (the colour roles, below, own the syntax colours) ── */
 .expressive-code { margin: 1.4rem 0; }
 /* Sharp rectangular code blocks in BOTH themes (matches dark's clean edges, fixes light's soft look).
    --ec-brdRad is Expressive Code's own frame radius variable, so zeroing it sharpens the frame, the
@@ -856,7 +856,7 @@ html[data-theme="light"] .expressive-code .cx-priv { color: #b00061; }
 
 /* ── The quiet bar: Starlight's header in the HUD's voice (owner, 2026-10-18) ──
    Home and About open on a heads-up display: a thin line of tracked mono capitals over a hairline. The
-   header on the other 65 pages now matches it: the HUD's height, the name in Syne, and the HUD's labels,
+   header on every Starlight page matches it: the HUD's height, the name in Syne, and the HUD's labels,
    with the search at the article column's edge, where Starlight puts it, and GitHub and the theme at
    the right-hand end. Everything here is CSS on Starlight's own markup except the theme button, the
    one replacing override (src/components/overrides/ThemeSelect.astro). Only chrome is styled, never

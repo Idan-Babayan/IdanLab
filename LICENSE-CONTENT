@@ -10,12 +10,12 @@ Scope of this license
 
 This license applies to the following paths in this repository:
 
-  src/content/docs/
+  src/content/
   src/assets/
   docs/
   .claude/rules/
-  CLAUDE.md
   README.md
+  CLAUDE.md
   public/og.jpg
   public/og.png
 

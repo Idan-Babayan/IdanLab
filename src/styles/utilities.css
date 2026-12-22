@@ -20,7 +20,7 @@
 }
 } /* @layer utilities */
 
-/* Visually hidden aria-live region (omit if an .sr-only utility already exists in the file). */
+/* Visually hidden text in the content: read by a screen reader, never seen. */
 @layer utilities {
 .sl-markdown-content .sr-only {
   position: absolute;
@@ -38,18 +38,17 @@
 /* Nothing visually hidden may be selectable. See .claude/rules/spec/components.md, "Invisible to the eye is not
    invisible to the clipboard": the clip-rect technique keeps a real frame, which is what lets a
    screen reader read the text, and a frame is also what makes it selectable. So a plain Ctrl+A picks
-   it up. Measured on the production build, both flavours, both engines, before this rule: a writeup
-   handed over "Difficulty 1 of 4", "GitHub" and "Select theme"; a platform landing added ", 2
-   writeups". Chrome 152 and Firefox 155 both had it, unlike the closed-toggle defect, which is
+   it up. Measured on the production build, both flavours, both engines, without this rule: a writeup
+   hands over its difficulty text and the header's hidden labels, and a platform landing each filter
+   pill's count. Chrome 152 and Firefox 155 both do it, unlike the closed-toggle defect, which is
    Blink-only.
 
    THE SELECTOR IS DELIBERATELY UNSCOPED, and that is the whole decision here. Three .sr-only
    definitions ship: this file's (scoped to .sl-markdown-content), Starlight's in
    style/util.css (@layer starlight.utils, so it covers the header, nav and search), and Expressive
    Code's (no emitter on this site: nothing renders a terminal frame). The defect belongs to the
-   TECHNIQUE, not to where the node happens to sit, so scoping the cure to markdown content would
-   have fixed the difficulty chip and left the two header labels leaking the same way. Measured, not
-   assumed: unscoped clears three sentinels per writeup, scoped would have cleared one.
+   TECHNIQUE, not to where the node happens to sit, so scoping the cure to markdown content would fix
+   the difficulty chip and leave the header's hidden labels leaking the same way (measured).
 
    Layer order settles precedence, so no !important and nothing in overrides.css: utilities is the
    last layer the statement above declares and Starlight's rule sits in starlight.utils, so this

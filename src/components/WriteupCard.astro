@@ -2,15 +2,14 @@
 /**
  * WriteupCard: presentational writeup card (props only, no data fetching).
  *
- * Reusable: PlatformIndex feeds it per-platform writeups today; a future global
- * /writeups index (path 3) can reuse it verbatim by passing `showPlatform` so the
- * platform reads on a mixed grid. The card owns no effects: tilt / glare / reveal
- * are driven by PlatformIndex's script via the data-tilt + .reveal hooks, and the
- * platform accent comes from the global .pf-* token in pages.css.
+ * Reusable: PlatformIndex feeds it one platform's writeups; a global /writeups index
+ * (ROADMAP) can reuse it verbatim by passing `showPlatform` so the platform reads on a
+ * mixed grid. The card owns no effects: tilt / glare / reveal are driven by
+ * PlatformIndex's script via the data-tilt + .reveal hooks, and the platform accent
+ * comes from the global .pf-* token in pages.css.
  *
  * Anatomy (2026-09-07): ONE meta line above the title, then the title, the description and
- * the affordance, the same skeleton as the homepage platform cards (a line, a name, a
- * description, a go). The meta line states the writeup's classification ONCE: its GROUP on
+ * the affordance. The meta line states the writeup's classification ONCE: its GROUP on
  * the platform's axis (a difficulty tier on HackTheBox and VulnHub, a picoCTF category on
  * PicoCTF) as a glyph plus a word, then the facts that vary within the platform (OS, and the
  * environment when it varies). The card WEARS its group's hue (owner decision 2026-09-07): the
@@ -21,8 +20,6 @@
  * stated the rating twice per card in a palette the writeup row had already left behind.
  * The pips are the shared DifficultyPips glyph, so the card and the writeup's badge row
  * render the rating from one markup and one colour.
- *
- * Matches the homepage card WOW: accent bar, cursor glare, 3D tilt, reveal stagger.
  */
 import DifficultyPips from './badges/DifficultyPips.astro';
 import { findPlatform } from '../lib/taxonomy.mjs';
@@ -117,13 +114,12 @@ const dataAttrs: Record<string, string> =
 	<span class="wc-glare"></span>
 
 	{/* The facts sit inline after the group when there is at most one of them (PicoCTF: the
-	    category, then Linux on the six cards that have an OS) and STACK under the group line when
-	    there are two (HackTheBox: OS and environment), because two facts plus the pips and the
-	    rating overrun the card at the three-column width (measured 282 to 297px against 255px) and
-	    a wrap that lands on some cards and not others shifts their titles out of line. Stacking is
-	    decided per PLATFORM (showEnvironment), never per card, so every card on a platform keeps the
-	    same two-row skeleton even when one writeup omits a fact; only a card with neither fact would
-	    collapse to one row, and no platform has one. */}
+	    category, then the OS where a writeup has one) and STACK under the group line when there are
+	    two (HackTheBox: OS and environment), because two facts plus the pips and the rating overrun
+	    the card at the three-column width (measured 282 to 297px against 255px) and a wrap that lands
+	    on some cards and not others shifts their titles out of line. Stacking is decided per PLATFORM
+	    (showEnvironment), never per card, so every card on a platform keeps the same two-row skeleton
+	    even when one writeup omits its OS: the environment, which every writeup sets, holds the row. */}
 	<div class={`wc-meta${stacked ? ' is-stacked' : ''}`}>
 		{showPlatform && (
 			<>

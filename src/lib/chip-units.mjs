@@ -46,8 +46,8 @@ const PHRASING = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data'
 
 // Capitalized MDX components whose markdown children are running prose. Every other component's
 // children are left alone: a component with a layout of its own (AttackPath, for one) owns its
-// wrapping. Steps is here because two Bandit pages carry chips in its list items, and SourceQuote
-// because its children are the quoted words.
+// wrapping. Steps is here because its list items carry chips, and SourceQuote because its children are
+// the quoted words.
 const PROSE_COMPONENTS = new Set(['Callout', 'Toggle', 'Steps', 'SourceQuote']);
 
 /**

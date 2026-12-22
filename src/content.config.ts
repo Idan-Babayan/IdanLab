@@ -88,10 +88,10 @@ export const collections = {
 				badges: z.boolean().optional(),
 				// Deliberately unused until writeup volume makes a tag filter earn its place (ROADMAP).
 				tags: z.array(z.string()).optional(),
-				// Optional closing maxim, HackTheBox writeups ONLY. When set, the MarkdownContent
+				// The closing maxim, on every HackTheBox writeup and nowhere else. The MarkdownContent
 				// override appends the design's <Principle> coda inside the content, and the default
-				// Prev/Next pager renders beneath it. Omitted means no coda, exactly as os/tags omit
-				// their chips. Zod cannot see the file path, so the scope rule lives in
+				// Prev/Next pager renders beneath it. Optional here, as the build does not ask for one:
+				// omitted means no coda. Zod cannot see the file path, so the scope rule lives in
 				// plugins/remark-inject-writeupmeta.mjs, which fails the build on a principle outside
 				// hackthebox/ or on an empty one. See src/components/overrides/MarkdownContent.astro.
 				principle: z.string().optional(),

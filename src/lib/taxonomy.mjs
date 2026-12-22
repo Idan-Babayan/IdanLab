@@ -90,9 +90,9 @@ export const DIFFICULTY_TIERS = [
   { slug: 'insane', label: 'Insane', level: 4 },
 ];
 
-// Nominal. The SIX official picoCTF categories, in the platform's own order (the sidebar order).
-// reverse-engineering holds no writeup yet; it is listed so the day one lands it groups, filters
-// and colours with no code change.
+// Nominal. Every official picoCTF category, in the platform's own order (the sidebar order), listed
+// whether or not it holds a writeup, so a category's first one groups, filters and colours with no code
+// change.
 export const PICO_CATEGORIES = [
   { slug: 'general-skills', label: 'General Skills' },
   { slug: 'cryptography', label: 'Cryptography' },

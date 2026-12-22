@@ -53,16 +53,6 @@
 /* === end FLAG CAPTURE === */
 
 
-/* The OverTheWire platform-index eyebrow rule that sat here is REMOVED. It existed only because the
-   pass that added it chose not to edit PlatformIndex.astro, so it needed the unlayered tail to beat
-   that component's own scoped `color: var(--accent)`. The eyebrow now reads --accent-ink inside the
-   component that declares it, which is where a component's own colour belongs, so the tail rule has
-   nothing left to beat and the tail shrinks 14 rules to 13.
-
-   Its evidence comment is deleted with it rather than migrated, and deliberately so: every contrast
-   figure in it was measured against bare paper for a surface that carries the hero wash, so the
-   numbers it asserted were never true of the element it named. See D094. */
-
 /* The bar keeps room for the phone menu button after an image zoom.
    UNLAYERED AND !important ON PURPOSE: it has to outrank an inline style. starlight-image-zoom 0.15.0
    writes padding-inline-end on <header> as an inline style when a zoom opens, and on close leaves

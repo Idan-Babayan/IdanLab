@@ -40,7 +40,7 @@ const { type, flag } = Astro.props;
 // DETERMINISTIC, derived from the flag. This frontmatter runs at BUILD time, so anything random here
 // is baked into the static HTML and re-scrambled on every build. That was never observable (a visitor
 // sees one value once and cannot compare it to another build) but it made dist/ non-reproducible,
-// churning the three flag-carrying writeups and the Pagefind content hashes downstream of them.
+// churning every flag-carrying writeup and the Pagefind content hashes downstream of them.
 // BUILD REPRODUCIBILITY DEPENDS ON THIS STAYING DETERMINISTIC. Do not "restore" Math.random() here
 // thinking it was an oversight. The client-side decode animation below is a different thing and
 // correctly still uses Math.random().

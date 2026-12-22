@@ -259,9 +259,9 @@ html[data-theme="light"] .sl-markdown-content details {
    the mono container face at Starlight's ambient 1.75 while the paragraph beneath it ran Geist at 1.7,
    which is what an author would read as "the rail looks like code". dt is deliberately NOT named: it
    holds the port chip, which is mono by design.
-   td has ZERO rendered effect today, since no file in src/content/docs contains a markdown table, so it
-   matches no element. It is fixed anyway because the gap stays invisible until the first table ships.
-   th is left out for the same reason as dt: a header cell is chrome for the table, not running prose. */
+   td is named for the writeup that holds a markdown table: left out, the gap would stay invisible until
+   one shipped. th is left out for the same reason as dt: a header cell is chrome for the table, not
+   running prose. */
 .sl-markdown-content :is(p, li, td, dd):not(.cl-header):not(:where(.not-content *)) {
   line-height: var(--prose-leading);
   letter-spacing: 0;
