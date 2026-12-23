@@ -138,7 +138,7 @@
     indexed is the landings' pill counts, numbers whose meaning the visually hidden ", N writeups" also
     carries.
 - [ENG] Starlight plugins: scroll-to-top button, mobile sidebar swipe, fullscreen code blocks.
-- [ENG] Extract repeated UI into reusable Astro components (cards, badges, buttons, hero FX).
+- [ENG] Extract repeated UI into reusable Astro components (buttons, hero FX).
 - [ENG] CI on push: build, link-check, (later) visual-regression screenshots.
 - [CONTENT] Writeup `_template.mdx` so every new writeup starts consistent.
 - [CONTENT] Natas, Leviathan and Krypton on the three-tier layout.
