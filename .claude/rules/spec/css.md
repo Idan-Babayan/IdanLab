@@ -127,7 +127,7 @@ When two elements must align, express it with a layout primitive, not a number. 
 
 ## A pinned size implies a pinned leading
 
-A component that pins `font-size` off the prose scale pins `line-height` too, or half its metrics still track prose and its box grows with the body while its glyphs do not: `--mono-chrome-leading` is the partner to `--mono-chrome-size`. Inline code (`:not(pre) > code`) reads `--mono-chrome-size` and keeps the prose leading on purpose: it sits inside running paragraphs, so pinning it would change prose line boxes, a reading-surface decision rather than a component one.
+A component that pins `font-size` off the prose scale pins `line-height` too, or half its metrics still track prose and its box grows with the body while its glyphs do not: `--mono-chrome-leading` is the partner to `--mono-chrome-size`. Inline code (`:not(pre) > code`) reads `--mono-chrome-size` and keeps the leading it inherits, because in prose a pin would do nothing: the paragraph's own line is the taller, so it sets the line box. A pin would move only code that sets its own line: a value that is the whole line (PasswordReveal's), or a chip in text smaller than itself.
 
 ## The `--sl-color-white` inversion
 

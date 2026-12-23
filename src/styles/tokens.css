@@ -193,11 +193,13 @@ html[data-theme="dark"] {
                                to inherit leaves half a component's metrics still tracking prose, so its
                                box keeps growing whenever the body does even though its glyphs do not.
                                1.4 is the code-frame ratio, which is what this size already matches.
-                               KNOWN REMAINING CONSUMER: inline code (:not(pre) > code) reads
-                               --mono-chrome-size but still inherits prose leading. Deliberately out of
-                               scope: inline code sits INSIDE running paragraphs, so pinning its leading
-                               would change prose line boxes, which is a reading-surface decision rather
-                               than a component one.
+                               INLINE CODE (:not(pre) > code) READS THE SIZE ALONE: in prose a pin would do
+                               nothing, because the paragraph's own line is the taller, so it sets the line
+                               box. A pin would move only code that sets its own line: a value that is the
+                               whole line (PasswordReveal's), or a chip in text smaller than itself.
+       --label-size            the small label's size, 11px, and the floor: no text a reader reads is drawn
+                               smaller, the search box's key chips aside (.claude/rules/spec/design.md,
+                               "Prose and chrome type"). rem, so it grows with the reader's own text size.
        --component-title-size  toggle / spoiler titles + FlagCapture base (fixed rem, ~16px).
        --toggle-title-face     toggle summary title face: Geist, so a title reads as a content label, where
                               the mono would read as terminal voice.
@@ -248,6 +250,7 @@ html[data-theme="dark"] {
   --prose-leading: 1.7;
   --mono-chrome-size: 0.875rem;
   --mono-chrome-leading: 1.4;
+  --label-size: 0.6875rem;
   --component-title-size: 1rem;
   --toggle-title-face: var(--body-face);
   --toggle-title-weight: 600;

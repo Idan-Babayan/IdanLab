@@ -349,7 +349,9 @@ html[data-theme="dark"] .port-label {
    color (the page already spends color elsewhere); identity is the small mono PRINCIPLE label and the
    consistent placement. It is the LAST thing in the content, after the Defense callout, with only the
    pager below it. Centered italic monospace is on-brand here precisely because the prose above it is
-   Geist: this is the operator's typed coda. Both themes; neutral, editorial. */
+   Geist: this is the operator's typed coda. Both themes; neutral, editorial.
+   Tracking follows the last character too, so the dots and the label each keep the same space before
+   their first: without it they sit left of the maxim's centre, by half their tracking. */
 @layer components {
 .sl-markdown-content .principle {
   display: block;
@@ -360,15 +362,17 @@ html[data-theme="dark"] .port-label {
   display: block;
   color: var(--sl-color-gray-4);
   letter-spacing: 0.6em;
+  padding-inline-start: 0.6em; /* em: the tracking's own */
   font-size: 0.9rem;
   margin-bottom: 1.2rem;
 }
 .sl-markdown-content .principle-label {
   display: block;
   font-family: var(--sl-font-mono);
-  font-size: 0.6875rem; /* 11px, the callout label's size */
+  font-size: var(--label-size);
   font-weight: 700;
   letter-spacing: 0.24em;
+  padding-inline-start: 0.24em; /* em: the tracking's own */
   text-transform: uppercase;
   color: var(--sl-color-gray-3);
   margin-bottom: 0.7rem;
@@ -490,7 +494,7 @@ html[data-theme="light"] .sl-markdown-content .cl > .cl-source {
   flex: none;
 }
 .sl-markdown-content .cl-label {
-  font-size: 11px;
+  font-size: var(--label-size);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -814,7 +818,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
   content: "Assessment";
   display: block;
   font-family: var(--sl-font-mono);
-  font-size: 11px; /* the callout label's size */
+  font-size: var(--label-size);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -879,7 +883,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
    focus ring are non-text and read the accent. Both themes; light is stronger and more golden. The tokens hold literal values and are declared on the bare :root fallback, so nothing
    fails to resolve (the earlier failure mode here was color-mix indirection, not custom properties). */
 /* TWO nested alignments, because the row holds two different KINDS of thing and they want different
-   rules. The label (0.6875rem) and the value (0.88rem) are type on one line, so they belong on a shared
+   rules. The label (--label-size) and the value (0.88rem) are type on one line, so they belong on a shared
    BASELINE: centering boxes of two type sizes leaves their baselines apart, with the label riding high.
    That was always true and only became visible when the label went from the long PASSWORD to a short
    FLAG and started reading as its own block. The button is a control, not type on that line, so it
@@ -922,7 +926,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
 }
 .sl-markdown-content .pwreveal .pw-label {
   font-family: var(--sl-font-mono);
-  font-size: 0.6875rem; /* 11px, the callout label's size */
+  font-size: var(--label-size);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -951,11 +955,19 @@ html[data-theme="light"] .sl-markdown-content .cl {
   -webkit-user-select: text;
   cursor: text;
 }
+/* One width in every state, so the value beside it never re-wraps: the icon, the gap, six characters (the
+   length of "Reveal", "Copied" and "Failed"), and 0.6rem and the border on each side. "Copy" is two shorter,
+   so the icon and the word sit centred as a pair. ch is the word's own: the button sets its font. The padding
+   is less than that 0.6rem so that the min-width decides: a browser rounds a word up and a length down, and at
+   an equal padding the longer words would win by 1/64px. A longer word still widens the button. */
 .sl-markdown-content .pwreveal .pw-action {
+  --pw-ico: 15px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
   flex: none;
+  min-width: calc(var(--pw-ico) + 0.4rem + 6ch + 1.2rem + 2px);
   font-family: var(--sl-font-mono);
   font-size: 0.72rem;
   font-weight: 600;
@@ -963,7 +975,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
   background: transparent;
   border: 1px solid rgba(var(--pw-amber-rgb), 0.45);
   border-radius: 6px;
-  padding: 0.28rem 0.6rem;
+  padding: 0.28rem 0.5rem;
   cursor: pointer;
 }
 :root[data-theme="light"] .sl-markdown-content .pwreveal .pw-action {
@@ -987,7 +999,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
 /* Drawn last, read first: the button precedes .pw-secret in the DOM, so a screen reader is offered the
    reveal before it meets the value, and `order` puts it back on the right without moving a pixel. */
 .sl-markdown-content .pwreveal .pw-action { order: 1; }
-.sl-markdown-content .pwreveal .pw-action-ico { width: 15px; height: 15px; flex: none; }
+.sl-markdown-content .pwreveal .pw-action-ico { width: var(--pw-ico); height: var(--pw-ico); flex: none; }
 } /* @layer components */
 @layer components {
 :root[data-theme='light'] .sl-markdown-content details {
@@ -1137,7 +1149,7 @@ html[data-theme="light"] .sl-markdown-content .cl {
 .flagcap-state {
   display: inline-flex;
   align-items: center;
-  font-size: 0.69rem;
+  font-size: var(--label-size);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

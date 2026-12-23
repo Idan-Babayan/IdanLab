@@ -869,10 +869,12 @@ const uid = `ap-${hash.toString(36)}`;
     color: var(--sl-color-text);
     cursor: pointer;
     --focus-ring: var(--ap-accent);
+    --ap-future-scale: 0.955;
   }
   .ap-node-kind {
     font-family: var(--sl-font-mono);
-    font-size: 0.6875rem;
+    /* The label size as drawn on a node not reached yet, the smallest it is ever drawn. */
+    font-size: calc(var(--label-size) / var(--ap-future-scale));
     font-weight: 500;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -920,7 +922,7 @@ const uid = `ap-${hash.toString(36)}`;
      the name drops to the muted grey (5.78:1) while done/active names stay full-contrast white (16.8 /
      16.0), and the goal keeps its gold ink through the later .is-goal rule (5.24:1). */
   .ap-node[data-state='future'] {
-    transform: scale(0.955);
+    transform: scale(var(--ap-future-scale));
   }
   .ap-node[data-state='future'] .ap-node-name { color: var(--ap-quiet); }
   /* active: the focal point. Accent-bordered, softly glowing, and STATIC once it settles.
@@ -1176,7 +1178,7 @@ const uid = `ap-${hash.toString(36)}`;
     text-align: right;
     text-transform: uppercase;
     letter-spacing: 0.16em;
-    font-size: 0.6875rem;
+    font-size: var(--label-size);
     color: var(--ap-quiet);
   }
   .ap-panel dd {
@@ -1313,7 +1315,7 @@ const uid = `ap-${hash.toString(36)}`;
     z-index: 3;
     margin: 0;
     font-family: var(--sl-font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--label-size);
     text-align: center;
     color: var(--ap-quiet);
     pointer-events: none;

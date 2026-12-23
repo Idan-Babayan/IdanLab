@@ -708,7 +708,8 @@ const ROLES: { name: string; hue: Hue }[] = [
   .co-sw li::before { content: ""; width: 44px; height: 44px; border-radius: 50%; background: var(--s);
     box-shadow: 0 0 0 4px color-mix(in oklab, var(--s) 18%, transparent), 0 8px 24px -6px color-mix(in oklab, var(--s) 60%, transparent); transition: scale .45s var(--spring); }
   .co-sw li:hover::before { scale: 1.1; }
-  .co-theme { margin-top: 1.1rem; font: 500 .64rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  /* 11px, the floor for text a reader reads: tokens.css calls it --label-size, and this page loads no tokens. */
+  .co-theme { margin-top: 1.1rem; font: 500 .6875rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
   .co-theme-r { text-align: right; }
   /* The split: the dark face in the flow, the light face over it cut at --split, the handle on the cut,
      and the range over the whole panel, invisible, so a drag anywhere moves the cut and the arrow keys
