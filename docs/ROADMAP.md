@@ -45,37 +45,14 @@
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
 - [ENG/INFRA] Domain rebrand, the owner-side remainder: the eventual sunset of the 301 from
   idanstudio.click, and external links updated.
-- [DESIGN] Confirm the quiet bar where headless Chrome cannot: a real Windows contrast theme (the name
-  falls back to the system text colour and the frost to system colours, checked under emulation only),
-  and Firefox and Safari, where a missing scroll timeline should leave the bar fully frosted from the
-  top. See D147.
-  **On an iPhone (iOS 26 Safari), first:** scrolled down a writeup, the strip under the status bar and
-  the address pill are the page colour, with no page showing above the bar, in both themes and in the
-  Top, Bottom and Compact tab layouts. The fix follows WebKit's own source and is checked only by
-  replaying its probe in Chrome, never on a device (`.claude/rules/spec/chrome.md`, "Safari's strip
-  above the bar"). If the page shows there, record the iOS version and the tab layout before changing
-  anything.
-  **The glass's frost-over ramp, in a real Chrome and on an iPhone:** the computed states are measured,
-  the scrolling is not. Scrolling a writeup slowly from the top, the bar and the phone strip stay clear
-  at 0, are visibly half frosted halfway through `--tp-glass-ramp` and full at its end, with no step or
-  flicker between; scrolling back, they clear again; a fling past the ramp lands frosted; a page too
-  short to scroll (the 404) stays clear. On a high-DPI desktop screen the article under the bar is
-  blurred, not sharp (headless Chrome at device scale 2 draws it sharp, so it cannot judge this).
-  **The theme switch on the glass, on an Android phone, then desktop Chrome, Safari and Firefox** (an
-  iPhone is covered, as the ramp animates only `--tp-frost`; `.claude/rules/spec/chrome.md`, "Adaptive
-  glass"): on a writeup, switch the theme several times at the top and scrolled down. After every
-  switch, with no reload, the bar and the phone strip must be clear at the top and frosted once
-  scrolled; under reduced motion always frosted, under reduced transparency and increased contrast
-  solid, and in Firefox (no scroll timeline) always frosted.
-  **The columns' glass, the hairline's animation and the paper lines, in Firefox and Safari:** at the top
-  of a writeup the glow runs under the bar and the sidebar with only the hairlines between them;
-  scrolling, the bar, the sidebar and the right-hand column frost together (in Firefox, with no scroll
-  timelines, all three fully tinted from the top) while dark's top-left glow scrolls away with the
-  article; the reading hairline fills, through a paused animation's time; on paper the bar's line, the
-  sidebar's edge and the right column's edge are one warm colour; on a Bandit page at 1280x800 the
-  sidebar's scrollbar shows its thumb and no track (Safari reads the `::-webkit-scrollbar-track` rule,
-  which has not run in WebKit). Checked in headless Chrome only (`.claude/rules/spec/chrome.md`, "The
-  sidebar").
+- [DESIGN] Confirm the quiet bar in the two places only an Apple device can show.
+  **On an iPhone (iOS 26 Safari):** scrolled down a writeup, the strip under the status bar and the
+  address pill are the page colour, with no page showing above the bar, in both themes and in the Top,
+  Bottom and Compact tab layouts (`.claude/rules/spec/chrome.md`, "Safari's strip above the bar"). If
+  the page shows there, record the iOS version and the tab layout before changing anything.
+  **On a Mac, in Safari:** scrolled down a writeup, the article under the bar is blurred, not sharp, and
+  the bar, the sidebar and the right-hand column frost together. Playwright's WebKit on Windows gives
+  the right computed values but draws no `backdrop-filter`, so it cannot judge the blur.
 - [DESIGN] **Confirm the safe areas and the phone layout on an iPhone 17 Pro (iOS 26 Safari), held
   sideways both ways round:** no bar at either side on home, About, a writeup, a landing and the 404; the
   phone layout, with the menu button and the magnifier and no sidebar; home's, About's and the landings'
