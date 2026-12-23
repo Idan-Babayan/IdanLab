@@ -8,7 +8,7 @@
    block elements, geometric shapes, misc technical and symbols) because it renders live terminal
    output and payloads where a dropped glyph reads as broken. Syne is subset narrow (Latin plus general
    punctuation) since it only sets headings and the wordmark. Geist sets writeup body prose (roman
-   400/600/700 plus a true drawn italic 400), subset narrow like Syne (Latin plus general punctuation)
+   400/600 plus a true drawn italic 400), subset narrow like Syne (Latin plus general punctuation)
    since it runs prose, not terminal output; its italic is a real designed italic (italic angle -12,
    distinct letterforms), declared font-style: italic so emphasis renders drawn rather than a synthetic
    slant. Italic mono faces are included for the Principle coda maxim, which is italic monospace and
@@ -89,10 +89,11 @@
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 
-/* ── Geist: writeup body/prose faces (roman 400/600/700, italic 400). Subset narrow (Latin +
+/* ── Geist: writeup body/prose faces (roman 400/600, italic 400). Subset narrow (Latin +
    general punctuation) like Syne, since it sets running prose, not terminal output. The italic is a
    real drawn italic (post.italicAngle -12, distinct letterforms), declared font-style: italic so the
-   browser uses the designed italic for emphasis instead of synthesizing an oblique from the roman. ── */
+   browser uses the designed italic for emphasis instead of synthesizing an oblique from the roman.
+   600 is the site's bold: a heavier request draws this face too, never a synthesized bold. ── */
 @font-face {
   font-family: 'Geist';
   font-style: normal;
@@ -115,14 +116,6 @@
   font-weight: 600;
   font-display: swap;
   src: url('/fonts/geist-600.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+2000-206F;
-}
-@font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/geist-700.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 

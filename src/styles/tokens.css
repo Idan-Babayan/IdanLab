@@ -167,7 +167,8 @@ html[data-theme="dark"] {
   /* PROSE TOKENS. The four FOUNDATION dials (--prose-measure, --prose-size, --prose-leading,
      --prose-paragraph-gap) are LOCKED and DERIVED, not eye-calls: see the CPL derivation on
      --sl-content-width, and recompute from it rather than nudging any of them by eye. The remaining
-     tokens below are still live calls, tunable here with no other code change needed.
+     tokens below are settled by eye, on a real screen: a change to one is made here, with no other code
+     change needed.
        --prose-measure        prose TEXT line cap. ALIASED to --sl-content-width so running prose and every
                               component (code blocks, callouts, toggles, FlagCapture, PasswordReveal,
                               AttackPath) share one edge. Two names for one number is how values drift, so
@@ -198,10 +199,10 @@ html[data-theme="dark"] {
                                would change prose line boxes, which is a reading-surface decision rather
                                than a component one.
        --component-title-size  toggle / spoiler titles + FlagCapture base (fixed rem, ~16px).
-       --toggle-title-face     regular <Toggle> summary title face. OWNER'S LIVE CALL: var(--body-face) reads
-                              it as a content label (Geist, default), var(--sl-font-mono) as terminal voice.
-       --toggle-title-weight   regular <Toggle> summary title weight. OWNER'S LIVE CALL: 600 (default) vs 700,
-                              the same "is 700 too heavy against Geist" question as prose bold.
+       --toggle-title-face     toggle summary title face: Geist, so a title reads as a content label, where
+                              the mono would read as terminal voice.
+       --toggle-title-weight   toggle summary title weight: 600, the same as prose bold and the heaviest
+                              Geist face fonts.css declares, so a higher number here draws the same face.
        --principle-maxim-size  the closing Principle maxim (fixed rem; a deliberate, slightly emphasized coda).
        --prose-paragraph-gap   vertical gap between paragraphs (em; was 1.35em, felt too large).
        --heading-space-above   space above a heading, and

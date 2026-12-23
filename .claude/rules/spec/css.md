@@ -119,7 +119,7 @@ Remedies, in strict order; reach for the first that applies:
 2. **Declare it in the governed element's own context,** where the `em` resolves against the text it governs.
 3. **Use `rem` or `px` so both sides agree,** with a comment naming the coupling.
 
-The `46ch` cap on Principle is an open instance (ROADMAP). See D090.
+See D090.
 
 ## Prefer computed relationships to declared ones
 
@@ -143,7 +143,7 @@ A rule that matches live elements but always loses is dead in effect: delete it,
 
 ## Selector weight and units
 
-Inside a layer, selector weight orders ties and may say "this case beats that general one"; it is never the tool for beating another layer. Selector flattening is dropped from the theme pass for good: each remaining multi-part selector either expresses precedence within its layer or holds against unlayered CSS. Unit conversions wait for the Geist retune (ROADMAP): the unit rule in the `layers.css` header is written and deliberately not applied, because converting a unit changes rendered geometry and each conversion needs its own measurement. See D086.
+Inside a layer, selector weight orders ties and may say "this case beats that general one"; it is never the tool for beating another layer. Selector flattening is dropped from the theme pass for good: each remaining multi-part selector either expresses precedence within its layer or holds against unlayered CSS. Component geometry is in rem or px, and an `em` carries a comment naming the coupling it tracks: the unit rule is in the `layers.css` header. Converting a unit can change rendered geometry, so each conversion is measured before and after, never swept. See D086.
 
 ## `:has()` on `<html>` or `<body>` only as the subject
 

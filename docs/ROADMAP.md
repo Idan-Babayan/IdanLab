@@ -9,39 +9,6 @@
 
 ## Now (in progress)
 
-- [DESIGN] **The Geist retune.** Each cluster below ships to `main` on its own, through a local
-  `git merge --no-ff dev`, never a pull request; none blocks a deploy. What ships knowingly unfixed is
-  listed in D093; the original release gate, and the rejected split of the refactor from the retune, are
-  in D088.
-
-  The retune is a values exercise, not an archaeology one: every dial below is a custom property in one
-  block at the top of `tokens.css`, and precedence is decided by layer order, not selector weight.
-
-  1. **The prose dials.** The foundation four are locked and derived from characters per line against
-     Geist, not eye-calls: `--prose-size`, `--prose-leading`, `--prose-measure` (aliased to
-     `--sl-content-width`) and `--prose-paragraph-gap`, their values in `tokens.css`. Recompute from that
-     derivation rather than nudging one. Still genuine eye-calls on a real screen: `--prose-strong-weight`
-     (600 or 700 against Geist), the two toggle-title dials `--toggle-title-face` (`var(--body-face)` reads
-     as a content label, `var(--sl-font-mono)` as terminal voice) and `--toggle-title-weight` (600 or 700),
-     and `--blockquote-pad-y`. Also confirm italic prose renders Geist's drawn italic rather than a slant.
-     Both themes, wide and 375px.
-  2. **The rest of the design against the body face.** The surfaces around the body are tuned for mono:
-     the measure, the vertical rhythm between prose and components, and how the mono chrome (badges,
-     callout labels, code frames, the Principle coda) reads beside a proportional face. Not started.
-  3. **The unit rule in the `layers.css` header is written and not applied:** rem or px for component
-     geometry, em only where scaling with the local font size is the declared intent. Applying it belongs
-     to this retune, because converting a unit changes rendered geometry and each conversion needs its own
-     before-and-after measurement. Never sweep it.
-  4. **One recon-rail question to judge at 375px.** The chip track's `--findings-gutter` gives the column
-     rule equal clearance on both sides and narrows the description column, so one Forest row wraps to
-     three lines on a phone. Nothing is broken, but whether a narrow screen wants the same gutter as a
-     wide one is a taste call and a one-token change (D092). Below a viewport of about 260px (Chrome page
-     zoom from 150 percent on a 360 phone) the rail stacks to one column
-     (`.claude/rules/spec/components.md`, "The recon rail"), so this concerns normal size only.
-
-  As each cluster lands, propose a ledger entry for its settled values to the owner (CLAUDE.md, "Docs
-  map"), and delete each dial from this item once it is settled.
-
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
 - [ENG/INFRA] Domain rebrand, the owner-side remainder: the eventual sunset of the 301 from
   idanstudio.click, and external links updated.
@@ -149,26 +116,6 @@
   Verify with a `dist/` diff in which only those comments disappear. The repository is public, so nothing
   in them is secret: this is page-source polish.
 
-- [DESIGN] **The `46ch` Principle cap is the third instance of the context law and is deliberately NOT
-  fixed** (`.claude/rules/spec/css.md`, "The context law"; D090). `.sl-markdown-content .principle`
-  declares `max-width: 46ch`, and `ch` resolves on the ASIDE (18px JetBrains Mono, 1ch = 10.80px), while
-  the text it caps is `p.principle-text` at 22.4px (1ch = 13.44px), so the maxim measures about 37
-  characters, not 46.
-  **Why it is parked rather than corrected:** the other two instances had a fix that changed alignment
-  without changing intent. This one does not. Honouring the declared 46 characters widens the block by
-  about 120px, which visibly changes the coda's proportions on every writeup. That is a design decision
-  about how wide the closing maxim should be, not a correction, and it belongs to the Geist retune, where
-  the measure is judged on a real screen anyway.
-  **When it is picked up,** the remedy is 2 or 3 from the context law: declare the cap on
-  `p.principle-text` so `ch` resolves against the maxim's own size, or convert to rem and comment the
-  coupling. Decide the character count first, then derive; do not carry the current pixel width across.
-
-- [ENG] **Inline code is the last consumer of `--mono-chrome-size` that does not pin its leading**
-  (`.claude/rules/spec/css.md`, "A pinned size implies a pinned leading"). `:not(pre) > code` reads the
-  pinned size but inherits `--prose-leading`, so half its metrics track prose. Deliberately out of scope:
-  inline code sits INSIDE running paragraphs, so pinning its leading changes prose line boxes, which makes
-  it a reading-surface decision for the Geist retune, not a component fix.
-
 - [DESIGN] Flag-gold targets the slug ids `#user-flag` / `#root-flag` as an interim (no `.flag-title`
   class exists; flag headings reuse `.task-title`, which has no colour of its own and no carrier but the
   flag headings). The TOC active-colour ladder (D031) excludes flags by the same two slug ids so they stay
@@ -201,7 +148,7 @@
   125 and 133 percent nothing on either page passes it, so nothing is cut.
 - [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope by the same
   decision:** the inline PasswordReveal value column starves once its label and Reveal button have taken
-  the row (four lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are
+  the row (five lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are
   cut by its span's `overflow: hidden` with no ellipsis (the Bandit pages, the HackTheBox writeups and the
   landings); the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288;
   About's colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
