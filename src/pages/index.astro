@@ -754,8 +754,8 @@ const PHASES: { name: string; does: string }[] = [
   .log-row:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--c) 6%, transparent); }
   .log-row:is(:hover, :focus-visible)::before { opacity: 1; }
   .log-row:focus-visible { outline-offset: -2px; }
-  /* The platform and the classification are values: Title Case mono at 0.75rem 600 (design.md,
-     "Platform landings", the capitalisation law). */
+  /* The platform and the classification are values: Title Case mono at 0.75rem 600
+     (.claude/rules/spec/design.md, "Prose and chrome type", the capitalisation law). */
   .log-pf { grid-row: 1; display: inline-flex; align-items: center; gap: .5rem; font: 600 .75rem/1 var(--mono); color: var(--c); }
   .log-dot { flex: none; width: 7px; height: 7px; fill: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
   .log-title { grid-column: 2; grid-row: 1; font: 700 1.2rem/1.25 var(--display); }

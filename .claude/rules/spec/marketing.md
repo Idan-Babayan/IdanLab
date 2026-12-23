@@ -79,7 +79,6 @@ When any page carries `data-pagefind-body` (every Starlight doc does), Pagefind 
 - The full description, the lead quote or its first sentence, an ellipsis, the hue on the title, a note under the list: rejected for home's log. See D190.
 - How I work's rail edge to edge or faded, dots at a box's left or the outer corners, stems, one panel, stops off the dots, or a looping pulse: rejected. See D191.
 - Trimming `design.md` again for each marketing change: rejected, it cuts rules that still hold. See D192.
-- Raising the module budget: rejected, Claude Code loads only the start of a longer rule file. See D192.
 - Previews the pointer passes through (`pointer-events: none`), the sky only at a greater width, a two-column PicoCTF preview, a fixed side per platform, previews below the whole list on narrow screens, or a narrow fallback with no media query: rejected. See D194.
 - On About, tool lists, per-writeup tallies, terminal prompts, man pages, flags and like clichés, a photo, "whoami": rejected. See D195.
 - About's traits on stars placed absolutely around the full stop, in one hue, in the order cyan, violet, lime, magenta, or with new stars of their own, and the decode on its headline: rejected. See D196.

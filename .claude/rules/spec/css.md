@@ -39,7 +39,7 @@ paths:
 
 ## Viewport laws
 
-Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`, "Safe areas and a phone held sideways"; the landings in `design.md`, "Platform landings"; home and About in `marketing.md`; the recon rail in `components.md`, "The recon rail".
+Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`, "Safe areas and a phone held sideways"; the landings in `landings.md`; home and About in `marketing.md`; the recon rail in `components.md`, "The recon rail".
 
 ### The query pair
 
@@ -74,7 +74,7 @@ Type that grows with the width grows with the safe area's width: `calc(N * var(-
 
 ### Display-type floors
 
-A `clamp()` floor on an unbreakable display word is its rem floor evaluated at 320px, never a size fitted to the word: `min(<X>rem, calc(<5X> * var(--safe-vw)))` on home and About (`--tp-safe-vw` on Starlight's pages), because 5X vw is X rem at 320. The vw term never binds at or above 320, so normal rendering is unchanged by construction; below 320 it yields with the viewport, so a word that fits at 320 stays inside the viewport at every narrower width. That guarantees the viewport, not the column: the gutter does not shrink, so a zoomed headline may cross into it. A floor fitted to the word leaves a fraction of a pixel and breaks on one character of copy. The one exception is in `design.md`, "Platform landings". See D119.
+A `clamp()` floor on an unbreakable display word is its rem floor evaluated at 320px, never a size fitted to the word: `min(<X>rem, calc(<5X> * var(--safe-vw)))` on home and About (`--tp-safe-vw` on Starlight's pages), because 5X vw is X rem at 320. The vw term never binds at or above 320, so normal rendering is unchanged by construction; below 320 it yields with the viewport, so a word that fits at 320 stays inside the viewport at every narrower width. That guarantees the viewport, not the column: the gutter does not shrink, so a zoomed headline may cross into it. A floor fitted to the word leaves a fraction of a pixel and breaks on one character of copy. The one exception is in `landings.md`, "Hero". See D119.
 
 ## Theme behavior
 
