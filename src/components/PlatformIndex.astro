@@ -12,14 +12,12 @@
  * THE AXIS IS PER PLATFORM (src/lib/taxonomy.mjs, 2026-09-07). What a writeup's middle
  * directory MEANS differs by platform: a difficulty tier on HackTheBox and VulnHub, a
  * picoCTF category on PicoCTF, a wargame on OverTheWire (mode="wargames", which never
- * consults the axis). This component used to assume difficulty everywhere and coerce
- * anything else to a "misc" tier that existed nowhere in the content, which rendered 21
- * PicoCTF challenges as misc. There is no fallback now: a middle directory outside its
- * platform's registry fails the build naming the allowed values, and a platform that
- * renders in writeups mode without an axis fails too, so a fifth platform is a decision.
+ * consults the axis). There is no fallback: a middle directory outside its platform's
+ * registry fails the build naming the allowed values, a platform the table lacks fails,
+ * and so does one that renders in writeups mode without an axis.
  *
  * The data comes from ./writeups.ts, which home reads too, so a landing and home never disagree: the
- * draft rule, the entries, each one's group, the platform names and taglines, and the card blurb.
+ * draft rule, the entries, each one's group, and the card blurb.
  *
  * Effects (3D tilt + glare, scroll-reveal stagger, count-up, one-time decode)
  * were ported from the homepage of the time so the pages felt identical, not
@@ -36,9 +34,9 @@ import {
 	type AxisKey,
 	type Entry,
 	type Group,
-	type PlatformMeta,
 	type WriteupGroup,
 } from './writeups';
+import type { PlatformRow } from '../lib/taxonomy.mjs';
 
 interface Props {
 	platform: string;
@@ -53,18 +51,18 @@ interface Props {
 const { platform, mode = 'writeups' } = Astro.props;
 const isWargames: boolean = mode === 'wargames';
 
-// The axis is dereferenced ONLY in writeups mode: OverTheWire renders in wargames mode and has no
-// entry in the table on purpose.
+// The axis is dereferenced ONLY in writeups mode: OverTheWire renders in wargames mode and has none on
+// purpose.
 const axis: AxisKey | null = isWargames ? null : axisOf(platform);
 if (!isWargames && axis === null) {
 	throw new Error(
-		`PlatformIndex: platform "${platform}" renders in writeups mode but declares no axis in src/lib/taxonomy.mjs. ` +
-			`Add it to PLATFORM_AXIS (difficulty or category) or render it with mode="wargames".`
+		`PlatformIndex: platform "${platform}" renders in writeups mode but its row in src/lib/taxonomy.mjs has no axis. ` +
+			`Give it one (difficulty or category) or render it with mode="wargames".`
 	);
 }
 const groups: Group[] = axis === null ? [] : groupsOf(axis);
 
-const meta: PlatformMeta = metaOf(platform);
+const meta: PlatformRow = metaOf(platform);
 
 interface CardModel {
 	href: string;
@@ -168,8 +166,8 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 					<div class="pi-stats reveal">
 						{/* The resting HTML holds the FINAL value, so crawlers and
 						    reduced-motion readers see the real number (a no-script visitor sees none of the hero,
-						    which stays at opacity 0 until the reveal script runs, the homepage rule); countUp animates from 0 only when it
-						    runs (the homepage rule). */}
+						    which stays at opacity 0 until the reveal script runs); countUp animates from 0 only
+						    when it runs. */}
 						<div class="pi-stat">
 							<div class="pi-num" data-count={total}>{total}</div>
 							<div class="pi-lbl">{isWargames ? (total === 1 ? 'Wargame' : 'Wargames') : total === 1 ? 'Writeup' : 'Writeups'}</div>
@@ -267,9 +265,9 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 		/* The accent's TEXT variant, for body-size type that has to clear 4.5:1 where the accent only
 		   clears the 3:1 large-text bar. On dark --pf-ink IS --pf-accent, so this changes nothing there.
 		   The fallback is the same graceful degradation the two lines above already apply to
-		   --pf-accent: it fires only for a platform index rendered with no .pf-* token, which is zero
-		   pages today but is exactly what a fifth platform would be on the day it is added. Without it
-		   that page's eyebrow would resolve to no colour at all rather than to the accent. */
+		   --pf-accent: it fires only for a platform with no .pf-* token, which is what a new one is until
+		   its hues land. Without it that page's eyebrow would resolve to no colour at all rather than to
+		   the accent. */
 		--accent-ink: var(--pf-ink, var(--accent));
 		/* Everything on the landing rings in the platform by default (the wargame card, any control
 		   without a group); the rail pills and the writeup cards override to their own hue below and in
@@ -704,8 +702,7 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 </style>
 
 <script>
-	/* Effects ported from src/pages/index.astro so the page feels identical.
-	   Scoped to .pi-index so nothing leaks to the rest of the Starlight doc. */
+	/* The landing's effects, scoped to .pi-index so nothing leaks to the rest of the Starlight doc. */
 	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/* One-time text decode (the page's single decode moment). */
@@ -726,11 +723,9 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 		}, 45);
 	}
 
-	/* Count up (cubic ease-out, 1400ms): ported from the homepage without its synchronous reset to 0
-	   (the resting HTML holds the final value here; data-text / data-suffix stay for parity and have
-	   no producer on this page), including its reduced-motion
-	   gate: the resting HTML already holds the final value, so under reduced motion the number is
-	   simply left (re-set, in case the reveal ran) at its end value and never animates. */
+	/* Count up (cubic ease-out, 1400ms). The resting HTML already holds the final value, so nothing
+	   resets it to 0 first, and under reduced motion the number is simply left (re-set, in case the
+	   reveal ran) at its end value and never animates. data-text / data-suffix have no producer here. */
 	function countUp(el: HTMLElement) {
 		const text = el.dataset.text;
 		if (text) {
@@ -786,7 +781,7 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 		else if (d) d.textContent = d.dataset.word ?? '';
 	});
 
-	/* 3D tilt + cursor glare: verbatim from the homepage (perspective 800, +/-10deg). */
+	/* 3D tilt + cursor glare (perspective 800, +/-10deg). */
 	if (!reduce)
 		(document.querySelectorAll('.pi-index [data-tilt]') as NodeListOf<HTMLElement>).forEach((card) => {
 			card.addEventListener('mousemove', (e) => {

@@ -15,6 +15,7 @@ import remarkInjectSearchMeta from './plugins/remark-inject-search-meta.mjs';
 import remarkTransformLead from './plugins/remark-transform-lead.mjs';
 import validateDecorativeGlyphs from './plugins/validate-decorative-glyphs.mjs';
 import { checkHistory } from './src/lib/git-history.mjs';
+import { platformGroups } from './src/lib/sidebar.mjs';
 
 export default defineConfig({
   site: 'https://idanlab.dev',
@@ -198,71 +199,8 @@ export default defineConfig({
           link: '/about/',
           attrs: { class: 'sb-about' },
         },
-        {
-          label: 'HackTheBox',
-          collapsed: true,
-          items: [
-            // Manual structure must surface the platform's own landing page. Each landing's entry names
-            // what the platform holds, in its page's own words (Machines, VMs, Challenges, Wargames, and
-            // Levels on Bandit's hub through its frontmatter), never the platform itself: the group
-            // heading above already does. Every label is distinct because each is also the pager's link
-            // text, where no heading sits above it.
-            { label: 'Machines', link: '/hackthebox/' },
-            { label: 'Easy', collapsed: true, items: [{ autogenerate: { directory: 'hackthebox/easy' } }] },
-            { label: 'Medium', collapsed: true, items: [{ autogenerate: { directory: 'hackthebox/medium' } }] },
-            // { label: 'Hard',   collapsed: true, items: [{ autogenerate: { directory: 'hackthebox/hard' } }] },
-          ],
-        },
-        {
-          label: 'VulnHub',
-          collapsed: true,
-          items: [
-            // Manual structure, same reason as PicoCTF: an autogenerate over the whole platform
-            // listed the landing as a second "VulnHub" entry under the group of the same name, and it
-            // would label the tier groups with their raw directory names ("easy", "medium"). There
-            // are no VulnHub writeups yet, so every tier stays commented: an autogenerate.directory
-            // that does not exist fails the build. Uncomment a tier when its first writeup lands.
-            { label: 'VMs', link: '/vulnhub/' },
-            // { label: 'Easy',   collapsed: true, items: [{ autogenerate: { directory: 'vulnhub/easy' } }] },
-            // { label: 'Medium', collapsed: true, items: [{ autogenerate: { directory: 'vulnhub/medium' } }] },
-            // { label: 'Hard',   collapsed: true, items: [{ autogenerate: { directory: 'vulnhub/hard' } }] },
-          ],
-        },
-        {
-          label: 'PicoCTF',
-          collapsed: true,
-          items: [
-            // Manual structure, same reason as HackTheBox: an autogenerate over the whole platform
-            // labels each middle-tier group with the RAW LOWERCASE DIRECTORY NAME, so the category
-            // tier would read "binary-exploitation" instead of "Binary Exploitation", and the
-            // platform's own index.mdx would render as a second "PicoCTF" entry nested under the
-            // group of the same name. Naming the groups here fixes both and lets the categories sit
-            // in a chosen order rather than alphabetically. Within a category, autogenerate's
-            // alphabetical order is correct: PicoCTF challenges are standalone, not sequential, so
-            // no page carries a sidebar.order.
-            // The SIX official picoCTF categories, in the platform's own order, each a collapsed
-            // toggle. There is no per-category index page and none is wanted: the toggle IS the
-            // middle tier, exactly as HackTheBox's Easy / Medium groups are.
-            // Each stays commented until its directory exists and holds a writeup: an
-            // autogenerate.directory that does not exist fails the build (same reason HTB Hard is
-            // commented out). Uncomment a line when its first writeup lands.
-            { label: 'Challenges', link: '/picoctf/' },
-            { label: 'General Skills', collapsed: true, items: [{ autogenerate: { directory: 'picoctf/general-skills' } }] },
-            { label: 'Cryptography', collapsed: true, items: [{ autogenerate: { directory: 'picoctf/cryptography' } }] },
-            { label: 'Web Exploitation', collapsed: true, items: [{ autogenerate: { directory: 'picoctf/web-exploitation' } }] },
-            { label: 'Forensics', collapsed: true, items: [{ autogenerate: { directory: 'picoctf/forensics' } }] },
-            // { label: 'Reverse Engineering', collapsed: true, items: [{ autogenerate: { directory: 'picoctf/reverse-engineering' } }] },
-            { label: 'Binary Exploitation', collapsed: true, items: [{ autogenerate: { directory: 'picoctf/binary-exploitation' } }] },
-          ],
-        },
-        {
-          label: 'OverTheWire',
-          collapsed: true,
-          items: [
-            { label: 'Wargames', link: '/overthewire/' },
-            { label: 'Bandit', collapsed: true, items: [{ autogenerate: { directory: 'overthewire/bandit' } }] },
-          ],
-        },
+        // The platforms, from src/lib/taxonomy.mjs, each with the groups its content earns.
+        ...platformGroups(),
       ],
     }),
     // After the build, fails it when a decorative character (an arrow, a //, a dot between words)

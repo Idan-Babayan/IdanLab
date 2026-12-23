@@ -26,21 +26,13 @@ Scope of this license
 
 The MIT License above applies to the following paths in this repository:
 
-  astro.config.mjs
-  src/content.config.ts
-  package.json
-  package-lock.json
-  tsconfig.json
-  .gitattributes
-  .gitignore
-  .githooks/
-  .claude/ (except .claude/rules/)
-  .vscode/
+  src/ (except src/content/ and src/assets/)
   plugins/
-  src/components/
-  src/styles/
-  src/lib/
-  src/pages/
+  .githooks/
+  .vscode/
+  .claude/ (except .claude/rules/)
+  every file at the root (except README.md, CLAUDE.md, LICENSE and
+    LICENSE-CONTENT)
 
 Written content and images, the spec in .claude/rules/ and the social card in
 public/ among them, are NOT covered by this license. They are licensed

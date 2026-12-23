@@ -2,7 +2,8 @@
 /* Pages: whole-page treatments (the splash hero, the platform index and its reveal infrastructure).
    Layer order, not file order, decides precedence. */
 /* ══════════════════════════════════════════════
-   HOMEPAGE: hacker aesthetic
+   SPLASH HERO: Starlight's own, which the 404 opens on
+   (home has a hero of its own and never loads this file)
    ══════════════════════════════════════════════ */
 
 /* Hero glow behind the splash */
@@ -160,8 +161,8 @@ body:has(.pi-index.pf-overthewire) { --pf-landing-accent: #f2e300; }
    never scrolls. `clip` leaves `overflow-y: visible` and creates no scroll container. The fixed
    sidebar and header are unaffected either way, since the viewport is their containing block.
    Scoped with :has() to pages that carry a landing, so no writeup page is in either selector. The
-   marketing pages solve the same problem on their own body rule, so the four landings and the splash
-   404 (the pair below) were the only pages that ever showed it. */
+   marketing pages solve the same problem on their own body rule, so only a landing and the splash 404
+   (the pair below) ever showed it. */
 html:has(.pi-index) { overflow-x: clip; }
 body:has(.pi-index) { overflow-x: clip; }
 
@@ -198,7 +199,7 @@ body:has(.hero) { overflow-x: clip; }
    bar, hover border, glare, pips and rail pill: the card root carries .tx-<slug>, which sets --tx, and
    the shared :where(a,...):focus-visible rule draws the ring. Against the page the arc and the ring
    read 7.38 or better dark and 6.15 or better light. The platform accent is the fallback for a slug
-   with no .tx-* rule. (The homepage's marketing cards are a separate surface.) */
+   with no .tx-* rule. */
 @layer pages {
 .wc-card { --focus-ring: var(--tx, var(--pf-accent)); }
 

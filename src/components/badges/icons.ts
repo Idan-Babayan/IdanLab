@@ -1,4 +1,5 @@
-export type Platform = 'HackTheBox' | 'VulnHub' | 'PicoCTF' | 'OverTheWire';
+/** The platforms by name, each one this module holds a mark for (src/lib/taxonomy.mjs lists them). */
+export type Platform = keyof typeof platformLogos | keyof typeof platformIcons;
 export type OS = 'Linux' | 'Windows';
 export type Environment = 'Standalone' | 'Active Directory' | 'Progressive';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Insane';
@@ -22,11 +23,11 @@ import linuxUrl from '../../assets/icons/linux.svg?url';
 // when the badge palette pass lands. Standalone is purpose-drawn inline below (no source file exists).
 //
 // Inlining requires importing and public/ is not in the import graph, so these live only in
-// src/assets/icons/. The three polychrome platform logos are ALSO copied in public/icons, consumed by
-// PlatformIndex.astro and about.astro via a literal /icons/ path (NOT by the sidebar, whose logo CSS
-// is commented out). public/icons/htb.svg is deliberately NO LONGER a twin of this htb.svg: this one
-// is a chip glyph that follows its label, that one is a brand mark on marketing surfaces. Their former
-// byte-identity was coincidental. The divergence is intended, not drift.
+// src/assets/icons/. The polychrome platform logos are ALSO copied in public/icons, which
+// PlatformIndex.astro and about.astro read through the literal /icons/ paths in src/lib/taxonomy.mjs.
+// public/icons/htb.svg is deliberately NO LONGER a twin of this htb.svg: this one is a chip glyph that
+// follows its label, that one is a brand mark on marketing surfaces. Their former byte-identity was
+// coincidental. The divergence is intended, not drift.
 import htbRaw from '../../assets/icons/htb.svg?raw';
 import windowsRaw from '../../assets/icons/windows.svg?raw';
 import activeDirectoryRaw from '../../assets/icons/active-directory.svg?raw';
@@ -49,13 +50,14 @@ const inline = (raw: string): string =>
     .replace(/>\s+</g, '><')
     .trim();
 
-// Platform spans both mechanisms: HackTheBox is monochrome (set:html), the other three are <img>.
-export const platformLogos: Record<Exclude<Platform, 'HackTheBox'>, string> = {
+// Platform spans both mechanisms: HackTheBox is monochrome (set:html), the others are <img>. Keyed by the
+// platform's name in src/lib/taxonomy.mjs; a platform with no mark here fails the build in WriteupMeta.
+export const platformLogos = {
   VulnHub: vulnhubUrl,
   PicoCTF: picoctfUrl,
   OverTheWire: overthewireUrl,
 };
-export const platformIcons: Record<Extract<Platform, 'HackTheBox'>, string> = { HackTheBox: inline(htbRaw) };
+export const platformIcons = { HackTheBox: inline(htbRaw) };
 
 // OS spans both mechanisms: Linux is a logo (<img>), Windows is a tinting glyph (set:html).
 export const osLogos: Record<Extract<OS, 'Linux'>, string> = { Linux: linuxUrl };
@@ -81,14 +83,6 @@ export const environmentIcons: Record<Environment, string> = {
 // drawn as a plain span on the landing card (WriteupCard .wc-swatch); this is the chip copy.
 export const categoryGlyph: string =
   `<svg viewBox="0 0 15 15" aria-hidden="true"><rect x="3" y="3" width="9" height="9" rx="2" fill="currentColor"/></svg>`;
-
-// Platform slug for the future filter route, e.g. /platform/hackthebox
-export const platformSlug: Record<Platform, string> = {
-  HackTheBox: 'hackthebox',
-  VulnHub: 'vulnhub',
-  PicoCTF: 'picoctf',
-  OverTheWire: 'overthewire',
-};
 
 export const difficultyLevel: Record<Difficulty, number> = {
   Easy: 1, Medium: 2, Hard: 3, Insane: 4,

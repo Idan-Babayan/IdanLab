@@ -20,6 +20,7 @@ paths:
 - **Every other module opens with that exact statement** (all but `fonts.css`, which holds only `@font-face`), so any chunk order establishes the same order. A new module does the same.
 - **Never author a layered rule in a component `<style>` or in a stylesheet emitted as its own chunk:** a layer block there can arrive ahead of the statement and declare its layer out of order. Reordering `customCss` in `astro.config.mjs` changes nothing: the minifier merges each layer's blocks in the declared order.
 - **Layer order decides precedence**, not file order and not selector weight, so a rule never needs to out-specify a rule in an earlier layer. See D086.
+- **`utilities` holds what must win over every component,** at any weight: `.sr-only` made unselectable (see `components.md`, "Invisible to the eye is not invisible to the clipboard"), and the zeroed top margin of whatever block follows a heading, so the heading alone sets the gap under it and no component moves its margin to suit one. See D223.
 - **`overrides.css` is the only unlayered surface** (next section).
 
 ## The layer law and the tail contract
@@ -90,7 +91,7 @@ A contrast ratio is a statement about a pair, and the backdrop is the half that 
 
 ## Decoration says nothing to a screen reader
 
-A character on the page for its look (the `//` before a label, the `#` before a heading, an arrow, a dot between two words, the `~` in a command) keeps that look exactly and never reaches a screen reader as itself: silent where it only decorates, read as what it stands for where it means something. "// SECURITY NOTES" is read "SECURITY NOTES", "# Recon" is read "Recon", the 404's "cd ~" is read "cd home". Characters that are content keep their voice: code, notation in writeup prose (`22/tcp`, a URL, a file name), `©`, `&`, the `@` in an address, `50+`, `∞`. Check every such character, existing or new, in Chrome's accessibility tree; the build checks only part of it. See D130.
+A character on the page for its look (the `//` before a label, the `#` before a heading, an arrow, a dot between two words, the `~` in a command) keeps that look exactly and never reaches a screen reader as itself: silent where it only decorates, read as what it stands for where it means something. "// SECURITY NOTES" is read "SECURITY NOTES", "# Recon" is read "Recon", the 404's "cd ~" is read "cd home". Characters that are content keep their voice: code, notation in writeup prose (`22/tcp`, a URL, a file name), `©`, `&`, the `@` in an address, `100+`, `∞`. Check every such character, existing or new, in Chrome's accessibility tree; the build checks only part of it. See D130.
 
 - **Generated content** is part of the accessible name. A decorative `content` carries an empty alternative, after a plain declaration as its fallback:
 
@@ -163,6 +164,7 @@ Anything a script moves every frame moves through an animation's time (ReadingPr
 - Simulating Android text enlargement as a doubled root font size on an unchanged viewport: rejected, Chrome for Android has no such state. See D123.
 - A layout for viewports below 320px: out of scope, with the landings' silent clip the one exception (ROADMAP). See D121.
 - Changing a decorative character's look so a screen reader handles it, or leaving one for a screen reader to read as itself: rejected; it keeps its look and is silent or read as what it means. See D130.
+- Moving a component's margin so it keeps the gap under a heading: rejected, the block after a heading gives up its top margin in `utilities`. See D223.
 - Deleting the toggle marker's `▶ ` content and its size from `prose.css`: rejected, the glyph that Starlight's mask hides still shades the chevron's edge pixels. See D135.
 - Safari's letterbox for a phone held sideways (the page laid out inside the safe area, the page colour filling the strips beside it): replaced; every page covers the screen and keeps its text inside the safe area. See D160.
 - A phone held sideways on the desktop layout from 50rem (the sidebar beside the article, titles grown with the whole width): rejected; it keeps the phone layout. See D160.

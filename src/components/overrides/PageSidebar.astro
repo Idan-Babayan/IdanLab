@@ -20,6 +20,7 @@ import ToggleAll from '@components/ToggleAll.astro';
 import TocTracking from '@components/TocTracking.astro';
 import ReadingProgress from '@components/ReadingProgress.astro';
 import { render } from 'astro:content';
+import { findPlatform } from '../../lib/taxonomy.mjs';
 
 // The TOC's first entry is Starlight's own #_top link, labelled from the tableOfContents.overview UI
 // string, so no remark plugin can reach it. On a page whose lead quote is a goal it reads Goal: the
@@ -31,18 +32,16 @@ import { render } from 'astro:content';
 // text: it renders both the mobile and the desktop TOC, and Page and TwoColumnContent only test that a
 // TOC exists (Starlight 0.41.10; .claude/rules/spec/infra.md, "Upgrade path", re-checks this). Starlight attaches a deep
 // copy of the route data to each page, so the change cannot reach another page. The _top test means a
-// Starlight change cannot rename a different entry. The path test keeps render() off every
-// non-platform page (this site's 404 has no TOC at all) and names the same four directories as the
-// plugin: keep the two in step.
+// Starlight change cannot rename a different entry. The path test keeps render() off every page outside
+// a platform directory (this site's 404 has no TOC at all), by the table the plugin reads.
 //
 // A Starlight route data middleware gave byte-identical pages and was rejected as a new mechanism for
 // the same result (D166). It is the fallback if a TOC ever renders outside this
 // component.
-const LEAD_PAGE = /\/docs\/(?:hackthebox|vulnhub|picoctf|overthewire)\//;
 const { toc: leadToc, entry: leadEntry } = Astro.locals.starlightRoute;
 const topLink = leadToc?.items[0];
-const leadFilePath: string = leadEntry.filePath ?? '';
-if (topLink !== undefined && topLink.slug === '_top' && LEAD_PAGE.test(leadFilePath)) {
+const leadFolder: string | undefined = /\/docs\/([^/]+)\//.exec(leadEntry.filePath ?? '')?.[1];
+if (topLink !== undefined && topLink.slug === '_top' && findPlatform(leadFolder) !== undefined) {
   const { remarkPluginFrontmatter } = await render(leadEntry);
   const leadKind: unknown = remarkPluginFrontmatter['leadKind'];
   if (leadKind === 'goal') topLink.text = 'Goal';

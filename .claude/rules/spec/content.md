@@ -3,7 +3,7 @@ paths:
   - "src/content/**"
   - "src/assets/**"
   - "src/content.config.ts"
-  - "src/lib/{taxonomy,chip-units,external-links,git-history}.mjs"
+  - "src/lib/{taxonomy,sidebar,chip-units,external-links,git-history}.mjs"
   - "plugins/**"
   - "astro.config.mjs"
 ---
@@ -12,17 +12,16 @@ paths:
 
 ## Taxonomy: where a writeup lives
 
-- **One flat `.mdx` file per writeup,** `src/content/docs/<platform>/<middle>/<slug>.mdx`, never a per-writeup folder, so autogenerate lists each as one entry and a writeup in a live tier needs no `astro.config.mjs` change (D035).
-- **The platform is the directory** (`hackthebox`, `vulnhub`, `picoctf`, `overthewire`; D080), and so is a PicoCTF category (D110): neither is ever a frontmatter field, and a `category:` key fails the build.
-- **The middle directory means something different per platform:** a difficulty tier on HackTheBox and VulnHub, a picoCTF category on PicoCTF, the wargame on OverTheWire, which has no axis. `src/lib/taxonomy.mjs` declares the axis (`PLATFORM_AXIS`) and the slugs (`DIFFICULTY_TIERS`, `PICO_CATEGORIES`). On a platform with an axis, an unknown middle directory, or none, fails the build naming the allowed values (D110).
+- **One flat `.mdx` file per writeup,** `src/content/docs/<platform>/<middle>/<slug>.mdx`, never a per-writeup folder, so autogenerate lists each as one entry (D035).
+- **The platform is the directory** (D080), and so is a PicoCTF category (D110): neither is ever a frontmatter field, and a `category:` key fails the build.
+- **The middle directory means something different per platform:** a difficulty tier on HackTheBox and VulnHub, a picoCTF category on PicoCTF, the wargame on OverTheWire, which has no axis. `src/lib/taxonomy.mjs` declares each platform's axis and the slugs (`DIFFICULTY_TIERS`, `PICO_CATEGORIES`). On a platform with an axis, an unknown middle directory, or none, fails the build naming the allowed values (D110).
 - **OverTheWire is three tiers:** landing, wargame hub, levels. A hub's cards open each phase's first level, and only the sidebar, the pager and home's log list levels.
-- **Directories are lowercase, and `autogenerate.directory` names them exactly:** Starlight matches case-sensitively, so a mismatch drops a tier from the sidebar while its pages still build. Windows hides a case-only difference and Cloudflare's Linux build does not.
+- **Directories are lowercase:** a platform, tier or category in another case fails the build. Elsewhere (an image's path), Windows hides a case-only difference and Cloudflare's Linux build does not.
 - **A writeup moves in a commit of its own,** by `git mv` (a case-only rename needs it, `core.ignorecase=true`), nothing else changed, so its date follows: a move that rewrites the file dates it afresh.
 - **A writeup path** is a non-index `.mdx` file under a platform directory; hubs and landings are `index` files. Nothing outside a writeup path gets a badge row or the axis rules, whatever its frontmatter.
-- **Only `.mdx`:** the content loader (`gatedDocsLoader` in `src/content.config.ts`) refuses any other non-index file under a platform directory at content sync. It must be the loader: a remark-stage throw is fatal for `.mdx` but only logged for `.md`, which ships an empty page on a green build.
+- **Only `.mdx`:** the content loader (`gatedDocsLoader` in `src/content.config.ts`) refuses any other non-index file at content sync. It must be the loader: a remark-stage throw is fatal for `.mdx` but only logged for `.md`, which ships an empty page on a green build.
 - **Images** go in the parallel, non-routed tree `src/assets/<platform>/<middle>/<slug>/`, renamed `<slug>-1.png` onward, referenced by a relative Markdown path four levels up (`../../../../assets/...`) in plain Markdown image syntax, never `<Image />` or an absolute `/public` path, so `astro:assets` optimizes and hashes them (D035).
-- **The four directories are listed in code that moves together:** `PLATFORM_DIRS` in `src/content.config.ts` mirrors `DIR_TO_PLATFORM` in `plugins/remark-inject-writeupmeta.mjs`, and `PLATFORM_DIRS` in `plugins/remark-transform-lead.mjs` mirrors `LEAD_PAGE` in `src/components/overrides/PageSidebar.astro`. A new platform also needs a sidebar group, a `PLATFORM_AXIS` entry if it groups by an axis, its `PLATFORM_META` entry (`writeups.ts`), home's hue and star place, and its name checked at 320px (see `design.md`, "Platform landings").
-- **PicoCTF's category labels and order are written twice,** in `PICO_CATEGORIES` and in the sidebar's groups in `astro.config.mjs`: change both.
+- **The platforms are one table,** `PLATFORMS` in `src/lib/taxonomy.mjs`: the code reads it and keeps no list of its own, and the content loader fails the build on a page in any other folder (D222). **A new platform** is its row and its landing page, then a line beside each one that `git grep -nIi -e vulnhub -e pf-vh -- src LICENSE-CONTENT ':!src/content'` finds outside a comment (the CSS hues, its marks, home's star, the social card's alt text), and its name checked at 320px (see `design.md`, "Platform landings").
 - **Re-check two colour kinships as their first writeups land:** the first Reverse Engineering writeup puts ring orange (`--tx-orange`) beside the amber's light ink (`--pw-amber-ink`), the first Hard writeup the vuln callout beside `--tier-hard` (see `design.md`, "Taxonomy palettes").
 
 ## Frontmatter
@@ -31,7 +30,7 @@ paths:
 - **No writeup carries a date:** its publication date is the commit that first added it, followed across renames, read from git history (D186; `infra.md`, "Hosting, domain and deploys"). One not yet committed counts as newest, under HEAD's date.
 - **Every writeup sets `environment`;** `os` only where the target has an operating system, never invented (D109). `difficulty` is required on HackTheBox and VulnHub and equals the tier directory (the landing groups by directory, the badge row reads frontmatter); it is forbidden on PicoCTF, whose per-edition points map onto no tier, and on OverTheWire, which has no rating (D076, D110). Each rule fails the build.
 - **The badge row is injected** by `plugins/remark-inject-writeupmeta.mjs`: never write a `<WriteupMeta />` tag or its import. Only the unquoted boolean `badges: false` opts a writeup out; any other value fails the build, as `no`, `off` and `"false"` are truthy strings. The axis rules run either way.
-- **`principle: "..."`**, the closing coda, is HackTheBox-only, optional and non-empty: anywhere else (a hub included), or empty, it fails the build (D107). The `MarkdownContent` override renders it; its path test and this guard in `remark-inject-writeupmeta.mjs` change together (see `chrome.md`, "Starlight component overrides").
+- **`principle: "..."`**, the closing coda, is on every HackTheBox writeup and nowhere else. The build checks only its scope and that it is not empty (D107), never that a writeup has one. The `MarkdownContent` override renders it; its path test and this guard in `remark-inject-writeupmeta.mjs` change together (see `chrome.md`, "Starlight component overrides").
 - **`tags`** is in the schema, unused on purpose (ROADMAP): leave it out.
 - **`leadKind`** is derived from the lead quote; an authored one fails the build.
 - **A decorative character in frontmatter takes its spoken form there:** a Bandit level's `sidebar.label` ("6 → 7") carries `sidebar.attrs` `aria-label: "6 to 7"`, or the build fails; the 404's `cd ~` action carries `aria-label: "cd home"` and no `title` (see `css.md`, "Decoration says nothing to a screen reader").
@@ -73,9 +72,9 @@ paths:
 ## Machine writeups: HackTheBox and VulnHub
 
 - **`src/content/docs/hackthebox/easy/busqueda.mdx` is the golden standard** for HackTheBox writeups: read it before writing one and match its section shape, evidence density, callout and toggle use, transcript style and, above all, voice. Every line of it is deliberate, so a choice that looks odd is copied, not improved (D112).
-- **The shape is Busqueda's sections:** Recon, an enumeration section, `Foothold: <technique>`, Privilege Escalation, Summary, Reflection.
+- **The shape is Busqueda's sections:** Recon, an enumeration section, `Foothold: <technique>`, Privilege Escalation, Summary, Reflection, and one more where the box needs it (a pivot, a bonus after root).
 - **Callouts follow the chain:** one `recon` closing Recon, holding the findings rail; `intel` where enumeration establishes something; one or two `vuln`, each naming its flaw; `loot` where a credential turns up; one `defense` as the last block of Reflection.
-- **Every HackTheBox writeup carries an `AttackPath` under `## Summary`,** whatever its hop count (D113): a linear chain of two or more nodes; where a box genuinely branches, pick the spine and say so in prose. Forest and Return keep their earlier BloodHound graph as evidence; a writeup with none follows Busqueda. A node is `{ kind, name, edge, detail }`: `edge`, absent on the first, is the hop in, a noun phrase that reads after "via" with its key term in `<b>`; a `detail` row is `{ k, v }`, `k` one of `role` (first node only), `flaw`, `how`, `gain`, `flag`, and `v` may hold inline `<code>`. Any other shape fails the build. Title it `Attack Path · <domain>`: the component hides the spaced dot (see `components.md`, "AttackPath").
+- **Every HackTheBox writeup carries an `AttackPath` under `## Summary`,** whatever its hop count (D113): a linear chain of two or more nodes; where a box genuinely branches, pick the spine and say so in prose. A BloodHound graph in the body stays, as evidence. A node is `{ kind, name, edge, detail }`: `edge`, absent on the first, is the hop in, a noun phrase that reads after "via" with its key term in `<b>`; a `detail` row is `{ k, v }`, `k` one of `role` (first node only), `flaw`, `how`, `gain`, `flag`, and `v` may hold inline `<code>`. Any other shape fails the build. Title it `Attack Path · <domain>`: the component hides the spaced dot (see `components.md`, "AttackPath").
 - **Flags:** the gold heading `### <span class="task-title">User Flag</span>` (or `Root Flag`), immediately followed by `<FlagCapture type="user" flag="..." />` (or `type="root"`). Emit only the flags that exist (D029). The heading's words are fixed: the gold and the TOC glyph key on its slug, `#user-flag` or `#root-flag`. A transcript that prints a flag masks it as `<user flag>` or `<root flag>`.
 - **`FlagCapture` is for machines only, `PasswordReveal` for challenges,** whatever the secret is called (D174): decide which side a new platform sits on before reaching for either (see `components.md`, "FlagCapture and the flag gold").
 
@@ -126,11 +125,10 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 
 ## Sidebar and hidden pages
 
-- **Every platform group is a manual structure** in `astro.config.mjs`, never an autogenerate over the platform directory, which lists raw directory names and the landing twice.
-- **The top-level order is positional:** each group's dot and focus ring key on `ul.top-level > li:nth-child(n)` in `chrome.css`, so adding or reordering a top-level group needs its dot and ring there (see `chrome.md`, "The sidebar").
-- **Each group opens on its landing,** labelled with what it holds in the page's own words (Bandit's hub through `sidebar.label`), never the platform's name. Keep the labels distinct: each is also the pager's link text where Prev/Next reaches a landing (D129).
-- **A tier or category is a collapsed group over its directory,** commented out while its directory holds no writeup: an `autogenerate.directory` that does not exist fails the build. A writeup in a tier with no live group shows on its landing, never in the sidebar, so the first one uncomments or adds its group.
-- **PicoCTF:** each category is a named group, in `PICO_CATEGORIES` order, with no index page of its own (the group is the tier). Within a category autogenerate's alphabetical order stands and no page carries `sidebar.order`: the challenges are standalone.
+- **A platform's groups build themselves** (`src/lib/sidebar.mjs`; D221): after its landing, one collapsed group per tier, category or wargame folder that holds a published writeup, in the taxonomy's order and labels, a wargame's label its hub's title. A first writeup needs no config edit; a platform with no landing, or a level with no hub, fails the build. A folder with only drafts gets no group: Starlight renders one with no pages, or no folder, as an empty toggle on a green build. Never an autogenerate over the platform directory, which lists raw directory names and the landing twice.
+- **The top-level order is the table's,** and each group's dot and ring are positional (see `chrome.md`, "The sidebar").
+- **Each group opens on its landing,** labelled with what it holds in the page's own words (`holds` in the table, `sidebar.label` on a wargame's hub), never the platform's name. Keep the labels distinct: each is also the pager's link text where Prev/Next reaches a landing (D129).
+- **A PicoCTF category has no index page of its own:** the group is the tier. Within it autogenerate's alphabetical order stands and no page carries `sidebar.order`: the challenges are standalone.
 - **Hiding a page:** a page in no autogenerated directory stays out of the sidebar if unlisted (`/secret`, the 404). To keep it out of search too, set `pagefind: false` and a `noindex` robots meta in its frontmatter `head` (D178).
 
 ## Site search fields
@@ -162,9 +160,9 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 
 - A script as the content pipeline, `notion_cleaner.py` among them: rejected, the polish is editorial. See D057.
 - Colocated per-writeup folders, and hand-listing writeups in `astro.config.mjs`: rejected. See D035.
-- `platform` as a frontmatter field with a missing-key guard: rejected, the directory is the platform. See D080.
+- `platform` as a frontmatter field with a missing-key guard: rejected. See D080.
 - A `published` date in each writeup's frontmatter: rejected, it repeats the history. See D186.
-- A `misc` fallback tier for an unknown middle directory: rejected, the build fails naming the allowed directories. See D110.
+- A `misc` fallback tier for an unknown middle directory: rejected. See D110.
 - Grading the Bandit levels, or giving `difficulty` a fallback value: rejected. See D076.
 - A Principle coda on Bandit, or on any page outside `hackthebox/`: rejected. See D107.
 - Redacting a published private key to a placeholder: rejected, it loses the key's shape; the key is truncated. See D028.
@@ -172,7 +170,9 @@ MDX carries semantic data. Class names, separator glyphs and layout markup belon
 - The lead's kind in frontmatter (the goal as a field a component renders, or a `lead: goal` flag beside the quote): rejected, the kind is derived from the first block. See D166.
 - `## Goal` as a heading: rejected, it duplicates the TOC's top link and Approach stops opening the page. See D166.
 - A build check that every Bandit level and PicoCTF writeup opens with a goal: rejected, a page without one reads Overview, the default. See D166.
-- Labelling a landing's sidebar entry Overview, README or the platform's own name: rejected, the group heading above names the platform and each label is also the pager's link text. See D129.
+- Labelling a landing's sidebar entry Overview, README or the platform's own name: rejected. See D129.
+- Sidebar groups uncommented by hand, or empty ones left visible: rejected. See D221.
+- The platform table without the loader's guard: rejected, an unlisted folder ships its writeup in silence. See D222.
 - Search fields with the route hyphenated, no wargame name, no one-digit next number or the login inside the level field; the first fields (`level: Level N` at wargame weight 1); a wider lead for the Bandit hub: rejected, each loses levels or hands the hub "bandit <word>" queries. See D134.
 - `termSimilarity` at 200: rejected, it overflows Pagefind's scores to NaN. See D134.
 - Image alt text in site search, indexed on its own through `data-pagefind-index-attrs`: rejected, an alt text outranks a page whose own text names the term more often. See D134.

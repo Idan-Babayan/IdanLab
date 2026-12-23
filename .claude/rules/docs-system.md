@@ -75,7 +75,7 @@ Search INDEX first: a grep returns whole rows. Then read only the entries you ne
 - One fact, one home.
 - Each module ends with a "Settled, do not re-propose" list: one line per rejected idea, with its ID.
 - **Frontmatter:** each module opens with a `paths:` list, and every pattern matches a tracked file. A frontmatter that does not parse loads the module in every session; a pattern that matches nothing never loads it.
-- **Budget:** about 27,000 characters per module, counted in code points with LF line endings, and a hard ceiling of 40,000, because in 200K-context sessions Claude Code loads only the start of a longer on-demand rule file. A module over target may not grow, so anything added replaces or removes at least as much. `content.md` is over target.
+- **Budget:** about 27,000 characters per module, counted in code points with LF line endings, and a hard ceiling of 40,000, because in 200K-context sessions Claude Code loads only the start of a longer on-demand rule file. A module over target may not grow, so anything added replaces or removes at least as much.
 - Every line passes one test: would a session make a mistake without it?
 
 ## ROADMAP

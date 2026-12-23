@@ -91,7 +91,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D086 | 2026-07-26 | css | The theme pass moves to declared cascade layers and splits into per-layer modules | active |
 | D087 | 2026-07-26 | design | OverTheWire amber splits into an identity accent and an AA text ink | amended by D127 |
 | D088 | 2026-07-26 | process | `dev` holds the finished CSS refactor and does NOT merge to `main` until the Geist retune lands | superseded by D093 |
-| D089 | 2026-07-27 | css | A heading owns the space on both sides of itself | active |
+| D089 | 2026-07-27 | css | A heading owns the space on both sides of itself | amended by D220, D223 |
 | D090 | 2026-07-27 | css | The context law: a font-relative length that governs another context is wrong | active |
 | D091 | 2026-07-27 | content | The recon rail, in three attempts: grid on the list, two components, then a remark transform | amended by D125 |
 | D092 | 2026-07-27 | components | The rail's column rule gets a gutter, so its clearance is symmetric by construction | amended by D118, D123 |
@@ -113,7 +113,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D108 | 2026-09-03 | chrome | A component override in `astro.config.mjs` silently disables a Starlight plugin's override of the same component | active |
 | D109 | 2026-09-03 | content | WriteupMeta `os` becomes optional: a web challenge has no target operating system | active |
 | D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157, D193 |
-| D111 | 2026-09-12 | components | A writeup link is filtered by the same rule that emits its route | active |
+| D111 | 2026-09-12 | components | A writeup link is filtered by the same rule that emits its route | amended by D222 |
 | D112 | 2026-09-12 | content | Busqueda is the golden standard for HackTheBox writeups | active |
 | D113 | 2026-09-12 | content | The AttackPath ships on every HackTheBox writeup | active |
 | D114 | 2026-09-12 | components | The flag is visually hidden, not hidden: clip-rect text and a data attribute both reach the clipboard | active |
@@ -131,7 +131,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D126 | 2026-09-28 | design | Focus rings the reader can see on the flag buttons and the image zoom control | active |
 | D127 | 2026-09-28 | design | OverTheWire moves to Canary yellow, and the amber stays with PasswordReveal | active |
 | D128 | 2026-09-29 | chrome | The "On this page" TOC gives every entry a turn, and a clicked entry stays current | active |
-| D129 | 2026-09-30 | content | Each sidebar group opens on what it holds, and VulnHub's is built by hand | active |
+| D129 | 2026-09-30 | content | Each sidebar group opens on what it holds, and VulnHub's is built by hand | amended by D221 |
 | D130 | 2026-10-01 | css | Decorative characters keep their look and say only what they mean | active |
 | D131 | 2026-10-03 | design | Syne's fallback is one face per weight, over Arial Bold | active |
 | D132 | 2026-10-04 | components | Callouts are divs, not asides | active |
@@ -222,3 +222,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D217 | 2026-12-13 | marketing | Both constellations size from their own canvas, never from the window's resize event | active |
 | D218 | 2026-12-13 | marketing | On touch, a chevron opens a lab log row's full description in place | active |
 | D219 | 2026-12-22 | components | A callout carries its own source in a SourceLine, set where the writer puts it | active |
+| D220 | 2026-12-22 | design | One line of prose above every heading under an H2 | active |
+| D221 | 2026-12-23 | content | The sidebar's groups build themselves from the taxonomy and the content | active |
+| D222 | 2026-12-23 | content | The platforms live in one table, and a page in an unlisted folder fails the build | active |
+| D223 | 2026-12-23 | css | The block after a heading gives up its top margin in the last layer | active |

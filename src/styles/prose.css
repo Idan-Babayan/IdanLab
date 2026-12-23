@@ -259,9 +259,9 @@ html[data-theme="light"] .sl-markdown-content details {
    the mono container face at Starlight's ambient 1.75 while the paragraph beneath it ran Geist at 1.7,
    which is what an author would read as "the rail looks like code". dt is deliberately NOT named: it
    holds the port chip, which is mono by design.
-   td has ZERO rendered effect today, since no file in src/content/docs contains a markdown table, so it
-   matches no element. It is fixed anyway because the gap stays invisible until the first table ships.
-   th is left out for the same reason as dt: a header cell is chrome for the table, not running prose. */
+   td is named for the writeup that holds a markdown table: left out, the gap would stay invisible until
+   one shipped. th is left out for the same reason as dt: a header cell is chrome for the table, not
+   running prose. */
 .sl-markdown-content :is(p, li, td, dd):not(.cl-header):not(:where(.not-content *)) {
   line-height: var(--prose-leading);
   letter-spacing: 0;
@@ -276,11 +276,15 @@ html[data-theme="light"] .sl-markdown-content details {
   margin-block: var(--prose-paragraph-gap);
 }
 /* A HEADING OWNS THE SPACE ON BOTH SIDES OF ITSELF. Starlight wraps every markdown heading in
-   .sl-heading-wrapper and gives the wrapper the heading's own font-size, so em declared here resolves in
-   the heading's context and both values scale per level with no per-level rule (measured: 52.5 / 17.5 on
-   h2 at 35px, 43.5 / 14.5 on h3 at 29px). The ABOVE value reproduces Starlight's existing 1.5em exactly,
-   so that side is a deliberate zero-diff: it is declared not to change anything but to put both halves of
-   the heading's spacing in one place, under one token pair, instead of leaving the top half implicit.
+   .sl-heading-wrapper and gives the wrapper the heading's own font-size, so an em read here resolves in
+   the heading's context: the space below, 0.5em, scales per level with no per-level rule (17.5 on h2 at
+   35px, 14.5 on h3 at 29px). The space above is one line of prose, 30.6px, at every level under an h2 and
+   every width; the h2 keeps 1.5em (52.5), Starlight's own value, by redeclaring the token on its wrapper
+   (the level-h2 rule below), as any level that wants its own space does. Why one line, and why no lower:
+   the token's note in tokens.css.
+   THE OTHER HALF IS IN utilities.css. This margin and the top margin of the block after the heading
+   collapse to the larger of the two, so the space below holds only while that block brings none: the last
+   layer zeroes it, whatever layer the block's own margin sits in.
 
    This replaced --prose-heading-gap, an em declared on the FOLLOWING element. That is the context defect
    (see .claude/rules/spec/css.md, "The context law"): it resolved against the follower's font-size rather than the heading's, so
@@ -288,30 +292,6 @@ html[data-theme="light"] .sl-markdown-content details {
    larger margin of its own. It never governed the most common case at all. */
 .sl-markdown-content .sl-heading-wrapper {
   margin-block: var(--heading-space-above) var(--heading-space-below);
-}
-/* The follower must not bring its own top margin, or the larger of the two wins the collapse and the
-   heading stops owning the gap. Two selectors, and the split is load-bearing:
-
-   The bare `+ *` is (0,2,0), enough to beat Starlight's own layered blockquote and list margins.
-   It is NOT enough for a paragraph: the prose paragraph gap rule directly above is (0,2,1), so `+ p`
-   repeats the selector at (0,2,1) to tie it and WINS ON SOURCE ORDER WITHIN THIS LAYER, because this
-   block sits after it. That dependency is the reason these two rules must stay in this order in this
-   file. Moving either one above the paragraph gap rule silently restores an 18px gap under every
-   heading. Specificity armor was the alternative and was rejected: a tie plus source order is the honest
-   expression of "this specific case beats that general one", and it leaves the paragraph rule readable.
-
-   KNOWN AND DELIBERATE GAP: a follower whose margin is declared in a LATER layer cannot be reached from
-   here at any specificity. .flagcap (components layer) keeps its 9.6px margin-top. It does not matter
-   today, because the collapse takes the larger of the two and the heading's 17.5 / 14.5 already wins, but
-   a future component with a margin above 17.5px would take the gap back. Fixing that means moving the
-   component's margin, not adding weight here.
-
-   Deliberately UNGUARDED by :not(:where(.not-content *)): this sets external rhythm on whatever block
-   follows a heading, component roots included; spacing BETWEEN blocks is the surrounding context's
-   business, and the guard convention covers only rules that reach into a component's internals. */
-.sl-markdown-content .sl-heading-wrapper + *,
-.sl-markdown-content .sl-heading-wrapper + p {
-  margin-top: 0;
 }
 .sl-markdown-content strong {
   font-weight: var(--prose-strong-weight);
@@ -367,9 +347,12 @@ html[data-theme="light"] .sl-markdown-content details {
    it flows on one line with the anchor link, which means an h2 is only as wide as its text;
    a rule on the h2 would shrink-wrap. The wrapper (.sl-heading-wrapper.level-h2) is the
    full-width block that owns both the h2 and its anchor, so the rule spans the whole column
-   AND stays out of the inline flow (no anchor wrapping). padding-bottom reserves the gap. */
+   AND stays out of the inline flow (no anchor wrapping). padding-bottom reserves the gap.
+   The h2 opens a section, so it keeps the larger space above, 1.5em of its own size: three times the
+   space below it, a ratio the h2 alone holds. Every level under it takes the token's default. */
 @layer prose {
 .sl-markdown-content .sl-heading-wrapper.level-h2 {
+  --heading-space-above: 1.5em;
   position: relative;
   padding-bottom: 0.4rem;
 }

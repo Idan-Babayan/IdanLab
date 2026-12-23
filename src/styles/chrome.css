@@ -643,7 +643,7 @@ nav.sidebar summary {
   #tp-progress { left: 0; }
 }
 
-/* ── Code blocks: a touch more presence (syntax colors stay from your EC themes) ── */
+/* ── Code blocks: a touch more presence (the colour roles, below, own the syntax colours) ── */
 .expressive-code { margin: 1.4rem 0; }
 /* Sharp rectangular code blocks in BOTH themes (matches dark's clean edges, fixes light's soft look).
    --ec-brdRad is Expressive Code's own frame radius variable, so zeroing it sharpens the frame, the
@@ -856,7 +856,7 @@ html[data-theme="light"] .expressive-code .cx-priv { color: #b00061; }
 
 /* ── The quiet bar: Starlight's header in the HUD's voice (owner, 2026-10-18) ──
    Home and About open on a heads-up display: a thin line of tracked mono capitals over a hairline. The
-   header on the other 65 pages now matches it: the HUD's height, the name in Syne, and the HUD's labels,
+   header on every Starlight page matches it: the HUD's height, the name in Syne, and the HUD's labels,
    with the search at the article column's edge, where Starlight puts it, and GitHub and the theme at
    the right-hand end. Everything here is CSS on Starlight's own markup except the theme button, the
    one replacing override (src/components/overrides/ThemeSelect.astro). Only chrome is styled, never
@@ -1274,9 +1274,9 @@ footer .meta,
 }
 
 /* ── Sidebar category markers: clean colored circles (replaces emojis) ──
-   Top-level order: About · HackTheBox · VulnHub · PicoCTF · OverTheWire.
-   About is targeted by its attrs class; platforms by position.
-   If you REORDER the sidebar, update the nth-child numbers (2=HTB … 5=OTW). */
+   Top-level order: About, then the platforms as PLATFORMS lists them (src/lib/taxonomy.mjs).
+   About is targeted by its attrs class; platforms by position, so a platform added or moved in the
+   table moves the nth-child numbers here and in the focus rings below. */
 ul.top-level > li > details > summary .group-label::before,
 .sb-about::before {
   content: "";
@@ -1318,10 +1318,10 @@ ul.top-level > li:nth-child(2) { --focus-ring: #b6ff3c; }  /* HackTheBox */
 ul.top-level > li:nth-child(3) { --focus-ring: #ff5c5c; }  /* VulnHub */
 ul.top-level > li:nth-child(4) { --focus-ring: #d96bff; }  /* PicoCTF */
 ul.top-level > li:nth-child(5) { --focus-ring: #f2e300; }  /* OverTheWire */
-:root[data-theme='light'] ul.top-level > li:nth-child(2) { --focus-ring: #4d7c0f; }
-:root[data-theme='light'] ul.top-level > li:nth-child(3) { --focus-ring: #d12f2f; }
-:root[data-theme='light'] ul.top-level > li:nth-child(4) { --focus-ring: #8b3dc4; }
-:root[data-theme='light'] ul.top-level > li:nth-child(5) { --focus-ring: #797100; }
+:root[data-theme='light'] ul.top-level > li:nth-child(2) { --focus-ring: #4d7c0f; }  /* HackTheBox */
+:root[data-theme='light'] ul.top-level > li:nth-child(3) { --focus-ring: #d12f2f; }  /* VulnHub */
+:root[data-theme='light'] ul.top-level > li:nth-child(4) { --focus-ring: #8b3dc4; }  /* PicoCTF */
+:root[data-theme='light'] ul.top-level > li:nth-child(5) { --focus-ring: #797100; }  /* OverTheWire */
 } /* @layer chrome */
 
 

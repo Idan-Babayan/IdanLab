@@ -24,7 +24,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 | `.claude/rules/spec/marketing.md` | home and About alone: their tokens and themes, bars and skip link, the star map, lab log and How I work, About's sections, layout, motion, site search | with `src/pages/index.astro`, `src/pages/about.astro` |
 | `.claude/rules/spec/chrome.md` | Starlight overrides, the quiet bar, safe areas, code-block colours, the TOC and its phone strip, the reading hairline, the sidebar, ToggleAll | with `chrome.css`, `src/components/overrides/`, the TOC, progress, ToggleAll and theme-colour components, `ec-terminal.mjs` |
 | `.claude/rules/spec/components.md` | the writeup components (AttackPath, Callout, the recon rail, FlagCapture, PasswordReveal, Toggle, Principle), the badge row and its icons | with `src/components/*.astro`, `badges/`, `components.css`, `utilities.css`, `chip-units.mjs`, `external-links.mjs`, the icon folders |
-| `.claude/rules/spec/content.md` | taxonomy, frontmatter, writing machine and challenge writeups, the sidebar, search fields, the build-time plugins and guards | with `src/content/`, `src/assets/`, `plugins/`, `astro.config.mjs`, `content.config.ts`, `taxonomy.mjs`, `chip-units.mjs`, `external-links.mjs`, `git-history.mjs` |
+| `.claude/rules/spec/content.md` | taxonomy, frontmatter, writing machine and challenge writeups, the sidebar, search fields, the build-time plugins and guards | with `src/content/`, `src/assets/`, `plugins/`, `astro.config.mjs`, `content.config.ts`, `src/lib/` except `ec-terminal.mjs` |
 | `.claude/rules/docs-system.md` | how every doc is written: state and log, the ledger's rules, module budgets | with `docs/`, `.claude/rules/`, `CLAUDE.md` |
 | `docs/ROADMAP.md` | planned, in progress, deliberately deferred | on demand: when planning, or when a task completes an item, which is then deleted |
 | `docs/decisions/` | the ledger: why each choice was made and what was rejected (`INDEX.md` plus one file per quarter) | on demand, and never written unless the owner asks |
@@ -71,6 +71,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **TypeScript in `.astro` `<script>` blocks uses explicit assertions** (`as NodeListOf<HTMLElement>`, `as HTMLElement | null`, `!`, `?? ''`), so VS Code shows no problems.
 - **Decorative characters** (`//`, `#`, arrows, dots, `~`) keep their look but never reach a screen reader as themselves: silent, or read as what they mean ("// SECURITY NOTES" is read "SECURITY NOTES", "cd ~" is read "cd home"). Check each one, existing or new, in Chrome's accessibility tree; the build guard covers only part (D130; `css.md`, "Decoration says nothing to a screen reader").
 - **A change that makes a spec module or a ROADMAP line untrue updates it in the same commit.**
+- **Write what decides a thing, never how it stands today.** In the docs, a code comment or a new ledger entry, give no count, no list of which pages or files have something, and no "yet" for anything that changes as content is added: state the rule, or point to the code that knows. A number or a name stays when it is a limit, a layout rule, a closed set the build enforces, a model to copy (Busqueda), or a dated measurement in the ledger.
 
 ## Git policy
 
@@ -100,7 +101,7 @@ can remove it.
 - `src/pages/`: the two marketing pages. `src/content/docs/`: every Starlight page, with writeups at `<platform>/<middle>/<slug>.mdx`, platform landings at `<platform>/index.mdx`, the 404 and `/secret`.
 - `src/components/`: the site's components; `overrides/` holds the Starlight overrides and `badges/` the injected badge row.
 - `src/styles/`: the theme pass, one module per cascade layer in the order `layers.css` declares, plus `fonts.css` and the unlayered `overrides.css`.
-- `src/lib/`: modules both Node and Vite import (`taxonomy.mjs`, `chip-units.mjs`, `ec-terminal.mjs`, `external-links.mjs`, `git-history.mjs`). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
+- `src/lib/`: plain modules the config, the plugins and the components share, most of them imported by both Node and Vite (each one's header says). `plugins/`: the remark and rehype plugins and the build guards, wired in `astro.config.mjs`.
 - `src/assets/`: writeup images, in a tree that mirrors the writeups, and the badge icons. `public/`: the fonts, the platform marks, the social card, `_headers`, `robots.txt` and `.well-known/security.txt`.
 - `docs/`: ROADMAP and the ledger. `.claude/rules/`: the spec and the docs rules. `.claude/hooks/`: the docs guard, which `.githooks/pre-commit` also runs.
 

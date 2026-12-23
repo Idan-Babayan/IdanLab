@@ -4,11 +4,12 @@
 // The reading progress along the header's hairline (#tp-progress in chrome.css). Script only, rendered by
 // overrides/PageSidebar.astro on every Starlight page, as TocTracking is. It fills on writeups alone, and
 // the signal is the badge row every writeup carries (.writeup-meta, injected from frontmatter by
-// plugins/remark-inject-writeupmeta.mjs; no page opts out with `badges: false`): landings, wargame hubs
-// and the 404 keep the plain hairline. The whole page is measured, scrollTop over scrollHeight minus
-// clientHeight, and the line is scaled from the left with no transition, recomputed on scroll (passive,
-// batched into one animation frame), on resize, and whenever the content's height changes (a spoiler or
-// a toggle opening, ToggleAll). The scale is a paused animation's time, so no frame writes an attribute.
+// plugins/remark-inject-writeupmeta.mjs), so a landing, a wargame's hub, the 404 and a writeup that opts
+// out of the row with `badges: false` keep the plain hairline. The whole page is measured, scrollTop over
+// scrollHeight minus clientHeight, and the line is scaled from the left with no transition, recomputed on
+// scroll (passive, batched into one animation frame), on resize, and whenever the content's height
+// changes (a spoiler or a toggle opening, ToggleAll). The scale is a paused animation's time, so no frame
+// writes an attribute.
 //
 // Why no frame writes to the page itself: a write to an attribute that a :has() argument names, anywhere,
 // sends Chrome up the page to restyle the :has() anchors it finds. chrome.css's phone-strip rules name

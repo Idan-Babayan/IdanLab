@@ -246,16 +246,16 @@
 }
 
 /* ── Taxonomy vocabulary: slug to hue, declared once ──────────────────────────
-   The ten value classes every taxonomy consumer carries (the rail pill, the card meta line, the
-   category chip, the difficulty chip). Each sets --tx from a token in tokens.css: the four difficulty
-   slugs from the ORDINAL arc (--tier-*: sky, violet, magenta, orange, cold to hot along one short arc
-   of the wheel, the pips carrying the order), the six PicoCTF categories from the NOMINAL ring (--tx-*).
+   The value classes every taxonomy consumer carries (the rail pill, the card meta line, the category
+   chip, the difficulty chip). Each sets --tx from a token in tokens.css: the difficulty slugs from the
+   ORDINAL arc (--tier-*: sky, violet, magenta, orange, cold to hot along one short arc of the wheel, the
+   pips carrying the order), the PicoCTF categories from the NOMINAL ring (--tx-*).
    Consumers read var(--tx) and never a token directly, so a hue moves in exactly one place and a
-   slug's hue in exactly one other. The two palettes never share a page and share no hex except Easy's
-   light seat, which is the ring's blue solved against the cyan ink; the glyph (round pips against a
-   square swatch) separates the axes wherever a mixed grid would put them together. Slugs are the
-   directory names (src/lib/taxonomy.mjs). Reverse Engineering holds no writeup yet and takes the
-   ring's weakest slot on purpose. */
+   slug's hue in exactly one other. The two palettes meet only on home, which keeps its own copies, each
+   always under a platform that uses one of the two (D193), and they share no hex except Easy's light
+   seat, which is the ring's blue solved against the cyan ink; the glyph (round pips against a square
+   swatch) separates the axes wherever they meet. Slugs are the directory names (src/lib/taxonomy.mjs).
+   Reverse Engineering takes the ring's weakest slot on purpose. */
 .tx-easy                { --tx: var(--tier-easy); }
 .tx-medium              { --tx: var(--tier-medium); }
 .tx-hard                { --tx: var(--tier-hard); }

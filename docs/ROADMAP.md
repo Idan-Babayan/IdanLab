@@ -23,9 +23,8 @@
      derivation rather than nudging one. Still genuine eye-calls on a real screen: `--prose-strong-weight`
      (600 or 700 against Geist), the two toggle-title dials `--toggle-title-face` (`var(--body-face)` reads
      as a content label, `var(--sl-font-mono)` as terminal voice) and `--toggle-title-weight` (600 or 700),
-     `--blockquote-pad-y`, and the heading pair `--heading-space-above` and `--heading-space-below`, where
-     the space below stays under `--prose-paragraph-gap` at every level. Also confirm italic prose renders
-     Geist's drawn italic rather than a slant. Both themes, wide and 375px.
+     and `--blockquote-pad-y`. Also confirm italic prose renders Geist's drawn italic rather than a slant.
+     Both themes, wide and 375px.
   2. **The rest of the design against the body face.** The surfaces around the body are tuned for mono:
      the measure, the vertical rhythm between prose and components, and how the mono chrome (badges,
      callout labels, code frames, the Principle coda) reads beside a proportional face. Not started.
@@ -95,32 +94,17 @@
   machinery as the deferred `/principles` index, so the two are worth building together. The badge system
   itself is complete and injected from frontmatter; this is the only piece left.
 
-- [ENG/INFRA] **GitHub Support request for the pull request refs: pending, and it may be declined.** 23
-  server-managed `refs/pull/N/head` refs hold pre-rewrite history carrying the old author address, and
-  they are not writable by push. GitHub's Support removes sensitive data only where rotating credentials
-  cannot mitigate the risk, and an email address is not a credential. Track the outcome; if declined,
-  record the residual as accepted rather than re-attempting it. See D098.
-
 ## Next (committed)
-- [CONTENT] Mass-import ~50 existing writeups via the pipeline (HTB / VulnHub / PicoCTF / OTW), each as a
-  flat `.mdx` with images under the parallel `src/assets` tree (D035). Once the HTB Hard folder has
-  content, uncomment its (lowercase) sidebar group in `astro.config.mjs`. VulnHub's Easy, Medium and Hard
-  groups are written there too, all commented because there are no VulnHub writeups yet: uncomment each
-  with its tier's first writeup, which otherwise builds and shows on the VulnHub landing but never reaches
-  the sidebar. PicoCTF's six per-category groups are written in `astro.config.mjs`, five live (General
-  Skills, Cryptography, Web Exploitation, Forensics, Binary Exploitation); Reverse Engineering stays
-  commented until it gets a writeup (an `autogenerate.directory` that does not exist fails the build),
-  and the archive holds none for it.
+- [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
+  `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
+  published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").
 - [DESIGN] **With VulnHub's first writeup published, home's sky takes the sidebar's order:** hardest to
   easiest, HackTheBox, VulnHub, PicoCTF, OverTheWire, never alphabetical. `PLACE` in
   `src/pages/index.astro` sets each star by hand, and down the arc from the top they read HackTheBox,
   PicoCTF, VulnHub, OverTheWire, while the routes draw in the sidebar's order: swap VulnHub's and
-  PicoCTF's places. About's practice rings and home's list need nothing: they follow `PLATFORM_META`,
-  already in this order, once VulnHub is no longer pending. VulnHub's preview moves with the swap, so the
-  previews' checks (D194) and the routes' checks run again.
-- [CONTENT] Author `principle:` frontmatter on HackTheBox writeups (optional, HTB only, build-guarded;
-  `.claude/rules/spec/content.md`, "Frontmatter"). Busqueda, Return, Forest and Unified carry one. The
-  coda renders inside the content, with the default pager beneath it.
+  PicoCTF's places. About's practice rings and home's list need nothing: they follow `PLATFORMS`
+  (`src/lib/taxonomy.mjs`), already in this order, once VulnHub is no longer pending. VulnHub's preview
+  moves with the swap, so the previews' checks (D194) and the routes' checks run again.
 - [PRODUCT] Global `/writeups` index (path 3): reuse `WriteupCard` with `showPlatform` true for a
   mixed cross-platform grid (the card supports it).
 - [INFRA] **Renew `public/.well-known/security.txt` before 2027-10-01,** an owner task: set `Expires`
@@ -137,10 +121,10 @@
   deliberately deferred, not abandoned.
 - [CONTENT] Surface topic tags as a browsable index (filter writeups by technique). DEFERRED by decision,
   not abandoned: a canonical tag taxonomy is drafted and parked as a spelling reference, but tags stay out
-  of frontmatter until writeup volume (~30 to 40) makes a filter earn its place. Below that a tag maps to
-  one or two writeups and a filter returns a dead end. `tags` is the one schema field with no vocabulary (any
-  strings pass; `.claude/rules/spec/content.md`, "Frontmatter"); when the index activates, tag emission and validation
-  ride the import pipeline, so there is no separate backfill.
+  of frontmatter until most tags would return several writeups. Until then a filter returns a dead end.
+  `tags` is the one schema field with no vocabulary (any strings pass; `.claude/rules/spec/content.md`,
+  "Frontmatter"); when the index activates, tag emission and validation ride the import pipeline, so there
+  is no separate backfill.
 - [A11Y] **The decoration guard's blind spots** (`.claude/rules/spec/css.md`, "Decoration says nothing to
   a screen reader"). Each passes the build and is checked by hand in the accessibility tree:
   - Component chrome inside a writeup (a `Callout` label, a `Toggle` summary, `FlagCapture`,
@@ -154,8 +138,8 @@
     indexed is the landings' pill counts, numbers whose meaning the visually hidden ", N writeups" also
     carries.
 - [ENG] Starlight plugins: scroll-to-top button, mobile sidebar swipe, fullscreen code blocks.
-- [ENG] Extract repeated UI into reusable Astro components (cards, badges, buttons, hero FX).
-- [ENG] CI on push: type-check, build, link-check, (later) visual-regression screenshots.
+- [ENG] Extract repeated UI into reusable Astro components (buttons, hero FX).
+- [ENG] CI on push: build, link-check, (later) visual-regression screenshots.
 - [CONTENT] Writeup `_template.mdx` so every new writeup starts consistent.
 - [CONTENT] Natas, Leviathan and Krypton on the three-tier layout.
 - [ENV] Change Windows username from Hebrew to English (new admin account).
@@ -170,7 +154,7 @@
   - An issue for withastro/starlight is drafted with a standalone repro and not filed. The owner files
     it; the template wants a reproduction on the latest Starlight, which is not built.
   - The subject `:has()` clip pairs and the 80rem cap on `<html>` and `<body>` cost each such change about
-    0.5ms. They could move to CSS scoped to those five pages some other way (Starlight's per-page `head`
+    0.5ms. They could move to CSS scoped to those pages some other way (Starlight's per-page `head`
     frontmatter, for one).
   - The phone strip's rung colours could move off `:has()` onto an attribute TocTracking writes, so a
     `style`, `href` or `aria-current` write would not walk at all. On its own this fixes nothing: the
@@ -183,10 +167,10 @@
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
 - [ENG] **Developer notes ship in the production HTML.** The two HTML comments in
-  `badges/WriteupMeta.astro` reach every writeup, and `PlatformIndex.astro`'s `<!-- HERO -->` the four
-  platform landings. Astro comments (`{/* */}`) never
-  reach the built output, so the notes move into them. Verify with a `dist/` diff in which only those
-  comments disappear. The repository is public, so nothing in them is secret: this is page-source polish.
+  `badges/WriteupMeta.astro` reach every writeup, and `PlatformIndex.astro`'s `<!-- HERO -->` every
+  platform landing. Astro comments (`{/* */}`) never reach the built output, so the notes move into them.
+  Verify with a `dist/` diff in which only those comments disappear. The repository is public, so nothing
+  in them is secret: this is page-source polish.
 
 - [DESIGN] **The `46ch` Principle cap is the third instance of the context law and is deliberately NOT
   fixed** (`.claude/rules/spec/css.md`, "The context law"; D090). `.sl-markdown-content .principle`
@@ -227,11 +211,6 @@
   not break; `.claude/rules/spec/infra.md`, "Upgrade path"). Expressive Code highlights with
   `includeExplanation: false`, so scopes cannot replace the pairs; re-read that at each Expressive Code
   upgrade.
-- [DESIGN] Right rail mobile layout at 375px: unresolved how the TOC rail behaves at the narrow
-  breakpoint. Needs a real-device or 375px-viewport decision, paired with the narrow-screen gutter call
-  below.
-- [DESIGN] Narrow-screen gutter is a taste call, undecided. Owner to set the gutter at small breakpoints
-  once the 375px rail behavior is settled.
 - [DESIGN] `--ap-fade-w` as an owner-facing knob: decide whether the accent-fade width is exposed as a
   tunable CSS variable or fixed. A convention call, not a bug.
 - [DESIGN] **The landings cut their cards under Chrome page zoom, with no way to scroll.** The clip pair
