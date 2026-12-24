@@ -96,7 +96,7 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 
 ## Hosting, domain and deploys
 
-- The domain is `idanlab.dev`, its nameservers delegated to Cloudflare. The old domain, `idanstudio.click`, 301-redirects to it (D012).
+- The domain is `idanlab.dev`, its nameservers delegated to Cloudflare. The move from the old domain, `idanstudio.click`, is complete (D012): it only redirects here, and nothing in the repository depends on it.
 - **Mail and Search Console rest on the zone's DNS records:** Cloudflare Email Routing receives the domain's mail (MX `route1` to `route3.mx.cloudflare.net`, SPF `include:_spf.mx.cloudflare.net`, a DKIM key at `cf2024-1._domainkey`), DMARC is `p=quarantine` with its reports sent to Cloudflare, and a `google-site-verification` TXT record verifies the domain for Search Console.
 - **`.dev` is HSTS-preloaded as a whole top-level domain** (D012): browsers ship the list, so they reach `idanlab.dev` and every name under it over HTTPS only, before the first request and whatever the zone sends. Every hostname in the zone needs a valid certificate, none can serve plain HTTP, a redirect into the domain targets `https://`, and an HTTP-to-HTTPS redirect at the zone serves only clients without the list, such as `curl`.
 - Cloudflare Pages builds with `node -v && npm run build` into `dist`, framework preset Astro, through Cloudflare's GitHub App: the repository holds no deploy token, CI or wrangler configuration (D097).

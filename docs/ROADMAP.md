@@ -10,8 +10,6 @@
 ## Now (in progress)
 
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
-- [ENG/INFRA] Domain rebrand, the owner-side remainder: the eventual sunset of the 301 from
-  idanstudio.click, and external links updated.
 - [DESIGN] Confirm the quiet bar in the two places only an Apple device can show.
   **On an iPhone (iOS 26 Safari):** scrolled down a writeup, the strip under the status bar and the
   address pill are the page colour, with no page showing above the bar, in both themes and in the Top,
