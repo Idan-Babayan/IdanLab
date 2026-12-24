@@ -98,7 +98,10 @@
     strip's label rewrite walks regardless.
 
 - [ENG] **AttackPath's climb writes inline styles every frame**
-  (`.claude/rules/spec/css.md`, "No frame writes an attribute"). Verify a fix with a performance trace.
+  (`.claude/rules/spec/css.md`, "No frame writes an attribute"), and each write restyles the whole
+  component, because `.apath:has(.ap-node:focus-visible) .ap-hint` makes its root a `:has()` anchor. Show
+  the hint another way first: without that rule nearly every late frame goes. Verify a fix with a
+  performance trace.
 - [ENG] **PlatformIndex's tilt writes inline styles on every pointer move,** against the same rule.
   Verify a fix with a performance trace of a pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
