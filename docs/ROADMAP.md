@@ -23,11 +23,13 @@
   (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways stays a
   phone"). If text sits under the island, record the model and the iOS version before changing anything.
 - [ENG] WriteupMeta filter routes: `/platform`, `/os` and `/environment` do not exist, so the three
-  navigational chips render as non-interactive `<span>` rather than `<a>`. When the routes land, restore
-  the anchors kept commented in `WriteupMeta.astro` (they restore verbatim) and drop the temporary
-  `data-astro-prefetch="false"`, which exists only to stop every writeup prefetching dead routes. Same
-  machinery as the deferred `/principles` index, so the two are worth building together. The badge system
-  itself is complete and injected from frontmatter; this is the only piece left.
+  navigational chips render as non-interactive `<span>` rather than `<a>`. The anchors kept commented in
+  `WriteupMeta.astro` are a starting point, not a drop-in swap: they lack the live spans' visually hidden
+  axis names and their guards for an absent category or OS, and nothing on the PicoCTF landing reads the
+  category link's hash. When the routes land, also drop the temporary `data-astro-prefetch="false"`, which
+  exists only to stop every writeup prefetching dead routes. Same machinery as the deferred `/principles`
+  index, so the two are worth building together. The badge system itself is complete and injected from
+  frontmatter; this is the only piece left.
 
 ## Next (committed)
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
@@ -101,11 +103,6 @@
   Verify a fix with a performance trace of a pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
-- [ENG] **Developer notes ship in the production HTML.** The two HTML comments in
-  `badges/WriteupMeta.astro` reach every writeup, and `PlatformIndex.astro`'s `<!-- HERO -->` every
-  platform landing. Astro comments (`{/* */}`) never reach the built output, so the notes move into them.
-  Verify with a `dist/` diff in which only those comments disappear. The repository is public, so nothing
-  in them is secret: this is page-source polish.
 
 - [DESIGN] Flag-gold targets the slug ids `#user-flag` / `#root-flag` as an interim (no `.flag-title`
   class exists; flag headings reuse `.task-title`, which has no colour of its own and no carrier but the
