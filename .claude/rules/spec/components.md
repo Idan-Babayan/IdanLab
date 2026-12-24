@@ -150,6 +150,8 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - Light callout tints at 7% or 9%: rejected, 11% stays. See D163.
 - Weight for bold in a callout: rejected, Geist 700 out-shouts the Geist 600 toggle summary and 600 only ties it. See D171.
 - A percentage cap on the recon rail's chip track: rejected, `fit-content()` alone cannot cap a token with no break opportunity, and with `overflow-wrap: anywhere` it contains only by breaking the chip mid-token. See D118.
+- A tighter recon-rail gutter on a phone: rejected, it saves a line on a few rows, mostly at 375px and narrower. See D225.
+- A wider closing maxim, or one with no cap: rejected, on one line it nearly fills the column and stops reading as an epigraph. See D225.
 - Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See D141.
 - An overview-first AttackPath that shows the whole chain at once: rejected, it reads as dense and overwhelming, and the component's point is one step at a time. See D165.
 - A Replay control that plays the AttackPath chain end to end: rejected, it runs the chain in about a second without opening a step or letting the reader set the pace. See D165.
