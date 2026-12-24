@@ -10,25 +10,18 @@
 ## Now (in progress)
 
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
-- [DESIGN] Confirm the quiet bar in the two places only an Apple device can show.
-  **On an iPhone (iOS 26 Safari):** scrolled down a writeup, the strip under the status bar and the
-  address pill are the page colour, with no page showing above the bar, in both themes and in the Top,
-  Bottom and Compact tab layouts (`.claude/rules/spec/chrome.md`, "Safari's strip above the bar"). If
-  the page shows there, record the iOS version and the tab layout before changing anything.
-  **On a Mac, in Safari:** scrolled down a writeup, the article under the bar is blurred, not sharp, and
-  the bar, the sidebar and the right-hand column frost together. Playwright's WebKit on Windows gives
-  the right computed values but draws no `backdrop-filter`, so it cannot judge the blur.
-- [DESIGN] **Confirm the safe areas and the phone layout on an iPhone 17 Pro (iOS 26 Safari), held
-  sideways both ways round:** no bar at either side on home, About, a writeup, a landing and the 404; the
-  phone layout, with the menu button and the magnifier and no sidebar; home's, About's and the landings'
-  titles sized from the safe-area width (`.claude/rules/spec/css.md`, "Type sized from the safe area"),
-  and About's hero stacked; the bar's name, the magnifier, the menu button and the article's text clear
-  of the Dynamic Island and the corners; the open menu and search filling the screen; a zoomed image's
-  close button easy to reach; and upright, the bar where it is, below the status bar, and the open
-  menu's footer and search clear of the home indicator. Checked in headless Chrome with emulated insets,
-  never on an iPhone (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held
-  sideways stays a phone"). If text sits under the island, record the model and the iOS version before
-  changing anything.
+- [DESIGN] Confirm the strip above the quiet bar on an iPhone, in Safari's Top and Bottom tab layouts:
+  scrolled down a writeup, the strip under the status bar is the page colour, with no page showing above
+  the bar, in both themes (`.claude/rules/spec/chrome.md`, "Safari's strip above the bar"). The Compact
+  layout holds in the iOS 26 simulator. If the page shows there, record the iOS version and the tab
+  layout before changing anything.
+- [DESIGN] **Confirm what opens over the page on an iPhone with a Dynamic Island:** held sideways both
+  ways round, the open menu and search fill the screen and a zoomed image's close button is easy to
+  reach; upright, the open menu's footer and search are clear of the home indicator. The 404 is looked at
+  sideways both ways round once it is rebuilt. The pages themselves hold in the iOS 26 simulator
+  (iPhone 17 Pro): edge to edge, the phone layout, the titles' size and the text clear of the island
+  (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways stays a
+  phone"). If text sits under the island, record the model and the iOS version before changing anything.
 - [ENG] WriteupMeta filter routes: `/platform`, `/os` and `/environment` do not exist, so the three
   navigational chips render as non-interactive `<span>` rather than `<a>`. When the routes land, restore
   the anchors kept commented in `WriteupMeta.astro` (they restore verbatim) and drop the temporary
