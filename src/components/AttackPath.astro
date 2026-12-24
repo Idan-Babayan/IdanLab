@@ -662,6 +662,18 @@ const uid = `ap-${hash.toString(36)}`;
       go(to, onNode);
     });
 
+    // The hint shows while a node matches :focus-visible, so the mark is read again whenever the browser can
+    // change its answer: when focus moves, or the window loses or regains it (focus and blur, which do not
+    // bubble, so they are caught on the way down), and on any key, which can turn the match on for a node a
+    // click had focused, with no focus event of its own.
+    const hint = root.querySelector('.ap-hint') as HTMLElement | null;
+    const markHint = (): void => {
+      hint?.toggleAttribute('data-shown', nodes.some((n) => n.matches(':focus-visible')));
+    };
+    root.addEventListener('focus', markHint, true);
+    root.addEventListener('blur', markHint, true);
+    root.addEventListener('keydown', markHint);
+
     // A swipe moves the camera by hand; the past still recedes as it goes.
     let pending = 0;
     track.addEventListener('scroll', () => {
@@ -1306,7 +1318,9 @@ const uid = `ap-${hash.toString(36)}`;
   }
   /* Shown only while a node holds keyboard focus, where the arrow keys are what moves the climb on. It sits
      in the stage's bottom padding, so it never moves anything. The nodes point at it with aria-describedby,
-     so a screen reader hears it too. */
+     so a screen reader hears it too. The script marks it (markHint). A :has() on an ancestor of the nodes
+     would need no script, but Chrome would then restyle everything under that ancestor for each inline style
+     the climb writes. */
   .ap-hint {
     position: absolute;
     left: 0;
@@ -1321,7 +1335,7 @@ const uid = `ap-${hash.toString(36)}`;
     pointer-events: none;
     visibility: hidden;
   }
-  .apath:has(.ap-node:focus-visible) .ap-hint { visibility: visible; }
+  .ap-hint[data-shown] { visibility: visible; }
 
   /* The advance control follows the site's own accent-button pattern (PasswordReveal's .pw-action):
      a TRANSPARENT rest fill with a coloured border and label, filling only on hover. That is not just
