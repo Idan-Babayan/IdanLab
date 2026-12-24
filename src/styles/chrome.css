@@ -889,8 +889,8 @@ html[data-theme="light"] .expressive-code .cx-priv { color: #b00061; }
    frost lives on a layer behind the bar, not on the header, because backdrop-filter makes its element
    the containing block of fixed descendants. The layer is twice the bar's height and masked back to
    it, so the blur also samples what sits just under the bar and text softens as it nears the edge
-   instead of changing at the line; the mask stops at the hairline, which stays the header's own
-   border. The phone "On this page" strip wears the same. From 50rem the sidebar, and from 72rem the
+   instead of changing at the line; the mask stops under the hairline, which is drawn once more over
+   the frost (below). The phone "On this page" strip wears the same. From 50rem the sidebar, and from 72rem the
    right-hand column, wear the tint alone, with no blur: nothing scrolls under them, and the light
    under them is soft already (owner, 2026-10-31). The sidebar's is a little denser at full strength,
    on the same ramp, so the bar and both columns are clear together at the top and frost together. At
@@ -947,8 +947,27 @@ mobile-starlight-toc nav::before {
     saturate(calc(100% + (var(--tp-glass-saturate) - 100%) * var(--tp-frost)));
   backdrop-filter: blur(calc(var(--tp-glass-blur) * var(--tp-frost)))
     saturate(calc(100% + (var(--tp-glass-saturate) - 100%) * var(--tp-frost)));
-  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 50%);
-  mask-image: linear-gradient(to bottom, #000 50%, transparent 50%);
+  --tp-frost-end: 50%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--tp-frost-end), transparent var(--tp-frost-end));
+  mask-image: linear-gradient(to bottom, #000 var(--tp-frost-end), transparent var(--tp-frost-end));
+}
+/* The hairline over the frost. The header paints its own border under everything in it, the frost
+   included, and at a fractional display scale or page zoom the frost's end and the border round to
+   different pixels: the frost covered the line (Firefox at 125%), or stopped a pixel short of it
+   (Chrome at 110%). So the frost runs a quarter pixel under the line and the line is drawn again on
+   top, by a box that ends where the header ends and so rounds as its border does. The strip needs none:
+   its line is its summary's border, already over its frost. The box stays clear of the bar's top edge,
+   for Safari's strip (above). */
+header.header::before { --tp-frost-end: calc(50% + .25px); }
+header.header > div.header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--sl-nav-height) - 1rem);
+  height: 1rem;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--sl-color-hairline-shade);
+  pointer-events: none;
 }
 /* The side columns: the bar's tint and nothing else, the sidebar's a little denser at full strength
    (--tp-sidebar-alpha; owner, 2026-10-31) on the same ramp, so the top still reads as one surface.

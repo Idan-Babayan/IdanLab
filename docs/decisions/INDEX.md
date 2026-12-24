@@ -16,12 +16,12 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D011 | 2026-06-01 | design | Canonical platform palette: lime / red / purple / amber | amended by D110, D127 |
 | D012 | 2026-06-06 | infra | Rebrand domain: idanstudio.click -> idanlab.dev | active |
 | D013 | 2026-06-14 | process | Git hygiene: no Claude attribution; trailer scrubbed from history | active |
-| D014 | 2026-06-14 | components | Platform index pages: PlatformIndex + WriteupCard components | active |
+| D014 | 2026-06-14 | landings | Platform index pages: PlatformIndex + WriteupCard components | active |
 | D015 | 2026-06-14 | infra | robots.txt managed in-repo (public/robots.txt) | amended by D181 |
 | D016 | 2026-06-14 | design | Hidden easter-egg trail (themed 404 + /secret terminal) | active |
 | D017 | 2026-06-14 | design | Light-mode art-direction: paper-native "risograph" | active |
 | D018 | 2026-06-14 | chrome | Sidebar: taller rows + 17rem width | active |
-| D019 | 2026-06-14 | design | Platform-index duotone: platform color + universal cyan secondary | amended by D110 |
+| D019 | 2026-06-14 | landings | Platform-index duotone: platform color + universal cyan secondary | amended by D110 |
 | D020 | 2026-06-14 | design | Code-block command highlighting by semantic category | superseded by D162 |
 | D021 | 2026-06-15 | design | Command-highlight palette rebuilt on a principled OKLCH basis (+ bold weight) | superseded by D162 |
 | D022 | 2026-06-20 | chrome | ToggleAll control: sidebar placement, scroll anchoring, native-anchor fix | amended by D030, D169 |
@@ -34,7 +34,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D029 | 2026-06-27 | components | FlagCapture "Decrypt to Capture" replaces the flag reveal toggle | amended by D137 |
 | D030 | 2026-06-28 | chrome | ToggleAll hides below two toggles (single-toggle pages too) | active |
 | D031 | 2026-06-29 | chrome | TOC active entry recolors to its heading level (cyan h3, gray h4+) | amended by D138, D161 |
-| D032 | 2026-06-29 | design | Light/code/toggle polish: sharp code frames, light inline-code chip, softer copy toast, tighter toggle gap | amended by D033 |
+| D032 | 2026-06-29 | design | Light/code/toggle polish: sharp code frames, light inline-code chip, softer copy toast, tighter toggle gap | amended by D033, D225 |
 | D033 | 2026-06-29 | design | Inline code is its own object: a rounded red hairline chip (theme-tuned) | amended by D161 |
 | D034 | 2026-06-29 | design | Inline code inside a colored callout harmonizes with the callout accent | amended by D161 |
 | D035 | 2026-06-30 | content | Content images and writeup structure: flat files + parallel src/assets (supersedes colocated index.mdx) | active |
@@ -69,8 +69,8 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127 |
 | D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
 | D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
-| D067 | 2026-07-17 | design | Landing stats: resting HTML holds final values, no flash | amended by D187 |
-| D068 | 2026-07-17 | design | Gate landing-page stat count-up under prefers-reduced-motion | amended by D187 |
+| D067 | 2026-07-17 | landings | Landing stats: resting HTML holds final values, no flash | amended by D187 |
+| D068 | 2026-07-17 | landings | Gate landing-page stat count-up under prefers-reduced-motion | amended by D187 |
 | D069 | 2026-07-17 | components | ToggleAll keeps its cyan ring, routed through `--focus-ring` (resolves the ROADMAP item) | active |
 | D070 | 2026-07-17 | design | Toggle focus ring aligns to its tab (re-pairs Starlight's orphaned summary margin) | active |
 | D071 | 2026-07-17 | design | Code-block focus ring wraps the whole EC frame, not just the `<pre>` | active |
@@ -86,15 +86,15 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D081 | 2026-07-20 | components | AttackPath production-polish pass (connector-label rhythm, honest weight ramp, dot touch targets) + Return instance | amended by D165 |
 | D082 | 2026-07-20 | components | AttackPath edge mask overlays a GUTTER, not the endpoint nodes (one token drives band + inset) | active |
 | D083 | 2026-07-20 | components | AttackPath production-readiness audit: 8 findings fixed (2 were real WCAG AA failures) | amended by D124, D165 |
-| D084 | 2026-07-25 | design | Writeup prose moves to Geist; chrome is pinned OFF the prose scale | active |
+| D084 | 2026-07-25 | design | Writeup prose moves to Geist; chrome is pinned OFF the prose scale | amended by D225 |
 | D085 | 2026-07-25 | content | PasswordReveal gets a BLOCK mode; the one-off `.spoiler-toggle` class is retired | active |
-| D086 | 2026-07-26 | css | The theme pass moves to declared cascade layers and splits into per-layer modules | active |
+| D086 | 2026-07-26 | css | The theme pass moves to declared cascade layers and splits into per-layer modules | amended by D225 |
 | D087 | 2026-07-26 | design | OverTheWire amber splits into an identity accent and an AA text ink | amended by D127 |
 | D088 | 2026-07-26 | process | `dev` holds the finished CSS refactor and does NOT merge to `main` until the Geist retune lands | superseded by D093 |
 | D089 | 2026-07-27 | css | A heading owns the space on both sides of itself | amended by D220, D223 |
-| D090 | 2026-07-27 | css | The context law: a font-relative length that governs another context is wrong | active |
+| D090 | 2026-07-27 | css | The context law: a font-relative length that governs another context is wrong | amended by D225 |
 | D091 | 2026-07-27 | content | The recon rail, in three attempts: grid on the list, two components, then a remark transform | amended by D125 |
-| D092 | 2026-07-27 | components | The rail's column rule gets a gutter, so its clearance is symmetric by construction | amended by D118, D123 |
+| D092 | 2026-07-27 | components | The rail's column rule gets a gutter, so its clearance is symmetric by construction | amended by D118, D123, D225 |
 | D093 | 2026-07-27 | process | The release hold is lifted and `dev` ships to production | amended by D102, D165 |
 | D094 | 2026-07-31 | design | The platform ink family, and the wash that was causing the failure it hid | amended by D127, D133 |
 | D095 | 2026-08-01 | infra | Thirteen Dependabot alerts triaged and deliberately deferred | amended by D106 |
@@ -118,10 +118,10 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D113 | 2026-09-12 | content | The AttackPath ships on every HackTheBox writeup | active |
 | D114 | 2026-09-12 | components | The flag is visually hidden, not hidden: clip-rect text and a data attribute both reach the clipboard | active |
 | D115 | 2026-09-12 | components | A closed toggle leaks into the clipboard two ways, and only one is a stylesheet's problem | active |
-| D116 | 2026-09-18 | design | The writeup card keeps its two-line description clamp at every width | amended by D122 |
-| D117 | 2026-09-18 | design | The landing caps at 80rem | active |
+| D116 | 2026-09-18 | landings | The writeup card keeps its two-line description clamp at every width | amended by D122 |
+| D117 | 2026-09-18 | landings | The landing caps at 80rem | active |
 | D118 | 2026-09-18 | components | The recon rail stacks under text scaling; a percentage cap on the chip track is rejected | amended by D123 |
-| D119 | 2026-09-18 | design | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123 |
+| D119 | 2026-09-18 | css | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123 |
 | D120 | 2026-09-18 | marketing | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
 | D121 | 2026-09-19 | css | The supported floor is a 320px viewport, and the landings' clip is the one exception | amended by D165 |
 | D122 | 2026-09-19 | css | The text-scaling backlog is retired: thirteen simulated findings, four re-filed by width | amended by D165 |
@@ -133,9 +133,9 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D128 | 2026-09-29 | chrome | The "On this page" TOC gives every entry a turn, and a clicked entry stays current | active |
 | D129 | 2026-09-30 | content | Each sidebar group opens on what it holds, and VulnHub's is built by hand | amended by D221 |
 | D130 | 2026-10-01 | css | Decorative characters keep their look and say only what they mean | active |
-| D131 | 2026-10-03 | design | Syne's fallback is one face per weight, over Arial Bold | active |
+| D131 | 2026-10-03 | design | Syne's fallback is one face per weight, over Arial Bold | amended by D225 |
 | D132 | 2026-10-04 | components | Callouts are divs, not asides | active |
-| D133 | 2026-10-04 | design | The landing glow holds its pools whole, and a landing keeps to its own pane on a desktop | active |
+| D133 | 2026-10-04 | landings | The landing glow holds its pools whole, and a landing keeps to its own pane on a desktop | active |
 | D134 | 2026-10-05 | content | Site search keeps no image as a field, and each wargame level carries level and login fields | active |
 | D135 | 2026-10-11 | components | The PasswordReveal block's chevron sits at 0.8 on paper | active |
 | D136 | 2026-10-11 | chrome | Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured | amended by D162, D163 |
@@ -194,7 +194,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D189 | 2026-12-10 | marketing | Home's display headings trim to their letters | active |
 | D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | amended by D218 |
 | D191 | 2026-12-10 | marketing | Home's How I work: four boxes, their dots centred on a rail that runs dot to dot | active |
-| D192 | 2026-12-10 | docs | Home and About get a spec module of their own | active |
+| D192 | 2026-12-10 | docs | Home and About get a spec module of their own | amended by D224 |
 | D193 | 2026-12-10 | design | Where tiers and categories meet on home, their hues may sit under dEOK 0.065 | active |
 | D194 | 2026-12-11 | marketing | Home's previews open clear of every other platform, and the lock glides | active |
 | D195 | 2026-12-11 | marketing | About is about the person, and nothing on it grows with the writeups | active |
@@ -226,3 +226,5 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D221 | 2026-12-23 | content | The sidebar's groups build themselves from the taxonomy and the content | active |
 | D222 | 2026-12-23 | content | The platforms live in one table, and a page in an unlisted folder fails the build | active |
 | D223 | 2026-12-23 | css | The block after a heading gives up its top margin in the last layer | active |
+| D224 | 2026-12-24 | docs | The platform landings get a spec module of their own, and a full module splits before its target rises | active |
+| D225 | 2026-12-24 | design | The Geist retune closes: its dials hold, Geist ships 400 and 600, and text keeps an 11px floor | active |

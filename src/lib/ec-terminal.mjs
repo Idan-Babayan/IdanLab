@@ -122,7 +122,9 @@ function classify(codeBlock) {
       windows = prompt.mark === 'windows';
     } else if (!/\S/.test(text)) {
       kind = 'blank';
-    } else if ((transcript || shell) && /^\s*#/.test(text)) {
+    } else if ((transcript && /^#/.test(text)) || (!transcript && shell && /^\s*#/.test(text))) {
+      // A script's comments can sit inside a loop. In a transcript the author's own start at column 0,
+      // and an indented `#` is output (LinPEAS's `#)` notes).
       kind = 'comment';
     } else if (transcript) {
       kind = 'output';

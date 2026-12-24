@@ -46,7 +46,7 @@ The focus ring is an accessibility feature first: never removed, only aimed. One
 - **Identity where it exists:** an element that already wears a colour sets `--focus-ring` to it, and everything else inherits lime. A ring is non-text, so it reads an accent, not an ink: PasswordReveal rings in `--pw-amber`.
 - **Pointer targets are at least 24px** (WCAG 2.2): a small control grows its target with transparent padding and an equal negative margin (About's HUD, `.term-input`, PlatformIndex's controls), so those padding pairs are never no-ops.
 - **The one carve-out:** the decorative `--flag-gold` misses the non-text bar on paper, so light flag rings read the AA golds (`--flag-gold-val`, FlagCapture's `--fc-val`; D126).
-- **Geometry exceptions:** a content toggle's summary re-declares Starlight's marker pair (a negative `margin-inline-start`, an equal `padding-inline-start`) inset by the card's inline padding minus its block padding, written as a literal in `prose.css`: a change to the card's padding changes the inset by hand (D070). An overflowing Expressive Code `<pre>` takes focus, but the frame's header paints over its ring, so the ring is drawn on the frame by `.expressive-code .frame:has(> pre:focus-visible)` in `chrome.css`: `:has()`, never `:focus-within`, which fires on clicks (D071). A pressed rail pill's ring sits 4px out (`PlatformIndex`), so it never merges with the 2px pressed ring into one band.
+- **Geometry exceptions:** a content toggle's summary re-declares Starlight's marker pair (a negative `margin-inline-start`, an equal `padding-inline-start`) inset by the card's inline padding minus its block padding, a literal in `prose.css`, as the open body's end padding is in `components.css`: a change to the card's padding changes both by hand (D070). An overflowing Expressive Code `<pre>` takes focus, but the frame's header paints over its ring, so the ring is drawn on the frame by `.expressive-code .frame:has(> pre:focus-visible)` in `chrome.css`: `:has()`, never `:focus-within`, which fires on clicks (D071).
 - **The image-zoom control** keeps the shared ring and, while focused, a 6px collar in `--sl-color-bg` (`components.css`), so the ring sits on page, not on the screenshot. 6px is the offset plus the ring plus 2px, a literal: a change to the ring's width or offset changes it by hand (D126).
 - A clicked wide code block shows the ring: Chromium matches `:focus-visible` on a keyboard-scrollable region even for pointer focus. Correct, not a bug.
 - **The one suppression:** `SecretTerminal`'s `.term-input` sets `outline: none`, because a terminal's indicator is its caret (`caret-color`), and it is the terminal's only, auto-focused control.
@@ -59,7 +59,7 @@ The focus ring is an accessibility feature first: never removed, only aimed. One
 - Self-hosted subset WOFF2 in `public/fonts/`, declared in `src/styles/fonts.css`, each family with a metric-matched fallback face; no Google Fonts origin, no font `<link rel="preload">` (D040, D047). JetBrains Mono is subset broad, as a glyph missing from terminal output reads as broken; Syne and Geist narrow.
 - **Syne's fallback is one face per weight** (D131): `Syne Fallback` declares 600, 700 and 800 over Arial Bold, each with its own size-adjust, Syne's ascent and descent carried through it and Syne's unicode-range. CSS forces this: a 600 or 700 request takes the nearest declared face at or above it, and a face declared at 600 or more is never synthesized bold.
 - `Syne Glyph Fallback`, third in every Syne stack, draws what Syne's subset lacks (the "→" in Bandit titles). Its three stacks, `--tp-display` in `tokens.css` and `--display` in both marketing token blocks, change together.
-- **`fonts.css` ships as its own stylesheet:** minified it is just over Vite's 4,096-byte inline limit, so it is one cached file, and trimming faces can inline it again.
+- **`fonts.css` is inlined into every page:** minified it is just under Vite's 4,096-byte inline limit, and one more face makes it a file.
 - A re-subset or replaced font takes a new filename in `public/fonts/`, and its `src:` in `fonts.css` with it: `/fonts/*` is cached immutable (`infra.md`, "Security headers and the CSP").
 - **A digit column is set in JetBrains Mono**, whose digits share one advance, so a counting number (a stat, a pill count, home's uptime) does not jitter; `tabular-nums` does nothing here, the mono digits being equal and the Geist subset having no tabular figures.
 
@@ -69,6 +69,9 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 
 - **`--sl-font` and `--sl-font-mono` stay JetBrains Mono, never the prose face,** so Starlight's chrome stays mono. Geist comes from one scoped rule in `prose.css` on `.sl-markdown-content` running prose, guarded off `.cl-header` and `.not-content`. A new prose container joins both that rule and the leading rule beside it. `.cl-header` (the callout label row, a `<p>`) and `figcaption` (Expressive Code's frame title; image captions are `em`) stay out on purpose.
 - **Chrome does not track the prose body:** inline code, `.port-label` and component titles (toggle summaries, FlagCapture's button base, the Principle maxim) are pinned to fixed rem tokens (`--mono-chrome-size`, `--component-title-size`, `--principle-maxim-size`), so they hold when `--prose-size` moves; inline code re-declares its `font-family`, or it inherits Geist.
+- **No text a reader reads is drawn under 11px,** on either surface, generated content included (D225). `--label-size` is that floor and the small label's size: a new label on a Starlight page reads it, and one on home or About, which load no tokens, writes `.6875rem`. The size that counts is the drawn one, so text on an element scaled down is set larger to make up for it (AttackPath's `.ap-node-kind`). The search box's key chips are the one exception.
+- **Capitalisation law:** a `//`-prefixed UPPERCASE tracked mono line is a kicker that opens a section; UPPERCASE tracked mono without it is a slot label (the stat labels); Title Case JetBrains Mono 0.75rem 600 is a value or a control (rail pills, card meta, every chip); sentence case is prose and affordances. There is no lowercase chrome.
+- A landing card's blurb, like home's log line, drops the `<PlatformName> <title>: ` prefix that the frontmatter description, the SEO string, keeps as authored.
 - The prose dials are tokens at the top of `tokens.css`; `--prose-measure` aliases `--sl-content-width`, one edge for prose and components. The column, `--prose-size`, `--prose-leading` and `--prose-paragraph-gap` are locked by the characters-per-line derivation on `--sl-content-width`: recompute from it, never nudge one alone, and recompute the column if the body face or the prose size changes.
 - `--heading-space-above` (one line of prose, 1.5em on the h2) and `--heading-space-below` (em) are valid only on `.sl-heading-wrapper`, where em is the heading's (`css.md`, "The context law"); `--blockquote-pad-x` is rem to align with `.cl`'s padding. Headings keep Starlight's sizes.
 - The paragraph gap rule carries `:not(:where(blockquote *))`, because `.sl-markdown-content blockquote p { margin: 0 }` is (0,1,2) in the same layer and loses to its (0,2,1): without the guard the gap leaks into every blockquote. Never simplify it away.
@@ -86,9 +89,7 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 - **One palette everywhere** (D011, D127): home's star map and log, About's practice rings, sidebar dots, writeup badges, landings. A platform's hue is a literal wherever it is used, with no shared token (copies in `pages.css`, `chrome.css`, `components.css` and both marketing pages): a hue change edits every copy.
 - A sidebar dot is one literal in both themes; its low contrast on the light rail is a known trade-off.
 - **Accent and ink** (D094), both in `pages.css`: the accent is the identity, never retinted, read only by display type and non-text uses; the ink is the text variant, for the body-size text the light accents miss. Dark sets `--pf-ink: var(--pf-accent)` in one rule, never four repeated hexes; the light inks are literals solved into one band, about 5.75:1 on bare paper (model A), where a new platform's ink goes too.
-- The ink's readers: `.pi-eyebrow` through `PlatformIndex`'s `--accent-ink` (falling back to the accent), and `.wc-platform` on a mixed grid. The eyebrow's `::before` line keeps the accent: it is a graphic. `.pi-name` and `.pi-num` read the accent as large text, OverTheWire's Canary included.
-- On light the hero glow pools behind the platform mark, not the type (the light `.pi-glow` rule): the wash is the accent laid under its own text, and that position keeps the eyebrow's ink at AA at full wash strength.
-- **Duotone** (D019): a landing is its platform colour plus the cyan `--pf-accent-2`: a platform-and-cyan glow, a cyan stat label and "Read writeup" affordance, the count-up number in the platform colour.
+
 ## Taxonomy palettes
 
 The colours a writeup's classification wears on the landings, the writeup row and home (D110); what a middle directory means is in `content.md`, "Taxonomy: where a writeup lives".
@@ -98,28 +99,12 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - The `.tx-<slug>` classes in `components.css` (one per tier, one per PicoCTF category) each set `--tx`. Consumers read `var(--tx)`, never a token, so a hue moves in `tokens.css` and a slug's hue in `components.css`. Home copies the dark hues as its own `.tx-<slug>`, and the `.dpips` geometry with its forced-colours rule: a retune edits both.
 - The palettes meet only on home, always under a platform that uses one of the two, and share only Easy's light hex. In the lab log and a star's popover the glyph separates the axes: round pips for a rating, a square swatch for a category (never mistaken for a sidebar dot); a platform's breakdown bar has bare segments. `badges/DifficultyPips.astro` is the only pips markup.
 - **Under forced colours the pips step out of the forcing** (`forced-color-adjust: none`) and draw their rings and fills in `CanvasText`: a fill is a background, which a contrast theme forces to the page colour, so every rating would read as four empty rings (D216).
-- **Where hue is spent:** rail pills and cards. A pill wears `--tx` in its label, border and fill (the border is decorative: fill and label identify it); pressed adds weight and a ring and glow in its own hue, and light keeps the resting fill, on which its values are solved. A card wears its group's hue: the root carries `.tx-<slug>`, so the bar, hover border, glare and ring read `--tx` with the pips or swatch, while every word stays text-coloured and the platform keeps the hero, name, stat, glow, wargame card and pagination ring. The description's text mix lifts under the glare (`.wc-card:hover .wc-desc`) to hold AA (D110).
-- ALL is neutral (`--sl-color-gray-2`) and carries no count: the hero owns the total.
-
-## Platform landings
-
-`PlatformIndex` (hero, rail, grid) renders in a Starlight doc under `not-content`; `WriteupCard` is presentational, driven by `PlatformIndex`'s script.
-
-- **The rail is multi-select:** group pills are independent `aria-pressed` buttons, a card shows when it matches any pressed value, and ALL is the no-filter state (pressed exactly when no group pill is; pressing it releases them all). A visually hidden `, N writeups` in each pill and an `aria-live` status carry counts and results to a screen reader, so the visible counts can leave the pills on narrow screens.
-- A page enumerates its groups in one place: the pills carry the counts, the hero no breakdown. A category-axis hero adds a stat, the number of categories present.
-- **The card meta line:** the group (glyph and Title Case word), then the OS where present and the environment where it varies within the platform (`showEnv`); stacking is decided per platform, never per card, so titles align. The `aria-label` follows the same model, as it replaces the anchor's content in the accessible name. `data-difficulty` and `data-category` come from the directory, never frontmatter.
-- Card titles are h2 (`.wc-name`, `.pi-wg-name`), the next level under the hero's `.pi-name` h1, as Starlight's `h1#_top` is hidden on a landing. A card blurb, like home's log line, drops the `<PlatformName> <title>: ` prefix that the frontmatter description, the SEO string, keeps as authored.
-- **Capitalisation law:** a `//`-prefixed UPPERCASE tracked mono line is a kicker that opens a section; UPPERCASE tracked mono without it is a slot label (the stat labels); Title Case JetBrains Mono 0.75rem 600 is a value or a control (rail pills, card meta, every chip); sentence case is prose and affordances. There is no lowercase chrome.
-- The card description is clamped to two lines at every width (`.wc-desc`): cards in a row stay one height, and the card is a teaser (D116).
-- **The landing caps at 80rem** through `--sl-content-width` on `body:has(.pi-index)` (`pages.css`; D117).
-- **The platform name's floor** (`.pi-name`) is the one display floor fitted to its word, as 2.2rem does not fit "OverTheWire" at 320 (`css.md`, "Display-type floors"). Check the longest name at 320 whenever a platform is added; eleven characters fit with about one to spare (D119).
-- **A hero glow holds its pools whole** (D133): `.pi-glow` is a box large enough that every radial pool fades to transparent inside it, so no box edge shows at any width.
-- **A landing keeps to its own pane on a desktop** (D133): from 50rem (`css.md`, "The query pair"), `.main-pane:has(.pi-index) { overflow: clip }` cuts the glow at the pane's edges, off the translucent header and the sidebar, stopping it at both hairlines by design. Below 50rem the glow under the header is part of the phone design. Everything else in the pane stays inside its gutter, clear of the cut.
-- **No sideways scroll: the clip pairs** (D110). The glow alone may overflow the viewport. `html:has(.pi-index)` and `body:has(.pi-index)`, both `overflow-x: clip` in `pages.css`, clip it, and both are required: overflow propagates to the viewport from the root, and from body only while the root is `visible`, and the box whose value propagates clips nothing itself. `clip`, never `hidden`, which makes body a scroll container and strands every sticky descendant. `html:has(.hero)` and `body:has(.hero)` do the same for any splash hero (the 404; home and About never load `pages.css`).
 
 ## Signature effects
 
-- Reading stays calm: no tilt or scroll-reveal on writeup body text. A landing's stat numbers rest at their final value in the HTML and count up only when motion is allowed (D067, D068).
+- Reading stays calm: no tilt or scroll-reveal on writeup body text.
+- **A hero glow holds its pools whole** (D133): on `.pi-glow` and the splash `.hero::before`, every radial pool fades to transparent inside the box, so no box edge shows at any width.
+- **No sideways scroll: the clip pairs** (D110). The glow alone may overflow the viewport. `html:has(.pi-index)` and `body:has(.pi-index)`, both `overflow-x: clip` in `pages.css`, clip it, and both are required: overflow propagates to the viewport from the root, and from body only while the root is `visible`, and the box whose value propagates clips nothing itself. `clip`, never `hidden`, which makes body a scroll container and strands every sticky descendant. `html:has(.hero)` and `body:has(.hero)` do the same for any splash hero (the 404; home and About never load `pages.css`).
 
 ## Settled, do not re-propose
 
@@ -129,16 +114,11 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - Retuning Easy's or Web Exploitation's blue apart: rejected, it re-solves a palette every landing and both themes rely on, for one page. See D193.
 - Holding a tier and a category to the 0.065 floor: rejected, the spec would claim a distance home does not keep. See D193.
 - One shared ring for difficulty and the categories: rejected, four hues spread round the wheel read as labels, not a scale; single-hue ramps, a yellow or amber seat and HackTheBox's own green, yellow, red, purple scale went with it. See D110.
-- The platform accent as the landing card's lead colour, and a bar-only half measure: rejected, the card wears its group's hue, and the half measure snapped to the platform on hover. See D110.
-- Platform colour on the ALL pill: rejected, ALL is a neutral control. See D110.
 - `overflow-x` on `html` alone to stop a landing's sideways scroll: rejected, the root's value goes to the viewport and the root then clips nothing; it takes the pair. See D110.
-- Solving the platform eyebrow inks under the unmoved hero wash: rejected, the inks stop reading as platform colour. See D094.
-- Dimming the hero wash: rejected, no alpha reaches AA on HackTheBox or VulnHub. See D094.
 - A warmer or darker yellow for OverTheWire, Mustard `#f3c500` among them: rejected, each lands 0.02 to 0.06 from the flag gold. See D127.
 - Citrine `#dfdd00` for OverTheWire: rejected, it leans toward HackTheBox's lime. See D127.
 - Orange `#fb7e22` for OverTheWire: rejected, it sits by VulnHub's red and the Linux chip. See D127.
 - One Syne fallback face for every weight, a single 800 face, regular Arial declared at 600 and up, Arial Black, or fallback metrics from arithmetic: rejected, each misfits a weight or loses the bold. See D131.
-- An opaque header to hide the landing glow, or the glow clipped to the hero: rejected, the header stays translucent and a clip at the hero is a hard edge again. See D133.
 - `--sl-color-accent-high` for all small lime text on paper: rejected, highlight words go near-black and AttackPath's lit run sinks into its caption. See D138.
 - `#447000` or `#426d00` as the light lime ink: rejected, the first misses AA on the darkest grid dot, the second nearly duplicates `#3e6700`. See D138.
 - Rounded screenshots, a mat, `--sl-color-hairline` as their dark edge, dimming white captures on dark, a "tap to enlarge" mark: rejected. See D140.
@@ -151,9 +131,8 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - Section intros told apart by an outlined (ghost) card or corner brackets: rejected, the intros stay as they are. See D164.
 - The lead label in Title Case: rejected, it reads as a chip, not a callout label. See D184.
 - A negative offset drawing the image-zoom control's ring inside its chip, and thickening any ring: rejected, a ring is fixed by its colour, never its geometry or width. See D126.
-- A fixed lower floor for the platform name, and `<wbr>` at its camel-case seams: rejected, the first moves the tablet band, the second splits and widens the wordmark. See D119.
-- Three lines, no clamp, or a phone-specific clamp for the card description: rejected. See D116.
-- A `max-width` on `.sl-container` for the landing cap, or a 60, 72 or 90rem cap: rejected. See D117.
 - JetBrains Mono for About's prose, and a Geist 500 face for one line: rejected, About is read, and its roles read 400. See D201.
+- Geist 700 for prose bold or a toggle title: rejected, it out-shouts the text beside it. See D225.
+- JetBrains Mono for toggle titles: rejected, they read as terminal voice, not as labels. See D225.
 - The pips' `CanvasText` left under the forcing: rejected, a forced background keeping an author's system colour is each engine's choice. See D216.
 - The link's colour (`currentColor`, `LinkText`) for the pips: rejected, a rating reads alike in a chip, a card and a log row. See D216.

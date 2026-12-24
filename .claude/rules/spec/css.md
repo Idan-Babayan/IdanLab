@@ -39,7 +39,7 @@ paths:
 
 ## Viewport laws
 
-Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`, "Safe areas and a phone held sideways"; the landings in `design.md`, "Platform landings"; home and About in `marketing.md`; the recon rail in `components.md`, "The recon rail".
+Read this before writing any media query, `clamp()` floor or edge padding, on either surface. The applications live elsewhere: the bar, the phone strip, the sidebar and search in `chrome.md`, "Safe areas and a phone held sideways"; the landings in `landings.md`; home and About in `marketing.md`; the recon rail in `components.md`, "The recon rail".
 
 ### The query pair
 
@@ -74,7 +74,7 @@ Type that grows with the width grows with the safe area's width: `calc(N * var(-
 
 ### Display-type floors
 
-A `clamp()` floor on an unbreakable display word is its rem floor evaluated at 320px, never a size fitted to the word: `min(<X>rem, calc(<5X> * var(--safe-vw)))` on home and About (`--tp-safe-vw` on Starlight's pages), because 5X vw is X rem at 320. The vw term never binds at or above 320, so normal rendering is unchanged by construction; below 320 it yields with the viewport, so a word that fits at 320 stays inside the viewport at every narrower width. That guarantees the viewport, not the column: the gutter does not shrink, so a zoomed headline may cross into it. A floor fitted to the word leaves a fraction of a pixel and breaks on one character of copy. The one exception is in `design.md`, "Platform landings". See D119.
+A `clamp()` floor on an unbreakable display word is its rem floor evaluated at 320px, never a size fitted to the word: `min(<X>rem, calc(<5X> * var(--safe-vw)))` on home and About (`--tp-safe-vw` on Starlight's pages), because 5X vw is X rem at 320. The vw term never binds at or above 320, so normal rendering is unchanged by construction; below 320 it yields with the viewport, so a word that fits at 320 stays inside the viewport at every narrower width. That guarantees the viewport, not the column: the gutter does not shrink, so a zoomed headline may cross into it. A floor fitted to the word leaves a fraction of a pixel and breaks on one character of copy. The one exception is in `landings.md`, "Hero". See D119.
 
 ## Theme behavior
 
@@ -119,7 +119,7 @@ Remedies, in strict order; reach for the first that applies:
 2. **Declare it in the governed element's own context,** where the `em` resolves against the text it governs.
 3. **Use `rem` or `px` so both sides agree,** with a comment naming the coupling.
 
-The `46ch` cap on Principle is an open instance (ROADMAP). See D090.
+See D090.
 
 ## Prefer computed relationships to declared ones
 
@@ -127,7 +127,7 @@ When two elements must align, express it with a layout primitive, not a number. 
 
 ## A pinned size implies a pinned leading
 
-A component that pins `font-size` off the prose scale pins `line-height` too, or half its metrics still track prose and its box grows with the body while its glyphs do not: `--mono-chrome-leading` is the partner to `--mono-chrome-size`. Inline code (`:not(pre) > code`) reads `--mono-chrome-size` and keeps the prose leading on purpose: it sits inside running paragraphs, so pinning it would change prose line boxes, a reading-surface decision rather than a component one.
+A component that pins `font-size` off the prose scale pins `line-height` too, or half its metrics still track prose and its box grows with the body while its glyphs do not: `--mono-chrome-leading` is the partner to `--mono-chrome-size`. Inline code (`:not(pre) > code`) reads `--mono-chrome-size` and keeps the leading it inherits, because in prose a pin would do nothing: the paragraph's own line is the taller, so it sets the line box. A pin would move only code that sets its own line: a value that is the whole line (PasswordReveal's), or a chip in text smaller than itself.
 
 ## The `--sl-color-white` inversion
 
@@ -143,7 +143,7 @@ A rule that matches live elements but always loses is dead in effect: delete it,
 
 ## Selector weight and units
 
-Inside a layer, selector weight orders ties and may say "this case beats that general one"; it is never the tool for beating another layer. Selector flattening is dropped from the theme pass for good: each remaining multi-part selector either expresses precedence within its layer or holds against unlayered CSS. Unit conversions wait for the Geist retune (ROADMAP): the unit rule in the `layers.css` header is written and deliberately not applied, because converting a unit changes rendered geometry and each conversion needs its own measurement. See D086.
+Inside a layer, selector weight orders ties and may say "this case beats that general one"; it is never the tool for beating another layer. Selector flattening is dropped from the theme pass for good: each remaining multi-part selector either expresses precedence within its layer or holds against unlayered CSS. Component geometry is in rem or px, and an `em` carries a comment naming the coupling it tracks: the unit rule is in the `layers.css` header. Converting a unit can change rendered geometry, so each conversion is measured before and after, never swept. See D086.
 
 ## `:has()` on `<html>` or `<body>` only as the subject
 

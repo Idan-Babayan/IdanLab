@@ -167,7 +167,8 @@ html[data-theme="dark"] {
   /* PROSE TOKENS. The four FOUNDATION dials (--prose-measure, --prose-size, --prose-leading,
      --prose-paragraph-gap) are LOCKED and DERIVED, not eye-calls: see the CPL derivation on
      --sl-content-width, and recompute from it rather than nudging any of them by eye. The remaining
-     tokens below are still live calls, tunable here with no other code change needed.
+     tokens below are settled by eye, on a real screen: a change to one is made here, with no other code
+     change needed.
        --prose-measure        prose TEXT line cap. ALIASED to --sl-content-width so running prose and every
                               component (code blocks, callouts, toggles, FlagCapture, PasswordReveal,
                               AttackPath) share one edge. Two names for one number is how values drift, so
@@ -192,16 +193,18 @@ html[data-theme="dark"] {
                                to inherit leaves half a component's metrics still tracking prose, so its
                                box keeps growing whenever the body does even though its glyphs do not.
                                1.4 is the code-frame ratio, which is what this size already matches.
-                               KNOWN REMAINING CONSUMER: inline code (:not(pre) > code) reads
-                               --mono-chrome-size but still inherits prose leading. Deliberately out of
-                               scope: inline code sits INSIDE running paragraphs, so pinning its leading
-                               would change prose line boxes, which is a reading-surface decision rather
-                               than a component one.
+                               INLINE CODE (:not(pre) > code) READS THE SIZE ALONE: in prose a pin would do
+                               nothing, because the paragraph's own line is the taller, so it sets the line
+                               box. A pin would move only code that sets its own line: a value that is the
+                               whole line (PasswordReveal's), or a chip in text smaller than itself.
+       --label-size            the small label's size, 11px, and the floor: no text a reader reads is drawn
+                               smaller, the search box's key chips aside (.claude/rules/spec/design.md,
+                               "Prose and chrome type"). rem, so it grows with the reader's own text size.
        --component-title-size  toggle / spoiler titles + FlagCapture base (fixed rem, ~16px).
-       --toggle-title-face     regular <Toggle> summary title face. OWNER'S LIVE CALL: var(--body-face) reads
-                              it as a content label (Geist, default), var(--sl-font-mono) as terminal voice.
-       --toggle-title-weight   regular <Toggle> summary title weight. OWNER'S LIVE CALL: 600 (default) vs 700,
-                              the same "is 700 too heavy against Geist" question as prose bold.
+       --toggle-title-face     toggle summary title face: Geist, so a title reads as a content label, where
+                              the mono would read as terminal voice.
+       --toggle-title-weight   toggle summary title weight: 600, the same as prose bold and the heaviest
+                              Geist face fonts.css declares, so a higher number here draws the same face.
        --principle-maxim-size  the closing Principle maxim (fixed rem; a deliberate, slightly emphasized coda).
        --prose-paragraph-gap   vertical gap between paragraphs (em; was 1.35em, felt too large).
        --heading-space-above   space above a heading, and
@@ -247,6 +250,7 @@ html[data-theme="dark"] {
   --prose-leading: 1.7;
   --mono-chrome-size: 0.875rem;
   --mono-chrome-leading: 1.4;
+  --label-size: 0.6875rem;
   --component-title-size: 1rem;
   --toggle-title-face: var(--body-face);
   --toggle-title-weight: 600;

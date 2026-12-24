@@ -19,7 +19,7 @@
 :not(pre) > code {
   border-radius: 5px;
   border: 1px solid;
-  padding: 0.12em 0.4em;
+  padding: 0.12em 0.4em; /* em: around the chip's own glyphs, at the size below */
   /* Fixed code scale (rem), NOT em: inline code reads at the ~14px code-block scale and does not inflate
      with the 18px Geist prose. AttackPath sets its own (higher-specificity) inline-code size, so its
      tiny diagram code is unaffected. */
@@ -226,9 +226,9 @@ html[data-theme="light"] .sl-markdown-content details {
 }
 
 /* Tighten the gap under an OPEN toggle title: trim the summary's bottom padding only when open
-   (the closed pill keeps its balanced 0.3rem top/bottom). Paired with the smaller .toggle-body
-   padding-top below, content sits closer to the title. Content toggles only (scoped to
-   .sl-markdown-content), so sidebar group summaries are untouched. */
+   (the closed pill keeps its balanced 0.3rem top/bottom). The rest of that gap is .toggle-body's, in
+   components.css, which counts this 0.15rem. Content toggles only (scoped to .sl-markdown-content), so
+   sidebar group summaries are untouched. */
 .sl-markdown-content details[open] > summary {
   padding-bottom: 0.15rem;
 }
@@ -434,7 +434,7 @@ html[data-theme="light"] .sl-markdown-content details {
    by hand) and, inside the link, visually hidden text that a screen reader reads in the glyph's place,
    so the glyph itself is silent. It is Starlight's own external icon (--ext-link-glyph, tokens.css), a
    mask over currentColor: it takes the link's colour in both themes and under the pointer, and has none
-   of its own.
+   of its own. Its box is em, so it takes the link's text size too.
    IT NEVER WRAPS ONTO A LINE ALONE. It is painted in the inline-end padding of the ::after of .ext-tail,
    the span that holds the link's last character, and that span is nowrap: no break can fall between
    the character and the glyph, not even the emergency break the prose's overflow-wrap: anywhere takes
@@ -535,7 +535,7 @@ html[data-theme="light"] .sl-markdown-content details {
   margin-block-end: 0.45rem;
   padding-inline-start: 1.4rem;
   font-family: var(--sl-font-mono);
-  font-size: 11px;
+  font-size: var(--label-size);
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1.6;

@@ -6,19 +6,24 @@
    (home has a hero of its own and never loads this file)
    ══════════════════════════════════════════════ */
 
-/* Hero glow behind the splash */
+/* Hero glow behind the splash. The box is the pool's own square, so the light is gone before it reaches an
+   edge at any width: a box that cuts it off draws a straight line, and on a phone that line ran behind
+   the clear bar. Its centre sits a fifth of the hero's height above the hero, and --hero-glow, its
+   radius, grows with the screen until the hero stops growing. */
 @layer pages {
 .hero {
   position: relative;
 }
 
 .hero::before {
+  --hero-glow: min(162px + 25.5vw, 450px);
   content: "";
   position: absolute;
-  inset: -20% -10% auto -10%;
-  height: 380px;
-  background: radial-gradient(circle at 50% 0%,
-              rgba(159, 239, 0, 0.12), transparent 60%);
+  top: calc(-20% - var(--hero-glow));
+  left: calc(50% - var(--hero-glow));
+  width: calc(2 * var(--hero-glow));
+  aspect-ratio: 1;
+  background: radial-gradient(circle closest-side, rgba(159, 239, 0, 0.12), transparent);
   pointer-events: none;
   z-index: -1;
 }
@@ -185,9 +190,8 @@ body:has(.pi-index) { overflow-x: clip; }
   .main-pane:has(.pi-index) { overflow: clip; }
 }
 
-/* The splash hero glow (.hero::before, inset -10% on both sides of the hero) spills the same way,
-   and the 404 page is in neither selector above, so it scrolled sideways: 19px at 375, 13 at 320
-   and 8 at 1280, measured on the built page (2026-09-14). Same pair, same `clip`, for
+/* The splash hero glow (.hero::before) spills the same way on a phone, where its square is wider than
+   the screen, and the 404 page is in neither selector above. Same pair, same `clip`, for
    the reasons above. Scoped on the hero itself rather than on the 404 route, so any future splash
    hero is covered and /secret, a splash with no hero, stays out; the marketing pages carry a .hero
    of their own but never load this module. */
