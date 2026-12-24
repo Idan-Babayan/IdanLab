@@ -128,23 +128,13 @@
   upgrade.
 - [DESIGN] `--ap-fade-w` as an owner-facing knob: decide whether the accent-fade width is exposed as a
   tunable CSS variable or fixed. A convention call, not a bug.
-- [DESIGN] **The landings cut their cards under Chrome page zoom, with no way to scroll.** The clip pair
-  in `pages.css` (`overflow-x: clip` on `html` and `body` under `:has(.pi-index)`), the sideways-scroll
-  fix, turns zoom overflow into lost content: on a 360 phone the writeup cards are cut from 125 percent (a
-  288px viewport) and the platform-name box from 133 percent, while the name text still fits, and nothing
-  scrolls. This is the one below-320 failure inside scope, because silent truncation is a different
-  category from scrolling (D121). Fix shape: move the clip onto whatever wraps the glow, or let the card
-  grid go below its 280px minimum first; either needs the 320, 375 and 1280 measurement the clip pair got.
-  About and home stay out of it: their `body { overflow-x: hidden }` clips at the viewport too, but at
-  125 and 133 percent nothing on either page passes it, so nothing is cut.
-- [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope by the same
-  decision:** the inline PasswordReveal value column starves once its label and Reveal button have taken
-  the row (five lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are
-  cut by its span's `overflow: hidden` with no ellipsis (the Bandit pages, the HackTheBox writeups and the
-  landings); the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288;
-  About's colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
-  If the floor decision is ever revisited, these and the landings above are what a 240 to 288px layout
-  has to answer for.
+- [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope (D121):** the
+  inline PasswordReveal value column starves once its label and Reveal button have taken the row (five
+  lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are cut by its
+  span's `overflow: hidden` with no ellipsis (the Bandit pages, the HackTheBox writeups and the landings);
+  the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288; About's
+  colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
+  If the floor decision is ever revisited, these are what a 240 to 288px layout has to answer for.
 - [DESIGN] **About's "Let's connect." wraps to two lines in WebKit at a 390px viewport.** In Chrome and
   Firefox the heading fills its 342px column to within half a pixel and stays on one line; WebKit sets
   its glyphs a fraction wider and puts "connect." on a line of its own, 51px taller. It reads fine, so it

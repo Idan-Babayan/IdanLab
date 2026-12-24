@@ -254,10 +254,12 @@ const dataAttrs: Record<string, string> =
 		gap: 0.45rem;
 		--pips-c: var(--tx);
 	}
+	/* The facts wrap where a card is too narrow for both: the card clips what passes its edge. */
 	.wc-facts {
 		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.45rem;
+		gap: 0.3rem 0.45rem;
 	}
 	/* Two facts stack under the group line (see the markup note): the facts span takes the whole
 	   row, so every card on the platform is two meta rows tall and the titles stay aligned. */
@@ -355,6 +357,7 @@ const dataAttrs: Record<string, string> =
 		transform: translateZ(30px);
 	}
 	.wc-arrow {
+		white-space: nowrap;
 		transition: transform 0.2s ease;
 	}
 	.wc-card:hover .wc-arrow {

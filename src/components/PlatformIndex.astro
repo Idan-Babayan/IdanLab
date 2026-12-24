@@ -337,9 +337,12 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 		gap: 2rem;
 		flex-wrap: wrap;
 	}
+	/* The minimum yields to a hero narrower than it, for the reason the grid's does (below). The maximum
+	   makes the eyebrow's line give way before its label is cut, at 200 percent zoom on a 360 phone. */
 	.pi-hero-text {
 		flex: 1;
-		min-width: 260px;
+		min-width: min(260px, 100%);
+		max-width: 100%;
 	}
 
 	.pi-eyebrow {
@@ -372,8 +375,7 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 	   469 up, so every width from 469 is unchanged (measured identical at 469 to 2560). A vw floor
 	   also yields under Chrome page zoom, which is how a phone actually enlarges text (Chrome for
 	   Android ignores the OS font size; measured on the device 2026-09-19): the name text stays
-	   inside the viewport at every width measured, down to 137px, while its box is cut by the
-	   landing's clip from 271px and the writeup cards below it from 288px (.claude/rules/spec/css.md, "The 320px floor and page zoom"). Measured and
+	   inside the viewport at every width measured, down to 137px (.claude/rules/spec/css.md, "The 320px floor and page zoom"). Measured and
 	   rejected: a fixed 1.7rem floor (it binds to 494 instead of 640 and moves the tablet band), and
 	   <wbr> at the camel-case seams (it splits the wordmark at 320 to 390 at
 	   normal size and renders the name wider wherever it stays on one line, about 0.1px per px of
@@ -550,9 +552,12 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 	}
 
 	/* ── GRID ── */
+	/* A column's minimum is 280px or the whole grid, whichever is smaller. A bare 280px is wider than the
+	   grid once Chrome's page zoom narrows a phone below a 312px viewport, and the landing's clip
+	   (pages.css) then cuts every card with nothing to scroll. */
 	.pi-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 		gap: 1.1rem;
 	}
 
@@ -682,6 +687,7 @@ const countLabel = (n: number): string => (n === 1 ? 'writeup' : 'writeups');
 		transform: translateZ(30px);
 	}
 	.pi-wg-arrow {
+		white-space: nowrap;
 		transition: transform 0.2s ease;
 	}
 	.pi-wg-card:hover .pi-wg-arrow {

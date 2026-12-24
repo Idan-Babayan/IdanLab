@@ -39,6 +39,7 @@ paths:
 
 - **The landing caps at 80rem** through `--sl-content-width` on `body:has(.pi-index)` (`pages.css`; D117).
 - **A landing keeps to its own pane on a desktop** (D133): from 50rem (`css.md`, "The query pair"), `.main-pane:has(.pi-index) { overflow: clip }` cuts the glow at the pane's edges, off the translucent header and the sidebar, stopping it at both hairlines by design. Below 50rem the glow under the header is part of the phone design. Everything else in the pane stays inside its gutter, clear of the cut.
+- **Nothing in a landing's own content is cut down to a 180px viewport,** a 360 phone at 200 percent zoom: the clip pair (`design.md`, "Signature effects") hides whatever passes the screen, with no way to scroll to it. So a minimum width yields to its container (`min(280px, 100%)` on the grid's columns), the hero's text never passes the hero's width, and a card's facts wrap. After a change to the hero, the rail or a card, measure every box and every line of text at 288, 240 and 180.
 
 ## Settled, do not re-propose
 
