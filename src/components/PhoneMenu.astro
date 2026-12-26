@@ -19,7 +19,7 @@
 //
 // A turn closes an open menu, both ways. Going sideways the lost attribute closes it, and Starlight frees the
 // page behind it (`inert`) on the `toggle` event. Firefox 153 closes the menu without that event, which left
-// the page dead after the turn (Starlight 0.42.11, 2026-12-26). So the event is sent from here, and where the
+// the page dead after the turn (Starlight 0.43.4, 2026-12-27). So the event is sent from here, and where the
 // browser sends its own too, the second one changes nothing. Going upright nothing would close it, so the
 // 50em listener does.
 //

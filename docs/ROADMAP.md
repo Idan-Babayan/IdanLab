@@ -39,8 +39,6 @@
     `domutils` wait for an svgo release that takes `css-select` 7. Without one they are dismissed as not
     used: only svgo brings them in, and astro runs svgo only when the config names an SVG optimizer, which
     this one does not.
-  - **Phase 3, Starlight 0.43.** It stops forcing the component style strategy, so the pin in
-    `astro.config.mjs` takes over.
   - **Phase 4, the newest astro:** 7.5.3 with `vite` 8.4.5, which share one Rolldown (`vite` 8.4.6 brings a
     second), and `@astrojs/mdx` off its hold, then whatever else the ranges allow. It closes this item, and
     with it the release hold, so the same commit puts back `CLAUDE.md`'s "**No release hold:** each cluster

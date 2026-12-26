@@ -28,9 +28,9 @@ export default defineConfig({
   // the framework upgrade.
   compressHTML: true,
 
-  // Pinned to the value Starlight 0.42 forces, so it is a no-op here. Starlight 0.43 stops forcing it, and
-  // Astro's own default, 'attribute', gives every rule in a component's <style> an attribute selector's
-  // weight. The unlayered tail (src/styles/overrides.css) beats those rules on specificity worked out for
+  // This line alone sets the value: Starlight forced the same one up to 0.42 and stopped at 0.43. Astro's
+  // own default, 'attribute', gives every rule in a component's <style> an attribute selector's weight,
+  // while the unlayered tail (src/styles/overrides.css) beats those rules on specificity worked out for
   // :where(), which adds none: without this line the landing reveal, the light card shadows and the layout
   // of a phone held sideways all break on a green build
   // (.claude/rules/spec/css.md, "The layer law and the tail contract").

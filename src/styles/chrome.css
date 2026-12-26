@@ -95,7 +95,7 @@
    nesting sits under a different wrapper (nav > details > .dropdown > ul), so level is read from the
    inline custom property Starlight writes on every entry instead: style="--depth: N;", 0 for the page
    title and h2, 1 for h3, 2 and deeper for h4 and below (read from the built DOM at Starlight
-   0.42.11, 2026-12-26; first verified at 0.39.2). If Starlight changes that format, update every
+   0.43.4, 2026-12-27; first verified at 0.39.2). If Starlight changes that format, update every
    selector below. Starlight's own mobile current style is white for the text, on hover and on focus
    too, so each rung here replaces it. The panel sits on the page colour (the Quiet strip, below), so
    the figures here are the desktop column's. Resting entries first, then the flags: matched by href,
@@ -1378,7 +1378,7 @@ ul.top-level > li:nth-child(5) { --focus-ring: #f2e300; }  /* OverTheWire */
    Starlight's own rules from 50rem cannot be rewritten, so this block puts back, on a phone held
    sideways, the value each has below 50rem: Starlight's, or the browser's (revert) where Starlight's
    phone styles leave the property alone. Properties these modules already set at every width are not
-   repeated. COUPLED to Starlight 0.42.11's breakpoint rules, one group per file named below: an upgrade
+   repeated. COUPLED to Starlight 0.43.4's breakpoint rules, one group per file named below: an upgrade
    re-reads them. The one such rule outside Starlight's layers, Page.astro's --sl-content-inline-start,
    is undone in overrides.css. */
 @layer chrome {

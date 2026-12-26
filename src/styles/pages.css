@@ -41,7 +41,7 @@ html[data-theme="light"] .hero h1 {
    screen's. Starlight's Hero.astro sizes them in vw, so held sideways on an iPhone 17 Pro the "404" was
    47.7px where Safari's safe area had made it 41.5, and the tagline 18.5 for 16 (owner, 2026-11-09).
    These are Starlight's own formulas with --tp-safe-vw (tokens.css), 1vw exactly with no side inset,
-   so every other screen keeps Starlight's sizes. COUPLED to Hero.astro (Starlight 0.42.11). */
+   so every other screen keeps Starlight's sizes. COUPLED to Hero.astro (Starlight 0.43.4). */
 .hero h1 {
   font-size: clamp(var(--sl-text-3xl), calc(0.25rem + 5 * var(--tp-safe-vw)), var(--sl-text-6xl));
 }
