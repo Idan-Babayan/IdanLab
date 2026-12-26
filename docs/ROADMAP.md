@@ -46,10 +46,9 @@
     17, Chrome 116 or Firefox 125. An older browser would show the menu open over the page, so a rule
     hides it there. On a phone held sideways at 50em or wider its button would do nothing, so the move
     brings it back.
-  - **Phase 4, the newest astro,** with a `vite` release that shares its Rolldown, then Expressive Code
-    and whatever else the ranges allow. It closes this item, and with it the release hold: the same commit
-    puts "**No release hold:** each cluster ships to `main` as it lands (D093)." back in `CLAUDE.md`,
-    "Git policy".
+  - **Phase 4, the newest astro,** with a `vite` release that shares its Rolldown, then whatever else the
+    ranges allow. It closes this item, and with it the release hold, so the same commit puts back
+    `CLAUDE.md`'s "**No release hold:** each cluster ships to `main` as it lands (D093)."
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").

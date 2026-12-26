@@ -7,7 +7,7 @@
 //   1. Token roles, every language. Expressive Code writes each token's two theme colours as inline
 //      custom properties (--0 tokyo-night, --1 one-light) and paints them through
 //      :where(span[style^='--']:not([class])), so a span that gets a class is no longer painted by it
-//      and takes its role colour from chrome.css instead. Expressive Code 0.44.1 highlights with
+//      and takes its role colour from chrome.css instead. Expressive Code highlights with
 //      includeExplanation: false, so no TextMate scopes reach a plugin. With both themes pinned, the
 //      (dark, light) colour pair a token renders in stands in for its scope: it names what the grammar
 //      thought the token was. The pairs are the colours Expressive Code renders after its own contrast
