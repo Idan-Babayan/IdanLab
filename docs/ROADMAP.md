@@ -39,16 +39,13 @@
     fixed by 7.3.3, the other two by 7.4.7. `css-what` and `domutils` wait for an svgo release that takes
     `css-select` 7. Without one they are dismissed as not used: only svgo brings them in, and astro runs
     svgo only when the config names an SVG optimizer, which this one does not.
-  - **Phase 2, Node.** astro 7.4.2 and later refuse a Node 22 older than 22.23.4. The `node -v` line in
-    the Pages build log shows the builder's version: if it is older, `.nvmrc` names an exact newer one.
-    Below 22.22.1 the install in that log also warns (`EBADENGINE`) about `sitemap` 10, and the built site
-    is the same.
   - **Phase 3, Starlight 0.42, then 0.43,** with the astro, `@astrojs/markdown-remark`, `@astrojs/mdx` 8
     and `starlight-image-zoom` 0.16 they need. With an astro below 7.5, either release makes npm nest
     `@astrojs/mdx` 8.2.1, which wants astro ^7.5.0. npm only warns, and `npm ci` then rejects the
-    lockfile, so this phase holds MDX at 8.0.3, with astro 7.3.8. 0.42 makes the phone menu a popover,
-    which takes Safari 17, Chrome 116 or Firefox 125. An older browser would show the menu open over the
-    page, so a rule hides it there. On a phone held sideways the menu covers the page too, until
+    lockfile, so this phase holds MDX at 8.0.3, with astro 7.3.8. That astro wants `vite` ^8.3.1, so
+    `vite` moves to 8.3.8, the newest release that keeps Rolldown 1.2.19. 0.42 makes the phone menu a
+    popover, which takes Safari 17, Chrome 116 or Firefox 125. An older browser would show the menu open
+    over the page, so a rule hides it there. On a phone held sideways the menu covers the page too, until
     `chrome.css` follows the new markup.
   - **Phase 4, the newest astro:** 7.5.3 with `vite` 8.4.5, which share one Rolldown (`vite` 8.4.6 brings a
     second), then whatever else the ranges allow. It closes this item, and with it the release hold, so

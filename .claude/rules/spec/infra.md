@@ -92,8 +92,8 @@ Versions live in `package.json` (direct dependencies, as ranges) and `package-lo
 
 ## Node
 
-- `.nvmrc` pins the Node major, and `package.json` declares `engines.node`, Astro's own minimum. The pin exists so the builder's Node cannot change without a commit.
-- **The Cloudflare Pages builder resolves `.nvmrc` to Node 22.22.0.** Only the Pages dashboard shows it: the GitHub check-run's output is empty and its only build log is a dashboard link, so this line is the value's one record in the repository.
+- **`.nvmrc` names one exact Node version, the one the site is built with locally,** so the builder's Node moves only with a commit. A bare major leaves the choice to the Cloudflare Pages builder, which can land below what astro accepts. Only the Pages dashboard shows which version ran, in the `node -v` line of the build log.
+- `package.json` declares `engines.node`, Astro's own minimum.
 
 ## Hosting, domain and deploys
 
