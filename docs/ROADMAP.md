@@ -10,35 +10,47 @@
 ## Now (in progress)
 
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
-- [ENG/INFRA] Domain rebrand, the owner-side remainder: the eventual sunset of the 301 from
-  idanstudio.click, and external links updated.
-- [DESIGN] Confirm the quiet bar in the two places only an Apple device can show.
-  **On an iPhone (iOS 26 Safari):** scrolled down a writeup, the strip under the status bar and the
-  address pill are the page colour, with no page showing above the bar, in both themes and in the Top,
-  Bottom and Compact tab layouts (`.claude/rules/spec/chrome.md`, "Safari's strip above the bar"). If
-  the page shows there, record the iOS version and the tab layout before changing anything.
-  **On a Mac, in Safari:** scrolled down a writeup, the article under the bar is blurred, not sharp, and
-  the bar, the sidebar and the right-hand column frost together. Playwright's WebKit on Windows gives
-  the right computed values but draws no `backdrop-filter`, so it cannot judge the blur.
-- [DESIGN] **Confirm the safe areas and the phone layout on an iPhone 17 Pro (iOS 26 Safari), held
-  sideways both ways round:** no bar at either side on home, About, a writeup, a landing and the 404; the
-  phone layout, with the menu button and the magnifier and no sidebar; home's, About's and the landings'
-  titles sized from the safe-area width (`.claude/rules/spec/css.md`, "Type sized from the safe area"),
-  and About's hero stacked; the bar's name, the magnifier, the menu button and the article's text clear
-  of the Dynamic Island and the corners; the open menu and search filling the screen; a zoomed image's
-  close button easy to reach; and upright, the bar where it is, below the status bar, and the open
-  menu's footer and search clear of the home indicator. Checked in headless Chrome with emulated insets,
-  never on an iPhone (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held
-  sideways stays a phone"). If text sits under the island, record the model and the iOS version before
-  changing anything.
+- [DESIGN] Confirm the strip above the quiet bar on an iPhone, in Safari's Top and Bottom tab layouts:
+  scrolled down a writeup, the strip under the status bar is the page colour, with no page showing above
+  the bar, in both themes (`.claude/rules/spec/chrome.md`, "Safari's strip above the bar"). The Compact
+  layout holds in the iOS 26 simulator. If the page shows there, record the iOS version and the tab
+  layout before changing anything.
+- [DESIGN] **Confirm what opens over the page on an iPhone with a Dynamic Island:** held sideways both
+  ways round, the open menu and search fill the screen and a zoomed image's close button is easy to
+  reach; upright, the open menu's footer and search are clear of the home indicator. The 404 is looked at
+  sideways both ways round once it is rebuilt. The pages themselves hold in the iOS 26 simulator
+  (iPhone 17 Pro): edge to edge, the phone layout, the titles' size and the text clear of the island
+  (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways stays a
+  phone"). If text sits under the island, record the model and the iOS version before changing anything.
 - [ENG] WriteupMeta filter routes: `/platform`, `/os` and `/environment` do not exist, so the three
-  navigational chips render as non-interactive `<span>` rather than `<a>`. When the routes land, restore
-  the anchors kept commented in `WriteupMeta.astro` (they restore verbatim) and drop the temporary
-  `data-astro-prefetch="false"`, which exists only to stop every writeup prefetching dead routes. Same
-  machinery as the deferred `/principles` index, so the two are worth building together. The badge system
-  itself is complete and injected from frontmatter; this is the only piece left.
+  navigational chips render as non-interactive `<span>` rather than `<a>`. The anchors kept commented in
+  `WriteupMeta.astro` are a starting point, not a drop-in swap: they lack the live spans' visually hidden
+  axis names and their guards for an absent category or OS, and nothing on the PicoCTF landing reads the
+  category link's hash. When the routes land, also drop the temporary `data-astro-prefetch="false"`, which
+  exists only to stop every writeup prefetching dead routes. Same machinery as the deferred `/principles`
+  index, so the two are worth building together. The badge system itself is complete and injected from
+  frontmatter; this is the only piece left.
 
 ## Next (committed)
+- [ENG] **Update Astro and its dependencies, and close the Dependabot alerts** (D106, D148). The alerts
+  go first, because none of them needs the new Astro. Each phase is its own commit, built, compared and
+  checked as `.claude/rules/spec/infra.md`, "Upgrade path", asks, and an alert closes once its fix is on
+  `main`.
+  - **Phase 1, the alerts, in the lockfile alone.** `http-cache-semantics`, `semver` and
+    `postcss-selector-parser` take their fixed versions directly. `parse5` takes its own through
+    `hast-util-from-html` 2.1 and `hast-util-raw` 9.2. The decoration guard imports the first of the two,
+    so plant a glyph and see the build fail. `css-what` and `domutils` wait for an svgo release that
+    takes `css-select` 7. Without one they are dismissed as not used: only svgo brings them in, and astro
+    runs svgo only when the config names an SVG optimizer, which this one does not.
+  - **Phase 2, Node.** astro 7.4.2 and later refuse a Node 22 older than 22.23.4. The `node -v` line in
+    the Pages build log shows the builder's version: if it is older, `.nvmrc` names an exact newer one.
+  - **Phase 3, Starlight 0.42, then 0.43,** with the astro, `@astrojs/markdown-remark`, `@astrojs/mdx` 8
+    and `starlight-image-zoom` 0.16 they need. 0.42 makes the phone menu a popover, which takes Safari
+    17, Chrome 116 or Firefox 125. An older browser would show the menu open over the page, so a rule
+    hides it there. On a phone held sideways at 50em or wider its button would do nothing, so the move
+    brings it back.
+  - **Phase 4, the newest astro,** with a `vite` release that shares its Rolldown, then Expressive Code
+    and whatever else the ranges allow.
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").
@@ -56,11 +68,6 @@
   (`.claude/rules/spec/infra.md`, "Security headers and the CSP"; D176).
 
 ## Later (parked)
-- [ENG] **Decide the move to Starlight 0.42** (D148). The astro advisories that need astro 7.3.3 or later
-  cannot land on Starlight 0.41: its `@astrojs/mdx` pins `@astrojs/markdown-remark` at 7.2.4, so a newer
-  astro runs on two copies. The fix is the Starlight 0.42 move, with `@astrojs/mdx` 8 and
-  `starlight-image-zoom` 0.16; until it is decided the site stays on Starlight 0.41, below astro 7.3.3.
-  What the move changes and re-checks is in `.claude/rules/spec/infra.md`, "Upgrade path".
 - [CONTENT] Revisit a scripted content-cleaning pass only if manual polish proves to not scale;
   deliberately deferred, not abandoned.
 - [CONTENT] Surface topic tags as a browsable index (filter writeups by technique). DEFERRED by decision,
@@ -104,17 +111,17 @@
     `style`, `href` or `aria-current` write would not walk at all. On its own this fixes nothing: the
     strip's label rewrite walks regardless.
 
-- [ENG] **AttackPath's climb writes inline styles every frame**
-  (`.claude/rules/spec/css.md`, "No frame writes an attribute"). Verify a fix with a performance trace.
-- [ENG] **PlatformIndex's tilt writes inline styles on every pointer move,** against the same rule.
-  Verify a fix with a performance trace of a pointer sweep.
+- [A11Y] **In Firefox AttackPath's strip is a tab stop of its own,** before the current node, where
+  `.claude/rules/spec/components.md`, "AttackPath", promises one stop per chain beside Next. Firefox puts a
+  box that scrolls in the tab order, and this one has no role or name for a screen reader to say.
+  `tabindex="-1"` on the strip takes the stop away, but then a click on the strip gives it focus in every
+  engine, and the arrow keys step the chain from there, so a fix settles that too. Verify with the Tab key
+  in Firefox.
+- [ENG] **PlatformIndex's tilt writes inline styles on every pointer move,** against
+  `.claude/rules/spec/css.md`, "No frame writes an attribute". Verify a fix with a performance trace of a
+  pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
-- [ENG] **Developer notes ship in the production HTML.** The two HTML comments in
-  `badges/WriteupMeta.astro` reach every writeup, and `PlatformIndex.astro`'s `<!-- HERO -->` every
-  platform landing. Astro comments (`{/* */}`) never reach the built output, so the notes move into them.
-  Verify with a `dist/` diff in which only those comments disappear. The repository is public, so nothing
-  in them is secret: this is page-source polish.
 
 - [DESIGN] Flag-gold targets the slug ids `#user-flag` / `#root-flag` as an interim (no `.flag-title`
   class exists; flag headings reuse `.task-title`, which has no colour of its own and no carrier but the
@@ -137,23 +144,13 @@
   upgrade.
 - [DESIGN] `--ap-fade-w` as an owner-facing knob: decide whether the accent-fade width is exposed as a
   tunable CSS variable or fixed. A convention call, not a bug.
-- [DESIGN] **The landings cut their cards under Chrome page zoom, with no way to scroll.** The clip pair
-  in `pages.css` (`overflow-x: clip` on `html` and `body` under `:has(.pi-index)`), the sideways-scroll
-  fix, turns zoom overflow into lost content: on a 360 phone the writeup cards are cut from 125 percent (a
-  288px viewport) and the platform-name box from 133 percent, while the name text still fits, and nothing
-  scrolls. This is the one below-320 failure inside scope, because silent truncation is a different
-  category from scrolling (D121). Fix shape: move the clip onto whatever wraps the glow, or let the card
-  grid go below its 280px minimum first; either needs the 320, 375 and 1280 measurement the clip pair got.
-  About and home stay out of it: their `body { overflow-x: hidden }` clips at the viewport too, but at
-  125 and 133 percent nothing on either page passes it, so nothing is cut.
-- [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope by the same
-  decision:** the inline PasswordReveal value column starves once its label and Reveal button have taken
-  the row (five lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are
-  cut by its span's `overflow: hidden` with no ellipsis (the Bandit pages, the HackTheBox writeups and the
-  landings); the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288;
-  About's colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
-  If the floor decision is ever revisited, these and the landings above are what a 240 to 288px layout
-  has to answer for.
+- [DESIGN] **Below the 320px floor, recorded so nobody rediscovers them, out of scope (D121):** the
+  inline PasswordReveal value column starves once its label and Reveal button have taken the row (five
+  lines at 288px, one glyph per line from 205); from 205 the header wordmark's glyphs are cut by its
+  span's `overflow: hidden` with no ellipsis (the Bandit pages, the HackTheBox writeups and the landings);
+  the `/secret` terminal's title bar is cut by the terminal's own `overflow-x: hidden` from 288; About's
+  colophon swatch labels run into each other, "Magenta" into "Violet", at 288.
+  If the floor decision is ever revisited, these are what a 240 to 288px layout has to answer for.
 - [DESIGN] **About's "Let's connect." wraps to two lines in WebKit at a 390px viewport.** In Chrome and
   Firefox the heading fills its 342px column to within half a pixel and stays on one line; WebKit sets
   its glyphs a fraction wider and puts "connect." on a line of its own, 51px taller. It reads fine, so it

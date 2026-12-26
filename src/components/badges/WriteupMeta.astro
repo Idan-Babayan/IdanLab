@@ -90,29 +90,24 @@ const envSlug = environment.toLowerCase().replace(/\s+/g, '-');
 const osClass = `wm-os-${osSlug}`;    // wm-os-linux | wm-os-windows
 const envClass = `wm-env-${envSlug}`; // wm-env-standalone | wm-env-active-directory
 ---
-<!--
-  Metadata chips are intentionally NON-INTERACTIVE until the /platform, /os and /environment filter
-  routes ship (revisit after the mass writeup import). Those routes do not exist yet, so a clickable
-  chip would point at a dead route; the chips render as static <span> below instead of <a>. The
-  clickable <a> version is preserved as a comment right above the spans so it restores verbatim once
-  the routes exist. See D056.
--->
-<!--
-  `not-content` opts the chips out of Starlight's prose styling. Every .sl-markdown-content rule is
-  guarded with :not(:where(.not-content *)), so this is the framework's own escape hatch: without it
-  the prose-link rules (which reach (0,3,1) under :root[data-theme='light']) outrank the chip's own
-  color and border, painting the labels teal with a tinted bottom edge in light mode. The guard skips
-  descendants only, so .writeup-meta itself keeps its normal flow margins.
--->
+{/* `not-content` opts the chips out of Starlight's prose styling. Every .sl-markdown-content rule is
+    guarded with :not(:where(.not-content *)), so this is the framework's own escape hatch: without it
+    the prose-link rules (which reach (0,3,1) under :root[data-theme='light']) outrank the chip's own
+    color and border, painting the labels teal with a tinted bottom edge in light mode. The guard skips
+    descendants only, so .writeup-meta itself keeps its normal flow margins. */}
 <div class="writeup-meta not-content">
   <div class="wm-nav">
     {/* Metadata chips are intentionally non-interactive until the /platform, /os and /environment
-        filter routes ship, to be revisited after the mass writeup import. The clickable <a> version
-        is kept here (commented) so it restores verbatim: swap the static <span class="wm-chip">
-        below back to these anchors once the routes exist, and drop the data-astro-prefetch="false"
-        attrs then (they exist only to stop Starlight prefetching dead routes). The category anchor
-        points at the platform landing's rail rather than a filter route, since the landing already
-        filters by category client-side.
+        filter routes ship, to be revisited after the mass writeup import (D056). The clickable <a> version
+        is kept here (commented) as a starting point, not a drop-in swap for the static
+        <span class="wm-chip"> below. Against those spans the anchors lack:
+        - the visually hidden name of each axis (.sr-only, data-pagefind-ignore)
+        - the guards for an absent category or os, without which such a writeup gets a chip with no
+          value, linking to /picoctf/#undefined or /os/undefined
+        The category anchor points at the PicoCTF landing rather than a filter route, since the landing
+        already filters by category client-side, but nothing there reads the hash: the link opens the
+        landing unfiltered. Once the routes exist, drop the data-astro-prefetch="false" attrs (they
+        exist only to stop Starlight prefetching dead routes).
     <a class={`wm-chip ${platformRow.chip}`} href={`/platform/${platformRow.slug}`} data-astro-prefetch="false">
       {platform === 'HackTheBox'
         ? <span class="wm-ico" set:html={platformIcons.HackTheBox} />

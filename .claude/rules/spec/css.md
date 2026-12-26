@@ -68,9 +68,9 @@ Type that grows with the width grows with the safe area's width: `calc(N * var(-
 
 ### The 320px floor and page zoom
 
-- **The site is supported to a 320px viewport**, in both themes. Below it is out of scope, with one named exception, the landings' silent clip (ROADMAP). Home's and About's `overflow-x: hidden` cuts nothing down to a 270px viewport, a 360 phone at 133 percent zoom. See D121.
+- **The site is supported to a 320px viewport**, in both themes. Below it is out of scope, with one named exception, the landings, whose clip would hide what it cuts with no way to scroll (`landings.md`, "Width and clipping"). Home's and About's `overflow-x: hidden` cuts nothing down to a 270px viewport, a 360 phone at 133 percent zoom. See D121.
 - **Phone text enlargement is page zoom.** Chrome for Android ignores the OS font size for web content. Its own enlargement is page zoom, which makes the layout viewport the device width divided by the zoom: rem stays 16px, and media and container queries follow the narrower viewport. Model enlargement as that narrower viewport, never as a raised root font size; an emulated width lays out like the device but is not pixel-exact, since a line can wrap differently at another pixel density. The model is Chrome's: Firefox for Android scales text without narrowing the viewport, so the root-font-size findings retired for Chrome would be real there, and neither it nor Samsung Internet is tested. See D122, D123.
-- **So a narrow-width defect is a hard minimum blind to its box:** a flex item whose automatic minimum is an unbreakable word, a rem `clamp()` floor that holds its pixel size while the viewport narrows, a grid track whose automatic minimum is one long token, a one-word label with no break opportunity. Answer each with something that yields with the viewport: a vw floor, `min-width: 0` on the flex item, a container query.
+- **So a narrow-width defect is a hard minimum blind to its box:** a flex item whose automatic minimum is an unbreakable word, a rem `clamp()` floor that holds its pixel size while the viewport narrows, a grid track whose automatic minimum is one long token, a one-word label with no break opportunity. Answer each with something that yields with the viewport: a vw floor, `min-width: 0` on the flex item, `min(<X>px, 100%)` for a track's or a box's minimum, a container query.
 
 ### Display-type floors
 
@@ -156,13 +156,13 @@ Inside a layer, selector weight orders ties and may say "this case beats that ge
 
 ## No frame writes an attribute
 
-Anything a script moves every frame moves through an animation's time (ReadingProgress sets a paused animation's `currentTime`) or inside a shadow root, never through the page's own attributes or inline styles: on a Starlight page, a write to an attribute any `:has()` argument names sends Chrome up the page (previous section), and the phone strip's rules name `style`. A `data-*` attribute, `aria-label` or `title` stays cheap while no `:has()` argument names it. Two components break the law and are open defects, not precedents: AttackPath's climb writes inline `transform`, `stroke-dashoffset` and `opacity` every frame, and PlatformIndex's tilt writes inline styles on every pointer move. See D157.
+Anything a script moves every frame moves through an animation's time (ReadingProgress sets a paused animation's `currentTime`) or inside a shadow root, never through the page's own attributes or inline styles: on a Starlight page, a write to an attribute any `:has()` argument names sends Chrome up the page (previous section), and the phone strip's rules name `style`. A `data-*` attribute, `aria-label` or `title` stays cheap while no `:has()` argument names it. In Chrome an animated `opacity` or `transform` gives its element a layer of its own, and the text around it is drawn differently while it moves: where that would show, the animation moves a registered custom property (`@property`) that the stylesheet reads, as AttackPath's `dial` does, with its fallback for a browser that cannot register one. Hold that animation on a `display: contents` wrapper and let the element inherit the value: Safari can stop drawing an element that holds it itself, or cut that element's transitions short. PlatformIndex's tilt breaks the law, writing inline styles on every pointer move: an open defect, not a precedent. See D157.
 
 ## Settled, do not re-propose
 
 - Deleting a rule whose class a live emitter still emits (the legacy badge rules while WriteupCard emitted them): rejected; such a rule goes only when `dist` holds none of its anchored tokens. See D077, D110.
 - Simulating Android text enlargement as a doubled root font size on an unchanged viewport: rejected, Chrome for Android has no such state. See D123.
-- A layout for viewports below 320px: out of scope, with the landings' silent clip the one exception (ROADMAP). See D121.
+- A layout for viewports below 320px: out of scope, with the landings the one exception. See D121.
 - Changing a decorative character's look so a screen reader handles it, or leaving one for a screen reader to read as itself: rejected; it keeps its look and is silent or read as what it means. See D130.
 - Moving a component's margin so it keeps the gap under a heading: rejected, the block after a heading gives up its top margin in `utilities`. See D223.
 - Deleting the toggle marker's `▶ ` content and its size from `prose.css`: rejected, the glyph that Starlight's mask hides still shades the chevron's edge pixels. See D135.
