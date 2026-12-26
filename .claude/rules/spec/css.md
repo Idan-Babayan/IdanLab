@@ -29,7 +29,7 @@ paths:
 - **The tail contract.** A rule earns a place in `overrides.css` on exactly one of two grounds: it must beat unlayered CSS (a vendor stylesheet, an inline style, or a component's Astro-scoped style, all of which sit above every layer), or it carries `!important`. Every tail rule carries a comment naming what it beats.
 - **A tail rule wins on specificity, never on a tie:** in the built bundle the tail sits before Starlight's, `starlight-image-zoom`'s and Page.astro's unlayered rules, and a tie settles by source order, which differs between `astro dev` and the build. So `astro.config.mjs` pins `scopedStyleStrategy: 'where'`: Astro's default gives component rules an attribute selector's weight, and they beat the tail on a green build.
 - **Growing the tail is a decision, not a convenience.** Reach for a layer first, or for the component's own style when the colour belongs to the component; the tail is for what layering provably cannot do, measured in a browser, not argued.
-- **What the tail beats**, so a change on the other side is checked against it: WriteupCard's and PlatformIndex's own card transition and light shadow (the landing reveal, its reduced-motion kill, the light card shadow); FlagCapture's scoped animations under reduced motion (the `.flagcap` kill, `!important`); `starlight-image-zoom` twice, its inline padding on the bar in the phone layout (`!important`, D151) and its unlayered styles for the zoomed image's close control and caption; and Page.astro's unlayered `--sl-content-inline-start` on a phone held sideways (D160).
+- **What the tail beats**, so a change on the other side is checked against it: WriteupCard's and PlatformIndex's own card transition and light shadow (the landing reveal, its reduced-motion kill, the light card shadow); FlagCapture's scoped animations under reduced motion (the `.flagcap` kill, `!important`); `starlight-image-zoom`'s unlayered styles for the zoomed image's close control and caption; and Page.astro's unlayered `--sl-content-inline-start` on a phone held sideways (D160).
 
 ## Content-embedded components: the two instruments
 
@@ -52,7 +52,7 @@ A comma is an "or", so an extra condition is repeated in each branch. Any other 
 
 ### A phone held sideways stays a phone
 
-A screen 30rem tall or less whose main input cannot hover is a phone held sideways, and it keeps the phone layout at any width: Starlight's menu button and magnifier, no sidebar, the phone's heading sizes, the "On this page" strip across the screen, search filling it. Every phone qualifies (the tallest is about 440px held sideways); a 7-inch tablet is taller (its page is about 520px) and a short desktop window hovers, so both keep the desktop layout. Height with hover is the test: orientation is not (a tablet held sideways is landscape too), and nor is a coarse pointer alone (a touch tablet would lose the desktop layout). See D160.
+A screen 30rem tall or less whose main input cannot hover is a phone held sideways, and it keeps the phone layout at any width: Starlight's menu button (see `chrome.md`, "The phone menu") and magnifier, no sidebar, the phone's heading sizes, the "On this page" strip across the screen, search filling it. Every phone qualifies (the tallest is about 440px held sideways); a 7-inch tablet is taller (its page is about 520px) and a short desktop window hovers, so both keep the desktop layout. Height with hover is the test: orientation is not (a tablet held sideways is landscape too), and nor is a coarse pointer alone (a touch tablet would lose the desktop layout). See D160.
 
 ### Covering the screen: safe areas
 
@@ -152,7 +152,7 @@ Inside a layer, selector weight orders ties and may say "this case beats that ge
 - **To pass a match down,** set a custom property on `<body>` as the subject and read it below (`--pf-landing-accent`, which `.pagination-links` reads), or key the rule on a nearer container (`.content-panel:has(.pi-index)`).
 - **Accepted:** a subject `:has()` with a descendant argument on `<html>` or `<body>` (the `overflow-x: clip` pairs, the 80rem cap) spreads nothing but still puts every element on Chrome's walk. Moving them off `:has()` is open in ROADMAP.
 - **Probe with the stylesheet rewritten before the page loads, never by deleting rules through the CSSOM:** Chrome's `:has()` flags on an element outlive the rule that set them.
-- Starlight 0.42's release notes suggest the shape this rules out (see `infra.md`, "Upgrade path").
+- Starlight's release notes suggest the shape this rules out, `body:has(sl-sidebar-pane:popover-open) header`: never copy it.
 
 ## No frame writes an attribute
 

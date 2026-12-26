@@ -3,9 +3,10 @@
 //
 // Additive override of Starlight's Head (approved pattern, alongside PageSidebar and MarkdownContent).
 // Renders <Default /> untouched, then appends ONLY what Starlight does not emit: the social tags below,
-// and the theme colour (ThemeColor.astro, shared with home and About).
+// the theme colour (ThemeColor.astro, shared with home and About), and PhoneMenu.astro, the script the phone
+// menu needs held sideways (here because the landings have the menu and never render PageSidebar).
 //
-// Starlight (0.41.10 today, 0.40 when this was written) already emits, per page: og:title, og:type,
+// Starlight (0.42.11 today, 0.40 when this was written) already emits, per page: og:title, og:type,
 // og:url, og:locale, og:description, og:site_name and twitter:card. Re-declaring any of those here
 // would duplicate them, so this file adds only the ten that are missing: author; og:image and its
 // secure_url, type, width, height and alt; twitter:image, twitter:title and twitter:description.
@@ -19,6 +20,7 @@
 // (astro.config.mjs `site`) is what makes it absolute without hardcoding the origin twice.
 import Default from '@astrojs/starlight/components/Head.astro';
 import ThemeColor from '@components/ThemeColor.astro';
+import PhoneMenu from '@components/PhoneMenu.astro';
 
 const { entry, siteTitle } = Astro.locals.starlightRoute;
 const SITE_DESCRIPTION =
@@ -47,3 +49,4 @@ const OG_ALT = 'Idan.Lab: Curiosity is my exploit, with routes from its full sto
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
 <ThemeColor />
+<PhoneMenu />

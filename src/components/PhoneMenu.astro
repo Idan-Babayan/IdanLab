@@ -1,0 +1,52 @@
+---
+// src/components/PhoneMenu.astro
+//
+// Keeps the phone menu working on a phone held sideways, and when a phone is turned. Script only, rendered by
+// overrides/Head.astro on every Starlight page: a script in the PageSidebar override would miss the
+// landings, which have the menu and no table of contents.
+//
+// Starlight's phone menu is the sidebar pane as a popover: the pane carries the `popover` attribute, and the
+// menu button opens it with no script. Starlight's own script (components/PageFrame.astro) takes the
+// attribute off from 50em up, where its layout has the sidebar beside the page. This site keeps the phone
+// layout on a phone held sideways at any width (.claude/rules/spec/css.md, "A phone held sideways stays a
+// phone"), and there the button would have nothing to open. So the pane is a popover wherever the page has
+// the phone layout, by the site's own phone query.
+//
+// It watches the attribute, not only the query. Turning a phone sideways changes nothing in the query, which
+// holds before and after, and Starlight's listener may run after any listener here, so only the attribute
+// says when it is gone. A MutationObserver answers before the next frame is drawn. The query is watched for
+// the change Starlight does not follow, in height alone (a tablet's window split in two).
+//
+// A turn closes an open menu, both ways. Going sideways the lost attribute closes it, and Starlight frees the
+// page behind it (`inert`) on the `toggle` event. Firefox 153 closes the menu without that event, which left
+// the page dead after the turn (Starlight 0.42.11, 2026-12-26). So the event is sent from here, and where the
+// browser sends its own too, the second one changes nothing. Going upright nothing would close it, so the
+// 50em listener does.
+//
+// A browser without popovers is left alone: chrome.css hides the menu there.
+---
+
+<script>
+  const PHONE_LAYOUT = '(width < 50rem), (height <= 30rem) and (hover: none)';
+  const STARLIGHT_DESKTOP = '(min-width: 50em)';
+  const pane = document.getElementById('starlight__sidebar');
+
+  if (pane !== null && 'popover' in pane) {
+    const phone = window.matchMedia(PHONE_LAYOUT);
+    const sync = (): void => {
+      pane.toggleAttribute('popover', phone.matches);
+    };
+    const onAttribute = (): void => {
+      if (pane.hasAttribute('popover')) return;
+      sync();
+      pane.dispatchEvent(new ToggleEvent('toggle', { oldState: 'open', newState: 'closed' }));
+    };
+    const onTurn = (): void => {
+      if (pane.matches(':popover-open')) pane.hidePopover();
+    };
+    new MutationObserver(onAttribute).observe(pane, { attributeFilter: ['popover'] });
+    phone.addEventListener('change', sync);
+    window.matchMedia(STARLIGHT_DESKTOP).addEventListener('change', onTurn);
+    sync();
+  }
+</script>

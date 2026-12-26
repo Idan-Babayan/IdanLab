@@ -2,7 +2,7 @@
 paths:
   - "src/styles/chrome.css"
   - "src/components/overrides/**"
-  - "src/components/{TocTracking,ToggleAll,ReadingProgress,ThemeColor}.astro"
+  - "src/components/{TocTracking,ToggleAll,ReadingProgress,ThemeColor,PhoneMenu}.astro"
   - "src/lib/ec-terminal.mjs"
 ---
 
@@ -13,12 +13,12 @@ paths:
 - **Never fork or rebuild a Starlight component.** Restyle with CSS; where markup or behaviour must change, add an override in `src/components/overrides/` that renders Starlight's `<Default />` and layers on top, never a copy of upstream code. Replace a component only when nothing additive can do the job. A new override is a structural change: propose it and wait for the owner's approval before building it. See D007, D146.
 - **Import only from the documented `@astrojs/starlight/components/*` entrypoints:** an internal path is a private module Starlight can move in a patch release, with no deprecation and no build error. The one exception is the plugin path below.
 - **A user override silences a plugin's override of the same component, and nothing warns.** A plugin claims a component in its `config:setup` hook and yields to the site: `starlight-image-zoom` assigns its `MarkdownContent` only when none is configured, so any `MarkdownContent` override drops its `<ImageZoom />` (the zoom script and stylesheet) with a green build, and zoom dies on every writeup. So `MarkdownContent.astro` takes its `Default` from `starlight-image-zoom/overrides/MarkdownContent.astro`, which only adds `<ImageZoom />` to Starlight's.
-  - **The tell is two symptoms, neither naming the cause:** zoom stops, and the caption under every content image gets a clickable first character (the unstyled `.starlight-image-zoom-control` lays out inline over it).
-  - **The check runs both ways, per component, not per plugin.** Before adding an entry to the `components` map in `astro.config.mjs`, check every Starlight plugin for a claim on that component, and chain through its override when one exists. Before adding a Starlight plugin, check its claims against that map: where a plugin and the site claim one component, one of them is silenced, with a green build. No installed plugin claims `PageSidebar`, `Head` or `ThemeSelect`. No build guard is possible, because a plugin's claims live inside its own hook. See D108.
-- **`PageSidebar.astro`** renders Starlight's page sidebar (the right-hand "On this page" column, not the nav) as its `Default`, then `ToggleAll`, `TocTracking` and `ReadingProgress`. On a page whose lead quote is a goal it first renames the TOC's `_top` entry to Goal (the lead plugin's `leadKind`, read through `render(entry)`): the one override that changes route data, safe because each page gets its own copy. Its path test reads the platform table, as the plugin's does (see `content.md`, "Taxonomy: where a writeup lives"), and the rename has an upgrade check (see `infra.md`, "Upgrade path"). See D166.
-- **`MarkdownContent.astro`** appends the `Principle` coda inside the content wrapper on HackTheBox writeups that set `principle:`; keep its path test in step with the guard in `plugins/remark-inject-writeupmeta.mjs`. See D107. **`Head.astro`** appends only what Starlight omits (see `infra.md`, "Heads: social and SEO metadata") and renders `ThemeColor`.
+  - **The tell:** zoom stops, and the caption under every content image gets a clickable first character (the unstyled `.starlight-image-zoom-control` lays out inline over it).
+  - **The check runs both ways, per component, not per plugin.** Before adding an entry to the `components` map in `astro.config.mjs`, check every Starlight plugin for a claim on that component, and chain through its override when one exists. Before adding a Starlight plugin, check its claims against that map. No installed plugin claims `PageSidebar`, `Head` or `ThemeSelect`. See D108.
+- **`PageSidebar.astro`** renders Starlight's page sidebar (the right-hand "On this page" column, not the nav) as its `Default`, then `ToggleAll`, `TocTracking` and `ReadingProgress`. A page with no TOC (a landing, a splash page) never renders it. On a page whose lead quote is a goal it first renames the TOC's `_top` entry to Goal (the lead plugin's `leadKind`, read through `render(entry)`): the one override that changes route data, safe because each page gets its own copy. Its path test reads the platform table, as the plugin's does (see `content.md`, "Taxonomy: where a writeup lives"), and the rename has an upgrade check (see `infra.md`, "Upgrade path"). See D166.
+- **`MarkdownContent.astro`** appends the `Principle` coda inside the content wrapper on HackTheBox writeups that set `principle:`; keep its path test in step with the guard in `plugins/remark-inject-writeupmeta.mjs`. See D107. **`Head.astro`** appends only what Starlight omits (see `infra.md`, "Heads: social and SEO metadata") and renders `ThemeColor` and `PhoneMenu`.
 - **`ThemeSelect.astro` is the one replacing override,** because nothing additive turns Starlight's Dark/Light/Auto select into About's single-click toggle: a real `<button>` named "Light theme", `aria-pressed` true on paper. It imports nothing from Starlight, whose ThemeProvider sets the theme before first paint, and what it stores is the theme contract (see `css.md`, "Theme behavior"). See D146.
-- **One runtime exception, which imports nothing:** `TocTracking.astro` hooks the TypeScript-protected `current` setter of `<starlight-toc>` and `<mobile-starlight-toc>` and mirrors the band of Starlight's `getRootMargin()`. Every write goes through Starlight's setter, so each TOC keeps one current entry and the phone strip's label follows. Re-check the setter and the band on every Starlight upgrade: a lost hook leaves the TOC stock, with only a `[TocTracking]` warning in dev. See D128.
+- **Two runtime exceptions, which import nothing:** `PhoneMenu.astro` (see "The phone menu"), and `TocTracking.astro`, which hooks the TypeScript-protected `current` setter of `<starlight-toc>` and `<mobile-starlight-toc>` and mirrors the band of Starlight's `getRootMargin()`. Every write goes through Starlight's setter, so each TOC keeps one current entry and the phone strip's label follows. See D128.
 
 ## The quiet bar
 
@@ -70,7 +70,7 @@ These apply the viewport laws (see `css.md`, "Viewport laws"). See D160.
 - **Two offsets, because Starlight's gutters step apart** (the bar's padding at 50em, the page's at 72rem). `--tp-safe-*-x` (an inset past the bar's padding) moves the bar's content, the menu button and, from 50rem, the sidebar's edge and the page beside it, so the search stays on the article column. `--tp-safe-*-c` (an inset past the page's own padding) pads the page where it meets a screen edge itself. The bar's offset pads `div.header`, not `header.header`, whose padding `starlight-image-zoom`'s inline style can rewrite.
 - **Text in the chrome keeps the gutter law,** at both edges in the phone menu (see `css.md`, "Covering the screen: safe areas"); a rule here that must beat unlayered CSS (the image zoom's, `Page.astro`'s) is a tail rule (see `css.md`, "The layer law and the tail contract").
 - **The strip's open panel breaks it:** `.dropdown` pads by the bare inset and each row keeps its own padding inside it, the sum the law forbids: an open defect, not a precedent.
-- **Starlight's own 50rem rules are put back for a phone held sideways.** They cannot be rewritten (a build step rewriting Starlight's CSS is outside the theme pass), so the "A phone held sideways keeps the phone layout" block in `chrome.css` restates each under `(min-width: 50rem) and (height <= 30rem) and (hover: none)` at its value below 50rem (Starlight's, or `revert` where Starlight's phone styles leave the property alone), one named group per Starlight file. Its upgrade check sits with the others (see `infra.md`, "Upgrade path").
+- **Starlight's own 50rem rules are put back for a phone held sideways.** They cannot be rewritten, so the "A phone held sideways keeps the phone layout" block in `chrome.css` restates each under `(min-width: 50rem) and (height <= 30rem) and (hover: none)` at its value below 50rem (Starlight's, or `revert` where Starlight's phone styles leave the property alone), one named group per Starlight file. Its upgrade check sits with the others (see `infra.md`, "Upgrade path").
 
 ## Code-block colour roles
 
@@ -80,19 +80,19 @@ These apply the viewport laws (see `css.md`, "Viewport laws"). See D160.
 - **Line kinds.** A block with a prompt line is a transcript, and its lines that are neither prompt nor comment are output (`cx-out`): plain ink, with only its entities coloured. A comment in a transcript starts at column 0, and an indented `#` there is output. A shell-language block without a prompt is a script, every line a command, so output with no prompt goes in a `text` fence (see `content.md`, "Writing a writeup"). A prompt the `PROMPTS` table does not know leaves its block a script or plain code: add a new prompt style there first.
 - **Commands by position, never by name:** a command is found by its place in the line, and every command is one style (`cx-cmd`). Only the privilege group is named (`cx-priv`: sudo, su, doas, runas, pkexec), in the vuln callout's magenta, its label ink on paper: change the two together (see `components.md`, "Callout"). See D136, D163.
 - **Every role sets its `font-style`,** because Expressive Code's own italics do not reach a classed span: comments italic, the rest upright, commands and privilege bold.
-- **Contrast.** The colours are literals in the roles block, one rule per colour and theme, grouping the roles that share it (`:is(.cx-base, .cx-out, .cx-prp)`). Every light role clears 5:1 on the light frame (`--ec-frm-edBg`, model B), so a darker frame means re-measuring them all. Every role on a marked line clears 4.5:1 on its tint (model B), except comments and the privilege magenta on a dark marked line: a fence that marks such a line needs a marked-line ink first.
-- **The marked line** (`{n}`, `.ec-line.mark`) takes a low lime tint under the roles; if a token ever muddies, lower the tint. Its bar is Expressive Code's own, the code cell's inline-start border, recoloured to `--sl-color-accent`: never draw a second bar, which pushes the text 2px right where Expressive Code's keeps it in line. Left alone, the bar is Expressive Code's default blue, because Starlight's marker colours serve only Starlight's own themes. The accent clears the 3:1 a state shape needs on the frame and the tint (model B); the light decorative lime (`--tp-deco-lime`) does not, so it stays in the tint, and a retune of that token re-measures every role on a marked line. Layer order beats Expressive Code's defaults, so no `styleOverrides`. An upgrade re-checks the bar (see `infra.md`, "Upgrade path"). See D038, D139.
+- **Contrast.** The colours are literals in the roles block, one rule per colour and theme, grouping the roles that share it. Every light role clears 5:1 on the light frame (`--ec-frm-edBg`, model B), so a darker frame means re-measuring them all. Every role on a marked line clears 4.5:1 on its tint (model B), except comments and the privilege magenta on a dark marked line: a fence that marks such a line needs a marked-line ink first.
+- **The marked line** (`{n}`, `.ec-line.mark`) takes a low lime tint under the roles; if a token ever muddies, lower the tint. Its bar is Expressive Code's own, the code cell's inline-start border, recoloured to `--sl-color-accent`: never draw a second bar, which pushes the text 2px right where Expressive Code's keeps it in line. The accent clears the 3:1 a state shape needs on the frame and the tint (model B); the light decorative lime (`--tp-deco-lime`) does not, so it stays in the tint, and a retune of that token re-measures every role on a marked line. Layer order beats Expressive Code's defaults, so no `styleOverrides`. An upgrade re-checks the bar (see `infra.md`, "Upgrade path"). See D038, D139.
 
 ## The "On this page" TOC
 
 ### Which entry is current
 
-`TocTracking.astro` decides, after the active scroll marker of CSS Overflow Module Level 5, and the CSS only colours its choice. Starlight's own choice stands except at the end of the page, for a section shorter than half a screen, and after navigation; its header gives the rules, each a fraction of the screen. Delete the component if Starlight ships its own handling of both the end of the page and short sections. See D128.
+`TocTracking.astro` decides, after the active scroll marker of CSS Overflow Module Level 5, and the CSS only colours its choice. Starlight's own choice stands except at the end of the page, for a section shorter than half a screen, and after navigation; its header gives the rules, each a fraction of the screen, and says when to delete it. See D128.
 
 ### The colour ladder
 
 - **The current entry** (`aria-current="true"`) takes its heading's hue: the title and h2 `--sl-color-text-accent` (`--tp-lime-ink` on paper), h3 `--tp-h3-ink` (`--tp-cyan-ink` on paper, a step deeper), h4 and deeper `--sl-color-gray-2`, the flags gold. Only the current entry changes colour. The rungs are the headings' colours (see `design.md`, "Prose and chrome type"), and the focus rings follow the same heading (see `design.md`, "Focus rings and the skip link"). See D031, D051, D054, D161.
-- **One copy per surface, every rung the site's own,** because inside `starlight.core` Starlight's desktop hover outranks its own `a[aria-current]`, so even the current h2 needs its rule. The phone panel's selectors match the inline `style="--depth: N;"` Starlight writes on each entry, so a change to that format breaks all of them.
+- **One copy per surface, every rung the site's own,** because inside `starlight.core` Starlight's desktop hover outranks its own `a[aria-current]`, so even the current h2 needs its rule. The phone panel's selectors match the inline `style="--depth: N;"` Starlight writes on each entry.
 - **Flags** match by slug (`#user-flag`, `#root-flag`) and are kept out of the h3 rules, though they sit at h3 depth. At rest they read a quieter gold, and `--flag-gold-current` when current or hovered: a flag cannot change hue as the others do, so its shade steps clearly. The flag glyph before each (`--flag-glyph`) is the same in every state, so colour stays the only state signal. See D137.
 
 ## The phone "On this page": the Quiet strip
@@ -108,7 +108,14 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - On a writeup the bar's hairline fills from the left as the page is read: `#tp-progress`, `aria-hidden`, made by `ReadingProgress.astro`. The signal is the badge row (`.writeup-meta`), so other pages keep the plain hairline, and a writeup with `badges: false` loses the line. See D145.
 - It measures the whole page and follows a change of its height as well as the scroll, so a spoiler or ToggleAll moves it, and it moves without writing an attribute (see `css.md`, "No frame writes an attribute").
 - It wears the h2 rule's colours, so the two read as one gradient: change them together (see `design.md`, "What the colours mean"). See D163.
-- It hides while the phone menu is open (`[data-mobile-menu-expanded] #tp-progress`), where its z-index would lay it across the menu. Starlight 0.42 moves that attribute (see `infra.md`, "Upgrade path").
+- It hides while the phone menu is open, through a custom property that `<body>` hands down (see `css.md`, "`:has()` on `<html>` or `<body>` only as the subject").
+
+## The phone menu
+
+- Starlight's sidebar pane as a popover beside `.sl-menu-button`: the button, the scroll lock and the reading line key on `:popover-open`.
+- **`PhoneMenu.astro` keeps the pane a popover wherever the page has the phone layout:** Starlight's script ends that at 50em, which leaves a phone held sideways a dead button. It watches the attribute, because a listener on the query loses the race on a turn, and sends the `toggle` event Firefox leaves out, or the page behind stays `inert`. A turn closes the menu.
+- The pane hides by `:not(:popover-open)`, never by the attribute, so a closed menu never covers a page. A browser without popovers loses the menu and its button (`@supports not selector(:popover-open)`), or the menu would lie open over every page.
+- The open menu carries no film grain, as a popover lies above the whole page: accepted.
 
 ## The sidebar
 
@@ -121,7 +128,7 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 
 - The PageSidebar override puts it at the foot of the right-hand TOC, desktop only, on a page with two or more toggles. It acts on `.sl-markdown-content details.toggle` alone (the Toggle, PasswordReveal's block mode): flags are FlagCapture controls, so expand-all never reveals one. See D022, D030.
 - Its name carries the next action ("Expand all toggles", "Collapse all toggles"), with no `aria-pressed`: beside a name that flips, a pressed state announces the opposite of the truth.
-- **It never moves the text under the reader's line,** the first line under the fixed header (measured live): toggles above it change out of view, one on screen opens downward from its title, and on Collapse all a toggle that held the line lands its card at the root's `scroll-padding-top`. The correction runs in the same task as the change, with native `overflow-anchor` suppressed for one frame, so it is the only correction. A closed toggle offers only its summary as a pin, because Chromium answers geometry queries inside a closed body too.
+- **It never moves the text under the reader's line,** the first line under the fixed header: toggles above it change out of view, one on screen opens downward from its title, and on Collapse all a toggle that held the line lands its card at the root's `scroll-padding-top`. The correction runs in the same task as the change, with native `overflow-anchor` suppressed for one frame, so it is the only correction. A closed toggle offers only its summary as a pin, because Chromium answers geometry queries inside a closed body too.
 
 ## Page titles
 
@@ -129,7 +136,6 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 
 ## Settled, do not re-propose
 
-- Forking or rebuilding a Starlight component: rejected, ThemeSelect is the one approved replacing override. See D007, D146.
 - Starlight's theme select restyled as an icon: rejected, one click switches the theme, as on About. See D146.
 - Suppressing the pager beneath the Principle coda (a `Footer` seam for the coda): rejected, the pager stays the last thing on the page. See D107.
 - A Starlight route data middleware to name the TOC's first entry: rejected while `PageSidebar` prints all TOC text, as it gives identical pages. See D166.
@@ -161,5 +167,5 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - A series of glows repeating down the page's left edge, under the sidebar: rejected, for a calmer page. See D156.
 - The sidebar lit by the coloured blocks of the article beside it: rejected, a light placed by script trails compositor scrolling. See D156.
 - A cross-page global model for ToggleAll: rejected, it works per page. See D022.
-- ToggleAll on a phone, in the "On this page" strip's panel: rejected, it stays desktop-only, as a bulk control fits a narrow screen poorly, each toggle works on its own, and the strip would take a second override (`MobileTableOfContents`). See D022.
+- ToggleAll on a phone, in the "On this page" strip's panel: rejected, it stays desktop-only, and the strip would take another override (`MobileTableOfContents`). See D022.
 - ToggleAll anchoring on the section heading above a fixed line: rejected, it moves the reader by every toggle between that heading and the screen. See D169.

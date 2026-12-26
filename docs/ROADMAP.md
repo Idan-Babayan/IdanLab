@@ -35,22 +35,16 @@
 - [ENG] **Update Astro and its dependencies, and close the Dependabot alerts** (D106, D148). Each step is
   its own commit, built, compared and checked as `.claude/rules/spec/infra.md`, "Upgrade path", asks, and
   an alert closes once its fix is on `main`.
-  - **The alerts that wait.** Four astro advisories, dismissed as not used, do need a newer astro: two are
-    fixed by 7.3.3, the other two by 7.4.7. `css-what` and `domutils` wait for an svgo release that takes
-    `css-select` 7. Without one they are dismissed as not used: only svgo brings them in, and astro runs
-    svgo only when the config names an SVG optimizer, which this one does not.
-  - **Phase 3, Starlight 0.42, then 0.43,** with the astro, `@astrojs/markdown-remark`, `@astrojs/mdx` 8
-    and `starlight-image-zoom` 0.16 they need. With an astro below 7.5, either release makes npm nest
-    `@astrojs/mdx` 8.2.1, which wants astro ^7.5.0. npm only warns, and `npm ci` then rejects the
-    lockfile, so this phase holds MDX at 8.0.3, with astro 7.3.8. That astro wants `vite` ^8.3.1, so
-    `vite` moves to 8.3.8, the newest release that keeps Rolldown 1.2.19. 0.42 makes the phone menu a
-    popover, which takes Safari 17, Chrome 116 or Firefox 125. An older browser would show the menu open
-    over the page, so a rule hides it there. On a phone held sideways the menu covers the page too, until
-    `chrome.css` follows the new markup.
+  - **The alerts that wait.** Two astro advisories, dismissed as not used, need astro 7.4.7. `css-what` and
+    `domutils` wait for an svgo release that takes `css-select` 7. Without one they are dismissed as not
+    used: only svgo brings them in, and astro runs svgo only when the config names an SVG optimizer, which
+    this one does not.
+  - **Phase 3, Starlight 0.43.** It stops forcing the component style strategy, so the pin in
+    `astro.config.mjs` takes over.
   - **Phase 4, the newest astro:** 7.5.3 with `vite` 8.4.5, which share one Rolldown (`vite` 8.4.6 brings a
-    second), then whatever else the ranges allow. It closes this item, and with it the release hold, so
-    the same commit puts back `CLAUDE.md`'s "**No release hold:** each cluster ships to `main` as it lands
-    (D093)."
+    second), and `@astrojs/mdx` off its hold, then whatever else the ranges allow. It closes this item, and
+    with it the release hold, so the same commit puts back `CLAUDE.md`'s "**No release hold:** each cluster
+    ships to `main` as it lands (D093)."
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").

@@ -95,7 +95,7 @@
    nesting sits under a different wrapper (nav > details > .dropdown > ul), so level is read from the
    inline custom property Starlight writes on every entry instead: style="--depth: N;", 0 for the page
    title and h2, 1 for h3, 2 and deeper for h4 and below (read from the built DOM at Starlight
-   0.41.10, 2026-10-03; first verified at 0.39.2). If Starlight changes that format, update every
+   0.42.11, 2026-12-26; first verified at 0.39.2). If Starlight changes that format, update every
    selector below. Starlight's own mobile current style is white for the text, on hover and on focus
    too, so each rung here replaces it. The panel sits on the page colour (the Quiet strip, below), so
    the figures here are the desktop column's. Resting entries first, then the flags: matched by href,
@@ -633,12 +633,12 @@ nav.sidebar summary {
 :root[data-theme='light'] #tp-progress {
   background: linear-gradient(90deg, var(--tp-deco-lime), var(--tp-deco-cyan));
 }
-/* The phone menu covers the page, and the line goes with it. Its z-index lifts it over the bar's
-   border, which also put it over the open menu, across the first entry. Starlight marks <body> with
-   data-mobile-menu-expanded while the menu is open; on close the line is back where the reader left. */
-[data-mobile-menu-expanded] #tp-progress {
-  visibility: hidden;
-}
+/* The phone menu covers the page, and the line goes with it: hidden while the menu is open, back where the
+   reader left it when the menu closes. <body> is the :has()'s subject and hands the state down in a custom
+   property, because `body:has(...) #tp-progress` would make <body> an anchor that Chrome restyles as a
+   whole subtree (.claude/rules/spec/css.md, "`:has()` on `<html>` or `<body>` only as the subject"). */
+body:has(#starlight__sidebar:popover-open) { --tp-progress-visibility: hidden; }
+#tp-progress { visibility: var(--tp-progress-visibility, visible); }
 @media (min-width: 72rem) {
   #tp-progress { left: 0; }
 }
@@ -1263,16 +1263,13 @@ header .theme-toggle { color: var(--tp-hud-ink); }
 
 /* The phone menu button: a quiet icon in the HUD's manner instead of a solid disc; lime while the menu
    is open. At rest it reads --tp-hud-ink, as the phone's magnifier does: on a phone the whole bar sits
-   over the article column. */
-starlight-menu-button button {
+   over the article column. The menu is a popover beside it, and its open state is the button's. */
+.sl-menu-button {
   background-color: transparent;
   box-shadow: none;
   color: var(--tp-hud-ink);
 }
-starlight-menu-button[aria-expanded='true'] button {
-  background-color: transparent;
-  color: var(--sl-color-accent);
-}
+.sl-menu-button:has(~ :popover-open) { color: var(--sl-color-accent); }
 
 /* Secondary footer chrome: meta row (last updated / edit link) + prev/next eyebrow labels. */
 footer .meta,
@@ -1381,7 +1378,7 @@ ul.top-level > li:nth-child(5) { --focus-ring: #f2e300; }  /* OverTheWire */
    Starlight's own rules from 50rem cannot be rewritten, so this block puts back, on a phone held
    sideways, the value each has below 50rem: Starlight's, or the browser's (revert) where Starlight's
    phone styles leave the property alone. Properties these modules already set at every width are not
-   repeated. COUPLED to Starlight 0.41.10's breakpoint rules, one group per file named below: an upgrade
+   repeated. COUPLED to Starlight 0.42.11's breakpoint rules, one group per file named below: an upgrade
    re-reads them. The one such rule outside Starlight's layers, Page.astro's --sl-content-inline-start,
    is undone in overrides.css. */
 @layer chrome {
@@ -1398,23 +1395,21 @@ ul.top-level > li:nth-child(5) { --focus-ring: #f2e300; }  /* OverTheWire */
   .md\:sl-hidden { display: block; }
   .sl-flex.md\:sl-hidden { display: flex; }
   .sl-hidden:is(.md\:sl-flex, .md\:sl-block) { display: none; }
-  /* PageFrame.astro: the sidebar is the phone menu again, shown while its button is pressed, and the
-     bar keeps its right end clear of that button. */
+  /* PageFrame.astro: the sidebar is the phone menu again (shown while it is open, below), and the bar keeps
+     its right end clear of the menu button. */
   :root[data-has-sidebar] header.header {
     padding-inline-end: calc(var(--sl-nav-gap) + var(--sl-nav-pad-x) + var(--sl-menu-button-size));
   }
   .sidebar-pane {
-    --sl-sidebar-visibility: hidden;
     width: 100%;
     background-color: var(--sl-color-black);
     border-inline-end: 0;
   }
-  [aria-expanded='true'] ~ .sidebar-pane { --sl-sidebar-visibility: visible; }
   .sidebar-content::after { content: none; }
   /* Header.astro: one row, not the grid that lines the search box up with the article. */
   div.header { display: flex; }
   /* MobileMenuToggle.astro: the open menu holds the page still. */
-  [data-mobile-menu-expanded] { overflow: hidden; }
+  body:has(#starlight__sidebar:popover-open) { overflow: hidden; }
   /* SidebarSublist.astro: the menu's larger rows. */
   .top-level > li + li { margin-top: 0.75rem; }
   .top-level .large { font-size: var(--sl-text-lg); }
@@ -1454,6 +1449,24 @@ ul.top-level > li:nth-child(5) { --focus-ring: #f2e300; }  /* OverTheWire */
   .sl-link-button { font-size: var(--sl-text-sm); padding: 0.4375rem 1.125rem; }
   .sl-link-button.minimal { padding-inline: 0; }
 }
+
+/* The phone menu shows only while it is open. The browser hides a closed popover by its attribute, which is
+   not enough here: held sideways Starlight shows the pane whatever its state, and takes the attribute off
+   with a script (PhoneMenu.astro puts it back). Hidden by its state, a closed menu never covers a page,
+   whichever script has run. */
+@media (width < 50rem), (height <= 30rem) and (hover: none) {
+  .sidebar-pane:not(:popover-open) { display: none; }
+}
+/* A browser without popovers (before Safari 17, Chrome 114 and Firefox 125, all inside the build's floor)
+   drops that rule and has nothing else to hide the menu with, so it would lie open over every page, under a
+   button that cannot close it. There the menu and its button both go, and the page's own links and the
+   search remain. The button's selector outweighs the sideways block, which shows it again. */
+@supports not selector(:popover-open) {
+  @media (width < 50rem), (height <= 30rem) and (hover: none) {
+    .sidebar-pane,
+    nav.sidebar .sl-menu-button { display: none; }
+  }
+}
 } /* @layer chrome */
 
 /* ── Safe areas: a phone held sideways (owner, 2026-11-06) ──
@@ -1486,7 +1499,7 @@ div.header {
   padding-left: var(--tp-safe-left-x);
   padding-right: var(--tp-safe-right-x);
 }
-starlight-menu-button button {
+.sl-menu-button {
   inset-inline-end: calc(var(--sl-nav-pad-x) + var(--tp-safe-right-x));
 }
 .main-frame {

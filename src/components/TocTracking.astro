@@ -2,7 +2,7 @@
 // src/components/TocTracking.astro
 //
 // Keeps the "On this page" TOC truthful where Starlight's own tracking cannot. Script only, rendered by
-// overrides/PageSidebar.astro on every page and at every width. Why: Starlight marks an entry when its
+// overrides/PageSidebar.astro on every page with a TOC, at every width. Why: Starlight marks an entry when its
 // heading enters a 53px band 32px under the header (plus the mobile TOC bar). A heading too near the end
 // of the page never gets there, so its entry never lights and a click on it lands where another entry is
 // marked (withastro/starlight#1954, closed as not planned); and a section shorter than half a screen is
@@ -17,13 +17,14 @@
 // Section 2.1, "current scroll target": an entry reached by a click, back or forward, or a deep link stays
 // current until the reader scrolls away from it.
 //
-// Internal surface, Starlight 0.41.10, reached at runtime only, and the one exception to the rule in .claude/rules/spec/chrome.md, "Starlight component overrides",
-// that no override reaches into Starlight internals: the TypeScript-protected `current` setter of
-// <starlight-toc> (components-internals/TableOfContents/starlight-toc.ts, lines 16 to 21), which
-// <mobile-starlight-toc> overrides to update `.display-current` (components/MobileTableOfContents.astro),
-// and the band geometry of getRootMargin() (starlight-toc.ts, lines 114 to 124), mirrored below. Every
-// write goes through the original setter, so each TOC keeps exactly one current entry. Delete this
-// component if Starlight ships its own handling of both the end of the page and short sections, and
+// Internal surface, Starlight 0.42.11, reached at runtime only, and one of the two exceptions, with
+// PhoneMenu.astro, to the rule that no override reaches into Starlight internals
+// (.claude/rules/spec/chrome.md, "Starlight component overrides"): the TypeScript-protected `current` setter
+// of <starlight-toc>, which <mobile-starlight-toc> overrides to update `.display-current`
+// (components/MobileTableOfContents.astro), and the band geometry of getRootMargin(), mirrored below. Both
+// are in components-internals/TableOfContents/starlight-toc.js, which the package ships compiled, under
+// dist/. Every write goes through the original setter, so each TOC keeps exactly one current entry. Delete
+// this component if Starlight ships its own handling of both the end of the page and short sections, and
 // re-check the hook and the constants on every Starlight upgrade: in dev a lost hook logs a [TocTracking]
 // warning, and the TOC behaves as stock.
 ---
@@ -40,7 +41,7 @@
   const RELEASE_DISTANCE = 2;
   const TOC_TAGS = ['starlight-toc', 'mobile-starlight-toc'] as const;
   const HOOKED_PROPERTY = 'current';
-  const SOURCE = 'components-internals/TableOfContents/starlight-toc.ts in @astrojs/starlight';
+  const SOURCE = 'dist/components-internals/TableOfContents/starlight-toc.js in @astrojs/starlight';
 
   type Setter = (this: HTMLElement, link: HTMLAnchorElement) => void;
   interface Entry { link: HTMLAnchorElement; id: string; heading: HTMLElement | null }
