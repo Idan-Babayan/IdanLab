@@ -169,42 +169,46 @@ const uid = `ap-${hash.toString(36)}`;
         {nodes.map((node, i) => (
           <Fragment>
             {i > 0 && (
-              <div
-                class:list={['ap-conn', { 'is-goal-conn': i === lastIndex }]}
-                data-ap-conn
-                data-state="future"
-                style={`--i:${i - 1}`}
-              >
-                <svg class="ap-conn-svg" width={CONN_W} height={CONN_H} viewBox={`0 0 ${CONN_W} ${CONN_H}`} aria-hidden="true">
-                  {/* Quiet dashed segment: the path not yet taken. Always present. */}
-                  <path class="ap-conn-base" d={CURVE} />
-                  {/* Solid segment + arrowhead: drawn in when the hop becomes `done`. */}
-                  <path class="ap-conn-live" d={CURVE} />
-                  <path class="ap-conn-head" d={ARROW} />
-                </svg>
-                {node.edge && <span class="ap-edge" set:html={node.edge} />}
+              <div class="ap-hold">
+                <div
+                  class:list={['ap-conn', { 'is-goal-conn': i === lastIndex }]}
+                  data-ap-conn
+                  data-state="future"
+                  style={`--i:${i - 1}`}
+                >
+                  <svg class="ap-conn-svg" width={CONN_W} height={CONN_H} viewBox={`0 0 ${CONN_W} ${CONN_H}`} aria-hidden="true">
+                    {/* Quiet dashed segment: the path not yet taken. Always present. */}
+                    <path class="ap-conn-base" d={CURVE} />
+                    {/* Solid segment + arrowhead: drawn in when the hop becomes `done`. */}
+                    <path class="ap-conn-live" d={CURVE} />
+                    <path class="ap-conn-head" d={ARROW} />
+                  </svg>
+                  {node.edge && <span class="ap-edge" set:html={node.edge} />}
+                </div>
               </div>
             )}
-            <button
-              type="button"
-              class:list={['ap-node', { 'is-start': i === 0, 'is-goal': i === lastIndex }]}
-              data-ap-node
-              data-state={i === 0 ? 'active' : 'future'}
-              aria-current={i === 0 ? 'step' : undefined}
-              aria-describedby={`${uid}-hint`}
-              style={`--i:${i}; --t:${t(i)}; --ap-nw:${t(i) >= 0.5 ? 700 : 500}`}
-            >
-              <span class="ap-node-kind">{node.kind}</span>
-              <span class="ap-node-name">{node.name}</span>
-              {/* Non-colour cue for `done`, so state is never carried by hue alone. */}
-              <svg class="ap-check" viewBox="0 0 24 24" width="13" height="13" fill="none"
-                stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 13l4 4L19 7" />
-              </svg>
-            </button>
+            <div class="ap-hold">
+              <button
+                type="button"
+                class:list={['ap-node', { 'is-start': i === 0, 'is-goal': i === lastIndex }]}
+                data-ap-node
+                data-state={i === 0 ? 'active' : 'future'}
+                aria-current={i === 0 ? 'step' : undefined}
+                aria-describedby={`${uid}-hint`}
+                style={`--i:${i}; --t:${t(i)}; --ap-nw:${t(i) >= 0.5 ? 700 : 500}`}
+              >
+                <span class="ap-node-kind">{node.kind}</span>
+                <span class="ap-node-name">{node.name}</span>
+                {/* Non-colour cue for `done`, so state is never carried by hue alone. */}
+                <svg class="ap-check" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                  stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
           </Fragment>
         ))}
-        <span class="ap-runner" data-ap-runner aria-hidden="true"></span>
+        <div class="ap-hold"><span class="ap-runner" data-ap-runner aria-hidden="true"></span></div>
       </div>
     </div>
     {/* The "there is more path" affordance: the native scrollbar is hidden and these gradient masks
@@ -425,6 +429,29 @@ const uid = `ap-${hash.toString(36)}`;
       }, 420);
     }
 
+    // ── What moves every frame ──
+    // A value that moves every frame is never an inline style, which would send Chrome up the page each time
+    // (.claude/rules/spec/css.md, "No frame writes an attribute"). It is a custom property the stylesheet reads,
+    // running from 0 to `max` in a paused animation, and setting the value sets the animation's time. It is not the
+    // opacity or the transform itself, because Chrome gives an element with either one animated a layer of its own,
+    // and the text around it is then drawn a little differently while it moves. The animations are never let go: all
+    // they hold is these properties, so the stylesheet still decides what shows at rest, in print and in forced
+    // colours. A browser that cannot register a property (Firefox before 128, Safari before 16.4) cannot animate one
+    // either, so there it is written.
+    function dial(of: Element, property: string, max: number): (value: number) => void {
+      const el = of.closest('.ap-hold') as HTMLElement;
+      if (!('registerProperty' in CSS)) return (value) => el.style.setProperty(property, String(value));
+      const span = 1e4;
+      const held = el.animate({ [property]: [0, max] }, { duration: span, fill: 'both' });
+      held.pause();
+      let now = 0;
+      return (value) => {
+        if (value === now) return;
+        now = value;
+        held.currentTime = (value / max) * span;
+      };
+    }
+
     // ── Camera ──
     const maxScroll = (): number => Math.max(0, track!.scrollWidth - track!.clientWidth);
     const gutter = (): number => parseFloat(getComputedStyle(root).getPropertyValue('--ap-fade-w')) || 0;
@@ -451,14 +478,16 @@ const uid = `ap-${hash.toString(36)}`;
     // instead of leaving its border and check glyph behind without its name. Ahead, the next node keeps
     // peeking in under the right-hand fade, which is the "there is more path" cue.
     const recedable: HTMLElement[] = [...conns, ...nodes];
+    const fades = recedable.map((el) => dial(el, '--ap-o', 1));
     function recede(): void {
       const left = track!.scrollLeft;
-      recedable.forEach((el) => {
+      // Every position is read before anything changes: a read after a change makes Chrome restyle on the spot.
+      const shown = recedable.map((el) => {
         const cut = left - el.offsetLeft;
         const o = cut <= 0 ? 1 : smoothstep(0.5, 0.9, 1 - cut / el.offsetWidth);
-        if (o >= 0.999) el.style.removeProperty('opacity');
-        else el.style.opacity = o.toFixed(3);
+        return o >= 0.999 ? 1 : Number(o.toFixed(3));
       });
+      fades.forEach((fade, i) => fade(shown[i]));
     }
 
     // ── The spark ──
@@ -468,20 +497,29 @@ const uid = `ap-${hash.toString(36)}`;
       const pt = paths[k].getPointAtLength(lens[k] * frac);
       return { x: c.offsetLeft + pt.x, y: c.offsetTop + pt.y };
     }
+    const sparkX = dial(runner, '--ap-x', 1e4);
+    const sparkY = dial(runner, '--ap-y', 1e4);
     function sparkOff(fade: boolean): void {
       runner!.style.transition = fade ? 'opacity 0.1s ease' : 'none';
       runner!.style.opacity = '0';
     }
-    // The connector under the spark draws behind it; null hands the stroke back to the stylesheet.
-    function drawn(k: number, frac: number | null): void {
-      const line = paths[k];
-      if (frac === null) {
+    // The connector under the spark draws behind it.
+    const strokes = paths.map((line) => dial(line, '--ap-d', dash));
+    function drawn(k: number, frac: number): void {
+      conns[k].toggleAttribute('data-drawing', true);
+      strokes[k](dash - lens[k] * frac);
+    }
+    // Then each line goes back to the stylesheet, whose transition takes it on from where the spark had got to. Chrome
+    // and Safari start a transition from the style without the animation, so that place is written down first, once.
+    function handBack(from: number, to: number): void {
+      const lines = paths.slice(from, to);
+      const at = lines.map((line) => getComputedStyle(line).strokeDashoffset);
+      lines.forEach((line, i) => { line.style.strokeDashoffset = at[i]; });
+      void track!.offsetWidth;
+      lines.forEach((line, i) => {
         line.style.removeProperty('stroke-dashoffset');
-        line.style.removeProperty('transition');
-        return;
-      }
-      line.style.transition = 'none';
-      line.style.strokeDashoffset = String(dash - lens[k] * frac);
+        conns[from + i].removeAttribute('data-drawing');
+      });
     }
 
     // One-time gold bloom on first arrival at the goal. Guarded, so clicking back and forward again never
@@ -529,7 +567,8 @@ const uid = `ap-${hash.toString(36)}`;
       for (let k = from; k < to; k++) drawn(k, 0);
       const p0 = sparkPoint(from, 0);
       runner!.style.transition = 'none';
-      runner!.style.transform = `translate(${p0.x}px, ${p0.y}px)`;
+      sparkX(p0.x);
+      sparkY(p0.y);
       runner!.style.opacity = '1';
 
       const swap = (): void => {
@@ -541,7 +580,7 @@ const uid = `ap-${hash.toString(36)}`;
         sArrive = track!.scrollLeft;
         // Nothing left to settle: the step ends with the arrival.
         if (Math.abs(s1 - sArrive) < 1) end = travel;
-        for (let k = from; k < to; k++) drawn(k, null);
+        handBack(from, to);
         paintStrip(to);
         sparkOff(true);
       };
@@ -552,7 +591,7 @@ const uid = `ap-${hash.toString(36)}`;
         }
         if (!arrived) {
           arrived = true;
-          for (let k = from; k < to; k++) drawn(k, null);
+          handBack(from, to);
           paintStrip(to);
           sparkOff(false);
         }
@@ -566,22 +605,25 @@ const uid = `ap-${hash.toString(36)}`;
           const run = ease(clamp01(el / travel)) * hops;
           const h = Math.min(hops - 1, Math.floor(run));
           const frac = Math.min(1, run - h);
+          const pt = sparkPoint(from + h, frac);
+          track!.scrollLeft = Math.max(s0, pt.x - lead);
+          recede();
+          sparkX(pt.x);
+          sparkY(pt.y);
           for (let k = from; k < to; k++) drawn(k, k < from + h ? 1 : k === from + h ? frac : 0);
           while (reached < from + h) {
             reached += 1;
             nodes[reached].dataset.state = 'done';
             conns[reached - 1].dataset.state = 'done';
           }
-          const pt = sparkPoint(from + h, frac);
-          track!.scrollLeft = Math.max(s0, pt.x - lead);
-          runner!.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
           if (!swapped && el >= swapAt) swap();
           if (el >= travel) arrive();
-        } else {
-          const p = clamp01((el - travel - hold) / settle);
-          track!.scrollLeft = sArrive + (s1 - sArrive) * ease(p);
         }
-        recede();
+        // Not an else: a tab left and come back to can put the arrival and the whole settle inside one frame.
+        if (arrived && el > travel + hold) {
+          track!.scrollLeft = sArrive + (s1 - sArrive) * ease(clamp01((el - travel - hold) / settle));
+          recede();
+        }
         if (el < end) {
           anim = { raf: window.requestAnimationFrame(frame), finish };
           return;
@@ -683,14 +725,17 @@ const uid = `ap-${hash.toString(36)}`;
         recede();
       });
     }, { passive: true });
-    // When the strip's width or its fonts change, the current node is re-centred and the edges re-read.
+    // When the strip's width or its fonts change, the current node is re-centred and the edges re-read. A step
+    // still playing was measured for the old width, so it finishes first, and a climb to the goal still blooms.
     let settle = 0;
     new ResizeObserver(() => {
       window.cancelAnimationFrame(settle);
       settle = window.requestAnimationFrame(() => {
-        if (anim) return;
+        const cut = anim !== null;
+        stop();
         track!.scrollLeft = cameraLeft(pos);
         recede();
+        if (cut && pos === last) bloom();
       });
     }).observe(track);
 
@@ -709,6 +754,12 @@ const uid = `ap-${hash.toString(36)}`;
 </script>
 
 <style>
+  /* What the script moves every frame (see its `dial`). Registered, or no animation could move them. */
+  @property --ap-o { syntax: '<number>'; inherits: true; initial-value: 1; }
+  @property --ap-d { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --ap-x { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --ap-y { syntax: '<number>'; inherits: true; initial-value: 0; }
+
   /* Every surface, border, and accent here is the site's own fabric, so this reads as a rich region of
      the writeup, not a widget dropped onto it. The aliases each map to an EXISTING token or the exact
      derivation the site's own components use:
@@ -950,7 +1001,6 @@ const uid = `ap-${hash.toString(36)}`;
      accent; done settles to a softer border, no glow, and carries the check glyph (so state is never colour
      alone). */
   .ap-node[data-state='active'] {
-    opacity: 1;
     transform: scale(1.045);
     border-color: var(--ap-accent);
     background: color-mix(in oklab, var(--ap-accent) 12%, var(--ap-surface));
@@ -968,7 +1018,6 @@ const uid = `ap-${hash.toString(36)}`;
   :global(html[data-theme='light']) .ap-node[data-state='active']:not(.is-goal) .ap-node-kind { color: var(--sl-color-accent-high); }
   /* done: established and illuminated, but calm enough not to compete with the active node */
   .ap-node[data-state='done'] {
-    opacity: 1;
     border-color: color-mix(in oklab, var(--ap-accent) 48%, var(--ap-line));
     background: color-mix(in oklab, var(--ap-accent) 7%, var(--ap-surface));
   }
@@ -1004,6 +1053,15 @@ const uid = `ap-${hash.toString(36)}`;
     .apath[data-enhanced] .ap-node.is-goal:not([data-state='active']):hover { border-color: var(--ap-gold); }
   }
 
+  /* The script's animations are held on these wrappers, which have no box of their own, and reach a node, a connector
+     or the spark by inheritance. Held on the element itself, Safari cuts a node's border fade short, stops drawing the
+     spark once the strip has scrolled and, before version 26, forgets the fade of an element that changes state. */
+  .ap-hold { display: contents; }
+
+  /* The past recedes: --ap-o is the script's. */
+  .ap-node,
+  .ap-conn { opacity: var(--ap-o, 1); }
+
   /* ── Connector ── */
   .ap-conn {
     position: relative;
@@ -1037,6 +1095,8 @@ const uid = `ap-${hash.toString(36)}`;
   }
   .ap-conn-head { opacity: 0; }
   .ap-conn:is([data-state='done'], [data-state='current']) .ap-conn-live { stroke-dashoffset: 0; }
+  /* Under the spark the line is the script's. */
+  .ap-conn[data-drawing] .ap-conn-live { stroke-dashoffset: var(--ap-d, 0); transition: none; }
   .ap-conn:is([data-state='done'], [data-state='current']) .ap-conn-head { opacity: 1; }
   .ap-conn:is([data-state='done'], [data-state='current']) .ap-conn-base { opacity: 0; }
   /* The last hop lands in gold, matching the goal it arrives at. */
@@ -1044,7 +1104,8 @@ const uid = `ap-${hash.toString(36)}`;
   .ap-conn.is-goal-conn .ap-conn-head { stroke: var(--ap-gold); }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* Forward, the script draws the line with the spark; this transition only retracts it on the way back. */
+    /* Forward, the script draws the line with the spark. This transition retracts it on the way back, and draws
+       the rest of it when a step is cut short. */
     .ap-conn-live { transition: stroke-dashoffset 0.4s cubic-bezier(0.4, 0.05, 0.2, 1); }
     .ap-conn-head { transition: opacity 0.18s ease; }
     .ap-conn-base { transition: opacity 0.3s ease; }
@@ -1097,6 +1158,7 @@ const uid = `ap-${hash.toString(36)}`;
     border-radius: 50%;
     background: var(--ap-gold);
     box-shadow: 0 0 12px 2px color-mix(in oklab, var(--ap-gold) 70%, transparent);
+    transform: translate(calc(var(--ap-x, 0) * 1px), calc(var(--ap-y, 0) * 1px));
     opacity: 0;
     pointer-events: none;
     z-index: 3;
@@ -1319,8 +1381,7 @@ const uid = `ap-${hash.toString(36)}`;
   /* Shown only while a node holds keyboard focus, where the arrow keys are what moves the climb on. It sits
      in the stage's bottom padding, so it never moves anything. The nodes point at it with aria-describedby,
      so a screen reader hears it too. The script marks it (markHint). A :has() on an ancestor of the nodes
-     would need no script, but Chrome would then restyle everything under that ancestor for each inline style
-     the climb writes. */
+     would need no script, but Chrome would then restyle everything under that ancestor at every step. */
   .ap-hint {
     position: absolute;
     left: 0;

@@ -97,14 +97,15 @@
     `style`, `href` or `aria-current` write would not walk at all. On its own this fixes nothing: the
     strip's label rewrite walks regardless.
 
-- [ENG] **AttackPath's climb writes inline styles every frame**
-  (`.claude/rules/spec/css.md`, "No frame writes an attribute"): `recede()` the opacity of the nodes and
-  connectors, on a step back and a hand swipe too, `drawn()` the line's `stroke-dashoffset`, and `climb()`
-  the spark's `transform`. The model is `ReadingProgress.astro`, which drives a paused animation through
-  `currentTime`. The animations let go at rest, so the stylesheet still decides the resting, print and
-  forced-colours states. Verify a fix with a performance trace.
-- [ENG] **PlatformIndex's tilt writes inline styles on every pointer move,** against the same rule.
-  Verify a fix with a performance trace of a pointer sweep.
+- [A11Y] **In Firefox AttackPath's strip is a tab stop of its own,** before the current node, where
+  `.claude/rules/spec/components.md`, "AttackPath", promises one stop per chain beside Next. Firefox puts a
+  box that scrolls in the tab order, and this one has no role or name for a screen reader to say.
+  `tabindex="-1"` on the strip takes the stop away, but then a click on the strip gives it focus in every
+  engine, and the arrow keys step the chain from there, so a fix settles that too. Verify with the Tab key
+  in Firefox.
+- [ENG] **PlatformIndex's tilt writes inline styles on every pointer move,** against
+  `.claude/rules/spec/css.md`, "No frame writes an attribute". Verify a fix with a performance trace of a
+  pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
 
