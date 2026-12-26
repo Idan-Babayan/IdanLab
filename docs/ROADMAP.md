@@ -44,13 +44,16 @@
     Below 22.22.1 the install in that log also warns (`EBADENGINE`) about `sitemap` 10, and the built site
     is the same.
   - **Phase 3, Starlight 0.42, then 0.43,** with the astro, `@astrojs/markdown-remark`, `@astrojs/mdx` 8
-    and `starlight-image-zoom` 0.16 they need. 0.42 makes the phone menu a popover, which takes Safari
-    17, Chrome 116 or Firefox 125. An older browser would show the menu open over the page, so a rule
-    hides it there. On a phone held sideways at 50em or wider its button would do nothing, so the move
-    brings it back.
-  - **Phase 4, the newest astro,** with a `vite` release that shares its Rolldown, then whatever else the
-    ranges allow. It closes this item, and with it the release hold, so the same commit puts back
-    `CLAUDE.md`'s "**No release hold:** each cluster ships to `main` as it lands (D093)."
+    and `starlight-image-zoom` 0.16 they need. With an astro below 7.5, either release makes npm nest
+    `@astrojs/mdx` 8.2.1, which wants astro ^7.5.0. npm only warns, and `npm ci` then rejects the
+    lockfile, so this phase holds MDX at 8.0.3, with astro 7.3.8. 0.42 makes the phone menu a popover,
+    which takes Safari 17, Chrome 116 or Firefox 125. An older browser would show the menu open over the
+    page, so a rule hides it there. On a phone held sideways the menu covers the page too, until
+    `chrome.css` follows the new markup.
+  - **Phase 4, the newest astro:** 7.5.3 with `vite` 8.4.5, which share one Rolldown (`vite` 8.4.6 brings a
+    second), then whatever else the ranges allow. It closes this item, and with it the release hold, so
+    the same commit puts back `CLAUDE.md`'s "**No release hold:** each cluster ships to `main` as it lands
+    (D093)."
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").
