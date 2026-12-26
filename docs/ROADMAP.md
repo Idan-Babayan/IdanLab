@@ -32,16 +32,13 @@
   frontmatter; this is the only piece left.
 
 ## Next (committed)
-- [ENG] **Update Astro and its dependencies, and close the Dependabot alerts** (D106, D148). The alerts
-  go first, because none of them needs the new Astro. Each phase is its own commit, built, compared and
-  checked as `.claude/rules/spec/infra.md`, "Upgrade path", asks, and an alert closes once its fix is on
-  `main`.
-  - **Phase 1, the alerts, in the lockfile alone.** `http-cache-semantics`, `semver` and
-    `postcss-selector-parser` take their fixed versions directly. `parse5` takes its own through
-    `hast-util-from-html` 2.1 and `hast-util-raw` 9.2. The decoration guard imports the first of the two,
-    so plant a glyph and see the build fail. `css-what` and `domutils` wait for an svgo release that
-    takes `css-select` 7. Without one they are dismissed as not used: only svgo brings them in, and astro
-    runs svgo only when the config names an SVG optimizer, which this one does not.
+- [ENG] **Update Astro and its dependencies, and close the Dependabot alerts** (D106, D148). Each step is
+  its own commit, built, compared and checked as `.claude/rules/spec/infra.md`, "Upgrade path", asks, and
+  an alert closes once its fix is on `main`.
+  - **The alerts that wait.** Four astro advisories, dismissed as not used, do need a newer astro: two are
+    fixed by 7.3.3, the other two by 7.4.7. `css-what` and `domutils` wait for an svgo release that takes
+    `css-select` 7. Without one they are dismissed as not used: only svgo brings them in, and astro runs
+    svgo only when the config names an SVG optimizer, which this one does not.
   - **Phase 2, Node.** astro 7.4.2 and later refuse a Node 22 older than 22.23.4. The `node -v` line in
     the Pages build log shows the builder's version: if it is older, `.nvmrc` names an exact newer one.
   - **Phase 3, Starlight 0.42, then 0.43,** with the astro, `@astrojs/markdown-remark`, `@astrojs/mdx` 8
