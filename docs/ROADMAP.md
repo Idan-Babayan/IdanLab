@@ -41,6 +41,8 @@
     svgo only when the config names an SVG optimizer, which this one does not.
   - **Phase 2, Node.** astro 7.4.2 and later refuse a Node 22 older than 22.23.4. The `node -v` line in
     the Pages build log shows the builder's version: if it is older, `.nvmrc` names an exact newer one.
+    Below 22.22.1 the install in that log also warns (`EBADENGINE`) about `sitemap` 10, and the built site
+    is the same.
   - **Phase 3, Starlight 0.42, then 0.43,** with the astro, `@astrojs/markdown-remark`, `@astrojs/mdx` 8
     and `starlight-image-zoom` 0.16 they need. 0.42 makes the phone menu a popover, which takes Safari
     17, Chrome 116 or Firefox 125. An older browser would show the menu open over the page, so a rule
