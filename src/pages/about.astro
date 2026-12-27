@@ -932,6 +932,12 @@ const ROLES: { name: string; hue: Hue }[] = [
   }
 </style>
 
+{/* Keep this inert script: it makes the script below it run once the stylesheet is in. Chrome and Firefox
+    hold a module script until then. WebKit does not, and on some loads it ran that script first: the
+    closing arcs read no dot pattern and never drew, the constellation took dark's colours on paper, and
+    the headline showed before its entrance. But every engine holds the parser at an inline script until
+    the stylesheets above it are in, and runs a module script only after the parser is done. */}
+<script is:inline>void 0;</script>
 <script>
   // First of all: the page's script has started, so the head's inline script leaves .wait in place and
   // the reveal and the maps wait for this script, which brings them in.

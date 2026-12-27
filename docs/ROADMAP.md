@@ -32,25 +32,6 @@
   frontmatter; this is the only piece left.
 
 ## Next (committed)
-- [ENG] **Update Astro and its dependencies, and close the Dependabot alerts** (D106, D148). The alerts
-  go first, because none of them needs the new Astro. Each phase is its own commit, built, compared and
-  checked as `.claude/rules/spec/infra.md`, "Upgrade path", asks, and an alert closes once its fix is on
-  `main`.
-  - **Phase 1, the alerts, in the lockfile alone.** `http-cache-semantics`, `semver` and
-    `postcss-selector-parser` take their fixed versions directly. `parse5` takes its own through
-    `hast-util-from-html` 2.1 and `hast-util-raw` 9.2. The decoration guard imports the first of the two,
-    so plant a glyph and see the build fail. `css-what` and `domutils` wait for an svgo release that
-    takes `css-select` 7. Without one they are dismissed as not used: only svgo brings them in, and astro
-    runs svgo only when the config names an SVG optimizer, which this one does not.
-  - **Phase 2, Node.** astro 7.4.2 and later refuse a Node 22 older than 22.23.4. The `node -v` line in
-    the Pages build log shows the builder's version: if it is older, `.nvmrc` names an exact newer one.
-  - **Phase 3, Starlight 0.42, then 0.43,** with the astro, `@astrojs/markdown-remark`, `@astrojs/mdx` 8
-    and `starlight-image-zoom` 0.16 they need. 0.42 makes the phone menu a popover, which takes Safari
-    17, Chrome 116 or Firefox 125. An older browser would show the menu open over the page, so a rule
-    hides it there. On a phone held sideways at 50em or wider its button would do nothing, so the move
-    brings it back.
-  - **Phase 4, the newest astro,** with a `vite` release that shares its Rolldown, then Expressive Code
-    and whatever else the ranges allow.
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").

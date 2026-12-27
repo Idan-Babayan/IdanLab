@@ -13,8 +13,9 @@
 // below the lg breakpoint where the right sidebar collapses into the mobile "On this page" dropdown.
 // Gated on `toc` so it only appears where the table-of-contents panel itself renders.
 //
-// Two script-only components ride along on every page: TocTracking, and ReadingProgress, the hairline
-// under the header that fills as a writeup is read.
+// Two script-only components ride along: TocTracking, and ReadingProgress, the hairline under the header
+// that fills as a writeup is read. Starlight renders this sidebar only on a page with a TOC, so a script the
+// landings, the 404 or /secret need goes in Head.astro instead.
 import Default from '@astrojs/starlight/components/PageSidebar.astro';
 import ToggleAll from '@components/ToggleAll.astro';
 import TocTracking from '@components/TocTracking.astro';
@@ -30,7 +31,7 @@ import { findPlatform } from '../../lib/taxonomy.mjs';
 //
 // It is set HERE, before <Default /> renders, because Default is the one component that prints TOC
 // text: it renders both the mobile and the desktop TOC, and Page and TwoColumnContent only test that a
-// TOC exists (Starlight 0.41.10; .claude/rules/spec/infra.md, "Upgrade path", re-checks this). Starlight attaches a deep
+// TOC exists (Starlight 0.43.4; .claude/rules/spec/infra.md, "Upgrade path", re-checks this). Starlight attaches a deep
 // copy of the route data to each page, so the change cannot reach another page. The _top test means a
 // Starlight change cannot rename a different entry. The path test keeps render() off every page outside
 // a platform directory (this site's 404 has no TOC at all), by the table the plugin reads.

@@ -52,23 +52,6 @@
 }
 /* === end FLAG CAPTURE === */
 
-
-/* The bar keeps room for the phone menu button after an image zoom.
-   UNLAYERED AND !important ON PURPOSE: it has to outrank an inline style. starlight-image-zoom 0.15.0
-   writes padding-inline-end on <header> as an inline style when a zoom opens, and on close leaves
-   var(--sl-nav-pad-x) there, Starlight's value from 50rem. Below 50rem, on pages with the menu,
-   Starlight keeps the bar's right end clear of the fixed menu button (PageFrame.astro), so after any
-   zoom the search icon slid 48px right and sat on the menu icon until the next page load (Chrome for
-   Android, 2026-10-24). This is Starlight's own value. Phones scroll with overlay scrollbars, so the
-   plugin's scrollbar compensation, which this also outranks while a zoom is open, is 0px there. The
-   plugin fixes it in 0.16.2 (its #83), which needs Starlight 0.42: delete this rule with that upgrade.
-   A phone held sideways has the menu too (chrome.css, "A phone held sideways"). */
-@media (width < 50rem), (height <= 30rem) and (hover: none) {
-  :root[data-has-sidebar] header.header {
-    padding-inline-end: calc(var(--sl-nav-gap) + var(--sl-nav-pad-x) + var(--sl-menu-button-size)) !important;
-  }
-}
-
 /* A phone held sideways keeps the phone layout (chrome.css, "A phone held sideways"), so its page starts
    at the screen's edge, not past a sidebar it does not show. UNLAYERED ON PURPOSE: it beats the one
    Starlight rule from 50em outside Starlight's layers, Page.astro's
@@ -82,7 +65,7 @@
 }
 
 /* The zoomed image's close control and caption keep inside the safe area on a phone held sideways
-   (chrome.css, "Safe areas"). UNLAYERED ON PURPOSE: they beat starlight-image-zoom 0.15.0's own
+   (chrome.css, "Safe areas"). UNLAYERED ON PURPOSE: they beat starlight-image-zoom 0.16.3's own
    unlayered styles, its global `:is(.starlight-image-zoom-opened, .starlight-image-zoom-transition)
    .starlight-image-zoom-control { inset: 20px 20px auto auto }` (0,2,0, which `html` lifts this one
    past) and its scoped `figure figcaption` padding (0,0,2 under Astro's :where() scoping). The dialog
