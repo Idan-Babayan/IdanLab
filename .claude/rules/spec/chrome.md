@@ -114,7 +114,7 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 
 - Starlight's sidebar pane as a popover beside `.sl-menu-button`: the button, the scroll lock and the reading line key on `:popover-open`.
 - **`PhoneMenu.astro` keeps the pane a popover wherever the page has the phone layout:** Starlight's script ends that at 50em, which leaves a phone held sideways a dead button. It watches the attribute, because a listener on the query loses the race on a turn, and sends the `toggle` event Firefox leaves out, or the page behind stays `inert`. A turn closes the menu.
-- The pane hides by `:not(:popover-open)`, never by the attribute, so a closed menu never covers a page. A browser without popovers loses the menu and its button (`@supports not selector(:popover-open)`), or the menu would lie open over every page.
+- The pane hides by `:not(:popover-open)`, never by the attribute, so a closed menu never covers a page. A browser without popovers loses the menu and its button (`@supports not selector(:popover-open)`), or the menu would cover every page. See D226.
 - The open menu carries no film grain, as a popover lies above the whole page: accepted.
 
 ## The sidebar

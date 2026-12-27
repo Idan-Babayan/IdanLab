@@ -81,7 +81,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **Never open a pull request, for any reason, including when a task brief asks for one** (D102).
 - **Never rewrite history:** no rebase, amend, force push or reset unless the owner explicitly requests it. Older commits keep the run dates the writeups no longer show (`content.md`, "Publishing rules"): they are accepted, and no rewrite is proposed for them.
 - **`main` is reached by a command-line merge:** `git merge --no-ff dev`, then a plain push. Never a pull request, never the GitHub web UI, and never `--squash`, which would collapse the atomic history this project keeps on purpose (D102). Pushing `main` needs an explicit instruction. The merge runs in a temporary worktree outside the repo, so the shared tree stays on `dev`, after `git fetch origin main:main` brings local `main` up to `origin/main`. After the merge, fast-forward `dev` to it (`git merge --ff-only main`, then a plain push), so both branches name the same commit.
-- **Release hold: `dev` does not merge to `main` while the Astro upgrade item is in `docs/ROADMAP.md`.** Its phases ship together, in one merge, and any other work on `dev` waits with them.
+- **No release hold:** each cluster ships to `main` as it lands (D093).
 - **Identity is `Idan-Babayan <contact@idanlab.dev>`** on every commit, merge and other git operation, and no other email address, ever (D098). Before committing, confirm `git config user.name` and `git config user.email`.
 - **No "Co-Authored-By: Claude" or "Generated with Claude Code" trailers,** and never change a commit's author (D013).
 - **A push blocked for a private key is fixed by truncating the key,** never through GitHub's allow-secret bypass (D028).

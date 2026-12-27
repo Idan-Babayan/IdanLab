@@ -108,7 +108,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D103 | 2026-08-06 | docs | Supersession has two forms: `Supersedes:` archives, `Supersedes in part:` does not | superseded by D167 |
 | D104 | 2026-08-25 | infra | Open Graph and Twitter Cards on both surfaces, from a static card and an additive Head override | amended by D203 |
 | D105 | 2026-08-29 | infra | Lightning CSS evaluates `color-mix()` at build time, so CSS bytes vary by build machine | active |
-| D106 | 2026-08-29 | infra | Astro 6 to 7 and Starlight 0.39 to 0.41, upgraded in phases against a byte-reproducible build | amended by D162 |
+| D106 | 2026-08-29 | infra | Astro 6 to 7 and Starlight 0.39 to 0.41, upgraded in phases against a byte-reproducible build | amended by D162, D226 |
 | D107 | 2026-09-03 | content | The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard | active |
 | D108 | 2026-09-03 | chrome | A component override in `astro.config.mjs` silently disables a Starlight plugin's override of the same component | active |
 | D109 | 2026-09-03 | content | WriteupMeta `os` becomes optional: a web challenge has no target operating system | active |
@@ -150,10 +150,10 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D145 | 2026-10-18 | chrome | The reading hairline fills on writeups only, from a typed component | amended by D163 |
 | D146 | 2026-10-18 | chrome | The theme switch is one button on every page, as on About | amended by D155 |
 | D147 | 2026-10-23 | chrome | The quiet bar: Starlight's header puts on the HUD | amended by D155 |
-| D148 | 2026-10-24 | infra | Dependabot alerts cleared by a lockfile-only refresh, vite held at 8.2.4 | active |
+| D148 | 2026-10-24 | infra | Dependabot alerts cleared by a lockfile-only refresh, vite held at 8.2.4 | amended by D226 |
 | D149 | 2026-10-24 | infra | zod 4.5.1 to 4.6.7 by a lockfile-only refresh, checked with a negative frontmatter probe | active |
 | D150 | 2026-10-24 | chrome | Page titles balance their lines, and the search's key chips hide where nothing hovers | amended by D160 |
-| D151 | 2026-10-24 | css | The bar keeps its phone padding against the image-zoom plugin until Starlight 0.42 | active |
+| D151 | 2026-10-24 | css | The bar keeps its phone padding against the image-zoom plugin until Starlight 0.42 | superseded by D226 |
 | D152 | 2026-10-24 | chrome | The browser's own colour follows the theme | active |
 | D153 | 2026-10-24 | chrome | Safari's strip above the bar takes the bar's colour | active |
 | D154 | 2026-10-24 | chrome | The phone "On this page" is the Quiet strip | amended by D155 |
@@ -228,3 +228,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D223 | 2026-12-23 | css | The block after a heading gives up its top margin in the last layer | active |
 | D224 | 2026-12-24 | docs | The platform landings get a spec module of their own, and a full module splits before its target rises | active |
 | D225 | 2026-12-24 | design | The Geist retune closes: its dials hold, Geist ships 400 and 600, and text keeps an 11px floor | active |
+| D226 | 2026-12-27 | infra | Astro 7.5 and Starlight 0.43, in four phases and one merge | active |

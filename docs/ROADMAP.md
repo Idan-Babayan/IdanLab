@@ -32,17 +32,6 @@
   frontmatter; this is the only piece left.
 
 ## Next (committed)
-- [ENG] **Update Astro and its dependencies, and close the Dependabot alerts** (D106, D148). Each step is
-  its own commit, built, compared and checked as `.claude/rules/spec/infra.md`, "Upgrade path", asks, and
-  an alert closes once its fix is on `main`.
-  - **The alerts that wait.** Two astro advisories, dismissed as not used, need astro 7.4.7. `css-what` and
-    `domutils` wait for an svgo release that takes `css-select` 7. Without one they are dismissed as not
-    used: only svgo brings them in, and astro runs svgo only when the config names an SVG optimizer, which
-    this one does not.
-  - **Phase 4, the newest astro:** 7.5.3 with `vite` 8.4.5, which share one Rolldown (`vite` 8.4.6 brings a
-    second), and `@astrojs/mdx` off its hold, then whatever else the ranges allow. It closes this item, and
-    with it the release hold, so the same commit puts back `CLAUDE.md`'s "**No release hold:** each cluster
-    ships to `main` as it lands (D093)."
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").
