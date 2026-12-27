@@ -1521,8 +1521,11 @@ div.header {
 }
 
 /* The sidebar, and below 50rem and on a phone held sideways the phone menu it becomes: its text keeps
-   clear of the inset at the edge it touches, both edges for the full-width menu, and its last row and
-   the menu's footer scroll clear of the home indicator. */
+   clear of the inset at the edge it touches, both edges for the full-width menu, and its last row
+   scrolls clear of the home indicator. The menu's last row, GitHub and the theme, carries that
+   clearance itself, as the larger of Starlight's 0.5rem and the inset. On .sidebar-content only Chrome
+   shows it, because only Chrome grows that box with a list taller than the screen: in WebKit and
+   Firefox the list overflows the box, and padding at the box's end never reaches the list's. */
 .sidebar-content {
   padding-left: max(var(--sl-sidebar-pad-x), var(--tp-safe-left));
   padding-bottom: var(--tp-safe-bottom);
@@ -1530,6 +1533,10 @@ div.header {
 @media (width < 50rem), (height <= 30rem) and (hover: none) {
   .sidebar-content {
     padding-right: max(var(--sl-sidebar-pad-x), var(--tp-safe-right));
+    padding-bottom: 0;
+  }
+  .mobile-preferences {
+    padding-bottom: max(0.5rem, var(--tp-safe-bottom));
   }
 }
 @media (min-width: 50rem) and (height > 30rem), (min-width: 50rem) and (hover: hover) {
