@@ -229,5 +229,6 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D224 | 2026-12-24 | docs | The platform landings get a spec module of their own, and a full module splits before its target rises | active |
 | D225 | 2026-12-24 | design | The Geist retune closes: its dials hold, Geist ships 400 and 600, and text keeps an 11px floor | active |
 | D226 | 2026-12-27 | infra | Astro 7.5 and Starlight 0.43, in four phases and one merge | active |
-| D227 | 2026-12-28 | chrome | On a phone, an open picture follows the fingers and closes only on purpose | active |
+| D227 | 2026-12-28 | chrome | On a phone, an open picture follows the fingers and closes only on purpose | amended by D229 |
 | D228 | 2026-12-28 | infra | Touch behaviour is checked on simulated phones, from a repo of its own | active |
+| D229 | 2026-12-28 | chrome | Closing an open picture is as easy as it was before D227 | active |
