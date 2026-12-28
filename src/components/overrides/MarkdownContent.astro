@@ -28,7 +28,11 @@
 // equivalent plus the zoom, and the coda still lands inside the real .sl-markdown-content.
 // If the MarkdownContent override is ever removed, this import goes back to
 // '@astrojs/starlight/components/MarkdownContent.astro' and the plugin reclaims the slot by itself.
+//
+// ImageZoomTouch, script only, decides what a finger does to the picture the plugin opens. It belongs beside
+// the plugin's script, so it is rendered here, outside the content wrapper.
 import Default from 'starlight-image-zoom/overrides/MarkdownContent.astro';
+import ImageZoomTouch from '@components/ImageZoomTouch.astro';
 import Principle from '@components/Principle.astro';
 
 const { entry } = Astro.locals.starlightRoute;
@@ -46,3 +50,4 @@ const showCoda = codaText.length > 0;
   <slot />
   {showCoda && <Principle text={codaText} />}
 </Default>
+<ImageZoomTouch />

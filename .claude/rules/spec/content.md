@@ -112,7 +112,7 @@ In every writeup a tint answers one question, which line?, so it earns its place
 - **Ceremony is not a candidate:** a command every session of its kind opens with (`r` in `gdb`) does not count toward the field.
 - **Burial is the test, not length:** a payoff that is the fence's only row neither prompt nor command takes no tint, because nothing buries it; a short fence with several candidate rows still marks its target (Busqueda's `feroxbuster` fence).
 - **A dump takes nothing:** completeness material behind a Toggle carries no tint, though a Toggle collapsing a recon step whose payoff is the point is marked like any fence.
-- **Never tint a line the grammar renders inert** (one Expressive Code colours as a comment): the tint and the colour contradict each other. A comment or `sudo` misses 4.5:1 on a dark marked line's tint (model B), so marking one needs a marked-line ink first (see `chrome.md`, "Code-block colour roles").
+- **Never tint a line the grammar renders inert** (one Expressive Code colours as a comment): the tint and the colour contradict each other. A comment or `sudo` misses 4.5:1 on a dark marked line's tint (model B), so marking one needs a marked-line ink first (see `code.md`, "Code-block colour roles").
 - Highlighting is per fence: re-count after every edit, as a stale `{3,7}` marks the wrong rows and still builds.
 
 ## Content carries data, never presentation

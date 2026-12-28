@@ -1,6 +1,6 @@
 // Expressive Code plugin: one colour system for every code block. It gives each piece of code a role
 // (`cx-<role>` on a span), and src/styles/chrome.css colours the roles per theme in @layer chrome.
-// .claude/rules/spec/chrome.md, "Code-block colour roles", is the reference; D162 the reasoning.
+// .claude/rules/spec/code.md, "Code-block colour roles", is the reference; D162 the reasoning.
 //
 // It works in three layers, each refining the one before:
 //

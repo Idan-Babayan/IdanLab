@@ -40,7 +40,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D035 | 2026-06-30 | content | Content images and writeup structure: flat files + parallel src/assets (supersedes colocated index.mdx) | active |
 | D036 | 2026-07-04 | content | Port label is a cyan recon tag; recon findings become an aligned table with an Assessment eyebrow | amended by D175 |
 | D037 | 2026-07-04 | components | Principle: a closing epigraph component for writeups (centered italic mono maxim) | active |
-| D038 | 2026-07-04 | chrome | Decisive-line focus highlighting for Expressive Code {n} markers | amended by D139 |
+| D038 | 2026-07-04 | code | Decisive-line focus highlighting for Expressive Code {n} markers | amended by D139 |
 | D039 | 2026-07-04 | content | Principle coda auto-appends from frontmatter; JetBrains Mono italic loaded | amended by D107 |
 | D040 | 2026-07-04 | design | Self-hosted fonts (subset WOFF2 + metric-matched fallbacks), Google Fonts removed | amended by D047, D131 |
 | D041 | 2026-07-05 | components | PasswordReveal: a dedicated amber component for wargame passwords (not a FlagCapture reuse) | amended by D127, D174 |
@@ -138,10 +138,10 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D133 | 2026-10-04 | landings | The landing glow holds its pools whole, and a landing keeps to its own pane on a desktop | active |
 | D134 | 2026-10-05 | content | Site search keeps no image as a field, and each wargame level carries level and login fields | active |
 | D135 | 2026-10-11 | components | The PasswordReveal block's chevron sits at 0.8 on paper | active |
-| D136 | 2026-10-11 | chrome | Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured | amended by D162, D163 |
+| D136 | 2026-10-11 | code | Sudo's light magenta is the vuln callout's ink, and the light command figures are re-measured | amended by D162, D163 |
 | D137 | 2026-10-11 | components | Flag golds: a display gold for the headings, the AA golds for small words, and the glyph in the TOC | active |
 | D138 | 2026-10-11 | design | One lime ink for small text on paper, and About's light inks clear its glows | amended by D165, D204, D219 |
-| D139 | 2026-10-11 | chrome | A marked code line shows one lime bar: Expressive Code's own, recoloured | amended by D162 |
+| D139 | 2026-10-11 | code | A marked code line shows one lime bar: Expressive Code's own, recoloured | amended by D162 |
 | D140 | 2026-10-17 | design | Screenshots take the code frames' edge, and the white captures keep their glare | active |
 | D141 | 2026-10-17 | components | The difficulty chip answers the pointer in its level's colour | active |
 | D142 | 2026-10-17 | marketing | About's top bar links Contact, not itself | active |
@@ -164,7 +164,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D159 | 2026-11-06 | components | PasswordReveal stays one-way | active |
 | D160 | 2026-11-06 | css | Every page covers the screen, and its text keeps to the safe area | active |
 | D161 | 2026-11-18 | design | Prose colours lower their energy: soft h3, smooth lede fade, ice inline code | active |
-| D162 | 2026-11-18 | chrome | Code blocks share one colour system: token roles in every language, commands by position | amended by D163 |
+| D162 | 2026-11-18 | code | Code blocks share one colour system: token roles in every language, commands by position | amended by D163 |
 | D163 | 2026-11-20 | design | Second-pass colour follow-ups: light callout inks and sudo deepen, the light reading line takes the h2 rule's pair, the machine overview names itself | amended by D164, D166 |
 | D164 | 2026-11-20 | design | The machine overview takes the callout header and a lime edge, and the section intros stay as they are | amended by D166 |
 | D165 | 2026-11-20 | components | AttackPath polish: one clock for the climb, one tab stop per chain, one dossier vocabulary | active |
@@ -229,3 +229,5 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D224 | 2026-12-24 | docs | The platform landings get a spec module of their own, and a full module splits before its target rises | active |
 | D225 | 2026-12-24 | design | The Geist retune closes: its dials hold, Geist ships 400 and 600, and text keeps an 11px floor | active |
 | D226 | 2026-12-27 | infra | Astro 7.5 and Starlight 0.43, in four phases and one merge | active |
+| D227 | 2026-12-28 | chrome | On a phone, an open picture follows the fingers and closes only on purpose | active |
+| D228 | 2026-12-28 | infra | Touch behaviour is checked on simulated phones, from a repo of its own | active |

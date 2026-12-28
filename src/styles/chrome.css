@@ -704,7 +704,7 @@ body:has(#starlight__sidebar:popover-open) { --tp-progress-visibility: hidden; }
    Override the EC editor + tab-bar background vars to a soft warm off-white slightly darker than the
    page paper (#ece9e0), so a code block reads as a distinct warm panel. Light only; dark (tokyo-night)
    is untouched. Kept light enough that every code colour role clears 5:1 on it, the privilege magenta
-   included since 2026-11-20 (.claude/rules/spec/chrome.md, "Code-block colour roles"). */
+   included since 2026-11-20 (.claude/rules/spec/code.md, "Code-block colour roles"). */
 @layer chrome {
 :root[data-theme='light'] .expressive-code {
   --ec-frm-edBg: #e8e2d3;
