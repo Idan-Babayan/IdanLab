@@ -24,9 +24,13 @@
 // starts slowly, and sends a click after it, and after most pinches, which shuts the picture. And
 // `touch-action: none` stays on as well, because once, on a simulator that had stalled, Safari panned the
 // page under the picture although the touch had been cancelled. So the one click that should come, a plain
-// tap's or the button's, is sent from here, and the plugin does with it what it does with any click. Once the
-// picture starts to shut, a swipe is the page's again. A tap then does nothing, or a double tap would open the
-// picture again.
+// tap's or the button's, is sent from here, and the plugin does with it what it does with any click.
+//
+// The shutting. A finger that comes down while the picture is on its way home is the page's, and two things
+// stood in its way. It goes through the dialog, because Chrome drops a whole swipe when the element it began on
+// is removed before the page scrolls, and a slow phone needs longer for that than the picture does to get home.
+// And it lets the page go, which the plugin holds until the end, when a quick swipe is already over. A tap
+// then does nothing, or a double tap would open the picture again.
 //
 // Asked twice. A page can turn down one request to shut its dialog (Escape, Android's back gesture), and not
 // the next. So a second one, while the plugin still carries the picture home, has the browser shut the dialog
@@ -83,6 +87,9 @@
   let y = 0;
   let was: Grip | null = null;
   let tap: Tap | null = null;
+  /** The dialog of a picture that is on its way home, and whether the finger came down meanwhile. */
+  let leaving: HTMLDialogElement | null = null;
+  let late = false;
 
   /** Between the first two fingers: where the middle is, and how far apart they are. */
   function grip(fingers: TouchList): Grip {
@@ -120,7 +127,6 @@
   function onStart(event: TouchEvent): void {
     was = null;
     tap = null;
-    // While the picture shuts, a swipe is the page's.
     if (dialog === null || magnified()) return;
     event.preventDefault();
     was = grip(event.touches);
@@ -157,11 +163,7 @@
   }
 
   function onLift(event: TouchEvent): void {
-    if (was === null) {
-      // The picture is shutting. A tap does nothing, and a swipe cannot be cancelled once it scrolls the page.
-      if (dialog === null && event.cancelable) event.preventDefault();
-      return;
-    }
+    if (was === null) return;
     // Whichever finger is left goes on from where it is.
     if (event.touches.length > 0) {
       was = grip(event.touches);
@@ -214,7 +216,8 @@
       picture.animate(poses(1, 0, 0), { duration, easing: transitionTimingFunction, fill: 'both' });
       pose.cancel();
     }
-    if (dialog !== null) dialog.style.touchAction = '';
+    if (dialog !== null && touchScreen.matches) dialog.style.pointerEvents = 'none';
+    leaving = dialog;
     dialog = null;
     picture = null;
     source = null;
@@ -227,6 +230,14 @@
     resized = false;
   }
 
+  window.addEventListener('touchstart', () => {
+    late = leaving?.isConnected === true;
+    if (late) document.body.style.overflow = '';
+  }, { capture: true, passive: true });
+  window.addEventListener('touchend', (event) => {
+    // A swipe cannot be cancelled once it scrolls the page.
+    if (late && event.cancelable) event.preventDefault();
+  }, { passive: false });
   window.addEventListener('resize', (event) => {
     // A dialog that is shut already has asked for this resize itself.
     if (dialog === null || !dialog.open || !touchScreen.matches) return;
