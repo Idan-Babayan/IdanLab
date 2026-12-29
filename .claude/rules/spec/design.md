@@ -81,7 +81,7 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 - **The lead label** (D163, D164, D166, D184): the lead quote opens with a callout-style label, `Overview` or `Goal`, and wears a 1px lime edge. It keys on `blockquote[data-lead]`, which `plugins/remark-transform-lead.mjs` writes on the first block only (see `content.md`, "The lead quote"), so section intros never carry it.
   - The icons are background images with the label's colour written in (`--lead-icon-overview`, `--lead-icon-goal`, per theme in `tokens.css`): a background image cannot take `currentColor`, and a mask would cut the word. Change `--sl-color-accent` (dark) or `--tp-lime-ink` (paper) and change all four values.
   - The light edge restates the paper lead's shadow (`box-shadow` is one list): keep the two light rules in step. Keep the `goal` rule after the base rule; it wins on source order.
-  - **A second part, after a `---` in the lead,** is set off by a hairline at 24% of the label's colour, and on an overview its first paragraph opens with `Target`, in the label's type and colour with no icon. The line and its gaps are the recon Assessment's (see `components.md`, "The recon rail"): change them together.
+  - A `---` inside the lead opens a second part (D230): a hairline at 24% of the label's colour, as the Assessment's is, and, on an overview, a `Target` label on the paragraph or list after it. A goal gets the line alone.
 - **Inline code** (`:not(pre) > code`) is its own object: a rounded neutral chip, its identity the ice ink of its glyphs (`prose.css`), unlike the code blocks; in a coloured callout it takes `--cl-code-ink` (see `components.md`, "Callout"). How chips group and wrap is the build's (see `content.md`, "Build-time plugins and guards"; D158, D161).
 - **Screenshots wear the code frames' square edge** (D032; `starlight-image-zoom-zoomable img`), and white captures stay bright on dark: that white is the content's (D140).
 
@@ -131,6 +131,7 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - The lead's card taking in the badge row under the `Overview` label: rejected, the badge row stays above the card. See D164.
 - Section intros told apart by an outlined (ghost) card or corner brackets: rejected, the intros stay as they are. See D164.
 - The lead label in Title Case: rejected, it reads as a chip, not a callout label. See D184.
+- A VulnHub overview's second part loose under the card (it reads disconnected), after a line break alone (a block people skip), under the plain grey rule (it needs colour), in a callout of its own (Intel's colours), or without its `Target` label (it fits less well): rejected. See D230.
 - A negative offset drawing the image-zoom control's ring inside its chip, and thickening any ring: rejected, a ring is fixed by its colour, never its geometry or width. See D126.
 - JetBrains Mono for About's prose, and a Geist 500 face for one line: rejected, About is read, and its roles read 400. See D201.
 - Geist 700 for prose bold or a toggle title: rejected, it out-shouts the text beside it. See D225.

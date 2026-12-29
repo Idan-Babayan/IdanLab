@@ -38,9 +38,8 @@ paths:
 ## The lead quote
 
 - **Every writeup's body opens with a `>` lead quote,** its first block past the imports, MDX comments and the injected badge row (D166). A lead that opens with `Goal:` (any case) is labelled Goal, and so is the TOC's first entry; any other lead reads Overview, and a page whose first block is not a quote has no lead (see `design.md`, "Prose and chrome type").
-- **Write `> Goal:` exactly, as the first block:** anywhere else it fails the build. A later quote is a section intro and carries no label.
-- Bandit levels and PicoCTF writeups open with a goal; machine writeups and the Bandit hub, with an overview.
-- **A machine page may give its overview a second part,** the VM and its link, labelled Target: a `---` in the quote, under an empty `>` line, or Markdown makes the text above it a heading on a green build.
+- **Write `> Goal:` exactly, on the first block only:** elsewhere it fails the build. Later quotes are unlabelled section intros.
+- Bandit levels and PicoCTF open with a goal, machines and the Bandit hub with an overview. On VulnHub, only there, the VM link follows a `---` (D230), itself under an empty `>` line: without that line Markdown makes the overview a heading, on a green build.
 
 ## Publishing rules
 

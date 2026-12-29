@@ -232,3 +232,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D227 | 2026-12-28 | chrome | On a phone, an open picture follows the fingers and closes only on purpose | amended by D229 |
 | D228 | 2026-12-28 | infra | Touch behaviour is checked on simulated phones, from a repo of its own | active |
 | D229 | 2026-12-28 | chrome | Closing an open picture is as easy as it was before D227 | active |
+| D230 | 2026-12-29 | design | A VulnHub overview takes a second part, under a hairline and a Target label | active |

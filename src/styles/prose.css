@@ -574,16 +574,16 @@ html[data-theme="light"] .sl-markdown-content details {
 } /* @layer prose */
 
 /* The lead's second part: a `---` inside the lead quote draws a hairline, and on an overview the
-   paragraph after it opens with a small label, the way the recon callout sets off its Assessment
+   paragraph or list after it opens with a small label, the way the recon callout sets off its Assessment
    (components.css). The line is 24% of the label's colour and the gaps are the Assessment's; the label is
-   the lead label's type and colour, without an icon. A goal takes the line alone. */
+   the lead label's type and colour, without an icon. A goal takes the line alone. See D230. */
 @layer prose {
 .sl-markdown-content blockquote[data-lead] > hr {
   margin-block: 0.8rem 0.6rem;
   border: 0;
   border-top: 1px solid color-mix(in oklab, var(--sl-color-accent) 24%, transparent);
 }
-.sl-markdown-content blockquote[data-lead='overview'] > hr + p::before {
+.sl-markdown-content blockquote[data-lead='overview'] > hr + :is(p, ul)::before {
   content: "Target";
   display: block;
   margin-block-end: 0.3rem;
@@ -598,10 +598,18 @@ html[data-theme="light"] .sl-markdown-content details {
 .sl-markdown-content blockquote[data-lead] > hr ~ ul {
   margin-block: 0.45rem 0;
 }
+/* The link alone: the label sits on the list, pulled back over the browser's own 40px list indent so it
+   lines up with the text. */
+.sl-markdown-content blockquote[data-lead='overview'] > hr + ul {
+  margin-block-start: 0;
+}
+.sl-markdown-content blockquote[data-lead='overview'] > hr + ul::before {
+  margin-inline-start: -40px;
+}
 :root[data-theme='light'] .sl-markdown-content blockquote[data-lead] > hr {
   border-top-color: color-mix(in oklab, var(--tp-lime-ink) 24%, transparent);
 }
-:root[data-theme='light'] .sl-markdown-content blockquote[data-lead='overview'] > hr + p::before {
+:root[data-theme='light'] .sl-markdown-content blockquote[data-lead='overview'] > hr + :is(p, ul)::before {
   color: var(--tp-lime-ink);
 }
 } /* @layer prose */
