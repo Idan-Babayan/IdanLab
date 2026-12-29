@@ -572,6 +572,40 @@ html[data-theme="light"] .sl-markdown-content details {
     0 6px 20px -14px rgba(60, 50, 30, 0.4);
 }
 } /* @layer prose */
+
+/* The lead's second part: a `---` inside the lead quote draws a hairline, and on an overview the
+   paragraph after it opens with a small label, the way the recon callout sets off its Assessment
+   (components.css). The line is 24% of the label's colour and the gaps are the Assessment's; the label is
+   the lead label's type and colour, without an icon. A goal takes the line alone. */
+@layer prose {
+.sl-markdown-content blockquote[data-lead] > hr {
+  margin-block: 0.8rem 0.6rem;
+  border: 0;
+  border-top: 1px solid color-mix(in oklab, var(--sl-color-accent) 24%, transparent);
+}
+.sl-markdown-content blockquote[data-lead='overview'] > hr + p::before {
+  content: "Target";
+  display: block;
+  margin-block-end: 0.3rem;
+  font-family: var(--sl-font-mono);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--sl-color-accent);
+}
+.sl-markdown-content blockquote[data-lead] > hr ~ ul {
+  margin-block: 0.45rem 0;
+}
+:root[data-theme='light'] .sl-markdown-content blockquote[data-lead] > hr {
+  border-top-color: color-mix(in oklab, var(--tp-lime-ink) 24%, transparent);
+}
+:root[data-theme='light'] .sl-markdown-content blockquote[data-lead='overview'] > hr + p::before {
+  color: var(--tp-lime-ink);
+}
+} /* @layer prose */
+
 /* Open content Toggle keeps the closed divider color on paper (no green edge): opening a Toggle must
    not change its border, and lime/green must not appear here. Uses --tp-divider, the same token the
    closed Toggle border and the structural hairlines use. */

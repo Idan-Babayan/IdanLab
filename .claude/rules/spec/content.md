@@ -30,7 +30,7 @@ paths:
 - **No writeup carries a date:** its publication date is the commit that first added it, followed across renames, read from git history (D186; `infra.md`, "Hosting, domain and deploys"). One not yet committed counts as newest, under HEAD's date.
 - **Every writeup sets `environment`;** `os` only where the target has an operating system, never invented (D109). `difficulty` is required on HackTheBox and VulnHub and equals the tier directory (the landing groups by directory, the badge row reads frontmatter); it is forbidden on PicoCTF, whose per-edition points map onto no tier, and on OverTheWire, which has no rating (D076, D110). Each rule fails the build.
 - **The badge row is injected** by `plugins/remark-inject-writeupmeta.mjs`: never write a `<WriteupMeta />` tag or its import. Only the unquoted boolean `badges: false` opts a writeup out; any other value fails the build, as `no`, `off` and `"false"` are truthy strings. The axis rules run either way.
-- **`principle: "..."`**, the closing coda, is on every HackTheBox writeup and nowhere else. The build checks only its scope and that it is not empty (D107), never that a writeup has one. The `MarkdownContent` override renders it; its path test and this guard in `remark-inject-writeupmeta.mjs` change together (see `chrome.md`, "Starlight component overrides").
+- **`principle: "..."`**, the closing coda, is on every HackTheBox writeup and nowhere else. The build checks only its scope and that it is not empty (D107), never that a writeup has one. The `MarkdownContent` override renders it; its path test and this guard change together (see `chrome.md`, "Starlight component overrides").
 - **`tags`** is in the schema, unused on purpose (ROADMAP): leave it out.
 - **`leadKind`** is derived from the lead quote; an authored one fails the build.
 - **A decorative character in frontmatter takes its spoken form there:** a Bandit level's `sidebar.label` ("6 → 7") carries `sidebar.attrs` `aria-label: "6 to 7"`, or the build fails; the 404's `cd ~` action carries `aria-label: "cd home"` and no `title` (see `css.md`, "Decoration says nothing to a screen reader").
@@ -38,8 +38,9 @@ paths:
 ## The lead quote
 
 - **Every writeup's body opens with a `>` lead quote,** its first block past the imports, MDX comments and the injected badge row (D166). A lead that opens with `Goal:` (any case) is labelled Goal, and so is the TOC's first entry; any other lead reads Overview, and a page whose first block is not a quote has no lead (see `design.md`, "Prose and chrome type").
-- **Write `> Goal:` exactly, as the first block, never on a later quote:** a `> Goal:` anywhere else fails the build. A later quote is a section intro and carries no label.
+- **Write `> Goal:` exactly, as the first block:** anywhere else it fails the build. A later quote is a section intro and carries no label.
 - Bandit levels and PicoCTF writeups open with a goal; machine writeups and the Bandit hub, with an overview.
+- **A machine page may give its overview a second part,** the VM and its link, labelled Target: a `---` in the quote, under an empty `>` line, or Markdown makes the text above it a heading on a green build.
 
 ## Publishing rules
 
@@ -53,7 +54,6 @@ paths:
 
 - A writeup is drafted in Notion, exported as Markdown and polished into MDX by hand (D057).
 - A Notion `<aside>` becomes the flag or password component (below), never an admonition such as `:::tip[Answer]` (D029).
-- A push publishes (see `infra.md`, "Hosting, domain and deploys").
 
 ## Writing a writeup
 
@@ -84,7 +84,7 @@ paths:
 - **The secret is a `PasswordReveal`** where it is obtained (never frontmatter, never appended at the end), with no heading above it, directly under the fence whose output masks it (`<password>` on Bandit, `<flag>` on PicoCTF, which passes `term="Flag"`). One line takes `<PasswordReveal password="..." />`; several (a private key, truncated first) go in a fenced block inside `<PasswordReveal label="Reveal private key">` (see `components.md`, "PasswordReveal and the waypoint amber"). Never a bare `<Toggle>` with a bespoke class in its place (D085).
 - **Where the recorded route left no maskable fence** (a browser solve, a response header, a flag assembled across fences or printed in readable slices), the reveal follows the prose or an image caption; under the source of a script that produces the flag is fine too. Masking wins over layout. **Never invent a terminal transcript to have something to mask,** nor reconstruct an unrecorded payload.
 - **Bandit** levels are sequential, so each carries `sidebar.order`; Bandit has no callouts.
-- **PicoCTF frontmatter:** `title`; `description`, which keeps its `PicoCTF <title>: ` prefix as the search and social string while a landing card and home's log drop it (see `design.md`, "Prose and chrome type"); `environment: Standalone`; the rest as under "Frontmatter".
+- **PicoCTF frontmatter:** `title`; `description`, which keeps its `PicoCTF <title>: ` prefix (see `design.md`, "Prose and chrome type"); `environment: Standalone`; the rest as under "Frontmatter".
 - **PicoCTF skeleton, in this order, nothing else:**
   1. `> Goal: ...`, one or two sentences naming what the artefacts are (a function, a file, a service), for a reader who has not seen the challenge.
   2. `## Approach`, opening with prose, never with a subheading; fences and prose alternate.
