@@ -444,8 +444,11 @@ html[data-theme="light"] .sl-markdown-content details {
    space's empty alternative keeps it out of the accessible name, after a plain declaration as the
    fallback for the build's older targets, as on the toggle marker (.claude/rules/spec/css.md,
    "Decoration says nothing to a screen reader").
-   Forced colours repaint a background in the system's own colour, which would erase the glyph: there it
-   opts out and paints LinkText, the colour the link itself takes. */
+   ONLY THE GLYPH'S OWN SQUARE IS PAINTED, by a one-colour gradient a little inside the mask's tile, never
+   the whole box by background-color. On an inline box WebKit masks only where the mask's image lies, so
+   Safari showed the rest of a filled box as bars around every arrow.
+   Forced colours drop a gradient, which would erase the glyph: there it opts out and paints LinkText, the
+   colour the link itself takes. */
 .sl-markdown-content a.ext-link:not(:where(.not-content *)) .ext-tail {
   white-space: nowrap;
 }
@@ -453,14 +456,14 @@ html[data-theme="light"] .sl-markdown-content details {
   content: "\00a0";
   content: "\00a0" / "";
   padding-inline-end: 0.75em;
-  background-color: currentColor;
+  background: linear-gradient(currentColor, currentColor) right 0.05em center / 0.8em 0.8em no-repeat;
   -webkit-mask: var(--ext-link-glyph) right center / 0.9em no-repeat;
   mask: var(--ext-link-glyph) right center / 0.9em no-repeat;
 }
 @media (forced-colors: active) {
   .sl-markdown-content a.ext-link:not(:where(.not-content *)) .ext-tail::after {
     forced-color-adjust: none;
-    background-color: LinkText;
+    background-image: linear-gradient(LinkText, LinkText);
   }
 }
 } /* @layer prose */
