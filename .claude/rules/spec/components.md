@@ -153,10 +153,11 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - A tighter recon-rail gutter on a phone: rejected, it saves a line on a few rows, mostly at 375px and narrower. See D225.
 - A wider closing maxim, or one with no cap: rejected, on one line it nearly fills the column and stops reading as an epigraph. See D225.
 - Taking the hover away from the static badge chips, or a neutral hover on the Difficulty chip: rejected, the row answers the pointer as one, each chip in its own colour. See D141.
-- An overview-first AttackPath that shows the whole chain at once: rejected, it reads as dense and overwhelming, and the component's point is one step at a time. See D165.
+- An overview-first AttackPath that shows the whole chain at once: rejected, the component's point is one step at a time. See D165.
 - A Replay control that plays the AttackPath chain end to end: rejected, it runs the chain in about a second without opening a step or letting the reader set the pace. See D165.
-- MITRE ATT&CK ids and defence notes in the AttackPath dossier: rejected, they crowd every panel and make the chain harder to follow. See D165.
-- A progress bar beside AttackPath's step count: rejected, the count, the dots and the nodes already say the step, and its fixed width scrolled narrow screens sideways. See D165.
+- MITRE ATT&CK ids and defence notes in the AttackPath dossier: rejected, they crowd every panel. See D165.
+- A progress bar beside AttackPath's step count: rejected, the count, dots and nodes already say the step. See D165.
+- `-1` on AttackPath's strip, alone or with a `blur()`, or hiding it: rejected, each breaks a click, a selection or a scroll. See D233.
 - A borrowed sentence as a `>` quote (the author's lime card) or a build-time Markdown convention: rejected. See D183.
 - An embed, a link preview or a repository copy of a source: rejected, for the CSP, copyright and upkeep. See D183.
 - Archive copies beside a quote or a reference link: rejected, what matters lives on the page. See D183.

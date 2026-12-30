@@ -235,3 +235,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D230 | 2026-12-29 | design | A VulnHub overview takes a second part, under a hairline and a Target label | active |
 | D231 | 2026-12-30 | marketing | Home's stars read in the site's order, and the social card follows them | active |
 | D232 | 2026-12-30 | design | A page title shrinks only as far as its longest word needs | active |
+| D233 | 2026-12-30 | components | AttackPath's strip carries an empty `tabindex`, never `-1` | active |
