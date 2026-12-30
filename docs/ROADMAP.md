@@ -35,13 +35,6 @@
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").
-- [DESIGN] **With VulnHub's first writeup published, home's sky takes the sidebar's order:** hardest to
-  easiest, HackTheBox, VulnHub, PicoCTF, OverTheWire, never alphabetical. `PLACE` in
-  `src/pages/index.astro` sets each star by hand, and down the arc from the top they read HackTheBox,
-  PicoCTF, VulnHub, OverTheWire, while the routes draw in the sidebar's order: swap VulnHub's and
-  PicoCTF's places. About's practice rings and home's list need nothing: they follow `PLATFORMS`
-  (`src/lib/taxonomy.mjs`), already in this order, once VulnHub is no longer pending. VulnHub's preview
-  moves with the swap, so the previews' checks (D194) and the routes' checks run again.
 - [PRODUCT] Global `/writeups` index (path 3): reuse `WriteupCard` with `showPlatform` true for a
   mixed cross-platform grid (the card supports it).
 - [INFRA] **Renew `public/.well-known/security.txt` before 2027-10-01,** an owner task: set `Expires`

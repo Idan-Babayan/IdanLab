@@ -189,7 +189,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D184 | 2026-12-09 | design | The lead label keeps the callout label's capitals | active |
 | D185 | 2026-12-10 | components | SourceQuote's excerpt reads near body strength, and its date keeps its line | active |
 | D186 | 2026-12-10 | content | A writeup's publication date is read from git history at build time | active |
-| D187 | 2026-12-10 | marketing | Home's hero maps the platforms as stars wired to the headline's full stop | amended by D212, D214 |
+| D187 | 2026-12-10 | marketing | Home's hero maps the platforms as stars wired to the headline's full stop | amended by D212, D214, D231 |
 | D188 | 2026-12-10 | marketing | Home's bar shows the visit's uptime in its right column | active |
 | D189 | 2026-12-10 | marketing | Home's display headings trim to their letters | active |
 | D190 | 2026-12-10 | marketing | Home's lab log: the five newest writeups by month, each description on one faded line | amended by D218 |
@@ -205,7 +205,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D200 | 2026-12-11 | marketing | Where I'm headed launches from the closing line | amended by D206, D210 |
 | D201 | 2026-12-11 | design | About reads in Geist | active |
 | D202 | 2026-12-11 | content | No semicolons in site copy | active |
-| D203 | 2026-12-11 | infra | The social card follows the landing hero | active |
+| D203 | 2026-12-11 | infra | The social card follows the landing hero | amended by D231 |
 | D204 | 2026-12-11 | marketing | About's text inks clear its glows where they peak | active |
 | D205 | 2026-12-12 | marketing | About's routes leave the full stop in its colour, part as they leave it, and stop 5px short of every star | active |
 | D206 | 2026-12-12 | marketing | Where I'm headed's arcs part as they take off and end on their markers | amended by D215 |
@@ -233,3 +233,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D228 | 2026-12-28 | infra | Touch behaviour is checked on simulated phones, from a repo of its own | active |
 | D229 | 2026-12-28 | chrome | Closing an open picture is as easy as it was before D227 | active |
 | D230 | 2026-12-29 | design | A VulnHub overview takes a second part, under a hairline and a Target label | active |
+| D231 | 2026-12-30 | marketing | Home's stars read in the site's order, and the social card follows them | active |
