@@ -164,7 +164,9 @@ const uid = `ap-${hash.toString(36)}`;
   {/* Inert until the script wires it: without JavaScript the strip is a picture, not seven
       buttons that do nothing, and the dossier below lists every hop instead. */}
   <div class="ap-stage" data-ap-stage inert>
-    <div class="ap-track" data-ap-track>
+    {/* The empty tabindex is deliberate: with none, Firefox makes the scrolling strip a tab stop, and a -1
+        would let a click focus it. */}
+    <div class="ap-track" data-ap-track tabindex="">
       <div class="ap-spine" data-ap-spine>
         {nodes.map((node, i) => (
           <Fragment>

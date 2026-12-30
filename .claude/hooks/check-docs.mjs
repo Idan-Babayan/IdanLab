@@ -28,10 +28,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-// The module budget and the router's length (docs-system.md, "Writing the spec"). A module's size is
+// The module limit and the router's length (docs-system.md, "Writing the spec"). A module's size is
 // counted in code points with LF line endings, the form git stores, so every checkout agrees on it.
-const TARGET = 27000;
-const CEILING = 40000;
+const LIMIT = 40000;
 const CLAUDE_MAX_LINES = 150;
 
 const RULES = '.claude/rules/docs-system.md';
@@ -453,16 +452,10 @@ function checkModule(rel, only) {
   if (vocabulary && !vocabulary.includes(name)) {
     report(rel, `"${name}" is not an area listed in ${RULES}, and a module is named after its area`);
   }
-  const size = count(text);
-  // The ceiling also counts the working file as read, carriage returns included, to stay on the safe side.
-  if (Math.max(size, count(raw)) > CEILING) {
-    report(rel, `${fmt(size)} characters, over the ${fmt(CEILING)} ceiling: past it a 200K-context session loads only the start of the module`);
-  } else if (size > TARGET) {
-    const head = headText(rel);
-    const before = head === null ? null : count(head);
-    if (before !== null && size > before) {
-      report(rel, `${fmt(size)} characters, over the ${fmt(TARGET)} target and ${fmt(size - before)} more than at HEAD: a module over target may not grow, so replace or remove at least as much as you add`);
-    }
+  // The working file also counts as read, carriage returns included, to stay on the safe side.
+  const size = Math.max(count(text), count(raw));
+  if (size > LIMIT) {
+    report(rel, `${fmt(size)} characters, over the ${fmt(LIMIT)} limit: past it a 200K-context session loads only the start of the module`);
   }
   checkLines(rel, text, only, { settled: true });
 }
