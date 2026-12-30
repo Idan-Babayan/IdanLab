@@ -190,6 +190,11 @@ export default defineConfig({
         // six og:image* tags and twitter:image/title/description (ten tags; .claude/rules/spec/infra.md, "Heads: social and SEO metadata"). See
         // src/components/overrides/Head.astro.
         Head: './src/components/overrides/Head.astro',
+        // Additive PageTitle override: Starlight's title inside a wrapper that hands chrome.css the width of
+        // its longest word, so a title shrinks instead of breaking inside one (D232). No Starlight plugin
+        // claims PageTitle (starlight-image-zoom claims MarkdownContent only). See
+        // src/components/overrides/PageTitle.astro.
+        PageTitle: './src/components/overrides/PageTitle.astro',
         // REPLACING ThemeSelect override, the exception .claude/rules/spec/chrome.md,
         // "Starlight component overrides", allows when nothing additive can do the job (D146): Starlight's Dark/Light/Auto select
         // becomes About's single-click toggle, in the header and in the phone menu. No Starlight plugin

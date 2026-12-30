@@ -121,7 +121,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D116 | 2026-09-18 | landings | The writeup card keeps its two-line description clamp at every width | amended by D122 |
 | D117 | 2026-09-18 | landings | The landing caps at 80rem | active |
 | D118 | 2026-09-18 | components | The recon rail stacks under text scaling; a percentage cap on the chip track is rejected | amended by D123 |
-| D119 | 2026-09-18 | css | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123 |
+| D119 | 2026-09-18 | css | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123, D232 |
 | D120 | 2026-09-18 | marketing | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
 | D121 | 2026-09-19 | css | The supported floor is a 320px viewport, and the landings' clip is the one exception | amended by D165 |
 | D122 | 2026-09-19 | css | The text-scaling backlog is retired: thirteen simulated findings, four re-filed by width | amended by D165 |
@@ -234,3 +234,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D229 | 2026-12-28 | chrome | Closing an open picture is as easy as it was before D227 | active |
 | D230 | 2026-12-29 | design | A VulnHub overview takes a second part, under a hairline and a Target label | active |
 | D231 | 2026-12-30 | marketing | Home's stars read in the site's order, and the social card follows them | active |
+| D232 | 2026-12-30 | design | A page title shrinks only as far as its longest word needs | active |

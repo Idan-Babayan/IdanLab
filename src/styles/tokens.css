@@ -181,7 +181,9 @@ html[data-theme="dark"] {
        --prose-leading        prose line-height (unitless). 1.7 sets the 30.6px line box that the block
                               ratio (24.1) and gap ratio (0.588) on --sl-content-width are derived from,
                               so moving it moves both: recompute them, do not nudge this alone.
-     Headings keep Starlight's own scale (no override here), so this size no longer drags them.
+     Headings keep Starlight's own scale (no override here), so this size no longer drags them. The page
+     title alone can go under that scale, to fit its longest word, and never below this size (chrome.css;
+     D232).
 
      COMPONENT + RHYTHM tokens. The point of this pass: chrome does NOT track the prose body. Mono chrome
      and component titles are pinned to FIXED rem sizes, so they hold when --prose-size moves; only true
