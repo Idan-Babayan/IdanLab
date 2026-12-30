@@ -27,7 +27,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 | `.claude/rules/spec/code.md` | code blocks alone: their token roles and colours, the marked line | with `ec-terminal.mjs`, `chrome.css` |
 | `.claude/rules/spec/components.md` | the writeup components (AttackPath, Callout, the recon rail, FlagCapture, PasswordReveal, Toggle, Principle), the badge row and its icons | with `src/components/*.astro`, `badges/`, `components.css`, `utilities.css`, `chip-units.mjs`, `external-links.mjs`, the icon folders |
 | `.claude/rules/spec/content.md` | taxonomy, frontmatter, writing machine and challenge writeups, the sidebar, search fields, the build-time plugins and guards | with `src/content/`, `src/assets/`, `plugins/`, `astro.config.mjs`, `content.config.ts`, `src/lib/` except `ec-terminal.mjs` |
-| `.claude/rules/docs-system.md` | how every doc is written: state and log, the ledger's rules, module budgets | with `docs/`, `.claude/rules/`, `CLAUDE.md` |
+| `.claude/rules/docs-system.md` | how every doc is written: state and log, the ledger's rules, a module's size limit | with `docs/`, `.claude/rules/`, `CLAUDE.md` |
 | `docs/ROADMAP.md` | planned, in progress, deliberately deferred | on demand: when planning, or when a task completes an item, which is then deleted |
 | `docs/decisions/` | the ledger: why each choice was made and what was rejected (`INDEX.md` plus one file per quarter) | on demand, and never written unless the owner asks |
 

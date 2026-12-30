@@ -75,8 +75,11 @@ Search INDEX first: a grep returns whole rows. Then read only the entries you ne
 - One fact, one home.
 - Each module ends with a "Settled, do not re-propose" list: one line per rejected idea, with its ID.
 - **Frontmatter:** each module opens with a `paths:` list, and every pattern matches a tracked file. A frontmatter that does not parse loads the module in every session; a pattern that matches nothing never loads it.
-- **Budget:** a target of about 27,000 characters per module, because a module loads whole with every file its `paths:` match, and a hard ceiling of 40,000, because in 200K-context sessions Claude Code loads only the start of a longer on-demand rule file, both counted in code points with LF line endings. A module over target may not grow, so anything added replaces or removes at least as much. A module with no room for a rule that holds is split: what only some of its files need moves to a module of its own. A higher target is the owner's exception, for a module with no clean split (D224).
-- Every line passes one test: would a session make a mistake without it?
+- **One limit per module: 40,000 characters,** counted in code points with LF line endings. It is the most Claude Code loads whole in a 200K-context session; a 1M-context session takes more (D234).
+  - Below the limit a module may grow, and a rule that still holds is never cut to make room.
+  - A section moves to a module of its own only when most sessions that load it do not need it, never for its size.
+  - A module at the limit first drops Settled lines nobody would propose again, each only once you have seen that its ledger entry holds the rejection. If that is not enough, ask the owner. Never trim instead.
+- Every line passes one test: would a session make a mistake without it? That test, not the limit, is what keeps a module short.
 
 ## ROADMAP
 
