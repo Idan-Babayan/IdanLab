@@ -37,7 +37,7 @@ const DESCRIPTION =
 const PAGE_URL = 'https://idanlab.dev/';
 const OG_IMAGE = 'https://idanlab.dev/og.jpg';
 const AUTHOR = 'Idan Babayan';
-const OG_ALT = 'Idan.Lab: Curiosity is my exploit, with routes from its full stop to HackTheBox, PicoCTF, VulnHub and OverTheWire';
+const OG_ALT = 'Idan.Lab: Curiosity is my exploit, with routes from its full stop to HackTheBox, VulnHub, PicoCTF and OverTheWire';
 
 // Identity links: the site, the GitHub profile and LinkedIn name one person, so a search for the
 // name joins them. The same block sits in about.astro; keep the two in sync. JSON.stringify output
@@ -555,9 +555,9 @@ const PHASES: { name: string; does: string }[] = [
   .btn .ext-ico { margin-inline-start: calc(-17px * 4 / 24); }
   /* From 70rem the hero's two buttons step up a size and further apart, to hold their own under the
      display headline. Narrower they keep the smaller size: in the narrowest sky (about 1000 to 1040px
-     wide) the larger pair takes the room where VulnHub's preview opens clear of everything else. The
-     query takes the pair's clause, so a phone held sideways keeps the smaller size (css.md, "The query
-     pair"). */
+     wide) the long count line of a platform with no writeups shrinks the map, and the larger pair then
+     leaves a preview no place clear of everything else. The query takes the pair's clause, so a phone
+     held sideways keeps the smaller size (css.md, "The query pair"). */
   @media (min-width: 70rem) and (height > 30rem), (min-width: 70rem) and (hover: hover) {
     .hero .cta-row { gap: 1.25rem; }
     .hero .btn { font-size: 1rem; padding: 1.05rem 2rem; }
@@ -1150,11 +1150,14 @@ const PHASES: { name: string; does: string }[] = [
   }
 
   /* THE STAR MAP. Each platform's offset from the full stop at scale 1, and the side its route arrives
-     from. A platform missing here keeps the whole map a list. */
+     from. Down the arc the stars read in the order PLATFORMS lists (src/lib/taxonomy.mjs), the order the
+     routes draw in and the Tab key moves in (D231). The places are set by hand, so a platform added or
+     moved in the table moves here too, and the social card is redrawn. A platform missing here keeps the
+     whole map a list. */
   const PLACE: Record<string, { at: [number, number]; arrive: 'left' | 'top' }> = {
     hackthebox: { at: [250, 34], arrive: 'left' },
-    picoctf: { at: [425, 150], arrive: 'left' },
-    vulnhub: { at: [420, 280], arrive: 'left' },
+    vulnhub: { at: [425, 150], arrive: 'left' },
+    picoctf: { at: [420, 280], arrive: 'left' },
     overthewire: { at: [120, 360], arrive: 'top' },
   };
   const wideScreen = window.matchMedia('(min-width: 1000px)');
@@ -1255,7 +1258,7 @@ const PHASES: { name: string; does: string }[] = [
      nearer the copy than ROUTE_CLEAR, a step at a time. FAN_STEP parts neighbours as they leave the ink,
      within about 26px wherever the fan sits, so the top route may rise a little before it falls to its
      star: half of it left them within 3.5px of each other for up to 150px where the lowest route hooks
-     round, VulnHub's bending onto OverTheWire's. */
+     round, the one above it bending onto it. */
   const GLYPH_CLEAR = 6, FAN_UNDER = .10, FAN_TOP = .33, FAN_STEP = .14, ROUTE_CLEAR = 5, DROP_STEP = 2, DROP_MAX = 24;
   const LOW_REACH = [.55, .65, .75, .85];
   const down = Object.keys(PLACE).sort((p, q) => Math.atan2(PLACE[p].at[1], PLACE[p].at[0]) - Math.atan2(PLACE[q].at[1], PLACE[q].at[0]));
@@ -1264,9 +1267,10 @@ const PHASES: { name: string; does: string }[] = [
 
   /* Layout: decide the sky or the list from the room beside the full stop, then, in the sky, place each
      platform around the full stop, scaled by the smallest of 1, the room over 640, the space below over
-     400 and whatever keeps every platform's box inside the column (a long count line, VulnHub's, would
-     otherwise run past it at 1024), and draw its route, the lede dropped a step at a time where the fan
-     alone leaves a route near it. On load, when the fonts arrive and on a debounced resize. */
+     400 and whatever keeps every platform's box inside the column (the long count line of a platform with
+     no writeups would otherwise run past it at 1024), and draw its route, the lede dropped a step at a
+     time where the fan alone leaves a route near it. On load, when the fonts arrive and on a debounced
+     resize. */
   let hot: HTMLAnchorElement | null = null;
   let placed = false;
   const layout = (): void => {

@@ -21,9 +21,9 @@
 //      as <span class="cx-ROLE"> runs inside the token spans. A character with no role of its own keeps
 //      its token's.
 //
-// Commands are found by position (the first word after a prompt, a separator, `$(`, `(` or `{`, or a
-// privilege word), never by name: any tool on any OS is a command where it stands. Only the privilege
-// group (sudo, su, doas, runas, pkexec) is named.
+// Commands are found by position (the first word after a prompt, a separator, `$(`, `(`, a `{` that opens
+// a group, or a privilege word), never by name: any tool on any OS is a command where it stands. Only the
+// privilege group (sudo, su, doas, runas, pkexec) is named.
 
 import { definePlugin, addClassName } from '@expressive-code/core';
 
@@ -85,7 +85,7 @@ const PROMPTS = [
   [/^(\*Evil-WinRM\*\s+PS\s+[^>]*>)(\s?)/d, ['pr', null], 'windows'],
   [/^(PS\s+[A-Za-z]:\\[^>]*>)(\s?)/d, ['pr', null], 'windows'],
   [/^([A-Za-z]:\\[^>]*>)(\s?)/d, ['pr', null], 'windows'],
-  [/^(\(gdb\)|\(Penelope\)(?:─\(Session \[\d+\]\))?>|msf\d*(?:\s+\S+\([^)]*\))?\s*>|meterpreter\s*>|smb:\s*\S*>|(?:mysql|MariaDB \[[^\]]*\]|sqlite|ftp|sftp)>|>>|\$)(\s)/d, ['pr', null]],
+  [/^(\(gdb\)|\(Penelope\)(?:─\(Session \[\d+\]\))?>|msf\d*(?:\s+\S+\([^)]*\))?\s*>|meterpreter\s*>|smb:\s*\S*>|(?:mysql|MariaDB \[[^\]]*\]|sqlite|ftp|sftp)>|dav:[^\s>]*>|>>|\$)(\s)/d, ['pr', null]],
 ];
 
 function matchPrompt(text) {
@@ -141,7 +141,9 @@ function classify(codeBlock) {
 }
 
 // ── 1e. Entities and variables ──
-const ENTITY = /(https?:\/\/[^\s'"`)\]]+)|(\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b)|(\b\d{1,5}\/(?:tcp|udp)\b)|(\b[\w-]+(?:\.[\w-]+)*\.(?:htb|local|com|org|net|io|lab|corp)\b)|(\b(?:open|Enabled)\b)/g;
+// An address keeps its port, or the prefix length (0 to 32) that makes it a network range. The lookahead
+// leaves a path alone: in `/tmp/10.0.0.1/22.txt` the 22 starts a file name.
+const ENTITY = /(https?:\/\/[^\s'"`)\]]+)|(\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+|\/(?:3[0-2]|[12]?\d)(?![\w./-]))?\b)|(\b\d{1,5}\/(?:tcp|udp)\b)|(\b[\w-]+(?:\.[\w-]+)*\.(?:htb|local|com|org|net|io|lab|corp)\b)|(\b(?:open|Enabled)\b)/g;
 const ENTITY_ROLE = ['url', 'ip', 'port', 'url', 'ok'];
 const VAR = /^\$(\{[^}]*\}|[A-Za-z_][\w:]*|[0-9@#?*!$_-])/;
 
@@ -177,6 +179,11 @@ const PRIVILEGE_ARG_FLAGS = new Set(['-u', '-g', '-U', '-C', '-p', '-h']);
 const REDIRECTION = /^\d?(>>|>&|&>|>|<)(&?\d+)?/;
 const ASSIGNMENT = /^[A-Za-z_]\w*=/;
 const WORD_END = /[\s"'`|;&<>(){}]/;
+// What follows an opening brace that holds a value and opens no group: one word and the closing brace, as
+// in `${name}`, `{0000..9999}` or `{,.bak}`. PowerShell's blocks need no space (`{whoami}`), so on a Windows
+// line only a CLSID is one.
+const BRACED_VALUE = /^[^\s{}]*\}/;
+const BRACED_VALUE_WINDOWS = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\}/i;
 
 function stringEnd(text, start) {
   const quote = text[start];
@@ -219,7 +226,9 @@ function scanCommand(text, start, roles, windows, commandPosition) {
     } else if ('(){}[]'.includes(c)) {
       fill(roles, i, i + 1, 'pun');
       i++;
-      command = c === '(' || c === '{';
+      // A braced value takes the position its brace stands in, so in `|{base64,-d}` it is still a command.
+      const value = (windows ? BRACED_VALUE_WINDOWS : BRACED_VALUE).test(text.slice(i));
+      command = c === '(' || (c === '{' && (command || !value));
     } else if (c === '"' || c === "'") {
       const end = stringEnd(text, i);
       fill(roles, i, end, 'str');

@@ -489,6 +489,15 @@ h1#_top {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+/* A title shrinks only as far as its longest word needs, so no line breaks inside a word (D232;
+   .claude/rules/spec/design.md, "Prose and chrome type"). The wrapper is overrides/PageTitle.astro's:
+   --title-em is that word's width in em, and 100cqi is the title's own column, never the screen, because
+   the title steps up to 42px just as the sidebar takes its share. 98 leaves 2% to spare: WebKit can round
+   letter widths up. A title that fits keeps Starlight's size, and none goes below the prose's. */
+.title-fit { container-type: inline-size; }
+.title-fit h1#_top {
+  font-size: clamp(var(--prose-size), calc(98cqi / var(--title-em)), var(--sl-text-h1));
+}
 } /* @layer chrome */
 
 /* ── Sidebar: active item, obviously filled accent row, distinct from hover ──

@@ -1,0 +1,38 @@
+---
+// src/components/overrides/PageTitle.astro
+//
+// Additive override of Starlight's PageTitle (approved pattern, alongside PageSidebar, MarkdownContent and
+// Head). Renders Starlight's <Default />, the page's h1, untouched, inside a wrapper that hands chrome.css
+// one number: --title-em, how wide the title's longest word is, in em of Syne 800, the title's face. There
+// the title's size is its column over that number, so a title shrinks only as far as that word needs and
+// never breaks inside it (D232; .claude/rules/spec/design.md, "Prose and chrome type"). The build works it
+// out for every title, so a new one needs nothing. No Starlight plugin claims PageTitle.
+//
+// A line can break at a space and after a hyphen, so a word ends there. A number that ends the title counts
+// as part of the word before it, so the two share a line ("Metasploitable 3").
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+// Syne 800's letter widths in thousandths of an em, for printable ASCII in code order, space to ~. Read in
+// headless Chrome from public/fonts/syne-800.woff2, each character alone at 1000px with letter-spacing 0
+// and font-kerning none; Firefox and WebKit read the same. A new syne-800 file means reading them again.
+// The title's own letter-spacing is left out: it only makes a word narrower.
+const WIDTHS: readonly number[] = [
+  310, 394, 604, 1392, 857, 1297, 1220, 300, 405, 405, 666, 780, 303, 590, 354, 622, //   ! " # $ % & ' ( ) * + , - . /
+  1066, 529, 1003, 1055, 1094, 1015, 1133, 1153, 1081, 1158, 354, 354, 532, 840, 552, 864, // 0 to 9, : ; < = > ?
+  1498, 1160, 1140, 1316, 1302, 1140, 1128, 1340, 1280, 420, 1004, 1215, 943, 1580, 1300, 1330, // @, A to O
+  1177, 1330, 1232, 1056, 1100, 1289, 1160, 1882, 1140, 1070, 1200, 550, 622, 550, 587, 980, // P to Z, [ \ ] ^ _
+  722, 1063, 1098, 994, 1098, 994, 674, 969, 1008, 364, 364, 942, 360, 1654, 998, 1016, // `, a to o
+  1063, 1098, 563, 842, 628, 998, 918, 1462, 980, 930, 896, 623, 440, 623, 414, // p to z, { | } ~
+];
+// Any other character: wider than every letter above, so a word that holds one is never counted too narrow.
+const OTHER = 1900;
+
+const widthOf = (text: string): number =>
+  [...text].reduce((sum, char) => sum + (WIDTHS[char.charCodeAt(0) - 0x20] ?? OTHER), 0);
+
+const title: string = Astro.locals.starlightRoute.entry.data.title;
+const words: string[] = title.trim().split(/(?:\s+|(?<=-))(?!\s*\d[\d.]*$)/);
+const longest: number = Math.max(...words.map(widthOf));
+---
+
+<div class="title-fit" style={`--title-em: ${longest / 1000}`}><Default /></div>
