@@ -73,7 +73,7 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **The writeup voice is the owner's, and it is tuned.** Before writing or editing a writeup, read `src/content/docs/hackthebox/easy/busqueda.mdx`, the golden standard (the read also loads `content.md`), and diff against it after. Never trade readability for a marginally more precise sentence: stiffer, more formal or more jargony prose is a regression even when it is technically better (D112).
 - **TypeScript in `.astro` `<script>` blocks uses explicit assertions** (`as NodeListOf<HTMLElement>`, `as HTMLElement | null`, `!`, `?? ''`), so VS Code shows no problems.
 - **Decorative characters** (`//`, `#`, arrows, dots, `~`) keep their look but never reach a screen reader as themselves: silent, or read as what they mean ("// SECURITY NOTES" is read "SECURITY NOTES", "cd ~" is read "cd home"). Check each one, existing or new, in Chrome's accessibility tree; the build guard covers only part (D130; `css.md`, "Decoration says nothing to a screen reader").
-- **A change that makes a spec module or a ROADMAP line untrue updates it in the same commit.**
+- **A change that makes a spec module or a ROADMAP line untrue updates it in the same commit,** except a new writeup, whose docs go in a commit of their own (see "Git policy").
 - **Write what decides a thing, never how it stands today.** In the docs, a code comment or a new ledger entry, give no count, no list of which pages or files have something, and no "yet" for anything that changes as content is added: state the rule, or point to the code that knows. A number or a name stays when it is a limit, a layout rule, a closed set the build enforces, a model to copy (Busqueda), or a dated measurement in the ledger.
 
 ## Git policy
@@ -88,6 +88,12 @@ The guard in .claude/hooks/check-docs.mjs holds this file to 150 lines, with no 
 - **No "Co-Authored-By: Claude" or "Generated with Claude Code" trailers,** and never change a commit's author (D013).
 - **A push blocked for a private key is fixed by truncating the key,** never through GitHub's allow-secret bypass (D028).
 - **Commit only this session's work:** other sessions may have work in the same tree, staged or not. Commit by pathspec (`git commit -F <msg> -- <paths>`), which takes only those paths and leaves other staged work staged; where a file also holds their changes, build the commit's tree from a temporary index (`GIT_INDEX_FILE`) with only your hunks.
+- **A new writeup is committed alone, on every platform:** its `.mdx` and its images, one writeup per commit. Whatever else it brings (a spec or ROADMAP line, a component, a wargame's hub) goes in commits of its own, before it where the page needs it, otherwise after. An edit to a published writeup is not a new one.
+- **Its subject line is built from the page's slug, title and metadata:**
+  - a machine: `content(access): add the Access writeup (HackTheBox Easy, Windows)`, with `Active Directory` in place of the OS where that is its `environment`
+  - a challenge: `content(red): add the RED writeup (PicoCTF, Forensics)`
+  - a level: `content(bandit-12-13): add the Bandit 12 to 13 writeup (OverTheWire, Bandit)`
+- **Its body is the page's `description` and nothing else:** no docs, no checks. The `<platform> <title>: ` that some open with is dropped and the next word capitalised, as on the cards.
 - **Never bypass a git hook** (`--no-verify`, `-n`): when the pre-commit hook blocks a commit, fix what it reports.
 - **A change the brief does not explain stays out of the commit:** check whether it undoes a decision (`git log -S` on its line, the ledger INDEX), ask the owner about it in the report, and never give it a reason the owner did not give.
 - **Delegated authority** (an owner instruction, limited to `dev` by D102): Claude Code may run read commands, stage, commit and push to `dev` under the phase-gate protocol, with the build green before any commit. Everything above still binds.
