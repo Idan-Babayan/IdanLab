@@ -1,0 +1,57 @@
+---
+// src/components/SearchFocus.astro
+//
+// Keeps the page still on an iPhone as the search opens, and as its field is tapped again. Script only, rendered
+// by overrides/Head.astro on every Starlight page, beside Starlight's own search.
+//
+// Why. Safari on an iPhone scrolls the page to centre every field that takes the focus in the space above the
+// keyboard, one already in view too, and although the page is locked behind the dialog. At the top of a page
+// there is nothing to scroll up to. Lower down Safari 27 can put the page back afterwards and leave the dialog
+// where the scroll took it, with its field above the top of the screen, and Safari 26 leaves the reader at
+// another place of the page. Safari does not scroll when the focus carries `preventScroll`.
+//
+// The opening. The dialog gives its first focus to Cancel, and Starlight then calls the field's own focus(). So
+// that method of that one field is what changes, once the dialog has the focus. The focus a browser gives by
+// itself never comes through it: a Tab into the field still selects its words, which it no longer would if a
+// listener moved the focus here.
+//
+// The second tap. A reader puts the keyboard away to read the results, then taps the field again. That focus is
+// Safari's own, so ours goes in before it and after it: Safari 26 goes by the first it is told of, Safari 27 by
+// the last before the keyboard opens. The caret still comes down where the finger did.
+//
+// A page the reader has magnified is left to the browser, which has to bring the field into view there. Safari
+// takes such a page back to its own size for it, and Chrome moves the view to the field. (Safari's
+// visualViewport.scale is late after a pinch, its width is not.)
+//
+// Internal surface, Starlight 0.43.4, reached at runtime only: the dialog in <site-search>, its first input,
+// which Pagefind adds late, so the listeners sit on the dialog, and Cancel, which takes the dialog's first focus
+// wherever a phone has its layout. Re-check them on every upgrade (.claude/rules/spec/infra.md, "Upgrade path").
+---
+
+<script>
+  const dialog = document.querySelector('site-search dialog') as HTMLDialogElement | null;
+
+  if (dialog !== null) {
+    const root = document.documentElement;
+    const findField = (): HTMLInputElement | null => dialog.querySelector('input');
+    /** Whether the page has its own size, and not one the reader pinched it to. (One of the two widths is a
+        whole number, the other not always, so they may be a pixel apart.) */
+    const atOwnSize = (): boolean => root.clientWidth <= window.visualViewport!.width + 1;
+
+    const onFocus = (): void => {
+      const field = findField();
+      if (field === null) return;
+      field.focus = (options) => {
+        HTMLElement.prototype.focus.call(field, { ...options, preventScroll: atOwnSize() });
+      };
+    };
+    const onTap = (event: MouseEvent): void => {
+      const field = findField();
+      if (event.target === field && atOwnSize()) field?.focus({ preventScroll: true });
+    };
+
+    dialog.addEventListener('focusin', onFocus);
+    dialog.addEventListener('mousedown', onTap);
+    dialog.addEventListener('click', onTap);
+  }
+</script>
