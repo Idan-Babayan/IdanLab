@@ -107,18 +107,22 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 
 ## The open picture under a finger
 
-`starlight-image-zoom` opens a writeup's picture and shuts it, and `ImageZoomTouch.astro` decides what a finger does in between. A mouse and a keyboard send no touch and meet only the rules about a resize and about asking twice. See D227, D229.
+`starlight-image-zoom` opens a writeup's picture and shuts it, and `ImageZoomTouch.astro` decides what a finger does in between, and where the picture lies on a page the reader has magnified. A mouse and a keyboard send no touch and meet only the rules about a resize, about asking twice, about the ring and about a magnified page. See D227, D229, D235, D237.
 
 - **The open picture answers its own touches:** two fingers enlarge it, at most as far as a browser magnifies a page, and one moves it, so the page neither zooms nor scrolls. It shuts on a short still tap, a press of its button, Escape, Android's back gesture, a turn or a split screen. The button takes a press of any length, and a slip, as long as the finger lifts on it.
-- **Once the picture starts to shut, a swipe scrolls the page.** The finger goes through the dialog (`pointer-events: none`), because Chrome drops a whole swipe when the element it began on is removed before the page scrolls, and it lets the page go, which the plugin holds until the picture is home. A tap then does nothing, or a double tap could open the picture again.
+- **Once the picture starts to shut, a swipe is the page's.** On Android it scrolls the page. On an iPhone Safari scrolls nothing for it, and the next swipe scrolls as usual. The finger goes through the dialog (`pointer-events: none`), because Chrome drops a whole swipe when the element it began on is removed before the page scrolls, and it lets the page go, which the plugin holds until the picture is home. A tap then does nothing, or a double tap could open the picture again.
 - **On a device with a touch screen, a resize that a browser's bars can explain never reaches the plugin,** which shuts its picture on every one: a phone sends one whenever its browser's bar moves. Such a resize leaves the layout as wide as it was when the picture opened, and about as tall (`BEYOND_BARS`). This holds only while the script's listener is added before the plugin's.
 - **Any touch screen counts (`any-pointer: coarse`),** because some Samsung phones say that they hover. So on a laptop with a touch screen a slightly taller or lower window no longer shuts the picture.
 - **Only a resize that shut the picture moves the writeup:** a picture that the new layout left off the screen is brought back.
 - **Asked twice, the picture shuts at once.** A page can turn down one Escape or back gesture. The next has the browser shut the dialog itself, and the plugin then waits with the page locked. So the dialog's `close` event sends the window a resize, which makes the plugin finish.
-- **The touches are claimed twice, and both stay:** cancelled as a finger goes down, and `touch-action: none`. With the second alone Safari still sends a click after most pinches and slow drags, and any click shuts the picture. So the click of a tap, or of the button, is sent by the script.
-- **On a page magnified before the picture opened, the touches stay the browser's** until the page is back at its own size, or the reader could not pinch it back.
-- **An inline SVG is left to the plugin,** the resize included: it has no `offsetWidth` to place it by. Only asking twice is answered for one.
-- The price is the browser's long-press menu, which an open picture no longer brings: accepted, because the same picture in the writeup still does. The caption can no longer be enlarged either, because two fingers enlarge the picture alone.
+- **On an iPhone the touches are claimed twice, and both stay:** cancelled as a finger goes down, and `touch-action: none`. With the second alone Safari still sends a click after most pinches and slow drags, and any click shuts the picture. So the click of a tap, or of the button, is sent by the script. Elsewhere the first does it alone, because after a tap on a box with `touch-action: none` Chrome for Android can leave the next gesture unheard, and the swipe that follows the tap that shut the picture scrolls nothing.
+- **On a page magnified before the picture opened,** by a pinch or a laptop's trackpad, the picture opens over the part on the screen, it and its button as large and in the same place as on a page at its own size. The touches are the picture's there too, and the page keeps its zoom and its place. The dialog is put there before the plugin opens it, on the `<template>` the plugin copies it from, because Chrome scrolls such a page to the button as the dialog opens. The root's `scroll-padding-top` is 0 meanwhile, because a desktop WebKit scrolls to keep the button clear of it. The dialog comes after whenever `visualViewport` tells of another place, because a slow phone's Chrome can say where a finger has moved the page only once the picture is open, seconds late.
+- **There a place is read against the dialog's own rectangle,** never against `visualViewport`'s offset: Safari counts a rectangle and a touch from the corner of what is on the screen, other browsers from the layout's. Safari also shrinks `window.innerWidth` and leaves `100dvh` behind when its bar moves, so the dialog's height comes from the visual viewport, and the picture's size and its way home are worked out again.
+- **The close button wears its ring only when a key opened the picture.** The dialog focuses the button however it was opened, so without a key the script has the button let the focus go and take it back with `focusVisible: false`. The ring is back once the reader tabs to it.
+- **An open picture shows no caption** (`showCaptions: false` in `astro.config.mjs`). The plugin's is the alt text, which the picture keeps, and every picture has a caption of its own in the writeup.
+- **The arrows in both zoom buttons,** the writeup's and the dialog's, read `--tp-hud-ink` (`components.css`): the plugin gives them no colour, and an iPhone paints such a button system blue.
+- **An inline SVG is left to the plugin,** the resize and its place on a magnified page included: it has no `offsetWidth` to place it by. Only asking twice and the ring are answered for one.
+- The price is the browser's long-press menu, which an open picture no longer brings: accepted, because the same picture in the writeup still does.
 
 ## The sidebar
 
@@ -163,6 +167,11 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - A fork of `starlight-image-zoom`: rejected, a script beside it is additive. See D227.
 - Leaving a tap to the browser, as a swipe is, while the open picture shuts: rejected, a slow double tap would shut it and open it again. See D229.
 - `(hover: none)` as the sign of a phone, for the open picture's resize rule: rejected, some Samsung phones say that they hover. See D229.
+- The open picture without its caption only on a phone held sideways, or with room kept for it: rejected, it covers pictures on a laptop too, and most pictures would shrink by about a quarter on an iPhone held sideways. See D235.
+- On a magnified page, placing the open picture's dialog once it is open: rejected, in Chrome the page has moved by then. See D235.
+- Ignoring a tap on a picture while the page is magnified: rejected, the picture seems dead. See D235.
+- `touch-action: none` on the open picture on every device: rejected, Chrome for Android loses the swipe after the closing tap. See D237.
+- The open picture without `touch-action: none` on any device: rejected, Safari can pan the page under it although the touch is cancelled. See D237.
 - Emoji sidebar markers: rejected, the platform groups carry CSS dots. See D009.
 - A series of glows repeating down the page's left edge, under the sidebar: rejected, for a calmer page. See D156.
 - The sidebar lit by the coloured blocks of the article beside it: rejected, a light placed by script trails compositor scrolling. See D156.

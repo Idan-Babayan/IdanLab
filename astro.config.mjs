@@ -126,7 +126,10 @@ export default defineConfig({
         // keyed to the two themes above, so changing either theme needs a new table.
         plugins: [pluginTerminal()],
       },
-      plugins: [starlightImageZoom()],
+      // An open picture shows no caption. The plugin's is the alt text, written for screen readers, and every
+      // picture has a caption of its own in the writeup (.claude/rules/spec/chrome.md, "The open picture under
+      // a finger"). The picture keeps its alt text.
+      plugins: [starlightImageZoom({ showCaptions: false })],
       // Site search ranking. Starlight's own defaults for the other options still apply (pageLength
       // 0.1, termFrequency 0.1, termSaturation 2, termSimilarity 9); this weights the fields
       // plugins/remark-inject-search-meta.mjs writes, keeping title at Pagefind's 5. level has to

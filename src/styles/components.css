@@ -1362,8 +1362,14 @@ html[data-theme="light"] .sl-markdown-content .cl {
    The collar gives the ring back its usual surroundings: a box-shadow in the page colour, spread to the
    offset plus the ring width plus 2px (2 + 2 + 2), so the ring sits on page on both sides, as it does
    everywhere else. The ring's own width, offset and colour stay the shared rule's; the collar exists only
-   while the chip is focused, which is the only time the chip exists at all. */
+   while the chip is focused, which is the only time the chip exists at all.
+   The arrows in it, and in the open picture's close button, which wears the same class, read the bar's ink.
+   The plugin gives neither a colour, so each browser used its own for a button, and an iPhone's is system
+   blue. */
 @layer components {
+.starlight-image-zoom-control {
+  color: var(--tp-hud-ink);
+}
 .sl-markdown-content .starlight-image-zoom-control:focus-visible {
   box-shadow: 0 0 0 6px var(--sl-color-bg);
 }

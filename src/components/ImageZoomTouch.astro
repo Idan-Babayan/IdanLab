@@ -1,11 +1,12 @@
 ---
 // src/components/ImageZoomTouch.astro
 //
-// What a finger does to an open picture. Script only, rendered by overrides/MarkdownContent.astro, the
-// override that brings starlight-image-zoom's own script, so the two are always on the same pages. Two
-// fingers enlarge the picture itself and one moves it, so the page is never magnified. It shuts on a short
-// still tap, a press of its button, Escape, Android's back gesture, a turn or a split screen. A mouse and a
-// keyboard send no touch and meet only "The resize" and "Asked twice" below.
+// What a finger does to an open picture, and how one opens on a page the reader has magnified. Script only,
+// rendered by overrides/MarkdownContent.astro, the override that brings starlight-image-zoom's own script, so
+// the two are always on the same pages. Two fingers enlarge the picture itself and one moves it, so the page
+// is never magnified. It shuts on a short still tap, a press of its button, Escape, Android's back gesture, a
+// turn or a split screen. A mouse and a keyboard send no touch and meet only "The resize", "Asked twice",
+// "The ring" and "A magnified page" below.
 //
 // Why. The plugin shuts its picture on every resize of the window, and a phone sends one whenever its
 // browser's bar moves. Left to the browser, a pinch magnified the whole page, so the next drag moved the
@@ -19,12 +20,14 @@
 // order they were added, capture or not, so this one has to be added before the plugin's. It is: the plugin
 // adds its own once the page is parsed and the browser is idle.
 //
-// The touches. The open picture takes them whole, by two means. The browser's handling is cancelled as a
-// finger goes down, because with `touch-action: none` alone Safari takes the touch away from a finger that
-// starts slowly, and sends a click after it, and after most pinches, which shuts the picture. And
-// `touch-action: none` stays on as well, because once, on a simulator that had stalled, Safari panned the
-// page under the picture although the touch had been cancelled. So the one click that should come, a plain
-// tap's or the button's, is sent from here, and the plugin does with it what it does with any click.
+// The touches. The open picture takes them whole. The browser's handling is cancelled as a finger goes down,
+// because with `touch-action: none` alone Safari takes the touch away from a finger that starts slowly, and
+// sends a click after it, and after most pinches, which shuts the picture. On an iPhone `touch-action: none`
+// stays on as well, because once, on a simulator that had stalled, Safari panned the page under the picture
+// although the touch had been cancelled. It is on nowhere else, because after a tap on a box that has it Chrome
+// for Android can leave the next gesture unheard, and the swipe that follows the tap that shut the picture then
+// scrolls nothing. So the one click that should come, a plain tap's or the button's, is sent from here, and the
+// plugin does with it what it does with any click.
 //
 // The shutting. A finger that comes down while the picture is on its way home is the page's, and two things
 // stood in its way. It goes through the dialog, because Chrome drops a whole swipe when the element it began on
@@ -38,23 +41,50 @@
 // dialog's `close` event comes then and at no other time, because the plugin removes the dialog without
 // closing it, and a resize makes the plugin finish at once.
 //
+// The ring. The button's focus ring is for a reader at the keyboard, but the dialog focuses its button by
+// itself as it opens. Safari then draws the ring every time, Chrome and Firefox whenever no control was clicked
+// before the picture. So unless a key opened it, the button lets the focus go and takes it back without the
+// ring. (It lets go first, because `focusVisible` does nothing on a button that already has the focus.) The ring
+// is back once the reader tabs to the button. A browser without `focusVisible` (before Chrome 145, Firefox 104
+// and Safari 18.4) draws it as it did.
+//
+// A magnified page. After a pinch, or a laptop's trackpad, the screen shows a part of the layout, and the
+// plugin lays its dialog over all of it. So the dialog is put over that part instead, at the page's own size,
+// and its button, the safe areas and the picture come with it. That is done before the plugin opens it, on the
+// <template> the plugin copies it from, because Chrome scrolls such a page to the button the moment the button
+// is focused. On a desktop WebKit does it a moment later, to keep the button clear of the page's
+// `scroll-padding-top`, so that is 0 while the picture is open.
+//
+// It is also done again whenever the browser tells the page of another place. A slow phone's Chrome can say
+// where a finger has moved the page only seconds later, when the picture is open already, and by then the
+// button may lie off the screen.
+//
+// Two of the plugin's own numbers no longer hold there, and are worked out again: the picture's size, taken
+// from `window.innerWidth`, which Safari shrinks as the page grows, and its way home, worked out as if the
+// dialog began where places are counted from. That corner is not the same everywhere either. Safari counts a
+// rectangle and a touch from the corner of what is on the screen, other browsers from the layout's
+// (webkit.org/b/257375). So a finger is placed by the dialog's own rectangle, which each browser counts as it
+// counts the finger.
+//
 // The pose. The picture is posed through its `scale` and `translate`, which leaves the plugin's `transform`
 // to the plugin. The pose lives in an animation that is held, so moving the picture writes no attribute
 // (.claude/rules/spec/css.md, "No frame writes an attribute").
 //
 // An SVG stays the plugin's, which opens those too: an SVG element has no offsetWidth to pose it by. So of
-// all this only "Asked twice" applies to one.
+// all this only "Asked twice" and "The ring" apply to one.
 //
-// Internal surface, starlight-image-zoom 0.16.3, reached at runtime only: the four names below, the one button
-// in the dialog, the `resize` listener and the `click` listener on the document, which shut the picture, and
-// the transition of `transform` that carries it home. Re-check them on every upgrade of the plugin
-// (.claude/rules/spec/infra.md, "Upgrade path").
+// Internal surface, starlight-image-zoom 0.16.3, reached at runtime only: the five names below, the one button
+// in the dialog, which has the focus once the dialog is open, the size, the place and the way home (its
+// `data-zoom-transform`) that are written on the copy, the `resize` listener and the `click` listener on the
+// document, which shut the picture, and the transition of `transform` that carries it home. Re-check them on
+// every upgrade of the plugin (.claude/rules/spec/infra.md, "Upgrade path").
 ---
 
 <script>
-  /** The plugin's names: the class <body> has while a picture is open, its dialog, the copy of the picture the
-      dialog shows, and the picture in the page, hidden meanwhile. */
+  /** The plugin's names: the class <body> has while a picture is open, what the dialog is copied from, the
+      dialog, the copy of the picture it shows, and the picture in the page, hidden meanwhile. */
   const OPENED = 'starlight-image-zoom-opened';
+  const PATTERN = 'starlight-image-zoom template';
   const DIALOG = '.starlight-image-zoom-dialog';
   const COPY = '.starlight-image-zoom-image';
   const SOURCE = '.starlight-image-zoom-source';
@@ -65,7 +95,10 @@
   const MAX_SCALE = 5;
   /** A change of the layout's height that no browser's bars make, and a split screen does, in points. */
   const BEYOND_BARS = 200;
+  /** From how many times on a page counts as magnified. */
+  const MAGNIFIED = 1.02;
 
+  /** Counted in the dialog's own points, which on a magnified page are points of the screen as well. */
   interface Grip { x: number; y: number; apart: number }
   /** `button` is the dialog's, when the finger went down on it. */
   interface Tap { x: number; y: number; at: number; button: Element | null }
@@ -76,7 +109,7 @@
 
   let dialog: HTMLDialogElement | null = null;
   let picture: HTMLImageElement | null = null;
-  let source: Element | null = null;
+  let source: HTMLImageElement | null = null;
   /** The layout's size as the picture opened, and whether a resize has shut the picture. */
   let width = 0;
   let height = 0;
@@ -90,16 +123,34 @@
   /** The dialog of a picture that is on its way home, and whether the finger came down meanwhile. */
   let leaving: HTMLDialogElement | null = null;
   let late = false;
+  /** Whether the last click was made by a key. */
+  let byKey = false;
+  /** Where the dialog was last put, as a transform: none on a page at its own size. */
+  let laid = '';
+
+  /** How many times the reader has magnified the page. (Safari's visualViewport.scale is late after a pinch, its
+      width is not.) */
+  function magnified(): number {
+    return root.clientWidth / viewport.width;
+  }
+
+  /** The dialog's corner, as this browser counts places, and how many of the dialog's points one of the page's
+      is. Asked of the dialog itself, because on a magnified page Safari counts from the corner of what is on the
+      screen, and other browsers from the corner of the layout. */
+  function bearings(): { left: number; top: number; ratio: number } {
+    const { left, top, width: across } = dialog!.getBoundingClientRect();
+    return { left, top, ratio: dialog!.offsetWidth / across };
+  }
 
   /** Between the first two fingers: where the middle is, and how far apart they are. */
   function grip(fingers: TouchList): Grip {
+    const { left, top, ratio } = bearings();
     const a = fingers.item(0)!;
-    const b = fingers.item(1);
-    if (b === null) return { x: a.clientX, y: a.clientY, apart: 0 };
+    const b = fingers.item(1) ?? a;
     return {
-      x: (a.clientX + b.clientX) / 2,
-      y: (a.clientY + b.clientY) / 2,
-      apart: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      x: ((a.clientX + b.clientX) / 2 - left) * ratio,
+      y: ((a.clientY + b.clientY) / 2 - top) * ratio,
+      apart: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) * ratio,
     };
   }
 
@@ -113,21 +164,55 @@
     return Math.max(-limit, Math.min(limit, value));
   }
 
-  /** A reader who had already magnified the page when the picture opened sees a part of it, and has to be able
-      to pinch the page back. So the touches are the browser's until the page is at its own size again.
-      (Safari's visualViewport.scale is late after a pinch, its width is not.) */
-  function magnified(): boolean {
-    return viewport.width * 1.02 < root.clientWidth;
+  /** The transform that puts a dialog over the part of a magnified page that is on the screen, at the page's own
+      size. None on a page at its own size. */
+  function place(): string {
+    const times = magnified();
+    if (times < MAGNIFIED) return '';
+    return `translate(${viewport.offsetLeft}px, ${viewport.offsetTop}px) scale(${1 / times})`;
   }
 
-  function claim(): void {
-    if (dialog !== null) dialog.style.touchAction = magnified() ? '' : 'none';
+  /** Puts a dialog there, as large as the screen. (The plugin's own 100dvh does not follow Safari's bar on a
+      magnified page.) */
+  function lay(over: HTMLDialogElement): void {
+    laid = place();
+    over.style.transform = laid;
+    over.style.transformOrigin = laid && '0 0';
+    over.style.height = laid && `${viewport.height * magnified()}px`;
+  }
+
+  /** In a dialog that was put there: the picture's size and its way home, worked out again. */
+  function refit(shown: HTMLDialogElement, copy: HTMLImageElement, from: HTMLImageElement): void {
+    const { left, top, ratio } = bearings();
+    const [across, down] = [shown.offsetWidth, shown.offsetHeight];
+    const [planned, plannedDown] = [parseFloat(copy.style.width), parseFloat(copy.style.height)];
+    // As large as fits, and no larger than the file.
+    const grown = Math.min(across / planned, down / plannedDown, Math.max(1, from.naturalWidth / planned));
+    const w = planned * grown;
+    const h = plannedDown * grown;
+    const home = from.getBoundingClientRect();
+    const scaleX = (home.width * ratio) / w;
+    const scaleY = (home.height * ratio) / h;
+    const moveX = ((home.left + home.width / 2 - left) * ratio - across / 2) / scaleX;
+    const moveY = ((home.top + home.height / 2 - top) * ratio - down / 2) / scaleY;
+    const way = `scale(${scaleX}, ${scaleY}) translate3d(${moveX}px, ${moveY}px, 0)`;
+    copy.dataset.zoomTransform = way;
+    Object.assign(copy.style, {
+      width: `${w}px`, height: `${h}px`, left: `${(across - w) / 2}px`, top: `${(down - h) / 2}px`,
+    });
+  }
+
+  /** The browser told the page of another place while a picture is open. */
+  function follow(): void {
+    if (dialog === null || picture === null || source === null || place() === laid) return;
+    lay(dialog);
+    refit(dialog, picture, source);
   }
 
   function onStart(event: TouchEvent): void {
     was = null;
     tap = null;
-    if (dialog === null || magnified()) return;
+    if (dialog === null) return;
     event.preventDefault();
     was = grip(event.touches);
     if (event.touches.length > 1) return;
@@ -169,32 +254,52 @@
       was = grip(event.touches);
       return;
     }
-    const { x: upX, y: upY } = was;
     was = null;
     if (tap === null || event.type !== 'touchend') return;
+    const { clientX, clientY } = event.changedTouches.item(0)!;
     // The button takes any press that ends on it, as buttons do, and the picture a short one.
     const meant = tap.button === null
       ? event.timeStamp - tap.at <= TAP_TIME
-      : tap.button.contains(document.elementFromPoint(upX, upY));
+      : tap.button.contains(document.elementFromPoint(clientX, clientY));
     if (!meant) return;
     event.preventDefault();
-    const click = { bubbles: true, cancelable: true, view: window, detail: 1, clientX: tap.x, clientY: tap.y };
+    const click = { bubbles: true, cancelable: true, view: window, detail: 1, clientX, clientY };
     event.target?.dispatchEvent(new MouseEvent('click', click));
   }
 
   function onOpen(): void {
     const opened = document.querySelector(DIALOG) as HTMLDialogElement | null;
-    const copy = opened?.querySelector(COPY) ?? null;
+    if (opened === null) return;
     // Asked twice, the browser shuts the dialog itself, and a resize makes the plugin finish.
-    opened?.addEventListener('close', () => window.dispatchEvent(new Event('resize')));
-    // An SVG, left to the plugin: with no dialog here, nothing else in this script applies to it.
-    if (opened === null || !(copy instanceof HTMLImageElement)) return;
+    opened.addEventListener('close', () => window.dispatchEvent(new Event('resize')));
+    // No key opened it, so no ring.
+    if (!byKey) {
+      const button = opened.querySelector('button');
+      button?.blur();
+      button?.focus({ focusVisible: false, preventScroll: true });
+    }
+    const copy = opened.querySelector(COPY);
+    // An SVG, left to the plugin, and its dialog left where the plugin has it: with no dialog here, nothing else
+    // in this script applies to it.
+    if (!(copy instanceof HTMLImageElement)) {
+      opened.removeAttribute('style');
+      return;
+    }
     dialog = opened;
     picture = copy;
-    source = document.querySelector(SOURCE);
+    source = document.querySelector(SOURCE) as HTMLImageElement;
     width = root.clientWidth;
     height = root.clientHeight;
-    claim();
+    // Only Safari on an iPhone or an iPad knows this property.
+    if (CSS.supports('-webkit-touch-callout', 'none')) dialog.style.touchAction = 'none';
+    // The page is magnified, and the dialog lies over the part on the screen: the picture sets off from there.
+    if (laid !== '') {
+      root.style.scrollPaddingTop = '0';
+      refit(dialog, picture, source);
+      Object.assign(picture.style, { transition: 'none', transform: picture.dataset.zoomTransform });
+      picture.getBoundingClientRect();
+      Object.assign(picture.style, { transition: '', transform: '' });
+    }
     dialog.addEventListener('touchstart', onStart, { passive: false });
     dialog.addEventListener('touchmove', onMove, { passive: false });
     dialog.addEventListener('touchend', onLift, { passive: false });
@@ -205,9 +310,12 @@
     // A turn shut it, or a split screen: the writeup is laid out anew, and Safari can leave it hundreds of
     // pixels away. A reader who lost the picture that way is brought back to it. No other close moves the page.
     if (resized && source !== null) {
-      const { top, bottom } = source.getBoundingClientRect();
-      const middle = (top + bottom) / 2;
-      if (middle < 0 || middle > window.innerHeight) source.scrollIntoView({ block: 'center', behavior: 'instant' });
+      // Its middle, from the corner of what is on the screen: counted on the page, where every browser agrees.
+      const { left, top, width: across, height: down } = source.getBoundingClientRect();
+      const toX = left + across / 2 + window.scrollX - viewport.pageLeft;
+      const toY = top + down / 2 + window.scrollY - viewport.pageTop;
+      const seen = toX >= 0 && toX <= viewport.width && toY >= 0 && toY <= viewport.height;
+      if (!seen) source.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     }
     // The enlarged picture shrinks back while the plugin's own move carries it home.
     if (pose !== null && picture !== null && picture.isConnected) {
@@ -217,6 +325,7 @@
       pose.cancel();
     }
     if (dialog !== null && touchScreen.matches) dialog.style.pointerEvents = 'none';
+    root.style.scrollPaddingTop = '';
     leaving = dialog;
     dialog = null;
     picture = null;
@@ -245,7 +354,15 @@
     if (bars) event.stopImmediatePropagation();
     else resized = true;
   }, true);
-  viewport.addEventListener('resize', claim);
+  viewport.addEventListener('scroll', follow);
+  viewport.addEventListener('resize', follow);
+  // The click that opens a picture is one of these, heard before the plugin hears it. A key's has no detail.
+  window.addEventListener('click', (event) => {
+    byKey = event.detail === 0;
+    const pattern = document.querySelector(PATTERN) as HTMLTemplateElement | null;
+    const made = pattern?.content.querySelector('dialog');
+    if (made && dialog === null) lay(made);
+  }, true);
 
   // The plugin opens and shuts its picture by a class on <body>.
   new MutationObserver(() => {

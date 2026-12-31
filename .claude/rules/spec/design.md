@@ -36,7 +36,7 @@ paths:
 
 ## Focus rings and the skip link
 
-The focus ring is an accessibility feature first: never removed, only aimed. One token sets every ring's colour, one rule draws every ring (D064).
+The focus ring is an accessibility feature first: never removed, only aimed, but for two text fields (below). One token sets every ring's colour, one rule draws every ring (D064).
 
 - `--focus-ring` defaults on `:root` to `var(--sl-color-text-accent)`. The shared rule is the only rule in `base.css`: 2px solid at a 2px offset, on `:focus-visible` for the controls it lists.
   - `:focus-visible`, never `:focus`: keyboard only.
@@ -48,8 +48,9 @@ The focus ring is an accessibility feature first: never removed, only aimed. One
 - **The one carve-out:** the decorative `--flag-gold` misses the non-text bar on paper, so light flag rings read the AA golds (`--flag-gold-val`, FlagCapture's `--fc-val`; D126).
 - **Geometry exceptions:** a content toggle's summary re-declares Starlight's marker pair (a negative `margin-inline-start`, an equal `padding-inline-start`) inset by the card's inline padding minus its block padding, a literal in `prose.css`, as the open body's end padding is in `components.css`: a change to the card's padding changes both by hand (D070). An overflowing Expressive Code `<pre>` takes focus, but the frame's header paints over its ring, so the ring is drawn on the frame by `.expressive-code .frame:has(> pre:focus-visible)` in `chrome.css`: `:has()`, never `:focus-within`, which fires on clicks (D071).
 - **The image-zoom control** keeps the shared ring and, while focused, a 6px collar in `--sl-color-bg` (`components.css`), so the ring sits on page, not on the screenshot. 6px is the offset plus the ring plus 2px, a literal: a change to the ring's width or offset changes it by hand (D126).
-- A clicked wide code block shows the ring: Chromium matches `:focus-visible` on a keyboard-scrollable region even for pointer focus. Correct, not a bug.
-- **The one suppression:** `SecretTerminal`'s `.term-input` sets `outline: none`, because a terminal's indicator is its caret (`caret-color`), and it is the terminal's only, auto-focused control.
+- **Two text fields go without the ring:**
+  - `SecretTerminal`'s `.term-input` sets `outline: none`, because a terminal's indicator is its caret (`caret-color`), and it is the terminal's only, auto-focused control;
+  - the search field sets `--focus-ring` to transparent (`chrome.css`), because a browser matches `:focus-visible` on a text field however it was focused, so the ring would come with every click. Its thin border, which turns lime, and its caret show focus, and a contrast theme still draws the ring. See D236.
 - On focus the skip link is one of the bar's words, on every page: the HUD's capitals in the primary button's colours, in a box the search box's height, ending with its ring above the hairline. On a Starlight page it covers the name, its top computed from `--sl-nav-height` (`.sl-skip-link` in `chrome.css`).
 - The capitals reach the accessible name ("SKIP TO CONTENT"): keeping Starlight's case would take an `aria-label`, which means forking `SkipLink`.
 
@@ -134,6 +135,8 @@ The colours a writeup's classification wears on the landings, the writeup row an
 - The lead label in Title Case: rejected, it reads as a chip, not a callout label. See D184.
 - A VulnHub overview's second part loose under the card (it reads disconnected), after a line break alone (a block people skip), under the plain grey rule (it needs colour), in a callout of its own (Intel's colours), or without its `Target` label (it fits less well): rejected. See D230.
 - A negative offset drawing the image-zoom control's ring inside its chip, and thickening any ring: rejected, a ring is fixed by its colour, never its geometry or width. See D126.
+- `outline: none` on the search field: rejected, it takes the ring from contrast themes too. See D236.
+- The search field's ring on the field's own edge, or a script that tells a key from a mouse there: rejected, the first is still a thicker line on every click, the second a script for one field. See D236.
 - JetBrains Mono for About's prose, and a Geist 500 face for one line: rejected, About is read, and its roles read 400. See D201.
 - Geist 700 for prose bold or a toggle title: rejected, it out-shouts the text beside it. See D225.
 - JetBrains Mono for toggle titles: rejected, they read as terminal voice, not as labels. See D225.
