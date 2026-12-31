@@ -1231,6 +1231,14 @@ site-search button[data-open-modal]:focus-visible {
   color: var(--tp-lime-ink);
 }
 
+/* The search field shows focus by its own thin border, which Starlight turns to the accent, and by its
+   caret, not by the ring. A browser matches :focus-visible on a text field however it was focused, so the
+   ring came with every click that opens the search, and it is for the keyboard (base.css). Transparent and
+   not `outline: none`, because a contrast theme gives an outline its own colour and so still draws it. */
+#starlight__search .pagefind-ui__search-input {
+  --focus-ring: transparent;
+}
+
 /* GitHub: Starlight's social icon, wherever Starlight puts it (the bar, and the phone menu's footer),
    at 16px in the muted label colour, lime under the pointer, the shared ring for the keyboard. In the
    bar it reads the ink at rest (after the theme toggle, below). */

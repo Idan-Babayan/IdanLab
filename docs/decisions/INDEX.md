@@ -66,7 +66,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D061 | 2026-07-12 | css | Code-block min-content width leak contained at `.main-pane` (min-width: 0), verified in-browser | active |
 | D062 | 2026-07-13 | design | Marketing About-page touch targets meet WCAG 2.2 minimum (24px) via layout-neutral hit-area growth | active |
 | D063 | 2026-07-13 | marketing | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127, D187 |
-| D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127 |
+| D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127, D236 |
 | D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
 | D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
 | D067 | 2026-07-17 | landings | Landing stats: resting HTML holds final values, no flash | amended by D187 |
@@ -238,3 +238,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D233 | 2026-12-30 | components | AttackPath's strip carries an empty `tabindex`, never `-1` | active |
 | D234 | 2026-12-30 | docs | A spec module has one limit, 40,000 characters, and is never split for its size | active |
 | D235 | 2026-12-31 | chrome | An open picture lies over what the reader sees, with no caption on it | active |
+| D236 | 2026-12-31 | design | The search field shows focus by its border, not by the ring | active |
