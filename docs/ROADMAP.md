@@ -9,12 +9,10 @@
 
 ## Now (in progress)
 
-- [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
-- [DESIGN] **Look at the 404 on an iPhone with a Dynamic Island once it is rebuilt,** held sideways both
-  ways round: edge to edge, the phone layout, the title's size and the text clear of the island, as on the
-  other pages (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways
-  stays a phone"). If text sits under the island, record the model and the iOS version before changing
-  anything.
+- [DESIGN] **Look at the 404 on an iPhone with a Dynamic Island,** held sideways both ways round: edge to
+  edge, the phone layout, and the field, the letters and the text clear of the island, as on the other
+  pages (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways stays a
+  phone"). If anything sits under the island, record the model and the iOS version before changing it.
 - [ENG] WriteupMeta filter routes: `/platform`, `/os` and `/environment` do not exist, so the three
   navigational chips render as non-interactive `<span>` rather than `<a>`. The anchors kept commented in
   `WriteupMeta.astro` are a starting point, not a drop-in swap: they lack the live spans' visually hidden

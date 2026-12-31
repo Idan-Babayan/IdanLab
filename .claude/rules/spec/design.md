@@ -20,9 +20,9 @@ paths:
 
 - **Lime**, the site accent: the default focus ring, the h2 marker and rule, the lead label, a link under the pointer, the current h2 in the TOC. HackTheBox's hue shares its hex by coincidence, never its token.
 - **Cyan**, the universal secondary (`--tp-cyan`, `--pf-accent-2`, marketing `--cyan`): prose links and their rings, the h3 (in the softer `--tp-h3-ink`), the landing duotone's partner, and recon in a writeup (the recon callout, the port label). Toggle titles stay text-coloured so cyan stays the link colour.
-- **Magenta** (marketing `--magenta`): the marketing pages' third accent and glow; in a writeup, the vuln callout's voice and privilege in code (see `components.md`, "Callout", and `code.md`, "Code-block colour roles").
+- **Magenta** (marketing `--magenta`): the marketing pages' third accent and glow; in a writeup, the vuln callout's voice and privilege in code (see `components.md`, "Callout", and `code.md`, "Code-block colour roles"); on the 404, a wrong letter, in the callout's dark hue and its paper ink as literals (`--nf-wrong`), so keep each copy equal.
 - **Violet** (marketing `--violet`): the marketing pages' fourth accent, reflection: home's Reflection phase, About's fourth trait, Reporting and last arc. It is not the taxonomy's violet.
-- **Flag gold** (`--flag-gold` and its `-val`, `-display`, `-root`, `-current` tokens): the loot signal, a reward the reader captures (flag headings and TOC entries, FlagCapture, the loot callout, AttackPath's goal; `components.md`, "FlagCapture and the flag gold").
+- **Flag gold** (`--flag-gold` and its `-val`, `-display`, `-root`, `-current` tokens): the loot signal, a reward the reader captures (flag headings and TOC entries, FlagCapture, the loot callout, AttackPath's goal; `components.md`, "FlagCapture and the flag gold"), and on the 404 whatever leads to `/secret`.
 - **Waypoint amber** (`--pw-amber` and its `-ink`, `-rgb` tokens): PasswordReveal's alone, a secret captured on the way (`components.md`, "PasswordReveal and the waypoint amber"). Gold and amber share one idea, so neither ever names a platform, a rating or a category. The amber's values are literals, never a `color-mix()` over other custom properties or the gold's tokens (D041), and `--pw-amber-rgb` sits on the bare `:root`: under a theme selector, a page with no `data-theme` would leave it undefined, voiding every `rgba()` that reads it.
 - **Platforms:** HackTheBox lime, VulnHub red, PicoCTF purple, OverTheWire Canary, a cool yellow apart from the flag gold and HackTheBox's lime (D127).
 - **Difficulty** (HackTheBox and VulnHub, ordinal): sky, violet, magenta, orange, cold to hot, saturation rising with the rating; the pips carry the order for anyone who cannot read hue. **Categories** (PicoCTF, nominal): General Skills teal, Cryptography violet, Web Exploitation blue, Forensics coral, Reverse Engineering orange, Binary Exploitation rose.
@@ -36,7 +36,7 @@ paths:
 
 ## Focus rings and the skip link
 
-The focus ring is an accessibility feature first: never removed, only aimed, but for two text fields (below). One token sets every ring's colour, one rule draws every ring (D064).
+The focus ring is an accessibility feature first: never removed, only aimed, but for three text fields (below). One token sets every ring's colour, one rule draws every ring (D064).
 
 - `--focus-ring` defaults on `:root` to `var(--sl-color-text-accent)`. The shared rule is the only rule in `base.css`: 2px solid at a 2px offset, on `:focus-visible` for the controls it lists.
   - `:focus-visible`, never `:focus`: keyboard only.
@@ -48,9 +48,10 @@ The focus ring is an accessibility feature first: never removed, only aimed, but
 - **The one carve-out:** the decorative `--flag-gold` misses the non-text bar on paper, so light flag rings read the AA golds (`--flag-gold-val`, FlagCapture's `--fc-val`; D126).
 - **Geometry exceptions:** a content toggle's summary re-declares Starlight's marker pair (a negative `margin-inline-start`, an equal `padding-inline-start`) inset by the card's inline padding minus its block padding, a literal in `prose.css`, as the open body's end padding is in `components.css`: a change to the card's padding changes both by hand (D070). An overflowing Expressive Code `<pre>` takes focus, but the frame's header paints over its ring, so the ring is drawn on the frame by `.expressive-code .frame:has(> pre:focus-visible)` in `chrome.css`: `:has()`, never `:focus-within`, which fires on clicks (D071).
 - **The image-zoom control** keeps the shared ring and, while focused, a 6px collar in `--sl-color-bg` (`components.css`), so the ring sits on page, not on the screenshot. 6px is the offset plus the ring plus 2px, a literal: a change to the ring's width or offset changes it by hand (D126).
-- **Two text fields go without the ring:**
+- **Three text fields go without the ring:**
   - `SecretTerminal`'s `.term-input` sets `outline: none`, because a terminal's indicator is its caret (`caret-color`), and it is the terminal's only, auto-focused control;
-  - the search field sets `--focus-ring` to transparent (`chrome.css`), because a browser matches `:focus-visible` on a text field however it was focused, so the ring would come with every click. Its thin border, which turns lime, and its caret show focus, and a contrast theme still draws the ring. See D236.
+  - the search field sets `--focus-ring` to transparent (`chrome.css`), because a browser matches `:focus-visible` on a text field however it was focused, so the ring would come with every click. Its thin border, which turns lime, and its caret show focus, and a contrast theme still draws the ring. See D236;
+  - the 404's address field does the same, for the same reason (`NotFound.astro`; D240).
 - On focus the skip link is one of the bar's words, on every page: the HUD's capitals in the primary button's colours, in a box the search box's height, ending with its ring above the hairline. On a Starlight page it covers the name, its top computed from `--sl-nav-height` (`.sl-skip-link` in `chrome.css`).
 - The capitals reach the accessible name ("SKIP TO CONTENT"): keeping Starlight's case would take an `aria-label`, which means forking `SkipLink`.
 

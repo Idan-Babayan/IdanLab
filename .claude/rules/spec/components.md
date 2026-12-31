@@ -135,6 +135,19 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - **Accessibility:** every glyph is `aria-hidden` (an `<img>` takes `alt=""`), and each value follows a visually hidden axis name ("Platform: ", "Category: ", "Operating system: ", "Environment: ") that carries `data-pagefind-ignore`.
 - **`set:html` injects a glyph verbatim,** so `inline()` in `icons.ts` strips what would reach the chip's accessible name; it is safe while no glyph holds `<text>` or `xml:space="preserve"`. A third-party credit goes in an attribute on the svg root, never in a `<metadata>` block, whose text reaches the name and the search index, or a comment, which is stripped.
 
+## The 404
+
+`NotFound.astro` shows the last part of the address in giant letters, the wrong ones hanging loose, and a field above it judges any other address as it is typed (D240). Its headline is the page's `h1`: `pages.css` hides Starlight's title.
+
+- **Its pages are built, never listed:** `routedDocs()` less the 404, and the files of `src/pages`. A page is known from the build that publishes it, and a draft never is.
+- **The first rule that fits an address wins,** in the order `judge()` holds: `/secret` in any folder, a real page, a stock reply, the right last part in the wrong folder, a folder, the beginning of a last part, a near miss, nothing. Only last parts are compared. While someone types, a folder or a beginning is not called out: letters that fit simply hold.
+- **A page is named only when it is close, and `/secret` only once it is guessed:** an address close to it is told no more than that, and its letters offer no repair.
+- **The address is a stranger's text on this site.** It is written as text, never as HTML, up to a fixed number of letters, and no link is ever built from it. What shows as a blank stays encoded, so a link cannot hang a sentence on the page, and an address that cannot be decoded shows as it came.
+- **No script moves a letter** (see `css.md`, "No frame writes an attribute"). The script reads each letter's nail and resting angle from its shape, drawn once, and every loose letter shares one CSS swing about that angle, so none is placed by hand. It measures the word in em, and CSS fits it to the column and the screen: only the browser knows this word, where the build knows a page's title (see `design.md`, "Prose and chrome type").
+- **What Syne cannot draw hangs in one piece,** in its own reading direction, because Hebrew split into letters runs backwards. The script repeats the `unicode-range` in `fonts.css`: change them together.
+- **Each loose letter or gap is a button named for what it does,** and every other letter is silent. A screen reader hears the headline and the line, and the live answer only once the typing pauses. No script focuses the field, which would open a phone's keyboard over the sign.
+- **Without JavaScript it is a finished, plain 404,** with no field. An inline script keeps that version from showing first.
+
 ## Settled, do not re-propose
 
 - Reusing FlagCapture for wargame passwords: rejected, a password is a waypoint the reader pastes, not a trophy. See D041.
@@ -163,3 +176,7 @@ The closing coda, `<aside class="principle" aria-label="Principle">` from `Princ
 - Archive copies beside a quote or a reference link: rejected, what matters lives on the page. See D183.
 - An accent, a Toggle or the citation on top for SourceQuote: rejected. See D185.
 - A source as Callout props, or a SourceQuote inside a Callout: rejected. See D219.
+- The 404 as a status code dial, a torn page to shade, a wall that knocks back, or another playable page: rejected, none finds the page. See D240.
+- The 404 always naming the nearest page: rejected, an address close to nothing would get a writeup at random. See D240.
+- Naming `/secret` in the 404's hint: rejected, the trail is the way in. See D240.
+- The 404's letters swung by a script: rejected, no frame writes a style. See D240.

@@ -18,7 +18,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D013 | 2026-06-14 | process | Git hygiene: no Claude attribution; trailer scrubbed from history | active |
 | D014 | 2026-06-14 | landings | Platform index pages: PlatformIndex + WriteupCard components | active |
 | D015 | 2026-06-14 | infra | robots.txt managed in-repo (public/robots.txt) | amended by D181 |
-| D016 | 2026-06-14 | design | Hidden easter-egg trail (themed 404 + /secret terminal) | active |
+| D016 | 2026-06-14 | design | Hidden easter-egg trail (themed 404 + /secret terminal) | amended by D240 |
 | D017 | 2026-06-14 | design | Light-mode art-direction: paper-native "risograph" | active |
 | D018 | 2026-06-14 | chrome | Sidebar: taller rows + 17rem width | active |
 | D019 | 2026-06-14 | landings | Platform-index duotone: platform color + universal cyan secondary | amended by D110 |
@@ -66,7 +66,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D061 | 2026-07-12 | css | Code-block min-content width leak contained at `.main-pane` (min-width: 0), verified in-browser | active |
 | D062 | 2026-07-13 | design | Marketing About-page touch targets meet WCAG 2.2 minimum (24px) via layout-neutral hit-area growth | active |
 | D063 | 2026-07-13 | marketing | Marketing-page keyboard focus rings (:focus-visible), matching the component-ring pattern | amended by D127, D187 |
-| D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127, D236 |
+| D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127, D236, D240 |
 | D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
 | D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
 | D067 | 2026-07-17 | landings | Landing stats: resting HTML holds final values, no flash | amended by D187 |
@@ -242,3 +242,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D237 | 2026-12-31 | chrome | An open picture has `touch-action: none` on iPhones and iPads only | active |
 | D238 | 2026-12-31 | chrome | Search opens without asking Safari to scroll the page | active |
 | D239 | 2026-12-31 | marketing | Safari's strip over Home and About is the page colour, and their glow fades in from it | active |
+| D240 | 2026-12-31 | components | The 404 hangs the visitor's address as a sign | active |
