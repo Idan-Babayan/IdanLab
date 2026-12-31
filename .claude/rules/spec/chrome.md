@@ -117,8 +117,9 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - **Asked twice, the picture shuts at once.** A page can turn down one Escape or back gesture. The next has the browser shut the dialog itself, and the plugin then waits with the page locked. So the dialog's `close` event sends the window a resize, which makes the plugin finish.
 - **The touches are claimed twice, and both stay:** cancelled as a finger goes down, and `touch-action: none`. With the second alone Safari still sends a click after most pinches and slow drags, and any click shuts the picture. So the click of a tap, or of the button, is sent by the script.
 - **On a page magnified before the picture opened, the touches stay the browser's** until the page is back at its own size, or the reader could not pinch it back.
+- **An open picture shows no caption** (`showCaptions: false` in `astro.config.mjs`). The plugin's is the alt text, which the picture keeps, and every picture has a caption of its own in the writeup.
 - **An inline SVG is left to the plugin,** the resize included: it has no `offsetWidth` to place it by. Only asking twice is answered for one.
-- The price is the browser's long-press menu, which an open picture no longer brings: accepted, because the same picture in the writeup still does. The caption can no longer be enlarged either, because two fingers enlarge the picture alone.
+- The price is the browser's long-press menu, which an open picture no longer brings: accepted, because the same picture in the writeup still does.
 
 ## The sidebar
 
