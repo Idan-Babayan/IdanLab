@@ -20,12 +20,14 @@
 // order they were added, capture or not, so this one has to be added before the plugin's. It is: the plugin
 // adds its own once the page is parsed and the browser is idle.
 //
-// The touches. The open picture takes them whole, by two means. The browser's handling is cancelled as a
-// finger goes down, because with `touch-action: none` alone Safari takes the touch away from a finger that
-// starts slowly, and sends a click after it, and after most pinches, which shuts the picture. And
-// `touch-action: none` stays on as well, because once, on a simulator that had stalled, Safari panned the
-// page under the picture although the touch had been cancelled. So the one click that should come, a plain
-// tap's or the button's, is sent from here, and the plugin does with it what it does with any click.
+// The touches. The open picture takes them whole. The browser's handling is cancelled as a finger goes down,
+// because with `touch-action: none` alone Safari takes the touch away from a finger that starts slowly, and
+// sends a click after it, and after most pinches, which shuts the picture. On an iPhone `touch-action: none`
+// stays on as well, because once, on a simulator that had stalled, Safari panned the page under the picture
+// although the touch had been cancelled. It is on nowhere else, because after a tap on a box that has it Chrome
+// for Android can leave the next gesture unheard, and the swipe that follows the tap that shut the picture then
+// scrolls nothing. So the one click that should come, a plain tap's or the button's, is sent from here, and the
+// plugin does with it what it does with any click.
 //
 // The shutting. A finger that comes down while the picture is on its way home is the page's, and two things
 // stood in its way. It goes through the dialog, because Chrome drops a whole swipe when the element it began on
@@ -288,7 +290,8 @@
     source = document.querySelector(SOURCE) as HTMLImageElement;
     width = root.clientWidth;
     height = root.clientHeight;
-    dialog.style.touchAction = 'none';
+    // Only Safari on an iPhone or an iPad knows this property.
+    if (CSS.supports('-webkit-touch-callout', 'none')) dialog.style.touchAction = 'none';
     // The page is magnified, and the dialog lies over the part on the screen: the picture sets off from there.
     if (laid !== '') {
       root.style.scrollPaddingTop = '0';
