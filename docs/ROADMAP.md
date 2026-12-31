@@ -15,13 +15,11 @@
   the bar, in both themes (`.claude/rules/spec/chrome.md`, "Safari's strip above the bar"). The Compact
   layout holds in the iOS 26 simulator. If the page shows there, record the iOS version and the tab
   layout before changing anything.
-- [DESIGN] **Confirm what opens over the page on an iPhone with a Dynamic Island:** upright, in Safari's
-  Top tab layout with its bar minimised, the one state where the page reaches down to the home indicator,
-  the open menu's footer and the end of the search's results (the keyboard put away) are clear of it. The
-  404 is looked at sideways both ways round once it is rebuilt. The pages themselves hold in the iOS 26
-  simulator (iPhone 17 Pro): edge to edge, the phone layout, the titles' size and the text clear of the
-  island (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways stays
-  a phone"). If text sits under the island, record the model and the iOS version before changing anything.
+- [DESIGN] **Look at the 404 on an iPhone with a Dynamic Island once it is rebuilt,** held sideways both
+  ways round: edge to edge, the phone layout, the title's size and the text clear of the island, as on the
+  other pages (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways
+  stays a phone"). If text sits under the island, record the model and the iOS version before changing
+  anything.
 - [ENG] WriteupMeta filter routes: `/platform`, `/os` and `/environment` do not exist, so the three
   navigational chips render as non-interactive `<span>` rather than `<a>`. The anchors kept commented in
   `WriteupMeta.astro` are a starting point, not a drop-in swap: they lack the live spans' visually hidden
