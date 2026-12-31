@@ -25,6 +25,19 @@
   frontmatter; this is the only piece left.
 
 ## Next (committed)
+- [DESIGN] **Finish the iPhone check of the strip above Home and About** (`.claude/rules/spec/marketing.md`,
+  "The bars and the skip link") with safari-check, once GitHub's Macs can hold a booted simulator again
+  (their bug: [actions/runner-images 15553](https://github.com/actions/runner-images/issues/15553)).
+  Upright it holds on iOS 27 in all three of Safari's tab layouts, and on iOS 26 in the Top one. Open, on
+  Home and on About in both themes:
+  - Held sideways, both ways round, on both iOS versions: the strip is the page colour and no line shows
+    where the glow begins. Only Home on iOS 26, one way round, is seen to hold.
+  - Upright on iOS 26 in the Bottom and Compact tab layouts, the same.
+  - About's theme button, tapped at the top of the page and filmed: the strip follows, and no band of the
+    other colour shows under it.
+  - A tap on the bar's links and on the theme button still lands, which D228 wants before `main`.
+
+  The jobs for all of it are in safari-check's history, in `jobs/` at `6d345d5`.
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").
