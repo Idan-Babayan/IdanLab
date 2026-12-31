@@ -229,7 +229,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D224 | 2026-12-24 | docs | The platform landings get a spec module of their own, and a full module splits before its target rises | amended by D234 |
 | D225 | 2026-12-24 | design | The Geist retune closes: its dials hold, Geist ships 400 and 600, and text keeps an 11px floor | active |
 | D226 | 2026-12-27 | infra | Astro 7.5 and Starlight 0.43, in four phases and one merge | active |
-| D227 | 2026-12-28 | chrome | On a phone, an open picture follows the fingers and closes only on purpose | amended by D229 |
+| D227 | 2026-12-28 | chrome | On a phone, an open picture follows the fingers and closes only on purpose | amended by D229, D235 |
 | D228 | 2026-12-28 | infra | Touch behaviour is checked on simulated phones, from a repo of its own | active |
 | D229 | 2026-12-28 | chrome | Closing an open picture is as easy as it was before D227 | active |
 | D230 | 2026-12-29 | design | A VulnHub overview takes a second part, under a hairline and a Target label | active |
@@ -237,3 +237,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D232 | 2026-12-30 | design | A page title shrinks only as far as its longest word needs | active |
 | D233 | 2026-12-30 | components | AttackPath's strip carries an empty `tabindex`, never `-1` | active |
 | D234 | 2026-12-30 | docs | A spec module has one limit, 40,000 characters, and is never split for its size | active |
+| D235 | 2026-12-31 | chrome | An open picture lies over what the reader sees, with no caption on it | active |
