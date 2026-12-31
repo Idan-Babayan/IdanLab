@@ -120,6 +120,7 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - **There a place is read against the dialog's own rectangle,** never against `visualViewport`'s offset: Safari counts a rectangle and a touch from the corner of what is on the screen, other browsers from the layout's. Safari also shrinks `window.innerWidth` and leaves `100dvh` behind when its bar moves, so the dialog's height comes from the visual viewport, and the picture's size and its way home are worked out again.
 - **The close button wears its ring only when a key opened the picture.** The dialog focuses the button however it was opened, so without a key the script has the button let the focus go and take it back with `focusVisible: false`. The ring is back once the reader tabs to it.
 - **An open picture shows no caption** (`showCaptions: false` in `astro.config.mjs`). The plugin's is the alt text, which the picture keeps, and every picture has a caption of its own in the writeup.
+- **The arrows in both zoom buttons,** the writeup's and the dialog's, read `--tp-hud-ink` (`components.css`): the plugin gives them no colour, and an iPhone paints such a button system blue.
 - **An inline SVG is left to the plugin,** the resize and its place on a magnified page included: it has no `offsetWidth` to place it by. Only asking twice and the ring are answered for one.
 - The price is the browser's long-press menu, which an open picture no longer brings: accepted, because the same picture in the writeup still does.
 
