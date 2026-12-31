@@ -56,7 +56,7 @@ Starlight's header wears the HUD of home and About: one height, one hairline, on
 - **Search** is Starlight's own button, dialog, shortcut and label, in Starlight's place: from 50rem the bar's middle column starts at the article column's edge. The box shrinks with its column and never overflows; a phone shows the magnifier alone.
 - **From 72rem, on pages with a contents column, the bar's first column is computed from the site's three-column layout,** because Starlight's template assumes its own wider contents column. That rule repeats the contents column's 15rem (`.right-sidebar-container`), and both are marked COUPLED: change them together, and keep Starlight's column gap, which both templates subtract.
 - **Where nothing can hover** (`any-hover: none`) the key chips hide: a touch screen has no Ctrl or Cmd to press. See D150.
-- **On an iPhone the page stays still as the search opens,** and as its field is tapped again. Safari scrolls a page to centre every field that takes the focus above its keyboard, so `SearchFocus.astro` has every focus of the field ask for no scroll (`preventScroll`), Starlight's own and a finger's. It changes the field's own `focus()` and never moves the focus from a focus event, or a Tab into the field would no longer select its words. On a page the reader has magnified it asks for nothing, because there the browser has to bring the field into view.
+- **On an iPhone the page stays still as the search opens,** and as its field is tapped again. Safari scrolls a page to centre every field that takes the focus above its keyboard, so `SearchFocus.astro` has every focus of the field ask for no scroll (`preventScroll`), Starlight's own and a finger's. It changes the field's own `focus()` and never moves the focus from a focus event, or a Tab into the field would no longer select its words. On a page the reader has magnified it asks for nothing, because there the browser has to bring the field into view. See D238.
 - **The right-hand end** is GitHub then the theme button; on a phone both sit in the menu's footer. The splash pages (the 404, `/secret`) have no menu, so below 50rem their bar puts the theme button in the menu button's place, beside the magnifier, all scoped to `:root:not([data-has-sidebar])`.
 
 ### The browser's own colour
@@ -173,6 +173,13 @@ Starlight's own `<mobile-starlight-toc>`, restyled below 72rem in the bar's voic
 - Ignoring a tap on a picture while the page is magnified: rejected, the picture seems dead. See D235.
 - `touch-action: none` on the open picture on every device: rejected, Chrome for Android loses the swipe after the closing tap. See D237.
 - The open picture without `touch-action: none` on any device: rejected, Safari can pan the page under it although the touch is cancelled. See D237.
+- Pinning the body while the search is open on an iPhone: rejected, it resets the bar's glass and the reading line, and brings caret and tap bugs of its own. See D238.
+- Moving the search's dialog after `visualViewport`: rejected, the page behind still jumps. See D238.
+- An override of Starlight's `Search` for the iPhone's scroll: rejected, it is a structural change for one focus option. See D238.
+- `interactive-widget=resizes-content` for the search: rejected, it changes the layout under the keyboard for every field, on Android too. See D238.
+- Moving the search's focus from a `focusout` listener: rejected, a Tab into the field no longer selects its words. See D238.
+- `preventScroll` for the search on a magnified page too: rejected, Safari stays magnified, with the start of the field off the screen. See D238.
+- Dropping the search's focus as Safari is left and taking it back on return: rejected, on iOS 27 the keyboard then waits for a tap. Without it the field stays in view, and only the page behind moves. See D238.
 - Emoji sidebar markers: rejected, the platform groups carry CSS dots. See D009.
 - A series of glows repeating down the page's left edge, under the sidebar: rejected, for a calmer page. See D156.
 - The sidebar lit by the coloured blocks of the article beside it: rejected, a light placed by script trails compositor scrolling. See D156.
