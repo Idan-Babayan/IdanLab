@@ -17,8 +17,8 @@
 // Section 2.1, "current scroll target": an entry reached by a click, back or forward, or a deep link stays
 // current until the reader scrolls away from it.
 //
-// Internal surface, Starlight 0.43.4, reached at runtime only, and one of the two exceptions, with
-// PhoneMenu.astro, to the rule that no override reaches into Starlight internals
+// Internal surface, Starlight 0.43.4, reached at runtime only, and one of the exceptions, with
+// PhoneMenu.astro and SearchFocus.astro, to the rule that no override reaches into Starlight internals
 // (.claude/rules/spec/chrome.md, "Starlight component overrides"): the TypeScript-protected `current` setter
 // of <starlight-toc>, which <mobile-starlight-toc> overrides to update `.display-current`
 // (components/MobileTableOfContents.astro), and the band geometry of getRootMargin(), mirrored below. Both
