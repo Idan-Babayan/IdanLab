@@ -1,55 +1,7 @@
 @layer starlight, tokens, base, prose, chrome, components, pages, utilities;
-/* Pages: whole-page treatments (the splash hero, the platform index and its reveal infrastructure).
+/* Pages: whole-page treatments (the platform index and its reveal infrastructure, the 404's panels).
    Layer order, not file order, decides precedence. */
-/* ══════════════════════════════════════════════
-   SPLASH HERO: Starlight's own, which the 404 opens on
-   (home has a hero of its own and never loads this file)
-   ══════════════════════════════════════════════ */
-
-/* Hero glow behind the splash. The box is the pool's own square, so the light is gone before it reaches an
-   edge at any width: a box that cuts it off draws a straight line, and on a phone that line ran behind
-   the clear bar. Its centre sits a fifth of the hero's height above the hero, and --hero-glow, its
-   radius, grows with the screen until the hero stops growing. */
 @layer pages {
-.hero {
-  position: relative;
-}
-
-.hero::before {
-  --hero-glow: min(162px + 25.5vw, 450px);
-  content: "";
-  position: absolute;
-  top: calc(-20% - var(--hero-glow));
-  left: calc(50% - var(--hero-glow));
-  width: calc(2 * var(--hero-glow));
-  aspect-ratio: 1;
-  background: radial-gradient(circle closest-side, rgba(159, 239, 0, 0.12), transparent);
-  pointer-events: none;
-  z-index: -1;
-}
-
-
-/* Light-mode ink for the splash hero title. Starlight's splash template renders the page title as
-   h1#_top INSIDE .hero (the 404 does this), so this rule and the h1#_top gradient below address the
-   same element. Both .hero h1 gradient rules that used to sit here are deleted: neither ever
-   rendered, because h1#_top outranks .hero h1 in both themes and duplicated every declaration. */
-html[data-theme="light"] .hero h1 {
-  color: #4d7c00;
-}
-
-/* The splash hero's title and tagline (the 404) grow with the safe area's width, not the whole
-   screen's. Starlight's Hero.astro sizes them in vw, so held sideways on an iPhone 17 Pro the "404" was
-   47.7px where Safari's safe area had made it 41.5, and the tagline 18.5 for 16 (owner, 2026-11-09).
-   These are Starlight's own formulas with --tp-safe-vw (tokens.css), 1vw exactly with no side inset,
-   so every other screen keeps Starlight's sizes. COUPLED to Hero.astro (Starlight 0.43.4). */
-.hero h1 {
-  font-size: clamp(var(--sl-text-3xl), calc(0.25rem + 5 * var(--tp-safe-vw)), var(--sl-text-6xl));
-}
-.hero .tagline {
-  font-size: clamp(var(--sl-text-base), calc(0.0625rem + 2 * var(--tp-safe-vw)), var(--sl-text-xl));
-}
-
-
 /* ══════════════════════════════════════════════
    PLATFORM INDEX PAGES: animated hero + writeup grid
    (src/components/PlatformIndex.astro + WriteupCard.astro)
@@ -150,8 +102,7 @@ body:has(.pi-index.pf-overthewire) { --pf-landing-accent: #f2e300; }
    measured), so its pools fade out whole. These two rules still hold it on a phone; from 50rem the
    pane rule after them cuts it first, at the pane's edges.
    (Below 390 the platform name overflowed as well until its floor was tied to the viewport on
-   2026-09-18, and the splash hero glow below spills the same way; the pair silences both, so overflow
-   on a landing is measured, never looked for.)
+   2026-09-18; the pair silences that too, so overflow on a landing is measured, never looked for.)
    IT TAKES BOTH RULES. A rule on either box ALONE measures as doing nothing at all. Overflow
    propagates to the viewport from the ROOT, and from BODY only while the root is `visible`, and the
    box whose value propagates keeps a used value of `visible`, so it clips nothing itself. On <html>
@@ -166,8 +117,7 @@ body:has(.pi-index.pf-overthewire) { --pf-landing-accent: #f2e300; }
    never scrolls. `clip` leaves `overflow-y: visible` and creates no scroll container. The fixed
    sidebar and header are unaffected either way, since the viewport is their containing block.
    Scoped with :has() to pages that carry a landing, so no writeup page is in either selector. The
-   marketing pages solve the same problem on their own body rule, so only a landing and the splash 404
-   (the pair below) ever showed it. */
+   marketing pages solve the same problem on their own body rule, so only a landing ever showed it. */
 html:has(.pi-index) { overflow-x: clip; }
 body:has(.pi-index) { overflow-x: clip; }
 
@@ -190,13 +140,6 @@ body:has(.pi-index) { overflow-x: clip; }
   .main-pane:has(.pi-index) { overflow: clip; }
 }
 
-/* The splash hero glow (.hero::before) spills the same way on a phone, where its square is wider than
-   the screen, and the 404 page is in neither selector above. Same pair, same `clip`, for
-   the reasons above. Scoped on the hero itself rather than on the 404 route, so any future splash
-   hero is covered and /secret, a splash with no hero, stays out; the marketing pages carry a .hero
-   of their own but never load this module. */
-html:has(.hero) { overflow-x: clip; }
-body:has(.hero) { overflow-x: clip; }
 } /* @layer pages */
 
 /* Focus ring: a landing card rings in its GROUP's hue (owner decision 2026-09-07), the same hue as its

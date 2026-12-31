@@ -84,7 +84,7 @@
   site's side is fixed: `pages.css` keeps `<body>` the subject. Open, none urgent:
   - An issue for withastro/starlight is drafted with a standalone repro and not filed. The owner files
     it; the template wants a reproduction on the latest Starlight, which is not built.
-  - The subject `:has()` clip pairs and the 80rem cap on `<html>` and `<body>` cost each such change about
+  - The subject `:has()` clip pair and the 80rem cap on `<html>` and `<body>` cost each such change about
     0.5ms. They could move to CSS scoped to those pages some other way (Starlight's per-page `head`
     frontmatter, for one).
   - The phone strip's rung colours could move off `:has()` onto an attribute TocTracking writes, so a

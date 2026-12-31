@@ -33,7 +33,7 @@ paths:
 - **`principle: "..."`**, the closing coda, is on every HackTheBox writeup and nowhere else. The build checks only its scope and that it is not empty (D107), never that a writeup has one. The `MarkdownContent` override renders it; its path test and this guard change together (see `chrome.md`, "Starlight component overrides").
 - **`tags`** is in the schema, unused on purpose (ROADMAP): leave it out.
 - **`leadKind`** is derived from the lead quote; an authored one fails the build.
-- **A decorative character in frontmatter takes its spoken form there:** a Bandit level's `sidebar.label` ("6 → 7") carries `sidebar.attrs` `aria-label: "6 to 7"`, or the build fails; the 404's `cd ~` action carries `aria-label: "cd home"` and no `title` (see `css.md`, "Decoration says nothing to a screen reader").
+- **A decorative character in frontmatter takes its spoken form there:** a Bandit level's `sidebar.label` ("6 → 7") carries `sidebar.attrs` `aria-label: "6 to 7"`, or the build fails (see `css.md`, "Decoration says nothing to a screen reader").
 
 ## The lead quote
 

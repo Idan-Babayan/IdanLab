@@ -3,7 +3,7 @@
 // Build-time guardrail for .claude/rules/spec/css.md, "Decoration says nothing to a screen reader". A character that
 // is on the page for its look (the // before a label, the arrow on a button, the dot between two words)
 // stays visible but is never read aloud, and one that stands for something is read as what it stands
-// for (the 404's "cd ~" is announced "cd home"). After every build this reads each built page and
+// for (the ~ in /secret's title bar is read "home"). After every build this reads each built page and
 // stylesheet and fails the build when a character it knows would still reach a screen reader:
 //   - text: a character from GLYPHS anywhere in a text run, or a marker from TOKENS (a bare //, /, #,
 //     $ or >, a >_ or [+] prompt mark, an ASCII arrow such as -> or =>);
@@ -39,7 +39,7 @@ import { fromHtml } from 'hast-util-from-html';
 // Middle dots and bullets (·, •, ‣, ∙, ⋅), guillemets, arrows, box drawing, block elements, geometric
 // shapes (triangles, squares, circles), miscellaneous symbols and dingbats (★, ✓, ❯, ➜), long arrows,
 // arrows and symbols (⬅, ⭐), emoji, the pipe, and the tilde (outside prose and code it always stands for
-// something: home in "cd ~", about in "~50").
+// something: home in "~/secret", about in "~50").
 const GLYPHS = /[\u00AB\u00B7\u00BB\u2022\u2023\u2039\u203A\u2190-\u21FF\u2219\u22C5\u2500-\u25FF\u2600-\u27BF\u27F0-\u27FF\u2B00-\u2BFF\u{1F300}-\u{1FAFF}|~]/u;
 // A marker standing as its own word ("// Contact", "01 / HTB", "## Recon", "$ whoami", "> run", ">_",
 // "[+] found"), a // opening a word ("//whoami"), or an ASCII arrow anywhere ("About ->", "=>", "<-").

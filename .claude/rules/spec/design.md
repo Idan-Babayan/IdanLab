@@ -106,8 +106,8 @@ The colours a writeup's classification wears on the landings, the writeup row an
 ## Signature effects
 
 - Reading stays calm: no tilt or scroll-reveal on writeup body text.
-- **A hero glow holds its pools whole** (D133): on `.pi-glow` and the splash `.hero::before`, every radial pool fades to transparent inside the box, so no box edge shows at any width.
-- **No sideways scroll: the clip pairs** (D110). The glow alone may overflow the viewport. `html:has(.pi-index)` and `body:has(.pi-index)`, both `overflow-x: clip` in `pages.css`, clip it, and both are required: overflow propagates to the viewport from the root, and from body only while the root is `visible`, and the box whose value propagates clips nothing itself. `clip`, never `hidden`, which makes body a scroll container and strands every sticky descendant. `html:has(.hero)` and `body:has(.hero)` do the same for any splash hero (the 404; home and About never load `pages.css`).
+- **A hero glow holds its pools whole** (D133): on `.pi-glow`, every radial pool fades to transparent inside the box, so no box edge shows at any width.
+- **No sideways scroll: the clip pair** (D110). The glow alone may overflow the viewport. `html:has(.pi-index)` and `body:has(.pi-index)`, both `overflow-x: clip` in `pages.css`, clip it, and both are required: overflow propagates to the viewport from the root, and from body only while the root is `visible`, and the box whose value propagates clips nothing itself. `clip`, never `hidden`, which makes body a scroll container and strands every sticky descendant.
 
 ## Settled, do not re-propose
 

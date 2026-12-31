@@ -457,11 +457,11 @@ body::after {
 }
 } /* @layer chrome */
 @layer chrome {
-/* ── Hero echo on the page title only (mirrors .hero h1 gradient text-fill) ──
+/* ── The gradient text-fill, on the page title only ──
    Verified against the live Starlight DOM: the writeup title is frontmatter-driven and
    renders as `h1#_top` OUTSIDE `.sl-markdown-content` (our writeups start the body at h2),
    so that is the correct, stable hook (it is also the TOC "Overview"/back-to-top anchor).
-   Also given the Syne display face so it truly echoes the hero. h2/h3/h4 stay solid. */
+   It takes the Syne display face too. h2/h3/h4 stay solid. */
 /* Balanced lines when a title wraps, so a number keeps its word: at 360px "Bandit 12 → 13" broke as
    "Bandit 12 →" over "13" and "Rust fixme 3" as "Rust fixme" over "3" (owner, 2026-10-24). Chrome 114,
    Safari 17.5 and Firefox 121 balance; older engines wrap as before. */
@@ -1456,15 +1456,6 @@ ul.top-level > li:nth-child(5) { --focus-ring: #f2e300; }  /* OverTheWire */
   .card-grid { grid-template-columns: 100%; gap: 1rem; }
   .card-grid.stagger { padding-bottom: revert; }
   .card-grid.stagger > :nth-child(2n) { transform: revert; }
-  /* Hero.astro and user-components/LinkButton.astro (the 404): the hero stacks and centres, and its
-     buttons keep the phone's size. */
-  .hero { grid-template-columns: 100%; gap: 1rem; padding-block: 0 1rem; }
-  .hero > :is(img, .hero-html) { order: revert; width: min(70%, 20rem); }
-  .hero .stack { text-align: center; }
-  .hero .copy { align-items: center; }
-  .hero .actions { justify-content: center; }
-  .sl-link-button { font-size: var(--sl-text-sm); padding: 0.4375rem 1.125rem; }
-  .sl-link-button.minimal { padding-inline: 0; }
 }
 
 /* The phone menu shows only while it is open. The browser hides a closed popover by its attribute, which is
