@@ -45,6 +45,7 @@ Starlight's header wears the HUD of home and About: one height, one hairline, on
 
 - Safari 26 on iOS paints the strip under the status bar in the background colour of the fixed element it hit-tests 4px below the top edge, counting a pseudo-element as its host, and shows the page scrolling there when it finds none. So the film grain lies in two layers edge to edge (`body::after` from the hairline down, `header.header::after` over the bar), the bar carries a 1% wash of `--sl-color-bg`, and the frost stays on the `::before`, because a `backdrop-filter` on the bar itself makes Safari give up on one colour. See D153.
 - **Keep anything full-screen off the bar's top edge.**
+- Home and About have no fixed bar, so each holds a thin fixed edge of its own for Safari to find (`marketing.md`, "The bars and the skip link").
 
 ### The name, the words and the tab order
 

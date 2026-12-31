@@ -171,6 +171,7 @@ const PHASES: { name: string; does: string }[] = [
 </head>
 <body>
 
+<svg class="edge" aria-hidden="true"></svg>
 <a class="skip-link" href="#main">Skip to content</a>
 
 {/* Decorative characters (every // and →) sit in aria-hidden spans, and every drawing (the dots, the
@@ -423,9 +424,31 @@ const PHASES: { name: string; does: string }[] = [
   body::before {
     content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background:
-      radial-gradient(60vw 50vh at 15% 0%, color-mix(in oklab, var(--lime) 14%, transparent), transparent 70%),
+      radial-gradient(60vw 50vh at 15% var(--wash-top, 0%), color-mix(in oklab, var(--lime) 14%, transparent), transparent 70%),
       radial-gradient(50vw 50vh at 90% 20%, color-mix(in oklab, var(--cyan) 12%, transparent), transparent 70%),
-      radial-gradient(50vw 50vh at 60% 100%, color-mix(in oklab, var(--magenta) 8%, transparent), transparent 70%);
+      radial-gradient(50vw 50vh at 60% calc(100% - var(--wash-top, 0%)), color-mix(in oklab, var(--magenta) 8%, transparent), transparent 70%);
+  }
+  /* Safari's strip, on an iPhone or iPad: one text in index.astro and about.astro, so edit the two
+     together (.claude/rules/spec/marketing.md, "The bars and the skip link").
+     Safari lays its bars over the page and paints the strip behind the clock and its address in the colour
+     of the fixed element it meets 4px below the top edge. With none there it shows the page scrolling, and
+     the grain counts as <body>, which is not fixed. So .edge is there to be met: above the grain, a real
+     element (a pseudo-element counts as its host), over 10px tall and as wide as the page, which an svg is
+     only with a width of its own. 1rem is .hud's top padding, so at the top of a page it covers no text.
+     It inherits <body>'s colour, the one that fades as About changes theme, where var(--ink) flips at once.
+     The glows are a fixed layer that ends where Safari's bars begin, so they fade in below the strip and
+     out above the toolbar, and a light that peaks on an edge elsewhere peaks --wash-top inside it. The fade
+     ends at 14%, past that peak: ended sooner, About's light kickers miss 4.5:1 on the blue light at an
+     iPad's size (model B). Only Safari shows the page behind its bars, so all of this waits for the test
+     ImageZoomTouch.astro makes in script, which iPhones and iPads alone pass. */
+  .edge { display: none; }
+  @supports (-webkit-touch-callout: none) {
+    :root { --wash-top: 10%; }
+    .edge {
+      display: block; position: fixed; inset: 0 0 auto; width: 100%; height: 1rem; z-index: 10000;
+      pointer-events: none; background-color: inherit; mask-image: linear-gradient(#000, transparent);
+    }
+    body::before { mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
   }
   /* Safe areas (owner, 2026-11-06). The page declares viewport-fit=cover, so a phone held sideways lays
      it out across the whole screen, the glows, the grain and the constellation to both edges, where

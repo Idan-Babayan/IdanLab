@@ -10,11 +10,6 @@
 ## Now (in progress)
 
 - [CONTENT] Revisit `404.mdx`: review and refine the owner's manual changes to it.
-- [DESIGN] Confirm the strip above the quiet bar on an iPhone, in Safari's Top and Bottom tab layouts:
-  scrolled down a writeup, the strip under the status bar is the page colour, with no page showing above
-  the bar, in both themes (`.claude/rules/spec/chrome.md`, "Safari's strip above the bar"). The Compact
-  layout holds in the iOS 26 simulator. If the page shows there, record the iOS version and the tab
-  layout before changing anything.
 - [DESIGN] **Look at the 404 on an iPhone with a Dynamic Island once it is rebuilt,** held sideways both
   ways round: edge to edge, the phone layout, the title's size and the text clear of the island, as on the
   other pages (`.claude/rules/spec/css.md`, "Covering the screen: safe areas" and "A phone held sideways
