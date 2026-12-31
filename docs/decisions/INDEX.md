@@ -241,3 +241,4 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D236 | 2026-12-31 | design | The search field shows focus by its border, not by the ring | active |
 | D237 | 2026-12-31 | chrome | An open picture has `touch-action: none` on iPhones and iPads only | active |
 | D238 | 2026-12-31 | chrome | Search opens without asking Safari to scroll the page | active |
+| D239 | 2026-12-31 | marketing | Safari's strip over Home and About is the page colour, and their glow fades in from it | active |
