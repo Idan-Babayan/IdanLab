@@ -435,7 +435,7 @@ html[data-theme="dark"] {
   --tp-cyan-ink: #08697a;
   /* The h3's ink on paper: lighter and less saturated than the link ink, so it reads apart from the near-black body text (4.8:1, page #ece9e0, model B; large text, bar 3:1). */
   --tp-h3-ink: #2a6e7b;
-  /* Lime TEXT on light surfaces: the current h2 in both TOCs, the 404 page's two marks, AttackPath's
+  /* Lime TEXT on light surfaces: the current h2 in both TOCs, AttackPath's
      done run and the prose link hover. Hue held from the accent (OKLCH h 131.6; 131.4 once rounded to
      8 bits), lightness dropped until the per-pixel floor clears AA: 5.50:1 on the page #ece9e0
      (model B), 4.96:1 on the darkest grid dot (model C), 6.68:1 on the white TOC dropdown (model B),

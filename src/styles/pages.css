@@ -228,6 +228,21 @@ body:has(.hero) { overflow-x: clip; }
 .content-panel:has(+ .content-panel .pi-index) h1#_top {
   display: none;
 }
+
+/* The 404 is its own page too: the sign's headline is its h1 (NotFound.astro), so Starlight's title goes the
+   same way, with the line under it and the room both left. Its footer has nothing in it (no pager, no edit
+   link), and its margins alone would push the sign's buttons off a phone's first screen. */
+.content-panel:has(+ .content-panel .nf) {
+  padding-block: 0;
+}
+.content-panel:has(+ .content-panel .nf) h1#_top,
+.content-panel:has(.nf) footer {
+  display: none;
+}
+.content-panel:has(.nf) {
+  border-top: none;
+  padding-top: 0;
+}
 /* ── Platform intro/landing pages: wide, immersive, capped at 80rem ───────────
    {platform}/index.mdx render <PlatformIndex/> (root .pi-index) with tableOfContents:false, so they
    inherit the prose reading cap (--sl-content-width, 46rem, see tokens.css), which boxes the fluid

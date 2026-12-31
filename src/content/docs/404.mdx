@@ -7,22 +7,6 @@ head:
     attrs:
       name: robots
       content: noindex
-hero:
-  title: "404"
-  tagline: "this page wandered off. maybe it never existed, maybe it is hiding. honestly, could be either."
-  actions:
-    - text: "cd ~"
-      link: /
-      variant: primary
-      attrs:
-        # The eye reads "cd ~", a screen reader hears "cd home": the ~ is spoken as what it means
-        # (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). No title beside it: Chrome would read it after the name, as a description.
-        aria-label: "cd home"
-    - text: "browse writeups"
-      link: /hackthebox/
-      variant: secondary
-      attrs:
-        title: "Hack The Box Writeups"
 ---
 
 import NotFound from '@components/NotFound.astro';

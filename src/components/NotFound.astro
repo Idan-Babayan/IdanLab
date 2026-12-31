@@ -1,88 +1,945 @@
 ---
 /**
- * NotFound: the first breadcrumb of the easter-egg trail.
+ * NotFound: the 404 as a sign. The last part of the address the visitor asked for hangs in giant letters, and
+ * the ones that keep it from being a real page have slipped and hang from one nail. A tap drops a wrong
+ * letter and puts the right one up. A field above the sign judges any other address as it is typed.
  *
- * Rendered below the Starlight hero in src/content/docs/404.mdx (splash template),
- * so it inherits the site theme, fonts, and light/dark toggle for free. All it adds
- * is a subtle, human-readable nudge toward /robots.txt. The little decode flair on
- * one word honors prefers-reduced-motion (it renders the final text instantly).
- * `not-content` opts the line out of Starlight prose styling so it stays deterministic.
+ * Rendered by src/content/docs/404.mdx (splash template), whose own title src/styles/pages.css hides: the
+ * headline here is the page's h1.
+ *
+ * THE PAGES IT KNOWS are built here, never listed by hand: every docs entry with a route in this build
+ * (./writeups.ts, so never a draft), less this page, and the marketing pages, which are the files of
+ * src/pages. The script reads them from a data attribute as [path, title].
+ *
+ * WITHOUT JAVASCRIPT this is a finished, plain 404: the markup below, with no field. The inline script marks
+ * the root before any of it is painted, so with JavaScript the plain version never shows.
  */
+import { EXTERNAL_CLASS, NEW_TAB_REL, NEW_TAB_TARGET, NEW_TAB_TEXT, NOTE_CLASS } from '../lib/external-links.mjs';
+import { routedDocs } from './writeups';
+
+const docs: [string, string][] = (await routedDocs())
+	.filter((entry) => entry.id !== '404')
+	.map((entry) => [entry.id.toLowerCase(), entry.data.title]);
+// Only the file names are read. Without ?raw each page's own CSS would load here too.
+const marketing: [string, string][] = Object.keys(import.meta.glob(['../pages/**/*.astro', '!../pages/**/_*'], { query: '?raw' }))
+	.map((file) => file.slice('../pages/'.length).replace(/(?:^|\/)index\.astro$|\.astro$/, ''))
+	.map((path) => [path, path.charAt(0).toUpperCase() + path.slice(1)]);
+const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 ---
 
-{/* The decode span scrambles its own text, so it is aria-hidden and a visually hidden copy carries the
-    word: a screen reader reads "secrets" throughout (.claude/rules/spec/css.md, "Decoration says nothing to a screen reader"). The copy comes first, as on the
-    headlines, so nothing sits between the word and the full stop. This page is not in site search. */}
-<p class="nf-crumb not-content">
-	<span class="nf-hash" aria-hidden="true">#</span> even my <a class="nf-link" href="/robots.txt">robots.txt</a> keeps
-	<span class="sr-only">secrets</span><span class="nf-decode" data-word="secrets" aria-hidden="true">secrets</span>. the curious ones always check.
-</p>
+<section class="nf not-content" data-pages={JSON.stringify(pages)}>
+	{/* If the page's own script never runs, the plain 404 comes back once the page has loaded. */}
+	<script is:inline>
+		(() => {
+			const { dataset } = document.currentScript.parentElement;
+			dataset.live = '';
+			addEventListener('load', () => 'ready' in dataset || delete dataset.live);
+		})();
+	</script>
+	<form class="nf-form">
+		<label class="nf-host" for="nf-address" aria-hidden="true"><span>idanlab.dev</span>/</label>
+		<input
+			class="nf-address"
+			id="nf-address"
+			type="text"
+			autocomplete="off"
+			autocapitalize="off"
+			autocorrect="off"
+			spellcheck="false"
+			enterkeyhint="go"
+			aria-label="Address on idanlab.dev"
+		/>
+		<button class="nf-go" type="submit">Go</button>
+	</form>
+	<div class="nf-under">
+		<p class="nf-hint">{pages.length} pages are live, and one isn't linked anywhere. <a href="/robots.txt">robots.txt</a> knows which.</p>
+		{/* While someone types, the answer shows here, above a phone's keyboard. It repeats the headline and
+		    the line below, which stay where they are for a screen reader. */}
+		<p class="nf-live" aria-hidden="true"><b></b> <span></span></p>
+	</div>
+	<div class="nf-sign">
+		<div class="nf-word" style="--one: 3.26; --wide: 3.26"><span aria-hidden="true">404</span></div>
+	</div>
+	<div class="nf-say">
+		<h1 class="nf-head"><span class="sr-only">404: </span><span>Nothing at this address.</span></h1>
+		<p class="nf-line"></p>
+	</div>
+	<div class="nf-ways">
+		<a class="nf-way nf-first" href="/">Take me home</a>
+		<a
+			class:list={['nf-way', 'nf-first', 'nf-github', EXTERNAL_CLASS]}
+			href="https://github.com/Idan-Babayan/IdanLab"
+			target={NEW_TAB_TARGET}
+			rel={NEW_TAB_REL}
+			hidden>Open GitHub<span class={NOTE_CLASS}>{NEW_TAB_TEXT}</span></a>
+		<a class="nf-way" href="/hackthebox/">Browse writeups</a>
+	</div>
+	<p class="sr-only" role="status"></p>
+</section>
 
 <style>
-	.nf-crumb {
-		text-align: center;
+	/* The letters are made by the script, so their rules reach them through :global() under .nf-word. */
+	.nf {
+		--nf-right: var(--sl-color-accent);
+		--nf-wrong: #ff4d9d;
+		--nf-link: var(--tp-cyan);
+		--nf-quiet: color-mix(in oklab, var(--sl-color-text) 68%, transparent);
+		--nf-max: 15rem;
+		/* What the first screen has left for the sign once everything round it is in, about 26rem. */
+		--nf-tall: clamp(7rem, 97svh - 26rem, 46svh);
+		display: flex;
+		flex-direction: column;
+		/* The first screen, less the bar, the room above, the panel's foot (chrome.css) and main's 3vh. */
+		min-height: calc(100svh - var(--sl-nav-height) - 1.5rem - max(1.5rem, var(--tp-safe-bottom)) - 3vh);
+		/* A letter that drops leaves at the foot of the page and never makes it longer. The room under the
+		   buttons is for their focus rings. */
+		padding-bottom: 0.5rem;
+		overflow-y: clip;
+	}
+	html[data-theme='light'] .nf {
+		--nf-wrong: #b00061;
+		--nf-link: var(--tp-cyan-ink);
+		--nf-quiet: color-mix(in oklab, var(--sl-color-text) 78%, transparent);
+	}
+	.nf:not([data-live]) .nf-form {
+		display: none;
+	}
+	.nf[data-live]:not([data-ready]) :is(.nf-sign, .nf-say, .nf-ways) {
+		visibility: hidden;
+	}
+
+	/* ── The address. Its border and caret show focus, as in the search field, so the shared ring is clear:
+	   a contrast theme still draws it (D236). ── */
+	.nf-form {
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		max-width: 46rem;
+		height: 3.25rem;
+		padding-inline: 1rem 0.25rem;
 		font-family: var(--sl-font-mono);
-		font-size: 0.85rem;
+		font-size: 1rem;
+		background: color-mix(in srgb, var(--sl-color-text) 4%, transparent);
+		border: 1px solid var(--tp-search-border);
+		border-radius: 10px;
+	}
+	.nf-form:has(.nf-address:focus) {
+		border-color: var(--nf-right);
+	}
+	.nf-host {
+		color: var(--tp-hud-muted);
+	}
+	.nf-address {
+		--focus-ring: transparent;
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		font: inherit;
+		color: var(--sl-color-text);
+		caret-color: var(--nf-right);
+		background: none;
+		border: 0;
+		border-radius: 0;
+		appearance: none;
+	}
+	.nf-go {
+		min-width: 3.25rem;
+		height: 2.75rem;
+		font: 700 0.9rem var(--sl-font-mono);
+		color: var(--sl-color-text);
+		background: none;
+		border: 0;
+		border-radius: 7px;
+		cursor: pointer;
+	}
+	.nf-go:hover {
+		background: color-mix(in srgb, var(--sl-color-text) 8%, transparent);
+	}
+
+	/* ── The hint, and the live answer in its place: two lines of room, and an answer of three takes its third
+	   from the sign's, so nothing below the sign moves. ── */
+	.nf-under {
+		display: grid;
+		min-height: 3.2rem;
+		margin-top: 0.9rem;
+	}
+	.nf-under > p {
+		grid-area: 1 / 1;
+		max-width: 46rem;
+		margin: 0;
 		line-height: 1.6;
-		color: color-mix(in oklab, var(--sl-color-text) 58%, transparent);
-		margin: 2.5rem auto 0;
-		max-width: 42rem;
 	}
-	.nf-hash {
-		color: var(--sl-color-accent);
+	.nf-hint {
+		font-family: var(--sl-font-mono);
+		font-size: 0.8125rem;
+		color: var(--nf-quiet);
 	}
-	.nf-decode {
-		color: var(--sl-color-accent);
+	.nf-hint a {
+		--focus-ring: var(--nf-link);
+		color: var(--nf-link);
+		text-underline-offset: 0.25em;
 	}
-	.nf-link {
-		color: var(--tp-cyan);
+	.nf-live {
+		font-family: var(--body-face);
+		font-size: 0.9375rem;
+		color: var(--sl-color-text);
+	}
+	.nf-live b {
+		font-family: var(--tp-display);
+		font-weight: 700;
+	}
+	.nf:not([data-typing]) .nf-live,
+	.nf[data-typing] .nf-hint {
+		visibility: hidden;
+	}
+
+	/* ── The sign. Only the browser knows the address, so the script measures it in em (--one the whole name,
+	   --wide its widest part, --runs its parts, --low how far its letters hang) and the size is worked out
+	   here: one line while that keeps the letters at 2rem or more, else broken after its hyphens where that
+	   makes them larger. For the height they shrink only down to 1.25rem. --room is how far one line is above
+	   2rem, stretched until it switches the broken size and the hairlines on or off. ── */
+	.nf-sign {
+		margin-block: auto;
+		padding-top: 0.5rem;
+		container-type: inline-size;
+		touch-action: manipulation;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	.nf-word {
+		--line: calc(98cqi / var(--one));
+		--room: calc((var(--line) - 2rem) * 9999);
+		--whole: min(var(--line), var(--nf-max), max(1.25rem, var(--nf-tall) / (1 + var(--low, 0.15))));
+		--broken: min(98cqi / var(--wide), var(--nf-max), max(1.25rem, var(--nf-tall) / (var(--runs, 1) * 1.08 + var(--low, 0.15))));
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		flex-wrap: wrap;
+		row-gap: 0.08em;
+		padding: 0 0 calc(var(--low, 0.15) * 1em) calc(var(--lean, 0) * 1em);
+		font-family: var(--tp-display);
+		font-weight: 800;
+		font-size: max(var(--whole), min(var(--broken), 1px - var(--room)));
+		font-kerning: none;
+		line-height: 1;
+		white-space: pre;
+		color: var(--sl-color-text);
+	}
+	/* Syne's baseline and x-height, behind a sign that hangs on one line. */
+	.nf-word::before,
+	.nf-word::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset-inline: 0;
+		top: 0.825em;
+		height: clamp(0px, var(--room), 1px);
+		background: var(--sl-color-hairline);
+	}
+	.nf-word::after {
+		top: 0.325em;
+	}
+	.nf-word :global(.nf-run) {
+		display: flex;
+	}
+	.nf-word :global(.nf-cell) {
+		position: relative;
+		display: grid;
+		justify-items: start;
+		margin: 0;
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		background: none;
+		border: 0;
+		appearance: none;
+	}
+	.nf-word :global(.nf-cell > span) {
+		grid-area: 1 / 1;
+	}
+	/* The right letter: faint until it is mended. */
+	.nf-word :global(.nf-want) {
+		color: var(--nf-right);
+	}
+	.nf-word :global(.nf-loose) {
+		--focus-ring: var(--nf-wrong);
+	}
+	.nf-word :global(.nf-loose > .nf-want) {
+		opacity: 0.26;
+	}
+	/* A gap is a button, and its letter is all that shows it: an outline, at the lime's full contrast. The
+	   fill is opaque and goes on last, over the seams inside Syne's letters. A contrast theme takes both
+	   colours away and draws the dashes instead. */
+	.nf-word :global(.nf-gap > .nf-want) {
+		outline: 2px dashed transparent;
+		color: color-mix(in srgb, var(--nf-right) 14%, var(--sl-color-bg));
+		-webkit-text-stroke: max(2px, 0.035em) var(--nf-right);
+		paint-order: stroke fill;
+	}
+	.nf-word :global(:is(.nf-letter, .nf-fall)) {
+		position: relative;
+		z-index: 1;
+		color: var(--nf-wrong);
+		transform-origin: calc(var(--x) * 1em) calc(var(--y) * 1em);
+		rotate: var(--rest);
+	}
+	/* The nail, where the letter turns. */
+	.nf-word :global(.nf-letter)::after {
+		content: '';
+		position: absolute;
+		left: calc(var(--x) * 1em - 0.03em);
+		top: calc(var(--y) * 1em - 0.03em);
+		width: 0.06em;
+		height: 0.06em;
+		border-radius: 50%;
+		background: var(--sl-color-bg);
+	}
+	.nf-word :global(.nf-fall) {
+		display: none;
+		pointer-events: none;
+	}
+	.nf-word :global(.nf-out) {
+		width: 0;
+	}
+	.nf-word :global(:is(button, .nf-gap)) {
+		cursor: pointer;
+	}
+	/* At least 44px each way, whatever the size of the letter, and over the letters beside it. */
+	.nf-word :global(button) {
+		z-index: 1;
+	}
+	.nf-word :global(button)::before {
+		content: '';
+		position: absolute;
+		inset: 50% auto auto 50%;
+		width: max(100%, 44px);
+		height: max(100%, 44px);
+		translate: -50% -50%;
+	}
+
+	/* ── What it says, and the ways on. Whatever leads to /secret wears the flag gold. ── */
+	.nf-head {
+		margin: 0.75rem 0 0;
+		font: 700 clamp(1.75rem, calc(4 * var(--tp-safe-vw)), 3rem) / 1.1 var(--tp-display);
+		color: var(--sl-color-text);
+	}
+	.nf-line {
+		max-width: 46rem;
+		margin: 0.6rem 0 0;
+		font-family: var(--body-face);
+		font-size: 1.125rem;
+		line-height: 1.6;
+		text-wrap: balance;
+		color: var(--nf-quiet);
+	}
+	.nf[data-gold] :is(.nf-word, .nf-head) {
+		color: var(--flag-gold-display);
+	}
+	.nf[data-gold] .nf-live b {
+		color: var(--flag-gold-val);
+	}
+	.nf-ways {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		margin-top: 1.6rem;
+	}
+	.nf-way {
+		display: inline-flex;
+		align-items: center;
+		min-height: 3rem;
+		padding-inline: 1.5rem;
+		font: 500 0.9rem var(--sl-font-mono);
+		letter-spacing: 0.03em;
+		/* A level's arrow splits its button's words into flex items, which would lose the spaces round it. */
+		white-space: pre;
+		color: var(--sl-color-text);
 		text-decoration: none;
-		border-bottom: 1px solid color-mix(in oklab, var(--tp-cyan) 40%, transparent);
-		transition: color 0.15s ease, border-color 0.15s ease;
+		background: color-mix(in srgb, var(--sl-color-text) 3%, transparent);
+		border: 1px solid var(--tp-search-border);
+		border-radius: 10px;
 	}
-	.nf-link:hover {
-		color: var(--sl-color-accent);
-		border-bottom-color: var(--sl-color-accent);
+	.nf-way:hover {
+		border-color: var(--tp-cyan);
 	}
-	html[data-theme='light'] .nf-link {
-		color: var(--tp-cyan-ink);
-		border-bottom-color: color-mix(in oklab, var(--tp-cyan-ink) 40%, transparent);
+	.nf-way[hidden] {
+		display: none;
 	}
-	/* Light: the 58% mix reads 4.09:1 on the page as this 13.6px text, under AA; 66% reads 5.22:1
-	   (page #ece9e0, model B; 4.99:1 on the darkest grid dot, model C). The two lime marks read the
-	   lime ink, 5.50:1 on the same page (model B), where the accent is 4.11:1. Dark keeps 58% and the
-	   accent. */
-	html[data-theme='light'] .nf-crumb {
-		color: color-mix(in oklab, var(--sl-color-text) 66%, transparent);
+	.nf-first {
+		--nf-fill: var(--sl-color-accent);
+		color: #06251a;
+		background: var(--nf-fill);
+		border-color: transparent;
 	}
-	html[data-theme='light'] .nf-hash,
-	html[data-theme='light'] .nf-decode {
-		color: var(--tp-lime-ink);
+	html[data-theme='light'] .nf-first {
+		color: #f6f4ec;
+	}
+	.nf-first:hover {
+		border-color: transparent;
+		box-shadow: 0 10px 40px -8px var(--nf-fill);
+	}
+	.nf .nf-first[href='/secret/'] {
+		--nf-fill: var(--flag-gold);
+		--focus-ring: var(--flag-gold-val);
+		color: #1a1815;
+	}
+	/* The external glyph, as the content pages' links paint it (prose.css). */
+	.nf-github::after {
+		content: '';
+		width: 0.9em;
+		height: 0.9em;
+		margin-inline-start: 0.6em;
+		background: currentColor;
+		-webkit-mask: var(--ext-link-glyph) center / contain no-repeat;
+		mask: var(--ext-link-glyph) center / contain no-repeat;
+	}
+
+	@media (width < 50rem), (height <= 30rem) and (hover: none) {
+		.nf {
+			--nf-max: 9rem;
+		}
+		.nf-host span {
+			display: none;
+		}
+		.nf-line {
+			font-size: 1rem;
+		}
+		.nf-way {
+			padding-inline: 1.15rem;
+		}
+	}
+
+	/* Every loose letter shares one swing, about the angle its own shape hangs it at (--rest). No script moves
+	   them (.claude/rules/spec/css.md, "No frame writes an attribute"), and without motion they start where
+	   they would have come to rest. */
+	@media (prefers-reduced-motion: no-preference) {
+		.nf-word :global(.nf-letter) {
+			animation: nf-swing 2.6s cubic-bezier(0.45, 0, 0.55, 1) var(--after) backwards;
+		}
+		.nf-word :global(.nf-fall) {
+			display: block;
+			animation: nf-fall 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+		}
+		.nf-word :global(.nf-mended > .nf-want) {
+			animation: nf-up 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+		}
+		.nf-word[data-mended] {
+			animation: nf-shake 0.45s ease-in-out 0.3s;
+		}
+	}
+	@keyframes nf-swing {
+		0% { rotate: 0deg; }
+		14% { rotate: calc(var(--rest) * 1.5); }
+		30% { rotate: calc(var(--rest) * 0.68); }
+		46% { rotate: calc(var(--rest) * 1.2); }
+		62% { rotate: calc(var(--rest) * 0.87); }
+		78% { rotate: calc(var(--rest) * 1.07); }
+		100% { rotate: var(--rest); }
+	}
+	@keyframes nf-fall {
+		to { translate: 0 100svh; rotate: calc(var(--rest) + 50deg); }
+	}
+	@keyframes nf-up {
+		from { translate: 0 0.35em; opacity: 0; }
+	}
+	@keyframes nf-shake {
+		25% { translate: -0.02em 0.01em; }
+		55% { translate: 0.015em 0; }
+		80% { translate: -0.007em 0; }
 	}
 </style>
 
 <script>
-	/* One-time decode on the word "secrets" (ported from index.astro), reduced-motion safe. */
-	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const el = document.querySelector('.nf-decode') as HTMLElement | null;
-	if (el) {
-		const word: string = el.dataset.word ?? '';
-		if (reduce) {
-			el.textContent = word;
-		} else {
-			const chars = '!<>-_\\/[]{}=+*^?#01';
-			let frame = 0;
-			const dur = 30;
-			const id = window.setInterval(() => {
-				el.textContent = word
-					.split('')
-					.map((c, i) => ((frame / dur) * word.length > i ? c : chars[Math.floor(Math.random() * chars.length)]))
-					.join('');
-				if (frame++ > dur) {
-					window.clearInterval(id);
-					el.textContent = word;
-				}
-			}, 45);
+	/** A page: its path without the outer slashes, and its title. */
+	type Page = [path: string, title: string];
+	/** One place on the sign: the letter the visitor has there, and the one the real page has. */
+	type Cell = { state: 'held' | 'loose' | 'gap' | 'mended' | 'out'; have: string; want: string };
+	type Answer = {
+		head: string;
+		line: string;
+		cells: Cell[];
+		/** Where the first button goes and what it says. Without them it goes home. */
+		to?: string;
+		label?: string;
+		/** The page its loose letters and gaps mend into, and whether one tap mends them all. */
+		mends?: Page;
+		all?: boolean;
+		/** It leads to /secret. */
+		gold?: boolean;
+	};
+	/** A letter's shape in em: its width, its nail, the angle it hangs at, and how far its swing reaches out to
+	    the left and down. */
+	type Shape = { width: number; x: number; y: number; rest: string; left: number; low: number };
+
+	const root = document.querySelector('.nf') as HTMLElement;
+	const find = (selector: string): HTMLElement => root.querySelector(selector) as HTMLElement;
+	const form = find('.nf-form');
+	const field = find('.nf-address') as HTMLInputElement;
+	const word = find('.nf-word');
+	const first = find('.nf-first') as HTMLAnchorElement;
+	const github = find('.nf-github') as HTMLAnchorElement;
+	const second = find('.nf-way:last-child') as HTMLAnchorElement;
+
+	/** Home has no last part to compare, so it is counted in the hint and never matched. */
+	const pages = (JSON.parse(root.dataset.pages ?? '[]') as Page[]).filter(([path]) => path);
+	const ROBOTS: Page = ['robots.txt', 'robots.txt'];
+	const lastOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
+
+	/* ── Reading an address. It is a stranger's text on this site: it is only ever written as text, and what
+	   shows as a blank stays encoded, so no link can hang a sentence on the page. ── */
+	const MOST = 40;
+	const BLANKS = /[\s\p{Cc}\p{Cf}\p{Z}\u{115f}\u{1160}\u{2800}\u{3164}\u{ffa0}]/gu;
+	/** What Syne can draw, the unicode-range of its files (fonts.css). Any other script hangs in one piece. */
+	const DRAWN = /^[\0-\xff\u{2000}-\u{206f}]*$/u;
+
+	/** Decoded and without its host. An address that can't be decoded stays as it came. */
+	const read = (address: string): string => {
+		let plain = address.trim();
+		try {
+			plain = decodeURIComponent(plain);
+		} catch {
+			/* as it came */
 		}
-	}
+		return plain.replace(/^(?:https?:\/\/[^/]*|idanlab\.dev(?=\/|$))/i, '').replace(/^\/+/, '');
+	};
+	const shown = (plain: string): string => plain.replace(BLANKS, encodeURIComponent);
+	/** Its letters, an encoded one counting as one. */
+	const lettersOf = (text: string): string[] => text.match(/%[\dA-F]{2}|./gsu) ?? [];
+
+	/* ── What it says ── */
+	const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+	const count = (n: number): string => NUMBERS[n] ?? String(n);
+	const start = (n: number): string => (n === 1 ? 'One page starts like that.' : `${count(n)} pages start like that.`);
+	const off = (n: number): string => `${count(n)} ${n === 1 ? 'letter' : 'letters'} off`;
+	/** A title at the end of a sentence. */
+	const stop = (title: string): string => (/[.!?]$/.test(title) ? title : `${title}.`);
+	const open = ([path, title]: Page): Pick<Answer, 'to' | 'label'> => ({
+		to: path === ROBOTS[0] ? `/${path}` : `/${path}/`,
+		label: `Open ${title.length > 14 ? 'it' : title}`,
+	});
+
+	/** What scanners and curious people ask for, in the order they are tried, on the decoded address. */
+	const REPLIES: [asked: RegExp, head: string, line: string, to?: string, label?: string][] = [
+		[/\.env(?![a-z])/, 'Nice try.', "Every scanner on the internet asks for this one. That's why secrets never belong in a web root."],
+		[/(?:^|\/)\.git/, 'No need to dump it.', 'The whole repo is public. Have a look around.', github.href],
+		[/(?:^|\/)robots\.txt\/?$/, 'Always worth a look.', "It's real, and there's a comment in it for people like you.", '/robots.txt', 'Read robots.txt'],
+		[/(?:^|\/)wp-|wordpress|xmlrpc/, 'Wrong tree.', "No WordPress here. The site is static files, so there's nothing to log in to."],
+		[/(?:^|\/)(?:admin|login|signin|dashboard|panel)(?:\.\w+)?(?:\/|$)/, 'No login here.', 'Plain files, no accounts, no admin. Checking was the right instinct, though.'],
+		[/(?:^|\/)(?:flag|user|root)(?:\.txt)?\/?$/, 'If only.', "Flags don't sit in the web root. There's one hidden on this site, but you'll have to earn it."],
+		[/(?:^|[/\\])\.\.(?:[/\\]|$)|etc\/passwd/, "Can't go up from here.", 'Path traversal needs a server that opens files for you. This one only hands out what is on the shelf.'],
+		[/<|\bscript\b|javascript:/, "That won't run.", 'Whatever you type here is treated as text, so it stays text.'],
+		// A phone types curly quotes.
+		[/['"‘’“”]|1=1|union[\s+]+select/, 'No database.', 'A lovely injection, aimed at a folder.'],
+		[/\.(?:zip|bak|old|sql|tar|gz)(?![a-z])|backup/, 'No backups lying around.', 'Always worth checking on a real target, though. They turn up more often than they should.'],
+		[/\.php(?![a-z])|phpmyadmin|\bshell\b|cgi-bin/, 'No PHP here.', 'The pages are built ahead of time, so there is nothing to execute.'],
+		[/(?:^|\/)(?:api|graphql)(?:\/|$)/, 'No API.', 'Nothing here is listening. The site only talks.'],
+		[/id_rsa|(?:^|\/)\.ssh/, 'Definitely not.', 'If that ever loads for you on a real site, tell them. Quickly.'],
+		[/(?:^|\/)404(?:\.html)?\/?$/, 'You are here.', 'Technically, you found it.'],
+		[/(?:^|\/)idan\/?$/, "That's him.", 'He built this, writeups and all.', '/about/', 'Read About'],
+	];
+
+	/* ── The judge ── */
+	const hold = (letter: string): Cell => ({ state: 'held', have: letter, want: letter });
+	const broken = ({ state }: Cell): boolean => state === 'loose' || state === 'gap';
+
+	/** Lays the visitor's letters along a page's with the fewest of them wrong, extra or missing. */
+	const align = (have: string[], want: string[]): Cell[] => {
+		const same = (i: number, j: number): boolean => i < have.length && have[i].toLowerCase() === want[j];
+		/** cost[i][j]: the fewest repairs from have[i] and want[j] to the end. */
+		const cost: number[][] = [];
+		for (let i = have.length; i >= 0; i--) {
+			cost[i] = [];
+			for (let j = want.length; j >= 0; j--) {
+				if (i === have.length || j === want.length) cost[i][j] = have.length - i + want.length - j;
+				else cost[i][j] = same(i, j) ? cost[i + 1][j + 1] : 1 + Math.min(cost[i + 1][j + 1], cost[i + 1][j], cost[i][j + 1]);
+			}
+		}
+		const cells: Cell[] = [];
+		let i = 0;
+		let j = 0;
+		while (i < have.length || j < want.length) {
+			const left = cost[i][j] - 1;
+			if (same(i, j)) {
+				cells.push(hold(have[i++]));
+				j++;
+			} else if (i < have.length && left === cost[i + 1][j + 1]) cells.push({ state: 'loose', have: have[i++], want: want[j++] });
+			else if (left === cost[i][j + 1]) cells.push({ state: 'gap', have: '', want: want[j++] });
+			else cells.push({ state: 'loose', have: have[i++], want: '' });
+		}
+		return cells;
+	};
+
+	/** The first rule that fits wins. While someone types, letters that fit simply hold: a folder or the
+	    beginning of a page is called out only when they press Go. */
+	const judge = (address: string, typing: boolean): Answer => {
+		const plain = read(address);
+		const folders = shown(plain).split('/').filter(Boolean);
+		const last = folders.pop() ?? '';
+		const name = last.toLowerCase();
+		const whole = [...folders, last].join('/').toLowerCase();
+		const letters = DRAWN.test(last) ? lettersOf(last).slice(0, MOST) : [[...last].slice(0, MOST).join('')];
+		const cells = letters.map(hold);
+		if (!last) {
+			return {
+				head: 'Try an address.',
+				line: 'Letters hold for as long as a real page starts that way. When none does, they come loose.',
+				cells: [...'404'].map(hold),
+			};
+		}
+
+		if (name === 'secret') {
+			const line = folders.length
+				? 'Right name, wrong folder.'
+				: 'One letter at a time, from nothing but yes and no. Old IIS servers leak file names in much the same way.';
+			return { head: 'You guessed it.', line, cells, to: '/secret/', label: 'Go to /secret', gold: true };
+		}
+		const real = pages.find(([path]) => path === whole);
+		if (real) return { head: "That one's real.", line: `${real[1]}, and it's still standing.`, cells, ...open(real) };
+		const reply = REPLIES.find(([asked]) => asked.test(plain.toLowerCase()));
+		if (reply) return { head: reply[1], line: reply[2], cells, to: reply[3], label: reply[4] };
+
+		/** Every page, the closest first. /secret loses a tie to a page that can be named. */
+		const near = [...pages, ROBOTS]
+			.map((page) => {
+				const theirs = page[0].split('/');
+				const laid = align(letters, lettersOf(lastOf(page[0])));
+				let shared = 0;
+				while (shared < folders.length && folders[shared].toLowerCase() === theirs[shared]) shared++;
+				return { page, laid, wrong: laid.filter(broken).length, secret: Number(page[0] === 'secret'), shared };
+			})
+			.sort((a, b) => a.wrong - b.wrong || a.secret - b.secret || b.shared - a.shared);
+		const [best] = near;
+		if (!best.wrong) return { head: 'Wrong folder.', line: `${best.page[1]} exists. It just lives somewhere else.`, cells, ...open(best.page) };
+
+		/** The pages a beginning fits: by the whole address when folders came with it, else by the last part. */
+		const fits = (beginning: string): Page[] => {
+			const through = [...folders, beginning].join('/').toLowerCase();
+			const found = folders.length ? pages.filter(([path]) => path.startsWith(through)) : [];
+			return found.length ? found : pages.filter(([path]) => lastOf(path).startsWith(beginning.toLowerCase()));
+		};
+		const going = fits(last);
+		const keepGoing = (): Answer => {
+			const alone = going.length === 1;
+			const gold = going.some(([path]) => path === 'secret');
+			return {
+				head: gold ? 'Interesting.' : alone ? 'Nearly there.' : 'Keep going.',
+				line: start(going.length) + (gold ? ` Nothing links to ${alone ? 'it' : 'one of them'}.` : ''),
+				cells,
+				gold,
+			};
+		};
+		/** Close to /secret, which is never named: its letters hang, and nothing offers to mend them. */
+		const warm = ({ laid, wrong }: (typeof near)[number]): Answer => ({
+			head: 'Warm.',
+			line: `You're ${off(wrong).toLowerCase()} something.`,
+			cells: laid.filter(({ state }) => state !== 'gap').map((cell) => ({ ...cell, want: '' })),
+			gold: true,
+		});
+
+		if (typing) {
+			if (going.length) return keepGoing();
+		} else {
+			const inside = pages.filter(([path]) => path.startsWith(`${whole}/`)).length;
+			const lister = pages.filter(([path]) => whole.startsWith(`${path}/`)).pop();
+			if (inside && lister) {
+				const line = inside === 1
+					? `One page lives in there, and ${lister[1]} lists it.`
+					: `${count(inside)} pages live in there, and ${lister[1]} lists them.`;
+				return { head: "That's a folder.", line, cells, ...open(lister) };
+			}
+			const begun = near.filter(({ page }) => page !== ROBOTS && lastOf(page[0]).startsWith(name));
+			if (letters.length > 2 && begun.length) {
+				const closest = begun.find(({ secret }) => !secret);
+				if (!closest) return warm(begun[0]);
+				// One letter short of the only page it can be is a near miss, not a beginning.
+				if (begun.length > 1 || closest.wrong > 1) {
+					const line = begun.length > 1
+						? `${start(begun.length)} ${closest.page[1]} is the closest.`
+						: `You were probably after ${stop(closest.page[1])} The end of the address went missing.`;
+					return { head: 'Cut short.', line, cells: closest.laid, mends: closest.page, all: true, ...open(closest.page) };
+				}
+			}
+		}
+
+		if (letters.length > 3 && best.wrong <= Math.min(3, Math.ceil(letters.length / 4))) {
+			if (best.secret) return warm(best);
+			const loose = best.laid.filter(({ state }) => state === 'loose').length;
+			const gaps = best.wrong - loose;
+			const how = loose && gaps ? 'Give the loose letters and the gaps a tap.'
+				: loose > 1 ? 'Give the loose letters a tap.'
+				: gaps > 1 ? 'Some letters fell out, so give the gaps a tap.'
+				: loose ? 'One of these letters has come loose, so give it a tap.'
+				: 'A letter fell out, so give the gap a tap.';
+			return {
+				head: `${off(best.wrong)}.`,
+				line: `You were probably after ${stop(best.page[1])} ${how}`,
+				cells: best.laid,
+				mends: best.page,
+				...open(best.page),
+			};
+		}
+		if (going.length) return keepGoing();
+
+		let kept = letters.length;
+		while (kept && !fits(letters.slice(0, kept).join('')).length) kept--;
+		return {
+			head: kept ? 'It was going so well.' : 'Not even close.',
+			line: kept ? `Everything after "${letters.slice(0, kept).join('')}" came loose.` : 'No page here starts anything like that.',
+			cells: letters.map((letter, i) => (i < kept ? hold(letter) : { state: 'loose', have: letter, want: '' })),
+		};
+	};
+
+	/* ── A letter's shape. Its nail is the inked point nearest its top left with ink all around it, and it
+	   hangs with its centre of mass straight below the nail. Both are read from the letter, drawn once. ── */
+	const EM = 64;
+	/** Syne's baseline in a line one em high, which is what the sign's are. */
+	const BASE = 0.825;
+	const AROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
+	const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+	const shapes = new Map<string, Shape>();
+	const shapeOf = (text: string): Shape => {
+		const known = shapes.get(text);
+		if (known) return known;
+		const font = `800 ${EM}px ${getComputedStyle(word).fontFamily}`;
+		pen.font = font;
+		const box = pen.measureText(text);
+		const left = Math.floor(-box.actualBoundingBoxLeft);
+		const top = Math.floor(-box.actualBoundingBoxAscent);
+		const w = Math.max(1, Math.ceil(box.actualBoundingBoxRight) - left);
+		const h = Math.max(1, Math.ceil(box.actualBoundingBoxDescent) - top);
+		// A new size clears the canvas, its font too.
+		pen.canvas.width = w;
+		pen.canvas.height = h;
+		pen.font = font;
+		pen.fillText(text, -left, -top);
+		const { data } = pen.getImageData(0, 0, w, h);
+		const inked = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] > 127;
+		const ink: [number, number][] = [];
+		for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inked(x, y)) ink.push([x, y]);
+		const middle = (axis: 0 | 1): number => ink.reduce((sum, spot) => sum + spot[axis], 0) / ink.length;
+		const [cx, cy] = ink.length ? [middle(0), middle(1)] : [w / 2, h / 2];
+		let [nx, ny] = [0, 0];
+		for (let r = 3; r; r--) {
+			const solid = ink.filter(([x, y]) => AROUND.every(([dx, dy]) => inked(x + Math.round(dx * r), y + Math.round(dy * r))));
+			if (!solid.length) continue;
+			[nx, ny] = solid.reduce((a, b) => (Math.hypot(...a) <= Math.hypot(...b) ? a : b));
+			break;
+		}
+		const turn = Math.atan2(cx - nx, cy - ny);
+		// The corners of its box, through the widest swing, one and a half times the angle it rests at.
+		let [out, low] = [0, 0];
+		for (const x of [-nx, w - nx]) {
+			for (const y of [-ny, h - ny]) {
+				for (let step = 0; step <= 15; step++) {
+					const [sin, cos] = [Math.sin((turn * step) / 10), Math.cos((turn * step) / 10)];
+					out = Math.min(out, left + nx + x * cos - y * sin);
+					low = Math.max(low, top + ny + x * sin + y * cos);
+				}
+			}
+		}
+		const shape = {
+			width: box.width / EM,
+			x: (left + nx + 0.5) / EM,
+			y: BASE + (top + ny + 0.5) / EM,
+			rest: `${((turn * 180) / Math.PI).toFixed(1)}deg`,
+			left: -out / EM,
+			low: low / EM + BASE - 1,
+		};
+		shapes.set(text, shape);
+		return shape;
+	};
+
+	/* ── The sign ── */
+	let answer: Answer;
+	/** Its parts, where it may break: after a hyphen, or where a part grows too long for a narrow screen. */
+	let runs: Cell[][] = [];
+	/** Each cell's element, in order. */
+	let nodes: Element[] = [];
+	/** Syne has arrived, or never will. Nothing is measured before. */
+	let lettered = false;
+
+	const LONGEST = 14;
+	const measure = (): void => {
+		const widthOf = (text: string): number => (text ? shapeOf(text).width : 0);
+		let [one, wide, lean, low, at] = [0, 0, 0, 0.15, 0];
+		runs = [[]];
+		for (const cell of answer.cells) {
+			const { state, have, want } = cell;
+			const width = Math.max(widthOf(have), widthOf(want));
+			let run = runs[runs.length - 1];
+			const last = run[run.length - 1];
+			if (last && ((last.want || last.have) === '-' || at + width > LONGEST)) {
+				runs.push((run = []));
+				at = 0;
+			}
+			if (state === 'loose') {
+				lean = Math.max(lean, shapeOf(have).left - at);
+				low = Math.max(low, shapeOf(have).low);
+			}
+			run.push(cell);
+			one += width;
+			at += width;
+			wide = Math.max(wide, at);
+		}
+		const sizes = { one: one + lean, wide: wide + lean, runs: runs.length, lean, low };
+		for (const [name, size] of Object.entries(sizes)) word.style.setProperty(`--${name}`, String(Number(size.toFixed(3))));
+	};
+
+	const MARKS: Record<string, string> = { '-': 'hyphen', '.': 'dot', _: 'underscore', '%20': 'space' };
+	/** What tapping a loose letter or a gap does. One that nothing mends has no name, and is no button. */
+	const nameOf = (cell: Cell): string => {
+		if (!answer.mends || !broken(cell)) return '';
+		if (answer.all) return cell === answer.cells.find(broken) ? 'Add the missing letters' : '';
+		const [have, want] = [cell.have, cell.want].map((letter) => MARKS[letter] ?? letter);
+		return !want ? `Take out the extra ${have}` : have ? `Swap ${have} for ${want}` : `Add the missing ${want}`;
+	};
+
+	const make = (tag: 'span' | 'button', kind: string, text = ''): HTMLElement => {
+		const element = document.createElement(tag);
+		element.className = kind;
+		element.textContent = text;
+		element.dir = 'auto';
+		return element;
+	};
+
+	/** Puts a parent's children in step with a list. One whose key is unchanged stays, so a letter that is
+	    still swinging never starts over. */
+	const keys = new WeakMap<Element, string>();
+	const patch = <T,>(parent: Element, list: T[], keyOf: (item: T) => string, build: (item: T) => Element): Element[] => {
+		list.forEach((item, i) => {
+			const old = parent.children[i] as Element | undefined;
+			const key = keyOf(item);
+			if (old && keys.get(old) === key) return;
+			const fresh = build(item);
+			keys.set(fresh, key);
+			if (old) old.replaceWith(fresh);
+			else parent.append(fresh);
+		});
+		while (parent.children.length > list.length) parent.lastElementChild?.remove();
+		return [...parent.children];
+	};
+
+	const hang = (after = 0): void => {
+		let loose = 0;
+		const build = (cell: Cell): Element => {
+			const { state, have, want } = cell;
+			const name = nameOf(cell);
+			const node = make(name ? 'button' : 'span', `nf-cell nf-${state}`, state === 'held' ? have : '');
+			if (name) {
+				node.setAttribute('type', 'button');
+				node.setAttribute('aria-label', name);
+			} else node.setAttribute('aria-hidden', 'true');
+			if (state === 'held') return node;
+			if (want) node.append(make('span', 'nf-want', want));
+			if (have) {
+				const { x, y, rest } = shapeOf(have);
+				node.append(make('span', state === 'loose' ? 'nf-letter' : 'nf-fall', have));
+				node.style.cssText = `--x: ${x}; --y: ${y}; --rest: ${rest}; --after: ${after + 35 * loose++}ms`;
+			}
+			return node;
+		};
+		nodes = patch(word, runs, () => 'run', () => make('span', 'nf-run')).flatMap((run, i) =>
+			patch(run, runs[i], (cell) => [cell.state, cell.have, cell.want, nameOf(cell)].join(), build),
+		);
+	};
+
+	/* ── The words ── */
+	/** The arrow in "Bandit 0 → 1" stays on screen and is read "to", as in the sidebar. */
+	const write = (node: Element, text: string): void => {
+		node.replaceChildren(
+			...text.split(/(→)/).flatMap((piece): (string | Node)[] => {
+				if (piece !== '→') return [piece];
+				const arrow = make('span', '', piece);
+				arrow.setAttribute('aria-hidden', 'true');
+				return [arrow, make('span', 'sr-only', 'to')];
+			}),
+		);
+	};
+	const say = (): void => {
+		const { head, line, to, label, gold } = answer;
+		root.toggleAttribute('data-gold', Boolean(gold));
+		write(find('.nf-head > :last-child'), head);
+		write(find('.nf-line'), line);
+		write(find('.nf-live > b'), head);
+		write(find('.nf-live > span'), line);
+		const away = to === github.href;
+		github.hidden = !away;
+		first.hidden = away;
+		first.href = away ? '/' : (to ?? '/');
+		write(first, label ?? 'Take me home');
+		second.href = to ? '/' : '/hackthebox/';
+		second.textContent = to ? 'Take me home' : 'Browse writeups';
+	};
+	/** For a screen reader: the answer as it stands. */
+	const speak = (): void => {
+		find('[role="status"]').textContent = `${answer.head} ${answer.line}`.replaceAll('→', 'to');
+	};
+
+	const show = (next: Answer): void => {
+		answer = next;
+		say();
+		delete word.dataset.mended;
+		if (!lettered) return;
+		measure();
+		hang();
+	};
+
+	let explained = false;
+	/** Drops the wrong letters and puts the right ones up. The sign keeps its size. */
+	const mend = (cells: Cell[]): void => {
+		for (const cell of cells) cell.state = cell.want ? 'mended' : 'out';
+		if (answer.mends && !answer.cells.some(broken)) {
+			const [path, title] = answer.mends;
+			const rest = explained ? '' : ' This sign takes other addresses too: type one, and letters hold as long as a real page starts that way.';
+			answer = { ...answer, mends: undefined, head: "That's the one.", line: `${title} is up again.${rest}` };
+			explained = true;
+			field.value = path;
+			word.dataset.mended = '';
+			say();
+			speak();
+		}
+		hang();
+	};
+
+	word.addEventListener('click', ({ target, detail }) => {
+		const cell = answer.cells[nodes.indexOf((target as Element).closest('.nf-cell') as Element)];
+		if (!answer.mends || !cell || !broken(cell)) return;
+		mend(answer.all ? answer.cells.filter(broken) : [cell]);
+		// From the keyboard: on to the next letter to mend, then to the page.
+		if (!detail) (word.querySelector('button') ?? first).focus();
+	});
+
+	/* ── The field ── */
+	let pause = 0;
+	field.addEventListener('input', () => {
+		root.dataset.typing = '';
+		show(judge(field.value, true));
+		clearTimeout(pause);
+		pause = window.setTimeout(speak, 900);
+	});
+	field.addEventListener('blur', () => delete root.dataset.typing);
+	/** Go and Enter mend a near miss first, then open what the answer names. */
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		clearTimeout(pause);
+		if (document.activeElement === field) root.dataset.typing = '';
+		if (answer.mends) mend(answer.cells.filter(broken));
+		else if (answer.to && answer.to !== github.href) location.href = answer.to;
+		else {
+			show(judge(field.value, false));
+			speak();
+		}
+	});
+
+	field.value = shown(read(location.pathname));
+	show(judge(location.pathname, false));
+	word.replaceChildren();
+	root.dataset.ready = '';
+	document.fonts.load('800 1em Syne').catch(() => []).then(() => {
+		lettered = true;
+		measure();
+		hang(700);
+	});
 </script>

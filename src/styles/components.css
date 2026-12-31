@@ -410,7 +410,7 @@ html[data-theme="dark"] .port-label {
      keeps its words behind its 3px border and --blockquote-pad-x, so the excerpt's padding is that
      inset plus the 1px the thinner rule leaves, and the caption's is the inset plus the 3px. COUPLED
      to the 3px blockquote border in prose.css.
-   - Inks are the body text dimmed, the site's own pattern (the 404's crumb), set per theme with paper
+   - Inks are the body text dimmed, the site's own pattern (the 404's hint), set per theme with paper
      taking the larger share: the excerpt a step under body text, because it is the evidence the
      writeup relies on and reads with the prose, the caption well under it, the rule a step under the
      caption. Measured on the page, the lowest reading with the quote at the top, middle and bottom of

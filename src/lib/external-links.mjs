@@ -1,8 +1,8 @@
 // src/lib/external-links.mjs
-// The rules for a link that leaves idanlab.dev. One module, two callers, so the two cannot drift:
-// plugins/rehype-external-links.mjs runs them over every page's tree, and SourceCaption.astro builds the
-// link in a source line from them (SourceQuote's caption, a callout's source). Both end in the same
-// markup: the same attributes, class and hidden text.
+// The rules for a link that leaves idanlab.dev. One module for every caller, so none can drift:
+// plugins/rehype-external-links.mjs runs them over every page's tree, and a component that writes such a
+// link itself builds it from them (SourceCaption.astro's source line, NotFound.astro's button). All end in
+// the same markup: the same attributes, class and hidden text.
 //
 // WHAT AN EXTERNAL LINK GETS. It opens in a new tab and says so: to the eye through a glyph that
 // prose.css paints from the generated class ("Prose links"), to a screen reader through visually hidden
@@ -26,7 +26,7 @@
 // never overflows.
 //
 // CONSUMED BY BOTH NODE AND VITE, like src/lib/chip-units.mjs: the plugin loads this at config time in
-// plain Node, and SourceCaption.astro imports it through Vite. It imports nothing.
+// plain Node, and the components import it through Vite. It imports nothing.
 
 /** The class every external link carries, and the one on its last character, which carries the
  * glyph. Both generated here, never hand-authored. */
