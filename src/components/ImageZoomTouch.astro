@@ -5,7 +5,7 @@
 // override that brings starlight-image-zoom's own script, so the two are always on the same pages. Two
 // fingers enlarge the picture itself and one moves it, so the page is never magnified. It shuts on a short
 // still tap, a press of its button, Escape, Android's back gesture, a turn or a split screen. A mouse and a
-// keyboard send no touch and meet only "The resize" and "Asked twice" below.
+// keyboard send no touch and meet only "The resize", "Asked twice" and "The ring" below.
 //
 // Why. The plugin shuts its picture on every resize of the window, and a phone sends one whenever its
 // browser's bar moves. Left to the browser, a pinch magnified the whole page, so the next drag moved the
@@ -38,17 +38,24 @@
 // dialog's `close` event comes then and at no other time, because the plugin removes the dialog without
 // closing it, and a resize makes the plugin finish at once.
 //
+// The ring. The button's focus ring is for a reader at the keyboard, but the dialog focuses its button by
+// itself as it opens. Safari then draws the ring every time, Chrome and Firefox whenever no control was clicked
+// before the picture. So unless a key opened it, the button lets the focus go and takes it back without the
+// ring. (It lets go first, because `focusVisible` does nothing on a button that already has the focus.) The ring
+// is back once the reader tabs to the button. A browser without `focusVisible` (before Chrome 145, Firefox 104
+// and Safari 18.4) draws it as it did.
+//
 // The pose. The picture is posed through its `scale` and `translate`, which leaves the plugin's `transform`
 // to the plugin. The pose lives in an animation that is held, so moving the picture writes no attribute
 // (.claude/rules/spec/css.md, "No frame writes an attribute").
 //
 // An SVG stays the plugin's, which opens those too: an SVG element has no offsetWidth to pose it by. So of
-// all this only "Asked twice" applies to one.
+// all this only "Asked twice" and "The ring" apply to one.
 //
 // Internal surface, starlight-image-zoom 0.16.3, reached at runtime only: the four names below, the one button
-// in the dialog, the `resize` listener and the `click` listener on the document, which shut the picture, and
-// the transition of `transform` that carries it home. Re-check them on every upgrade of the plugin
-// (.claude/rules/spec/infra.md, "Upgrade path").
+// in the dialog, which has the focus once the dialog is open, the `resize` listener and the `click` listener on
+// the document, which shut the picture, and the transition of `transform` that carries it home. Re-check them on
+// every upgrade of the plugin (.claude/rules/spec/infra.md, "Upgrade path").
 ---
 
 <script>
@@ -90,6 +97,8 @@
   /** The dialog of a picture that is on its way home, and whether the finger came down meanwhile. */
   let leaving: HTMLDialogElement | null = null;
   let late = false;
+  /** Whether the last click was made by a key. */
+  let byKey = false;
 
   /** Between the first two fingers: where the middle is, and how far apart they are. */
   function grip(fingers: TouchList): Grip {
@@ -184,11 +193,18 @@
 
   function onOpen(): void {
     const opened = document.querySelector(DIALOG) as HTMLDialogElement | null;
-    const copy = opened?.querySelector(COPY) ?? null;
+    if (opened === null) return;
     // Asked twice, the browser shuts the dialog itself, and a resize makes the plugin finish.
-    opened?.addEventListener('close', () => window.dispatchEvent(new Event('resize')));
+    opened.addEventListener('close', () => window.dispatchEvent(new Event('resize')));
+    // No key opened it, so no ring.
+    if (!byKey) {
+      const button = opened.querySelector('button');
+      button?.blur();
+      button?.focus({ focusVisible: false, preventScroll: true });
+    }
+    const copy = opened.querySelector(COPY);
     // An SVG, left to the plugin: with no dialog here, nothing else in this script applies to it.
-    if (opened === null || !(copy instanceof HTMLImageElement)) return;
+    if (!(copy instanceof HTMLImageElement)) return;
     dialog = opened;
     picture = copy;
     source = document.querySelector(SOURCE);
@@ -246,6 +262,8 @@
     else resized = true;
   }, true);
   viewport.addEventListener('resize', claim);
+  // The click that opens a picture is one of these, heard before the plugin hears it. A key's has no detail.
+  window.addEventListener('click', (event) => { byKey = event.detail === 0; }, true);
 
   // The plugin opens and shuts its picture by a class on <body>.
   new MutationObserver(() => {

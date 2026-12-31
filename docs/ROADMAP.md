@@ -90,9 +90,8 @@
   pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
-- [DESIGN] **An open picture on a phone, two things left** (`.claude/rules/spec/chrome.md`, "The open
-  picture under a finger"). Opened from a page already magnified, it is small and partly off the screen.
-  After a tap, its close button shows a focus ring. Verify a fix with the phone check
+- [DESIGN] **A picture opened from a page already magnified** is small and partly off the screen
+  (`.claude/rules/spec/chrome.md`, "The open picture under a finger"). Verify a fix with the phone check
   (`.claude/rules/spec/infra.md`, "Hosting, domain and deploys").
 
 - [DESIGN] Flag-gold targets the slug ids `#user-flag` / `#root-flag` as an interim (no `.flag-title`
