@@ -25,6 +25,8 @@ const marketing: [string, string][] = Object.keys(import.meta.glob(['../pages/**
 	.map((file) => file.slice('../pages/'.length).replace(/(?:^|\/)index\.astro$|\.astro$/, ''))
 	.map((path) => [path, path.charAt(0).toUpperCase() + path.slice(1)]);
 const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
+/** One limit for the field and the sign: the longest address here, pasted whole, rounded up to the next ten. */
+const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.dev/${path}/`.length)) / 10) * 10;
 ---
 
 <section class="nf not-content" data-pages={JSON.stringify(pages)}>
@@ -37,11 +39,12 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		})();
 	</script>
 	<form class="nf-form">
-		<label class="nf-host" for="nf-address" aria-hidden="true"><span>idanlab.dev</span>/</label>
+		<label class="nf-host" for="nf-address" translate="no" aria-hidden="true"><span>idanlab.dev</span>/</label>
 		<input
 			class="nf-address"
 			id="nf-address"
 			type="text"
+			maxlength={limit}
 			autocomplete="off"
 			autocapitalize="off"
 			autocorrect="off"
@@ -57,8 +60,11 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		    the line below, which stay where they are for a screen reader. */}
 		<p class="nf-live" aria-hidden="true"><b></b> <span></span></p>
 	</div>
-	<div class="nf-sign">
-		<div class="nf-word" style="--one: 3.26; --wide: 3.26"><span aria-hidden="true">404</span></div>
+	{/* A browser that translates the page would rewrite the sign's letters one by one. */}
+	<div class="nf-sign" translate="no">
+		<div class="nf-word"><span aria-hidden="true">404</span></div>
+		{/* Hidden, for the script: where the browser draws each letter of a name, and how wide one is alone. */}
+		<div class="nf-copy" aria-hidden="true"><span></span></div>
 	</div>
 	<div class="nf-say">
 		<h1 class="nf-head"><span class="sr-only">404: </span><span>Nothing at this address.</span></h1>
@@ -78,6 +84,17 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 </section>
 
 <style>
+	/* Syne's own lining figures as plain digits, for the sign alone: its plain 0 is the shape of its o, and its
+	   digits stand at different heights. A face of their own because a canvas can't switch a font feature on,
+	   and declared here because fonts.css has no room left (.claude/rules/spec/design.md, "Type: faces and the
+	   font files"). */
+	@font-face {
+		font-family: 'Syne Digits';
+		font-weight: 800;
+		font-display: swap;
+		src: url('/fonts/syne-800-digits.woff2') format('woff2');
+		unicode-range: U+30-39;
+	}
 	/* The letters are made by the script, so their rules reach them through :global() under .nf-word. */
 	.nf {
 		--nf-right: var(--sl-color-accent);
@@ -195,37 +212,55 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		visibility: hidden;
 	}
 
-	/* ── The sign. Only the browser knows the address, so the script measures it in em (--one the whole name,
-	   --wide its widest part, --runs its parts, --low how far its letters hang) and the size is worked out
-	   here: one line while that keeps the letters at 2rem or more, else broken after its hyphens where that
-	   makes them larger. For the height they shrink only down to 1.25rem. --room is how far one line is above
-	   2rem, stretched until it switches the broken size and the hairlines on or off. ── */
+	/* ── The sign. Only the browser knows the address, so the script measures it in em: the narrowest column that
+	   holds it on one line, on two and so on (--w1 to --w6), how far its letters reach above the first line and
+	   below the last (--high, --low), and the room between two lines (--gap). The size is worked out here, so a
+	   resize needs no script: the largest that fits, on one line unless breaking makes the letters at least half
+	   as large again. Before it is measured, the sign is a plain 404. ── */
 	.nf-sign {
+		position: relative;
 		margin-block: auto;
 		padding-top: 0.5rem;
 		container-type: inline-size;
+		/* The empty corner of a letter's box can turn past the screen's edge, and must not make the page scroll. */
+		contain: layout;
 		touch-action: manipulation;
 		user-select: none;
 		-webkit-user-select: none;
 	}
+	.nf-word,
+	.nf-copy {
+		font-family: 'Syne Digits', var(--tp-display);
+		font-weight: 800;
+		font-kerning: none;
+		line-height: 1;
+		white-space: pre;
+	}
 	.nf-word {
-		--line: calc(98cqi / var(--one));
-		--room: calc((var(--line) - 2rem) * 9999);
-		--whole: min(var(--line), var(--nf-max), max(1.25rem, var(--nf-tall) / (1 + var(--low, 0.15))));
-		--broken: min(98cqi / var(--wide), var(--nf-max), max(1.25rem, var(--nf-tall) / (var(--runs, 1) * 1.08 + var(--low, 0.15))));
+		--pitch: calc(1 + var(--gap, 0.08));
+		--ends: calc(var(--high, 0) + var(--low, 0) - var(--gap, 0.08));
+		--s1: min(98cqi / var(--w1, 3.36), var(--nf-max), var(--nf-tall) / (var(--pitch) + var(--ends)));
+		--s2: min(98cqi / var(--w2, 99), var(--nf-tall) / (2 * var(--pitch) + var(--ends)));
+		--s3: min(98cqi / var(--w3, 99), var(--nf-tall) / (3 * var(--pitch) + var(--ends)));
+		--s4: min(98cqi / var(--w4, 99), var(--nf-tall) / (4 * var(--pitch) + var(--ends)));
+		--s5: min(98cqi / var(--w5, 99), var(--nf-tall) / (5 * var(--pitch) + var(--ends)));
+		--s6: min(98cqi / var(--w6, 99), var(--nf-tall) / (6 * var(--pitch) + var(--ends)));
+		--most: min(var(--nf-max), max(var(--s2), var(--s3), var(--s4), var(--s5), var(--s6)));
+		/* Above zero once breaking pays, and stretched until it switches the broken size on and the hairlines off. */
+		--pays: calc((var(--most) - 1.5 * var(--s1)) * 9999);
 		position: relative;
 		isolation: isolate;
 		display: flex;
 		flex-wrap: wrap;
-		row-gap: 0.08em;
-		padding: 0 0 calc(var(--low, 0.15) * 1em) calc(var(--lean, 0) * 1em);
-		font-family: var(--tp-display);
-		font-weight: 800;
-		font-size: max(var(--whole), min(var(--broken), 1px - var(--room)));
-		font-kerning: none;
-		line-height: 1;
-		white-space: pre;
+		row-gap: calc(var(--gap, 0.08) * 1em);
+		max-height: var(--nf-tall);
+		padding: calc(var(--high, 0) * 1em) 0 calc(var(--low, 0) * 1em) calc(var(--lean, 0) * 1em);
+		font-size: max(0.5rem, var(--s1), min(var(--most), var(--pays)));
 		color: var(--sl-color-text);
+	}
+	/* A name that runs from right to left fills its lines that way, and stays at the column's left edge. */
+	.nf-word[dir='rtl'] {
+		justify-content: flex-end;
 	}
 	/* Syne's baseline and x-height, behind a sign that hangs on one line. */
 	.nf-word::before,
@@ -234,12 +269,24 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		position: absolute;
 		z-index: -1;
 		inset-inline: 0;
-		top: 0.825em;
-		height: clamp(0px, var(--room), 1px);
+		top: calc((var(--high, 0) + 0.825) * 1em);
+		height: clamp(0px, 1px - var(--pays), 1px);
 		background: var(--sl-color-hairline);
 	}
 	.nf-word::after {
-		top: 0.325em;
+		top: calc((var(--high, 0) + 0.325) * 1em);
+	}
+	.nf-copy {
+		position: absolute;
+		top: 0;
+		width: 0;
+		height: 0;
+		contain: strict;
+		visibility: hidden;
+		font-size: 100px;
+	}
+	.nf-copy > span {
+		display: inline-block;
 	}
 	.nf-word :global(.nf-run) {
 		display: flex;
@@ -247,7 +294,8 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 	.nf-word :global(.nf-cell) {
 		position: relative;
 		display: grid;
-		justify-items: start;
+		justify-items: left;
+		width: calc(var(--w) * 1em);
 		margin: 0;
 		padding: 0;
 		font: inherit;
@@ -283,7 +331,7 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		z-index: 1;
 		color: var(--nf-wrong);
 		transform-origin: calc(var(--x) * 1em) calc(var(--y) * 1em);
-		rotate: var(--rest);
+		rotate: calc(var(--rest) * 1deg);
 	}
 	/* The nail, where the letter turns. */
 	.nf-word :global(.nf-letter)::after {
@@ -296,12 +344,13 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		border-radius: 50%;
 		background: var(--sl-color-bg);
 	}
+	/* Out of the line, so its place is only as wide as what goes up there. */
 	.nf-word :global(.nf-fall) {
+		position: absolute;
+		top: 0;
+		left: 0;
 		display: none;
 		pointer-events: none;
-	}
-	.nf-word :global(.nf-out) {
-		width: 0;
 	}
 	.nf-word :global(:is(button, .nf-gap)) {
 		cursor: pointer;
@@ -411,9 +460,9 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		}
 	}
 
-	/* Every loose letter shares one swing, about the angle its own shape hangs it at (--rest). No script moves
-	   them (.claude/rules/spec/css.md, "No frame writes an attribute"), and without motion they start where
-	   they would have come to rest. */
+	/* Every loose letter shares one swing, about the angle it comes to rest at (--rest). No script moves them
+	   (.claude/rules/spec/css.md, "No frame writes an attribute"), and without motion they start at rest. The
+	   script leaves room for the whole swing, whose ends it repeats as BACK and PAST: change them together. */
 	@media (prefers-reduced-motion: no-preference) {
 		.nf-word :global(.nf-letter) {
 			animation: nf-swing 2.6s cubic-bezier(0.45, 0, 0.55, 1) var(--after) backwards;
@@ -431,15 +480,15 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 	}
 	@keyframes nf-swing {
 		0% { rotate: 0deg; }
-		14% { rotate: calc(var(--rest) * 1.5); }
-		30% { rotate: calc(var(--rest) * 0.68); }
-		46% { rotate: calc(var(--rest) * 1.2); }
-		62% { rotate: calc(var(--rest) * 0.87); }
-		78% { rotate: calc(var(--rest) * 1.07); }
-		100% { rotate: var(--rest); }
+		14% { rotate: calc((var(--rest) + 22) * 1deg); }
+		30% { rotate: calc((var(--rest) - 14) * 1deg); }
+		46% { rotate: calc((var(--rest) + 9) * 1deg); }
+		62% { rotate: calc((var(--rest) - 6) * 1deg); }
+		78% { rotate: calc((var(--rest) + 3) * 1deg); }
+		100% { rotate: calc(var(--rest) * 1deg); }
 	}
 	@keyframes nf-fall {
-		to { translate: 0 100svh; rotate: calc(var(--rest) + 50deg); }
+		to { translate: 0 100svh; rotate: calc((var(--rest) + 50) * 1deg); }
 	}
 	@keyframes nf-up {
 		from { translate: 0 0.35em; opacity: 0; }
@@ -469,9 +518,12 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		/** It leads to /secret. */
 		gold?: boolean;
 	};
-	/** A letter's shape in em: its width, its nail, the angle it hangs at, and how far its swing reaches out to
-	    the left and down. */
-	type Shape = { width: number; x: number; y: number; rest: string; left: number; low: number };
+	/** How far a letter's ink reaches out of its slot, in em: to the left, above its line and below it. */
+	type Reach = { left: number; high: number; low: number };
+	/** A letter's shape, in em: its slot's width, how far it moves over to stand in that slot, its nail, the
+	    degrees it leans at rest, and its reach, upright and through its whole swing. */
+	type Shape = { width: number; shift: number; x: number; y: number; rest: number; still: Reach; swung: Reach };
+	type Point = [x: number, y: number];
 
 	const root = document.querySelector('.nf') as HTMLElement;
 	const find = (selector: string): HTMLElement => root.querySelector(selector) as HTMLElement;
@@ -489,24 +541,38 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 
 	/* ── Reading an address. It is a stranger's text on this site: it is only ever written as text, and what
 	   shows as a blank stays encoded, so no link can hang a sentence on the page. ── */
-	const MOST = 40;
-	const BLANKS = /[\s\p{Cc}\p{Cf}\p{Z}\u{115f}\u{1160}\u{2800}\u{3164}\u{ffa0}]/gu;
-	/** What Syne can draw, the unicode-range of its files (fonts.css). Any other script hangs in one piece. */
-	const DRAWN = /^[\0-\xff\u{2000}-\u{206f}]*$/u;
+	/** The most the field holds, and the sign shows. The build works it out. */
+	const LIMIT = field.maxLength;
+	const BLANK = /^[\s\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\u{2800}\u{fffc}]+$/u;
+	const ENCODED = /(%[C-F][\dA-F](?:%[89AB][\dA-F])+|%[\dA-F]{2})/i;
+	const graphemes = 'Segmenter' in Intl ? new Intl.Segmenter() : null;
 
-	/** Decoded and without its host. An address that can't be decoded stays as it came. */
+	/** Its letters, each ending where the browser says: a vowel sign stays on its consonant, and a joined emoji
+	    is one letter. So is an encoded character. One longer than any real letter is taken apart. */
+	const lettersOf = (text: string): string[] =>
+		text.split(ENCODED).flatMap((part, i) => {
+			if (i % 2) return [part];
+			if (!graphemes) return [...part];
+			return Array.from(graphemes.segment(part), ({ segment }) => segment).flatMap((letter) => (letter.length > 16 ? [...letter] : [letter]));
+		});
+	/** Decoded and without its host. An address that can't be decoded stays as it came, and a percent sign that
+	    would read as one more code stays encoded. */
 	const read = (address: string): string => {
 		let plain = address.trim();
 		try {
-			plain = decodeURIComponent(plain);
+			plain = decodeURIComponent(plain).replace(/%(?=[\dA-F]{2})/gi, '%25');
 		} catch {
 			/* as it came */
 		}
 		return plain.replace(/^(?:https?:\/\/[^/]*|idanlab\.dev(?=\/|$))/i, '').replace(/^\/+/, '');
 	};
-	const shown = (plain: string): string => plain.replace(BLANKS, encodeURIComponent);
-	/** Its letters, an encoded one counting as one. */
-	const lettersOf = (text: string): string[] => text.match(/%[\dA-F]{2}|./gsu) ?? [];
+	/** A blank is judged by the letter: many a letter has an invisible character inside it, and there it stays. */
+	const shown = (plain: string): string => lettersOf(plain).map((letter) => (BLANK.test(letter) ? encodeURIComponent(letter) : letter)).join('');
+	/** As much of it as the field holds, never ending inside a letter. */
+	const cut = (text: string): string => {
+		let size = 0;
+		return lettersOf(text).filter((letter) => (size += letter.length) <= LIMIT).join('');
+	};
 
 	/* ── What it says ── */
 	const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
@@ -579,7 +645,7 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		const last = folders.pop() ?? '';
 		const name = last.toLowerCase();
 		const whole = [...folders, last].join('/').toLowerCase();
-		const letters = DRAWN.test(last) ? lettersOf(last).slice(0, MOST) : [[...last].slice(0, MOST).join('')];
+		const letters = lettersOf(last).slice(0, LIMIT);
 		const cells = letters.map(hold);
 		if (!last) {
 			return {
@@ -684,107 +750,225 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 
 		let kept = letters.length;
 		while (kept && !fits(letters.slice(0, kept).join('')).length) kept--;
+		const fallen = letters.map((letter, i): Cell => (i < kept ? hold(letter) : { state: 'loose', have: letter, want: '' }));
+		if (field.value.length >= LIMIT || field.value === clipped) {
+			return {
+				head: 'The sign is full.',
+				line: `It takes ${LIMIT} characters and checks the length first, so nothing overflows here.`,
+				cells: fallen,
+			};
+		}
 		return {
 			head: kept ? 'It was going so well.' : 'Not even close.',
 			line: kept ? `Everything after "${letters.slice(0, kept).join('')}" came loose.` : 'No page here starts anything like that.',
-			cells: letters.map((letter, i) => (i < kept ? hold(letter) : { state: 'loose', have: letter, want: '' })),
+			cells: fallen,
 		};
 	};
 
-	/* ── A letter's shape. Its nail is the inked point nearest its top left with ink all around it, and it
-	   hangs with its centre of mass straight below the nail. Both are read from the letter, drawn once. ── */
+	/* ── A letter's shape, measured once, in whatever font the visitor's system gives it: its width on the page,
+	   and the rest from its ink, drawn on a canvas. Its nail is the inked point nearest its top left with ink
+	   all around it. Left to hang, its centre of mass would come to rest straight below the nail, where a z
+	   reads as an N, so it leans only part of the way there. ── */
 	const EM = 64;
 	/** Syne's baseline in a line one em high, which is what the sign's are. */
 	const BASE = 0.825;
 	const AROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
+	/** The furthest nf-swing goes to either side of where a letter rests, in degrees. */
+	const [BACK, PAST] = [14, 22];
+	const copy = find('.nf-copy > span');
 	const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+	const FONT = `800 ${EM}px ${getComputedStyle(word).fontFamily}`;
 	const shapes = new Map<string, Shape>();
-	const shapeOf = (text: string): Shape => {
-		const known = shapes.get(text);
-		if (known) return known;
-		const font = `800 ${EM}px ${getComputedStyle(word).fontFamily}`;
-		pen.font = font;
-		const box = pen.measureText(text);
-		const left = Math.floor(-box.actualBoundingBoxLeft);
-		const top = Math.floor(-box.actualBoundingBoxAscent);
-		const w = Math.max(1, Math.ceil(box.actualBoundingBoxRight) - left);
-		const h = Math.max(1, Math.ceil(box.actualBoundingBoxDescent) - top);
-		// A new size clears the canvas, its font too.
-		pen.canvas.width = w;
-		pen.canvas.height = h;
-		pen.font = font;
-		pen.fillText(text, -left, -top);
-		const { data } = pen.getImageData(0, 0, w, h);
-		const inked = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] > 127;
-		const ink: [number, number][] = [];
-		for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inked(x, y)) ink.push([x, y]);
-		const middle = (axis: 0 | 1): number => ink.reduce((sum, spot) => sum + spot[axis], 0) / ink.length;
-		const [cx, cy] = ink.length ? [middle(0), middle(1)] : [w / 2, h / 2];
-		let [nx, ny] = [0, 0];
-		for (let r = 3; r; r--) {
-			const solid = ink.filter(([x, y]) => AROUND.every(([dx, dy]) => inked(x + Math.round(dx * r), y + Math.round(dy * r))));
-			if (!solid.length) continue;
-			[nx, ny] = solid.reduce((a, b) => (Math.hypot(...a) <= Math.hypot(...b) ? a : b));
-			break;
-		}
-		const turn = Math.atan2(cx - nx, cy - ny);
-		// The corners of its box, through the widest swing, one and a half times the angle it rests at.
-		let [out, low] = [0, 0];
-		for (const x of [-nx, w - nx]) {
-			for (const y of [-ny, h - ny]) {
-				for (let step = 0; step <= 15; step++) {
-					const [sin, cos] = [Math.sin((turn * step) / 10), Math.cos((turn * step) / 10)];
-					out = Math.min(out, left + nx + x * cos - y * sin);
-					low = Math.max(low, top + ny + x * sin + y * cos);
-				}
-			}
-		}
-		const shape = {
-			width: box.width / EM,
-			x: (left + nx + 0.5) / EM,
-			y: BASE + (top + ny + 0.5) / EM,
-			rest: `${((turn * 180) / Math.PI).toFixed(1)}deg`,
-			left: -out / EM,
-			low: low / EM + BASE - 1,
+
+	/** A letter's ink, in pixels from the start of its baseline, and the box it fills. A browser that guards its
+	    canvas gives no context, no pixels or an error, and then there is only the room on the line. */
+	const inkOf = (text: string, width: number): { box: [left: number, top: number, right: number, bottom: number]; ink: Point[] } => {
+		const ink: Point[] = [];
+		let box: [number, number, number, number] = [0, -0.7 * EM, width * EM, 0.2 * EM];
+		// A new size clears the canvas, its settings too.
+		const settle = (): void => {
+			pen.font = FONT;
+			pen.direction = word.dir as CanvasDirection;
+			pen.textAlign = 'left';
 		};
-		shapes.set(text, shape);
+		try {
+			settle();
+			const size = pen.measureText(text);
+			const [left, top] = [Math.floor(-size.actualBoundingBoxLeft), Math.floor(-size.actualBoundingBoxAscent)];
+			const w = Math.max(1, Math.ceil(size.actualBoundingBoxRight) - left);
+			const h = Math.max(1, Math.ceil(size.actualBoundingBoxDescent) - top);
+			box = [left, top, left + w, top + h];
+			pen.canvas.width = w;
+			pen.canvas.height = h;
+			settle();
+			pen.fillText(text, -left, -top);
+			const { data } = pen.getImageData(0, 0, w, h);
+			for (let i = 0; i < w * h; i++) if (data[i * 4 + 3] > 127) ink.push([left + (i % w), top + Math.floor(i / w)]);
+		} catch {
+			/* the box will do */
+		}
+		return { box, ink };
+	};
+
+	const shapeOf = (text: string): Shape => {
+		const key = word.dir + text;
+		const known = shapes.get(key);
+		if (known) return known;
+		copy.textContent = text;
+		const room = copy.getBoundingClientRect();
+		let width = room.width / room.height;
+		const { box: [left, top, right, bottom], ink } = inkOf(text, width);
+		// A mark with no letter under it takes no room of its own, so it gets a slot, and stands in its middle.
+		let shift = 0;
+		if (width < 0.1) {
+			width = Math.max(0.3, (right - left) / EM);
+			shift = width / 2 - (left + right) / 2 / EM;
+		}
+
+		// Without its ink a letter counts as its box, nailed near the top left.
+		let [nx, ny] = [left + EM / 9, Math.max(top, -EM / 2) + EM / 9];
+		let rest = 17;
+		let edge: Point[] = [[left, top], [right, top], [left, bottom], [right, bottom]];
+		if (ink.length) {
+			const inked = new Set(ink.map(([x, y]) => x + y * 1e5));
+			const solid = (r: number): Point[] =>
+				ink.filter(([x, y]) => AROUND.every(([dx, dy]) => inked.has(x + Math.round(dx * r) + (y + Math.round(dy * r)) * 1e5)));
+			const far = ([x, y]: Point): number => Math.hypot(x - left, y - top);
+			let spots = solid(3);
+			for (let r = 2; !spots.length; r--) spots = solid(r);
+			[nx, ny] = spots.reduce((a, b) => (far(a) <= far(b) ? a : b));
+			const middle = (axis: 0 | 1): number => ink.reduce((sum, spot) => sum + spot[axis], 0) / ink.length;
+			const balance = (Math.atan2(middle(0) - nx, middle(1) - ny) * 180) / Math.PI;
+			// The limits are for a browser that scrambles its canvas: no letter turns the wrong way.
+			rest = Math.min(25, Math.max(8, balance / 7 + 8));
+			edge = ink.filter(([x, y]) => !inked.has(x - 1 + y * 1e5) || !inked.has(x + 1 + y * 1e5));
+		}
+		/** Its reach over every turn from one angle to another. */
+		const reach = (from: number, to: number): Reach => {
+			const most = { left: 0, high: 0, low: 0 };
+			for (let angle = from; ; angle = Math.min(to, angle + 3)) {
+				const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
+				for (const [x, y] of edge) {
+					const down = BASE + (ny + (x - nx) * sin + (y - ny) * cos) / EM;
+					most.left = Math.max(most.left, -shift - (nx + (x - nx) * cos - (y - ny) * sin) / EM);
+					most.high = Math.max(most.high, -down);
+					most.low = Math.max(most.low, down - 1);
+				}
+				if (angle === to) return most;
+			}
+		};
+		const shape = {
+			width,
+			shift,
+			x: (nx + 0.5) / EM,
+			y: BASE + (ny + 0.5) / EM,
+			rest,
+			still: reach(0, 0),
+			swung: reach(Math.min(0, rest - BACK), rest + PAST),
+		};
+		shapes.set(key, shape);
 		return shape;
 	};
 
 	/* ── The sign ── */
 	let answer: Answer;
-	/** Its parts, where it may break: after a hyphen, or where a part grows too long for a narrow screen. */
+	/** Its letters in the order they hang, and the same in runs: a line may end after any run. */
+	let drawn: Cell[] = [];
 	let runs: Cell[][] = [];
-	/** Each cell's element, in order. */
-	let nodes: Element[] = [];
-	/** Syne has arrived, or never will. Nothing is measured before. */
+	/** Each letter's element, in the order they hang. */
+	let nodes: HTMLElement[] = [];
+	/** Its fonts have arrived, or had their second. Nothing is measured before. */
 	let lettered = false;
 
+	/** Hands the style its numbers. */
+	const set = (element: HTMLElement, sizes: Record<string, number>): void => {
+		for (const [name, size] of Object.entries(sizes)) element.style.setProperty(`--${name}`, String(Number(size.toFixed(3))));
+	};
+	const sum = (sizes: number[]): number => sizes.reduce((total, size) => total + size, 0);
+	/** A slot holds the wider of its two letters, until it is mended. */
+	const widthOf = ({ state, have, want }: Cell): number => {
+		const [theirs, ours] = [have, want].map((text) => (text ? shapeOf(text).width : 0));
+		return state === 'out' ? 0 : state === 'mended' ? ours : Math.max(theirs, ours);
+	};
+
+	/** The letters in the order the browser draws the whole name, which is the order they stand in the field. A
+	    name whose first letter lands right of its last runs from right to left. */
+	const order = (cells: Cell[]): void => {
+		const text = document.createTextNode(cells.map(({ have, want }) => have || want).join(''));
+		copy.replaceChildren(text);
+		const range = document.createRange();
+		let at = 0;
+		const spots = cells.map((cell) => {
+			range.setStart(text, at);
+			range.setEnd(text, (at += (cell.have || cell.want).length));
+			const { left, right } = range.getBoundingClientRect();
+			return { cell, x: left + right };
+		});
+		const back = spots[0].x > spots[spots.length - 1].x;
+		word.dir = back ? 'rtl' : 'ltr';
+		drawn = spots.sort((a, b) => (back ? b.x - a.x : a.x - b.x)).map(({ cell }) => cell);
+	};
+
+	/** A line ends after a hyphen, or anywhere in a part longer than this, but never where it would leave one or
+	    two letters alone after a hyphen. No run is longer either. */
 	const LONGEST = 14;
+	const split = (): void => {
+		const dash = (cell?: Cell): boolean => (cell?.want || cell?.have) === '-';
+		const widths = drawn.map(widthOf);
+		runs = [];
+		let [at, inRun, inPart, long] = [0, 0, 0, false];
+		drawn.forEach((cell, i) => {
+			if (!i || dash(drawn[i - 1])) {
+				const end = drawn.findIndex((other, j) => j >= i && dash(other));
+				long = sum(widths.slice(i, end < 0 ? undefined : end)) > LONGEST;
+				inPart = 0;
+			}
+			const left = drawn.filter((other, j) => j >= i && !dash(other)).length;
+			const may = !dash(cell) && (inPart ? long && inPart > 2 : inRun > 2 && left > 2);
+			if (!i || may || at + widths[i] > LONGEST) {
+				runs.push([]);
+				at = inRun = 0;
+			}
+			runs[runs.length - 1].push(cell);
+			at += widths[i];
+			if (!dash(cell)) {
+				inRun++;
+				inPart++;
+			}
+		});
+	};
+	/** The narrowest column that holds the runs on one line, on two, and so on up to six. */
+	const columns = (): number[] => {
+		const widths = runs.map((run) => sum(run.map(widthOf)));
+		let best = widths.map((_, i) => sum(widths.slice(0, i + 1)));
+		return Array.from({ length: 6 }, (_, line) => {
+			if (line) {
+				best = best.map((narrowest, i) => {
+					let last = 0;
+					for (let from = i; from; from--) narrowest = Math.min(narrowest, Math.max(best[from - 1], (last += widths[from])));
+					return narrowest;
+				});
+			}
+			return best[best.length - 1];
+		});
+	};
+	/** The room at the sign's left for the letters that swing out past the start of their run. */
+	const lean = (): number =>
+		Math.max(0, ...runs.flatMap((run) => {
+			const widths = run.map(widthOf);
+			return run.map(({ state, have }, i) => {
+				if (state !== 'loose') return 0;
+				return shapeOf(have).swung.left - sum(word.dir === 'rtl' ? widths.slice(i + 1) : widths.slice(0, i));
+			});
+		}));
 	const measure = (): void => {
-		const widthOf = (text: string): number => (text ? shapeOf(text).width : 0);
-		let [one, wide, lean, low, at] = [0, 0, 0, 0.15, 0];
-		runs = [[]];
-		for (const cell of answer.cells) {
-			const { state, have, want } = cell;
-			const width = Math.max(widthOf(have), widthOf(want));
-			let run = runs[runs.length - 1];
-			const last = run[run.length - 1];
-			if (last && ((last.want || last.have) === '-' || at + width > LONGEST)) {
-				runs.push((run = []));
-				at = 0;
-			}
-			if (state === 'loose') {
-				lean = Math.max(lean, shapeOf(have).left - at);
-				low = Math.max(low, shapeOf(have).low);
-			}
-			run.push(cell);
-			one += width;
-			at += width;
-			wide = Math.max(wide, at);
-		}
-		const sizes = { one: one + lean, wide: wide + lean, runs: runs.length, lean, low };
-		for (const [name, size] of Object.entries(sizes)) word.style.setProperty(`--${name}`, String(Number(size.toFixed(3))));
+		order(answer.cells);
+		split();
+		const room = lean();
+		columns().forEach((width, i) => set(word, { [`w${i + 1}`]: width + room }));
+		const letters = drawn.flatMap(({ state, have, want }) => [have, want].filter(Boolean).map((text) => ({ shape: shapeOf(text), loose: state === 'loose' && text === have })));
+		const most = (side: 'high' | 'low', still = false): number => Math.max(0, ...letters.map(({ shape, loose }) => (loose && !still ? shape.swung : shape.still)[side]));
+		set(word, { lean: room, high: most('high'), low: Math.max(0.15, most('low')), gap: 0.08 + most('high', true) + most('low', true) });
 	};
 
 	const MARKS: Record<string, string> = { '-': 'hyphen', '.': 'dot', _: 'underscore', '%20': 'space' };
@@ -800,14 +984,13 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		const element = document.createElement(tag);
 		element.className = kind;
 		element.textContent = text;
-		element.dir = 'auto';
 		return element;
 	};
 
 	/** Puts a parent's children in step with a list. One whose key is unchanged stays, so a letter that is
 	    still swinging never starts over. */
 	const keys = new WeakMap<Element, string>();
-	const patch = <T,>(parent: Element, list: T[], keyOf: (item: T) => string, build: (item: T) => Element): Element[] => {
+	const patch = <T,>(parent: Element, list: T[], keyOf: (item: T) => string, build: (item: T) => HTMLElement): HTMLElement[] => {
 		list.forEach((item, i) => {
 			const old = parent.children[i] as Element | undefined;
 			const key = keyOf(item);
@@ -818,12 +1001,22 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 			else parent.append(fresh);
 		});
 		while (parent.children.length > list.length) parent.lastElementChild?.remove();
-		return [...parent.children];
+		return [...parent.children] as HTMLElement[];
 	};
 
+	/** What hangs in each place, and when it came loose, so a letter that moves to another run goes on swinging
+	    from where it was. */
+	let hung: { key: string; since: number }[] = [];
 	const hang = (after = 0): void => {
+		const now = performance.now();
 		let loose = 0;
-		const build = (cell: Cell): Element => {
+		hung = drawn.map((cell, i) => {
+			const key = [cell.state, cell.have, cell.want, nameOf(cell)].join();
+			if (hung[i]?.key === key) return hung[i];
+			return { key, since: now + after + (cell.state === 'loose' ? 35 * loose++ : 0) };
+		});
+		const placeOf = (cell: Cell): { key: string; since: number } => hung[drawn.indexOf(cell)];
+		const build = (cell: Cell): HTMLElement => {
 			const { state, have, want } = cell;
 			const name = nameOf(cell);
 			const node = make(name ? 'button' : 'span', `nf-cell nf-${state}`, state === 'held' ? have : '');
@@ -831,18 +1024,21 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 				node.setAttribute('type', 'button');
 				node.setAttribute('aria-label', name);
 			} else node.setAttribute('aria-hidden', 'true');
-			if (state === 'held') return node;
-			if (want) node.append(make('span', 'nf-want', want));
-			if (have) {
-				const { x, y, rest } = shapeOf(have);
-				node.append(make('span', state === 'loose' ? 'nf-letter' : 'nf-fall', have));
-				node.style.cssText = `--x: ${x}; --y: ${y}; --rest: ${rest}; --after: ${after + 35 * loose++}ms`;
-			}
+			if (state !== 'held' && want) node.append(make('span', 'nf-want', want));
+			if (!have) return node;
+			const letter = state === 'held' ? node : make('span', state === 'loose' ? 'nf-letter' : 'nf-fall', have);
+			if (letter !== node) node.append(letter);
+			const { shift } = shapeOf(have);
+			if (shift) letter.style.translate = `${shift.toFixed(3)}em`;
+			node.style.setProperty('--after', `${Math.round(placeOf(cell).since - now)}ms`);
 			return node;
 		};
-		nodes = patch(word, runs, () => 'run', () => make('span', 'nf-run')).flatMap((run, i) =>
-			patch(run, runs[i], (cell) => [cell.state, cell.have, cell.want, nameOf(cell)].join(), build),
-		);
+		nodes = patch(word, runs, () => 'run', () => make('span', 'nf-run')).flatMap((run, i) => patch(run, runs[i], (cell) => placeOf(cell).key, build));
+		nodes.forEach((node, i) => {
+			const { state, have } = drawn[i];
+			const { x, y, rest } = shapeOf(have || drawn[i].want);
+			set(node, state === 'held' ? { w: widthOf(drawn[i]) } : { w: widthOf(drawn[i]), x, y, rest });
+		});
 	};
 
 	/* ── The words ── */
@@ -890,6 +1086,7 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 	/** Drops the wrong letters and puts the right ones up. The sign keeps its size. */
 	const mend = (cells: Cell[]): void => {
 		for (const cell of cells) cell.state = cell.want ? 'mended' : 'out';
+		set(word, { lean: lean() });
 		if (answer.mends && !answer.cells.some(broken)) {
 			const [path, title] = answer.mends;
 			const rest = explained ? '' : ' This sign takes other addresses too: type one, and letters hold as long as a real page starts that way.';
@@ -904,7 +1101,7 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 	};
 
 	word.addEventListener('click', ({ target, detail }) => {
-		const cell = answer.cells[nodes.indexOf((target as Element).closest('.nf-cell') as Element)];
+		const cell = drawn[nodes.indexOf((target as Element).closest('.nf-cell') as HTMLElement)];
 		if (!answer.mends || !cell || !broken(cell)) return;
 		mend(answer.all ? answer.cells.filter(broken) : [cell]);
 		// From the keyboard: on to the next letter to mend, then to the page.
@@ -933,13 +1130,27 @@ const pages = [...docs, ...marketing].sort(([a], [b]) => (a < b ? -1 : 1));
 		}
 	});
 
-	field.value = shown(read(location.pathname));
-	show(judge(location.pathname, false));
+	/* ── Start. A link longer than the field is cut to it here, before anything reads it. ── */
+	const asked = shown(read(location.pathname));
+	field.value = cut(asked);
+	/** What a cut left of it, for the answer. */
+	const clipped = field.value === asked ? '' : field.value;
+	// The slash keeps a link that holds a whole other address from being read as one.
+	show(judge(`/${field.value}`, false));
 	word.replaceChildren();
 	root.dataset.ready = '';
-	document.fonts.load('800 1em Syne').catch(() => []).then(() => {
+
+	/** Measures the sign in the fonts there are and hangs it. */
+	const putUp = (after = 0): void => {
 		lettered = true;
+		shapes.clear();
 		measure();
-		hang(700);
+		hang(after);
+	};
+	// A second for the fonts at most. Ones that land later have it measured again.
+	const waiting = window.setTimeout(putUp, 1000, 700);
+	Promise.allSettled(['Syne', '"Syne Digits"'].map((face) => document.fonts.load(`800 1em ${face}`, '0'))).then(() => {
+		clearTimeout(waiting);
+		putUp(lettered ? 0 : 700);
 	});
 </script>

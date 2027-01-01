@@ -17,6 +17,7 @@ verbatim below.
 The .woff2 files here are subsets of the upstream releases, produced with
 pyftsubset. Subsetting strips the name-table license fields, which is why this
 file accompanies them.
+syne-800-digits.woff2 also maps Syne's lining figures to the plain digits.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
