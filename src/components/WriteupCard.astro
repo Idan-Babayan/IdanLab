@@ -1,74 +1,50 @@
 ---
 /**
- * WriteupCard: presentational writeup card (props only, no data fetching).
+ * WriteupCard: one writeup as a card on a wall (WallCard.astro). Props only, no data.
  *
- * Reusable: PlatformIndex feeds it one platform's writeups; a global /writeups index
- * (ROADMAP) can reuse it verbatim by passing `showPlatform` so the platform reads on a
- * mixed grid. The card owns no effects: tilt / glare / reveal are driven by
- * PlatformIndex's script via the data-tilt + .reveal hooks, and the platform accent
- * comes from the global .pf-* token in pages.css.
+ * PlatformIndex feeds it one platform's writeups. The global /writeups index (ROADMAP) can reuse it as it
+ * is by passing `showPlatform`, so the platform reads on a mixed grid.
  *
- * Anatomy (2026-09-07): ONE meta line above the title, then the title, the description and
- * the affordance. The meta line states the writeup's classification ONCE: its GROUP on
- * the platform's axis (a difficulty tier on HackTheBox and VulnHub, a picoCTF category on
- * PicoCTF) as a glyph plus a word, then the facts that vary within the platform (OS, and the
- * environment when it varies). The card WEARS its group's hue (owner decision 2026-09-07): the
- * pips or the swatch, the accent bar, the hover border, the cursor glare and the keyboard ring all
- * read the group's --tx from the difficulty arc or the category ring, every word stays
- * text-coloured, and the platform accent retreats to the hero, so the grid reads as the axis laid
- * out as a map and matches the rail. This replaced a cyan uppercase eyebrow plus a row of legacy .meta-badge pills, which
- * stated the rating twice per card in a palette the writeup row had already left behind.
- * The pips are the shared DifficultyPips glyph, so the card and the writeup's badge row
- * render the rating from one markup and one colour.
+ * What it adds to the card is the writeup's classification, said once, as the line of facts: its GROUP on
+ * the platform's axis (a difficulty tier on HackTheBox and VulnHub, a picoCTF category on PicoCTF) as a
+ * glyph plus a word, then the facts that vary within the platform. The card wears the group's hue, through
+ * the .tx-<slug> class, and every word of it stays text-coloured.
  */
 import DifficultyPips from './badges/DifficultyPips.astro';
+import WallCard from './WallCard.astro';
 import { findPlatform } from '../lib/taxonomy.mjs';
-
-/**
- * The writeup's group on its platform's axis, computed by PlatformIndex from the DIRECTORY and
- * never from frontmatter, so the filter rail (which counts directories) and the card can never
- * disagree. `slug` is the directory name and doubles as the .tx-<slug> class suffix that maps
- * it to a hue; `level` is 1 to 4 on the difficulty axis only.
- */
-interface CardGroup {
-	key: 'difficulty' | 'category';
-	slug: string;
-	label: string;
-	level?: 1 | 2 | 3 | 4;
-}
+import type { CardPicture } from './card-pictures';
+import type { WriteupGroup } from './writeups';
 
 interface Props {
 	href: string;
 	title: string;
 	description?: string;
 	platform: string;
-	group: CardGroup;
-	/** Frontmatter os, e.g. 'Linux' | 'Windows'. Rendered as a neutral fact wherever present. */
+	/** From the writeup's directory, never from frontmatter, so the rail, which counts directories, and the card never disagree. */
+	group: WriteupGroup;
+	picture: CardPicture;
+	/** Frontmatter os, 'Linux' or 'Windows', shown wherever present. */
 	os?: string;
-	/** Frontmatter environment, e.g. 'Standalone' | 'Active Directory'. */
+	/** Frontmatter environment, 'Standalone' or 'Active Directory'. */
 	environment?: string;
 	/**
-	 * The facts rule: a fact earns a slot only if it VARIES within the platform, and PlatformIndex
-	 * computes that once for the whole grid. `Standalone` on every PicoCTF card carries no
-	 * information and is hidden; HackTheBox mixes Standalone and Active Directory, so it shows.
+	 * A fact earns its place only if it VARIES within the platform, and PlatformIndex works that out once for
+	 * the whole grid: `Standalone` on every PicoCTF card says nothing and is hidden.
 	 */
 	showEnvironment?: boolean;
-	/** Optional topic chips, frontmatter-driven once the pipeline promotes them (parked, see ROADMAP). */
-	tags?: string[];
-	/** Lead the meta line with the platform name (off per-platform; on for a mixed /writeups grid). */
+	/** Lead the facts with the platform's name, on a grid that mixes platforms. */
 	showPlatform?: boolean;
+	/** A row to itself, every word shown: the newest writeup, which says so, or a platform's only one. */
+	row?: 'newest' | 'only';
 }
 
-const {
-	href, title, description, platform, group, os, environment,
-	showEnvironment = false, tags = [], showPlatform = false,
-} = Astro.props;
+const { href, title, description, platform, group, picture, os, environment, showEnvironment = false, showPlatform = false, row } = Astro.props;
 
-// `astro build` does not type-check .astro props and this repo has no `astro check`, so the shape
-// the hues, the filter hook and the glyph depend on is checked here rather than shipped as a card with
-// no platform, no data-* attribute, no pips and an accessible name reading "undefined".
-const platformLabel: string | undefined = findPlatform(platform)?.name;
-if (platformLabel === undefined) {
+// `astro build` does not type-check .astro props, so what the hue, the filter and the glyph depend on is
+// checked here rather than shipped as a card with no hue, no pips and a name that reads "undefined".
+const platformName: string | undefined = findPlatform(platform)?.name;
+if (platformName === undefined) {
 	throw new Error(`WriteupCard: "${title}" names "${platform}", which is no platform in src/lib/taxonomy.mjs.`);
 }
 if (!group || (group.key !== 'difficulty' && group.key !== 'category') || !group.slug || !group.label) {
@@ -78,307 +54,87 @@ if (group.key === 'difficulty' && ![1, 2, 3, 4].includes(group.level as number))
 	throw new Error(`WriteupCard: "${title}" is on the difficulty axis but carries no level 1 to 4.`);
 }
 
-const hasOs: boolean = typeof os === 'string' && os.trim().length > 0;
-const hasEnv: boolean = showEnvironment && typeof environment === 'string' && environment.trim().length > 0;
-// Stacking is a PLATFORM decision (see the markup note): keyed on showEnvironment, never on this card's
-// own facts, so every card on the platform shares one skeleton.
-const stacked: boolean = showEnvironment;
-const cleanTags: string[] = (tags ?? []).filter((t) => typeof t === 'string' && t.trim().length > 0);
-
-// The accessible name is built from the same model the meta line renders, because an aria-label
-// on the anchor REPLACES its content in the accessible-name computation: without this a screen
-// reader would hear only the title and never the rating or the category.
-const facts: string[] = [
-	group.label,
-	...(hasOs ? [os as string] : []),
-	...(hasEnv ? [environment as string] : []),
-];
-const ariaLabel: string = `Read the ${title} writeup: ${facts.join(', ')}`;
-
-// The filter hook. The rail's data-filter-key names this dimension and its data-filter the slug;
-// the dimension is the axis the platform groups by, so exactly one of the two renders.
-const dataAttrs: Record<string, string> =
-	group.key === 'difficulty' ? { 'data-difficulty': group.slug } : { 'data-category': group.slug };
+const facts: string[] = [os, showEnvironment ? environment : undefined].filter((fact): fact is string => Boolean(fact?.trim()));
+// Two facts beside the group would outrun a card in three columns, so they take a line of their own under it.
+// Decided per PLATFORM, never per card, so the titles of a row stay level. A row has the room.
+const stacked: boolean = showEnvironment && !row;
+const label = `Read the ${title} writeup${row === 'newest' ? ', the newest' : ''}: ${[...(showPlatform ? [platformName] : []), group.label, ...facts].join(', ')}`;
 ---
 
-<a
+<WallCard
 	href={href}
-	class={`wc-card pf-${platform} tx-${group.slug} reveal`}
-	data-tilt
-	{...dataAttrs}
-	data-platform={platform}
-	data-tags={cleanTags.join(',')}
-	aria-label={ariaLabel}
+	label={label}
+	title={title}
+	description={description}
+	action="Read writeup"
+	picture={picture}
+	hue={`pf-${platform} tx-${group.slug}`}
+	row={row !== undefined}
+	first={row !== undefined}
+	data={{ [`data-${group.key}`]: group.slug }}
 >
-	<span class="wc-accent-bar"></span>
-	<span class="wc-glare"></span>
-
-	{/* The facts sit inline after the group when there is at most one of them (PicoCTF: the
-	    category, then the OS where a writeup has one) and STACK under the group line when there are
-	    two (HackTheBox: OS and environment), because two facts plus the pips and the rating overrun
-	    the card at the three-column width (measured 282 to 297px against 255px) and a wrap that lands
-	    on some cards and not others shifts their titles out of line. Stacking is decided per PLATFORM
-	    (showEnvironment), never per card, so every card on a platform keeps the same two-row skeleton
-	    even when one writeup omits its OS: the environment, which every writeup sets, holds the row. */}
-	<div class={`wc-meta${stacked ? ' is-stacked' : ''}`}>
-		{showPlatform && (
-			<>
-				<span class="wc-platform">{platformLabel}</span>
-				<span class="wc-sep" aria-hidden="true" data-pagefind-ignore>·</span>
-			</>
-		)}
-		<span class={`wc-tx tx-${group.slug}`}>
-			{group.key === 'difficulty'
-				? <DifficultyPips level={group.level as 1 | 2 | 3 | 4} />
-				: <span class="wc-swatch" aria-hidden="true"></span>}
-			<span class="wc-tx-label">{group.label}</span>
+	{/* The spaces are written out: the line is laid out by its gaps, but it is read, and indexed, as text. */}
+	{row === 'newest' && <span class="wc-newest" data-pagefind-ignore>Newest</span>}{' '}
+	{showPlatform && <span class="wc-platform">{platformName}</span>}{' '}
+	<span class="wc-tx">
+		{group.key === 'difficulty'
+			? <DifficultyPips level={group.level as 1 | 2 | 3 | 4} />
+			: <span class="wc-swatch" aria-hidden="true"></span>}
+		<span>{group.label}</span>
+	</span>{' '}
+	{facts.length > 0 && (
+		<span class:list={{ 'wc-second': stacked }}>
+			{facts.map((fact, i) => (
+				<Fragment>{(i > 0 || !stacked) && <span aria-hidden="true" data-pagefind-ignore>·</span>}{` ${fact} `}</Fragment>
+			))}
 		</span>
-		{(hasOs || hasEnv) && (
-			<span class="wc-facts">
-				{!stacked && <span class="wc-sep" aria-hidden="true" data-pagefind-ignore>·</span>}
-				{hasOs && <span class="wc-fact">{os}</span>}
-				{hasOs && hasEnv && <span class="wc-sep" aria-hidden="true" data-pagefind-ignore>·</span>}
-				{hasEnv && <span class="wc-fact">{environment}</span>}
-			</span>
-		)}
-	</div>
-
-	{/* h2: the grid sits right under the landing hero's h1, so its titles are the next level down. Back
-	    to h3 if category headings ever arrive between them. */}
-	<h2 class="wc-name">{title}</h2>
-
-	{cleanTags.length > 0 && (
-		<div class="wc-tags">
-			{cleanTags.map((t) => <span class="wc-tag">{t}</span>)}
-		</div>
 	)}
-
-	{description && <p class="wc-desc">{description}</p>}
-
-	<span class="wc-go">Read writeup <span class="wc-arrow" aria-hidden="true" data-pagefind-ignore>-&gt;</span></span>
-</a>
+</WallCard>
 
 <style>
-	/* The card renders as an <a> + <h2> inside Starlight's .sl-markdown-content, whose
-	   prose rules (link color/underline, the h2 weight and its lime "# " marker) would reach it. The
-	   PlatformIndex root carries Starlight's `not-content` class, and the prose.css rules that reach
-	   into an element are guarded with :not(:where(.not-content *)) (the h2 ones since 2026-10-04,
-	   when this title became an h2; of the heading rules, only h3's and h4's were before), so this whole
-	   subtree opts out of prose styling and these component styles apply cleanly (no specificity arms
-	   race). */
-	.wc-card {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		background: #0d1113;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: 16px;
-		padding: 1.6rem 1.5rem;
-		text-decoration: none;
-		color: var(--sl-color-text);
-		transform-style: preserve-3d;
-		transition: transform 0.12s ease, border-color 0.3s ease;
-		overflow: hidden;
-		will-change: transform;
-		/* The card wears its GROUP's hue (owner decision 2026-09-07, after a measured study of both
-		   rules): the root carries the global .tx-<slug> class, which sets --tx from the difficulty arc
-		   or the category ring, and that hue leads on the bar, the hover border, the glare and (pages.css)
-		   the focus ring, the same hue as the card's pips or swatch and its rail pill. The platform
-		   accent (.pf-*, --pf-accent) retreats to the hero, the name, the stat, the glow and the
-		   pagination ring, which is what stopped lime saturating HackTheBox. The fallback fires only for
-		   a slug with no .tx-* rule, the same posture as the swatch and the pips. The universal cyan
-		   secondary is the duotone partner, used on the "Read writeup" affordance. */
-		--accent: var(--tx, var(--pf-accent, var(--sl-color-accent)));
-		--accent-2: var(--pf-accent-2, var(--tp-cyan));
+	.wc-newest {
+		margin-right: 0.45rem;
+		font-weight: 400;
+		line-height: 1.35rem;
+		letter-spacing: normal;
+		color: color-mix(in oklab, var(--sl-color-text) 78%, transparent);
 	}
-	/* Light mode: warm paper card with a soft lift so it does not read flat. */
-	html[data-theme='light'] .wc-card {
-		background: #f7f5ee;
-		border-color: rgba(0, 0, 0, 0.12);
-		box-shadow: 0 8px 24px -16px rgba(60, 50, 30, 0.45);
+	/* The platform's ink, the text variant of its accent (pages.css): on a mixed grid the only platform colour
+	   on the card. */
+	.wc-platform {
+		color: var(--pf-ink, var(--pf-accent));
 	}
-	.wc-card:hover {
-		border-color: var(--accent);
-	}
-	/* Light needs its own hover rule: the light base rule above carries an attribute selector and
-	   outranks .wc-card:hover, so the hover border never showed on paper (found 2026-09-07 while
-	   verifying the group-hue chrome; the glare, which has no light override, always worked). */
-	html[data-theme='light'] .wc-card:hover {
-		border-color: var(--accent);
-	}
-
-	.wc-accent-bar {
-		position: absolute;
-		left: 0;
-		top: 0;
-		bottom: 0;
-		width: 3px;
-		background: var(--accent);
-	}
-	.wc-glare {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
-		transition: opacity 0.3s ease;
-		pointer-events: none;
-		background: radial-gradient(
-			circle at var(--mx, 50%) var(--my, 50%),
-			color-mix(in oklab, var(--accent) 22%, transparent),
-			transparent 45%
-		);
-	}
-	.wc-card:hover .wc-glare {
-		opacity: 1;
-	}
-
-	/* ── The meta line: the VALUE register (Title Case mono 600, the same type every chip on the
-	   site wears), one line, wrapping on a narrow card. Hue lives in the glyph only: .wc-tx hands the
-	   group's --tx (set on it by the global .tx-<slug> class, components.css) to the pips through
-	   --pips-c, or paints the swatch with it; the words read the text colour, the facts a muted text
-	   mix (dark 8.60, light 6.73 on their cards), the separators a fainter one (decorative). */
-	.wc-meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem 0.45rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.02em;
-		line-height: 1.4;
-		color: var(--sl-color-text);
-	}
+	/* The group's word is text-coloured and its glyph takes the hue, which .tx-<slug> sets on the card. */
 	.wc-tx {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.45rem;
+		white-space: nowrap;
+		color: var(--sl-color-text);
 		--pips-c: var(--tx);
 	}
-	/* The facts wrap where a card is too narrow for both: the card clips what passes its edge. */
-	.wc-facts {
-		display: inline-flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem 0.45rem;
-	}
-	/* Two facts stack under the group line (see the markup note): the facts span takes the whole
-	   row, so every card on the platform is two meta rows tall and the titles stay aligned. */
-	.wc-meta.is-stacked .wc-facts {
-		flex-basis: 100%;
-	}
-	/* The nominal glyph: a 9px rounded square in the category hue. Square on purpose, so it can
-	   never read as a sidebar platform dot or as a difficulty pip. Mirrors icons.ts categoryGlyph. */
+	/* A 9px rounded square in the category's hue. Square, so it is never read as a platform's sidebar dot or as
+	   a difficulty pip (icons.ts draws the chip's copy). */
 	.wc-swatch {
+		flex: none;
 		width: 9px;
 		height: 9px;
 		border-radius: 2px;
-		/* Same fallback as the pips: a slug with no .tx-* rule still shows a glyph, in the text mix. */
-		background: var(--tx, color-mix(in oklab, var(--sl-color-text) 80%, transparent));
-		flex: none;
+		background: var(--tx);
 	}
-	.wc-fact {
-		color: color-mix(in oklab, var(--sl-color-text) 72%, transparent);
+	.wc-second {
+		flex-basis: 100%;
 	}
-	.wc-sep {
-		color: color-mix(in oklab, var(--sl-color-text) 38%, transparent);
-		font-weight: 400;
-	}
-	/* The mixed-grid platform word reads the platform INK, the text variant of the accent that
-	   clears 4.5:1 at body size on paper (pages.css --pf-ink). On a mixed grid it is the only platform
-	   colour on the card, since the bar wears the group hue. */
-	.wc-platform {
-		color: var(--pf-ink, var(--pf-accent));
-	}
-
-	/* Card title stays neutral (accent is reserved for the bar / hover / go).
-	   The not-content opt-out (see top of block) keeps the prose h2 rules off it. */
-	.wc-name {
-		font-family: var(--tp-display);
-		font-weight: 700;
-		font-size: 1.3rem;
-		line-height: 1.15;
-		color: var(--sl-color-text);
-		margin: 0.7rem 0 0;
-		transform: translateZ(40px);
-	}
-
-	.wc-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.6rem;
-		transform: translateZ(15px);
-	}
-	.wc-tag {
-		font-family: var(--sl-font-mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.04em;
-		padding: 0.1rem 0.55rem;
-		border-radius: 999px;
-		color: color-mix(in oklab, var(--accent) 80%, var(--sl-color-text));
-		border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
-		background: color-mix(in oklab, var(--accent) 10%, transparent);
-	}
-
-	/* The card is a flex column, so margins do not collapse: the title carries no bottom margin
-	   and this top margin alone sets the title-to-description gap now that no badge row sits
-	   between them. */
-	.wc-desc {
-		color: color-mix(in oklab, var(--sl-color-text) 62%, transparent);
-		font-size: 0.86rem;
-		line-height: 1.55;
-		margin: 0.75rem 0 0;
-		transform: translateZ(20px);
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-		transition: color 0.3s ease;
-	}
-	/* Under the cursor glare at its 22% peak the 62% mix measured 4.49 on the dark card and 4.32 on
-	   light under the lime accent, and 4.12 to 5.40 under the group hues (the deep light hues darken
-	   paper a little more than lime did). Lifting the mix to 68% while the glare is up keeps the
-	   description at 4.87 or better in both themes for every hue (computed on the composite); the
-	   title never dropped below 9.9. Colour only, so it needs no reduced-motion gate. */
-	.wc-card:hover .wc-desc {
-		color: color-mix(in oklab, var(--sl-color-text) 68%, transparent);
-	}
-
-	.wc-go {
-		font-family: var(--sl-font-mono);
-		font-size: 0.78rem;
-		letter-spacing: 0.04em;
-		color: var(--accent-2);
-		margin-top: 1.1rem;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		transform: translateZ(30px);
-	}
-	.wc-arrow {
-		white-space: nowrap;
-		transition: transform 0.2s ease;
-	}
-	.wc-card:hover .wc-arrow {
-		transform: translateX(4px);
-	}
-
-	/* Filter hide hook (toggled by PlatformIndex's script). */
-	.wc-card.wc-hidden {
-		display: none !important;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.wc-card {
-			transition: none;
+	@container listing (width < 18rem) {
+		.wc-tx {
+			white-space: normal;
 		}
-		.wc-card:hover {
-			transform: none !important;
-		}
-		.wc-arrow,
-		.wc-card:hover .wc-arrow {
-			transition: none;
+	}
+	/* A contrast theme forces a background to the page's colour: the swatch steps out of it, as the pips do. */
+	@media (forced-colors: active) {
+		.wc-swatch {
+			forced-color-adjust: none;
+			background: CanvasText;
 		}
 	}
 </style>

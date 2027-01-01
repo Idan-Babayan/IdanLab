@@ -3,7 +3,8 @@
  *
  * Each such page reads the content through here, so a landing's cards and counts and home's star map can
  * never disagree: the draft rule, what a writeup is, which entries a platform holds, where each sits on
- * its platform's axis, and the card blurb. The platforms themselves are the rows of src/lib/taxonomy.mjs.
+ * its platform's axis, which is the newest, what a wargame's hub says of its levels, and the card blurb.
+ * The platforms themselves are the rows of src/lib/taxonomy.mjs.
  * It imports `astro:content`, so it runs only under Vite; the modules Node also imports stay in src/lib.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -21,7 +22,7 @@ export interface Group {
 	level?: number;
 }
 
-/** A writeup's group on its platform's axis (WriteupCard's CardGroup; `level` only on difficulty). */
+/** A writeup's group on its platform's axis (`level` only on difficulty). */
 export interface WriteupGroup {
 	key: AxisKey;
 	slug: string;
@@ -103,8 +104,10 @@ export function cardDescription(description: string | undefined, platformName: s
 	const prefix = new RegExp(`^${escaped}\\s+[^:]{1,80}:\\s*`, 'i');
 	const stripped = description.replace(prefix, '');
 	if (stripped === description) return description;
-	return stripped.charAt(0).toUpperCase() + stripped.slice(1);
+	return capitalized(stripped);
 }
+
+const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** One slice of a platform's count: a group on its axis, or a wargame and its levels. */
 export interface Slice {
@@ -247,4 +250,80 @@ export async function platformSummaries(): Promise<PlatformSummary[]> {
 			slices,
 		};
 	});
+}
+
+/** A stretch of a wargame's levels: what its hub calls it, the numbers it runs between, its first level's page. */
+export interface Stretch {
+	title: string;
+	href: string;
+	from: number;
+	to: number;
+	description: string;
+}
+
+/** A wargame as its platform's landing lists it. */
+export interface Wargame {
+	id: string;
+	href: string;
+	title: string;
+	description?: string;
+	/** How many of its levels have a page. */
+	levels: number;
+	stretches: Stretch[];
+}
+
+/**
+ * A wargame's stretches, read from the cards its own hub shows them on, so each is written in one place:
+ * <LinkCard title="Files and the shell" href="/overthewire/bandit/0-1/" description="Levels 0 to 4: ..." />.
+ * A hub that names none, or writes one any other way, fails the build: nothing else would say that the
+ * landing had lost a stretch.
+ */
+function stretchesOf(hub: Entry, pages: ReadonlySet<string>): Stretch[] {
+	const refuse = (what: string): never => {
+		throw new Error(
+			`writeups.ts: ${hub.filePath ?? hub.id} ${what}. The landing takes a wargame's stretches from its hub, ` +
+				`each from a card written <LinkCard title="Files and the shell" href="/${hub.id}/0-1/" ` +
+				`description="Levels 0 to 4: reading files, hidden files" />.`
+		);
+	};
+	const source = (hub.body ?? '').replace(/\{\/\*[\s\S]*?\*\/\}/g, ''); // a card in a comment is no card
+	const cards = [...source.matchAll(/<LinkCard((?:\s+[\w-]+=(?:"[^"]*"|'[^']*'))*)\s*\/>/g)].map((m) => m[1]);
+	if (cards.length === 0) refuse('names no stretch of its levels');
+	if (cards.length !== source.split(/<LinkCard\b/).length - 1) refuse('has a LinkCard with more than plain text in it');
+	return cards.map((card): Stretch => {
+		const written = new Map(
+			[...card.matchAll(/([\w-]+)=(?:"([^"]*)"|'([^']*)')/g)].map((m): [string, string] => [m[1], m[2] ?? m[3] ?? ''])
+		);
+		const title = written.get('title') ?? '';
+		const href = written.get('href') ?? '';
+		const described = written.get('description') ?? '';
+		const [, from = '', to = '', words = ''] = /^Levels (\d+) to (\d+): (\S.*)$/.exec(described) ?? [];
+		if (!title || !words || Number(from) > Number(to)) refuse(`has a card ("${title || described}") without a title or its levels`);
+		if (/&#?\w+;/.test(title + words)) refuse(`writes a character as a code in "${title}": type the character itself`);
+		if (!pages.has(href)) refuse(`sends "${title}" to ${href || 'no page'}, which this build does not have`);
+		return {
+			title,
+			href,
+			from: Number(from),
+			to: Number(to),
+			description: capitalized(words) + (/[.!?]$/.test(words) ? '' : '.'),
+		};
+	});
+}
+
+/** A platform's wargames, by title. Their levels are counted here and listed only in the sidebar. */
+export async function wargamesOn(platform: string): Promise<Wargame[]> {
+	const all = await routedDocs();
+	const pages = new Set(all.map((e) => `/${e.id.toLowerCase()}/`));
+	return all
+		.filter((e) => e.id.startsWith(`${platform}/`) && !isWriteup(e))
+		.sort((a, b) => a.data.title.localeCompare(b.data.title))
+		.map((hub): Wargame => ({
+			id: hub.id,
+			href: `/${hub.id.toLowerCase()}/`,
+			title: hub.data.title,
+			description: cardDescription(hub.data.description, metaOf(platform).name),
+			levels: all.filter((e) => e.id.startsWith(`${hub.id}/`)).length,
+			stretches: stretchesOf(hub, pages),
+		}));
 }

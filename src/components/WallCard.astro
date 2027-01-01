@@ -1,0 +1,866 @@
+---
+/**
+ * WallCard: a picture hung on a wall in its group's hue, with its words under it. Every card on a landing
+ * is one: a writeup (WriteupCard.astro), a wargame and each stretch of its levels (PlatformIndex.astro).
+ * Props only, no data (.claude/rules/spec/landings.md, "Cards").
+ *
+ * Every card is one size at rest: the picture, a line or two of facts, a title on one line, two lines of
+ * description, and what the link does. Resting on one, or focusing it, opens the description in full, and
+ * the script below slides the cards under it down by as much. `row` gives a card a row to itself, the
+ * picture where the first column hangs it, with every word shown.
+ *
+ * The grid around it is the page's: a container named `listing`, and in it a grid that sets --cols, how many
+ * columns it has, and --gap (PlatformIndex.astro), on a page whose <body> sets the clock the cards open by,
+ * --pi-slide and --pi-lag (pages.css). The facts are the slot's, in the value register.
+ */
+import { SYNE_700, longestWordEm, textEm } from '../lib/title-fit.mjs';
+import type { CardPicture } from './card-pictures';
+
+interface Props {
+	/** Where the card leads. The whole card is the link. */
+	href: string;
+	/** What a screen reader calls the link, facts included: a name on a link replaces the words inside it. */
+	label: string;
+	title: string;
+	/** h2 under the page's own h1, h3 under a heading between them. */
+	heading?: 'h2' | 'h3';
+	description?: string;
+	/** What the link does, as the card's last line: "Read writeup". */
+	action: string;
+	picture: CardPicture;
+	/** The .tx-<slug> class that gives the wall, the border, the light and the ring their hue. */
+	hue: string;
+	/** A row to itself, with the whole description. */
+	row?: boolean;
+	/** On the first screen, so its picture loads with the page instead of when it comes near. */
+	first?: boolean;
+	/** What the page's own script finds the card by. */
+	data?: Record<`data-${string}`, string>;
+}
+
+const { href, label, title, heading = 'h2', description, action, picture, hue, row = false, first = false, data = {} } = Astro.props;
+const Heading = heading;
+const id = `card${href.replace(/\W+/g, '-').replace(/-$/, '')}`;
+---
+
+<div class:list={[row ? 'wc-row' : 'wc-cell', hue, { 'is-beside': picture.kind !== 'screenshot' }]} {...data}>
+	<a class="wc-card" href={href} aria-label={label} aria-describedby={description ? id : undefined}>
+		{/* Decoration, and some of it has letters in it: kept from a screen reader and from site search. */}
+		<div class="wc-wall" aria-hidden="true" data-pagefind-ignore>
+			{picture.kind === 'screenshot' && (
+				<div
+					class="wc-shot"
+					style={`--w: ${picture.width}; --h: ${picture.height}; --x: ${picture.crop.x}; --y: ${picture.crop.y}; --cw: ${picture.crop.width}; --ch: ${picture.crop.height}`}
+				>
+					<img src={picture.src} srcset={picture.srcset} width={picture.width} height={picture.height} alt="" loading={first ? 'eager' : 'lazy'} decoding="async" />
+				</div>
+			)}
+			{picture.kind === 'sticker' && (
+				<div class="wc-sticker">
+					<svg viewBox="0 0 120 120">
+						<g class="wc-edge" set:html={picture.drawing} />
+						<g set:html={picture.drawing} />
+					</svg>
+				</div>
+			)}
+			{picture.kind === 'levels' && <div class="wc-levels"><span>{picture.from}<i>to</i>{picture.to}</span></div>}
+		</div>
+		<div class="wc-words">
+			<div class="wc-facts"><slot /></div>
+			<Heading class="wc-title" style={`--title-em: ${textEm(title, SYNE_700)}; --word-em: ${longestWordEm(title, SYNE_700)}`}>{title}</Heading>
+			{description && row && <p class="wc-desc" id={id}>{description}</p>}
+			{description && !row && (
+				<div class="wc-desc">
+					<p class="wc-all" id={id}>{description}</p>
+					<p class="wc-cut" aria-hidden="true" data-pagefind-ignore>{description}</p>
+				</div>
+			)}
+			<p class="wc-go">{action} <span aria-hidden="true" data-pagefind-ignore>-&gt;</span></p>
+		</div>
+	</a>
+	{/* Where nothing hovers: a button beside the link, never inside it, as in home's log (D218). Shown only
+	    once the script has found the description cut. */}
+	{description && !row && (
+		<button type="button" class="wc-more" aria-expanded="false" aria-controls={id} aria-label={`Full description of ${title}`}>
+			<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.75 6 6.25l4.5-4.5" /></svg>
+		</button>
+	)}
+</div>
+
+<style>
+	/* ── The card's place ──
+	   The cell holds the place and the card lies in it, at least as tall, so a card that opens beside others
+	   can grow past its place while the cell, pinned by the script, keeps its height and no row moves. */
+	.wc-cell,
+	.wc-row {
+		--wall-h: 12.6rem;
+		isolation: isolate;
+	}
+	.wc-cell {
+		--foot: 1.825rem; /* from the card's foot to the middle of its last line, for the arrow */
+		position: relative;
+		transition: translate var(--pi-slide) var(--pi-lag);
+	}
+	.wc-row {
+		grid-column: 1 / -1;
+	}
+
+	/* ── The card ── */
+	.wc-card {
+		--ground: #0d1113;
+		--line: rgba(255, 255, 255, 0.08);
+		--focus-ring: var(--tx, var(--pf-accent));
+		container: wall-card / inline-size;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		min-height: 100%;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 16px;
+		background: var(--ground);
+		color: var(--sl-color-text);
+		text-decoration: none;
+		transition: border-color 0.25s;
+	}
+	html[data-theme='light'] .wc-card {
+		--ground: #f7f5ee;
+		--line: rgba(0, 0, 0, 0.12);
+		box-shadow: 0 8px 24px -16px rgba(60, 50, 30, 0.45);
+	}
+	/* One still light in the card's hue. It never follows the pointer: no frame writes a style (D157). */
+	.wc-card::after {
+		content: '';
+		position: absolute;
+		z-index: 1;
+		inset: 0;
+		opacity: 0;
+		pointer-events: none;
+		background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--tx) 11%, transparent), transparent 55%);
+		transition: opacity 0.3s;
+	}
+	.wc-card:focus-visible,
+	.is-open > .wc-card {
+		border-color: var(--tx);
+	}
+	.wc-card:focus-visible::after {
+		opacity: 1;
+	}
+	/* Only where something hovers: a tap would leave the colour behind on a card. */
+	@media (hover: hover) {
+		.wc-card:hover {
+			border-color: var(--tx);
+		}
+		.wc-card:hover::after {
+			opacity: 1;
+		}
+	}
+
+	/* ── The words ── */
+	.wc-words {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		padding: 1.05rem 1.45rem 1.2rem;
+	}
+	/* The value register (.claude/rules/spec/design.md, "Prose and chrome type", the capitalisation law). */
+	.wc-facts {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.45rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.02em;
+		color: color-mix(in oklab, var(--sl-color-text) 78%, transparent);
+	}
+	/* One line, shrunk only as far as the title needs, with 2% to spare: the build adds up the title's own
+	   letter widths (src/lib/title-fit.mjs), and the card less its padding is the room. Where a title may
+	   wrap, its longest word is what has to fit. */
+	.wc-title {
+		--room: calc(100cqi - 2.9rem);
+		margin-top: 0.7rem;
+		font-family: var(--tp-display);
+		font-size: max(var(--label-size), min(1.3rem, var(--room) / (var(--title-em) * 1.02)));
+		font-weight: 700;
+		line-height: 1.6rem;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis; /* only past the smallest size the site sets text in (D225) */
+	}
+	/* Two lines and an ellipsis at rest (D116), in the prose face, as home's log sets the same sentences. The
+	   cut copy lies over the whole text, which is laid out as it will be read, and fades as the card opens, so
+	   no line moves. Only the whole text is read aloud, indexed and copied. */
+	.wc-desc {
+		position: relative;
+		display: grid;
+		grid-template: 0fr / minmax(0, 1fr);
+		margin-top: 0.5rem;
+		font-family: var(--body-face);
+		font-size: 0.97rem;
+		line-height: 1.5rem;
+		overflow-wrap: break-word;
+		color: color-mix(in oklab, var(--sl-color-text) 76%, transparent);
+		transition: grid-template-rows var(--pi-slide);
+	}
+	.wc-all {
+		min-height: 3rem; /* its two lines at rest */
+		overflow: hidden;
+		opacity: 0;
+		transition: opacity 0.16s;
+	}
+	.wc-cut {
+		position: absolute;
+		inset: 0 0 auto;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+		user-select: none;
+		-webkit-user-select: none;
+		transition: opacity 0.16s;
+	}
+	.is-open .wc-desc {
+		grid-template-rows: 1fr;
+	}
+	.is-open .wc-all {
+		opacity: 1;
+	}
+	.is-open .wc-cut {
+		opacity: 0;
+	}
+	/* The universal secondary, the duotone's partner (D019). */
+	.wc-go {
+		margin-top: auto;
+		padding-top: 0.9rem;
+		font-size: 0.78rem;
+		line-height: 1.25rem;
+		letter-spacing: 0.04em;
+		color: var(--pf-accent-2);
+	}
+	.wc-go > span {
+		white-space: nowrap;
+	}
+
+	/* ── The wall ── lit from above */
+	.wc-wall {
+		position: relative;
+		flex: none;
+		height: var(--wall-h);
+		padding: 1.15rem 1.25rem;
+		overflow: hidden;
+		background: radial-gradient(
+			120% 120% at 50% -20%,
+			color-mix(in oklch, var(--tx) 42%, var(--ground)),
+			color-mix(in oklch, var(--tx) 14%, var(--ground)) 80%
+		);
+	}
+	html[data-theme='light'] .wc-wall {
+		background: radial-gradient(
+			120% 120% at 50% -20%,
+			color-mix(in oklab, var(--tx) 14%, #fbf9f3),
+			color-mix(in oklab, var(--tx) 27%, #f0ece1) 85%
+		);
+	}
+	.wc-wall > * {
+		height: 100%;
+	}
+
+	/* A screenshot, in its own colours but for a trace of its group's. The image is the whole file, laid so
+	   that the part the build chose covers the frame, centred, whatever shape the frame takes: --k is how many
+	   CSS pixels one of the file's own becomes. */
+	.wc-shot {
+		--tint: 0.15;
+		container-type: size;
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		border-radius: 5px;
+		background: #0b0e10;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 26px -12px rgba(0, 0, 0, 0.7);
+	}
+	html[data-theme='light'] .wc-shot {
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 14px 22px -12px rgba(60, 50, 30, 0.55);
+	}
+	.wc-shot img {
+		--k: max(100cqw / var(--cw), 100cqh / var(--ch));
+		position: absolute;
+		left: calc(50cqw - (var(--x) + var(--cw) / 2) * var(--k));
+		top: calc(50cqh - (var(--y) + var(--ch) / 2) * var(--k));
+		width: calc(var(--w) * var(--k));
+		height: calc(var(--h) * var(--k));
+		max-width: none;
+		filter: grayscale(var(--tint));
+		transition: filter 0.4s;
+	}
+	.wc-shot::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		mix-blend-mode: multiply;
+		background: color-mix(in srgb, var(--tx) calc(var(--tint) * 100%), #fff);
+	}
+	html[data-theme='light'] .wc-shot::after {
+		background: color-mix(in srgb, color-mix(in oklab, var(--tx) 34%, #f7f5ee) calc(var(--tint) * 100%), #fbf9f3);
+	}
+	/* On dark it stands slightly dimmed, and comes up to its own brightness as the card opens. No shadow goes
+	   over it: that takes a white page much darker than the dimming means to. */
+	html[data-theme='dark'] .wc-shot img {
+		filter: grayscale(var(--tint)) brightness(0.92);
+	}
+	html[data-theme='dark'] :is(.is-open > .wc-card, .wc-card:focus-visible) .wc-shot img {
+		filter: grayscale(var(--tint)) brightness(1);
+	}
+	@media (hover: hover) {
+		html[data-theme='dark'] .wc-card:hover .wc-shot img {
+			filter: grayscale(var(--tint)) brightness(1);
+		}
+	}
+
+	/* A sticker. Its inks are mixed from --ink, the group's dark hue in both themes (components.css), as print
+	   has one colour in any light. Its paper edge is the same drawing once more, underneath, in paper and 4.5
+	   units fatter, so a drawing never carries an edge of its own. */
+	.wc-sticker {
+		--ink-light: color-mix(in oklab, var(--ink) 42%, #fff);
+		--ink-soft: color-mix(in oklab, var(--ink) 72%, #fff);
+		--ink-hue: color-mix(in oklab, var(--ink) 92%, #000);
+		--ink-shade: color-mix(in oklab, var(--ink) 66%, #0b1013);
+		--ink-deep: color-mix(in oklab, var(--ink) 48%, #0b1013);
+		position: relative;
+		transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.wc-sticker svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		filter: drop-shadow(0 7px 8px rgba(0, 0, 0, 0.45));
+	}
+	html[data-theme='light'] .wc-sticker svg {
+		filter: drop-shadow(0 5px 6px rgba(60, 50, 30, 0.4));
+	}
+	.wc-edge :global(:is(path, rect, circle, ellipse, polygon, text)) {
+		fill: #f4f2ec;
+		stroke: #f4f2ec;
+		stroke-width: 9px;
+		stroke-linejoin: round;
+		stroke-dasharray: none;
+	}
+	/* A line has no fill, and a letter drawn with a stroke is already fatter: each needs more edge. */
+	.wc-edge :global([fill='none']) {
+		fill: none;
+		stroke-width: 12px;
+	}
+	.wc-edge :global(text[stroke]) {
+		stroke-width: 14px;
+	}
+	:is(.is-open > .wc-card, .wc-card:focus-visible) .wc-sticker {
+		transform: rotate(-2.5deg) scale(1.035);
+	}
+	@media (hover: hover) {
+		.wc-card:hover .wc-sticker {
+			transform: rotate(-2.5deg) scale(1.035);
+		}
+	}
+
+	/* A wargame's levels, straight on the wall. */
+	.wc-levels {
+		display: grid;
+		place-items: center;
+		font-family: var(--tp-display);
+		font-size: min(3.7rem, 22cqi);
+		font-weight: 700;
+		line-height: 1;
+		color: color-mix(in oklab, var(--tx) 78%, #fff);
+		text-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
+	}
+	.wc-levels > span {
+		display: flex;
+		align-items: baseline;
+		gap: 0.27em;
+		white-space: nowrap;
+	}
+	.wc-levels i {
+		font-family: var(--sl-font-mono);
+		font-size: max(0.27em, var(--label-size));
+		font-style: normal;
+		font-weight: 400;
+	}
+	html[data-theme='light'] .wc-levels {
+		color: var(--tx);
+		text-shadow: 0 8px 12px rgba(60, 50, 30, 0.2);
+	}
+	html[data-theme='light'] .wc-levels i {
+		color: color-mix(in oklab, var(--tx) 74%, #000);
+	}
+
+	/* ── A row to itself ── the newest writeup, a platform's only one, a wargame
+	   The picture hangs where the first column hangs it, the words stand beside it on the same wall, and
+	   nothing is cut. Words on a wall read a little stronger than words on a card. */
+	.wc-row > .wc-card {
+		display: grid;
+		gap: var(--gap);
+		grid-template-columns: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) minmax(0, 1fr);
+		background:
+			radial-gradient(46% 150% at 14% -18%, color-mix(in oklch, var(--tx) 52%, var(--ground)), transparent),
+			color-mix(in oklch, var(--tx) 15%, var(--ground));
+	}
+	html[data-theme='light'] .wc-row > .wc-card {
+		background:
+			radial-gradient(60% 170% at 14% -18%, #fffef9, transparent),
+			color-mix(in oklab, var(--tx) 17%, #f4f0e6);
+	}
+	.wc-row .wc-wall,
+	html[data-theme='light'] .wc-row .wc-wall {
+		display: flex;
+		align-items: center;
+		height: auto;
+		min-height: var(--wall-h);
+		background: none;
+	}
+	.wc-row .wc-wall > * {
+		flex: 1;
+		height: calc(var(--wall-h) - 2.3rem);
+	}
+	.wc-row .wc-words {
+		container: wall-words / inline-size;
+		justify-content: center;
+		padding-block: 1.1rem;
+	}
+	.wc-row .wc-title {
+		--room: 100cqi; /* the words' own column */
+		margin-top: 0.55rem;
+		font-size: min(1.6rem, var(--room) / (var(--word-em) * 1.02));
+		line-height: 1.25;
+		white-space: normal;
+		overflow: visible;
+	}
+	.wc-row .wc-facts {
+		color: color-mix(in oklab, var(--sl-color-text) 88%, transparent);
+	}
+	.wc-row .wc-desc {
+		display: block;
+		max-width: 44rem;
+		font-size: 1rem;
+		line-height: 1.55rem;
+		text-wrap: pretty;
+		color: color-mix(in oklab, var(--sl-color-text) 82%, transparent);
+	}
+	.wc-row .wc-go {
+		margin-top: 0;
+	}
+	html[data-theme='light'] .wc-row .wc-go {
+		color: color-mix(in oklab, var(--pf-accent-2) 80%, #000);
+	}
+
+	/* ── One column ── no card has a neighbour to match, so each takes the room it needs and grows in place. */
+	@container listing (width < 38.1rem) {
+		.wc-cell,
+		.wc-row {
+			--wall-h: 11rem;
+		}
+		.wc-row > .wc-card {
+			display: flex;
+			gap: 0;
+			background:
+				radial-gradient(120% 15rem at 50% -2.5rem, color-mix(in oklab, var(--tx) 50%, var(--ground)), transparent),
+				color-mix(in oklab, var(--tx) 13%, var(--ground));
+		}
+		html[data-theme='light'] .wc-row > .wc-card {
+			background:
+				radial-gradient(120% 15rem at 50% -2.5rem, #fffef9, transparent),
+				color-mix(in oklab, var(--tx) 16%, #f4f0e6);
+		}
+		.wc-row .wc-wall,
+		html[data-theme='light'] .wc-row .wc-wall {
+			display: block;
+			height: var(--wall-h);
+		}
+		.wc-row .wc-words {
+			justify-content: flex-start;
+			padding-block: 1.05rem 1.2rem;
+		}
+	}
+	/* On a phone a sticker or a level range hangs beside the name, on the same wall, so it adds no height of
+	   its own. A screenshot keeps its wall above: smaller, it is unreadable. */
+	@container listing (18rem <= width < 38.1rem) {
+		.wc-cell.is-beside {
+			--foot: 1.675rem;
+		}
+		.wc-cell.is-beside > .wc-card {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) clamp(6.4rem, 38%, 8.6rem);
+			grid-template-rows: auto 1fr auto auto;
+		}
+		.wc-cell.is-beside .wc-words {
+			display: contents;
+		}
+		.wc-cell.is-beside .wc-wall {
+			grid-area: 1 / 1 / 3 / 3;
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			height: auto;
+			min-height: 6.5rem;
+			padding: 0.7rem 1rem 0.7rem 0;
+		}
+		.wc-cell.is-beside .wc-wall > * {
+			width: min(7.25rem, 34cqi - 0.35rem);
+			height: 5.25rem;
+		}
+		.wc-cell.is-beside .wc-facts {
+			position: relative;
+			grid-area: 1 / 1;
+			padding: 1rem 0 0 1.35rem;
+		}
+		.wc-cell.is-beside .wc-title {
+			--room: calc(100cqi - clamp(6.4rem, 38cqi, 8.6rem) - 1.5rem);
+			position: relative;
+			grid-area: 2 / 1;
+			margin: 0;
+			padding: 0.35rem 0 0.9rem 1.35rem;
+			font-size: min(1.15rem, var(--room) / (var(--word-em) * 1.02));
+			line-height: 1.28;
+			white-space: normal;
+			overflow: visible;
+			text-wrap: balance;
+		}
+		.wc-cell.is-beside .wc-desc {
+			grid-column: 1 / -1;
+			margin: 0.85rem 1.35rem 0;
+		}
+		.wc-cell.is-beside .wc-go {
+			grid-column: 1 / -1;
+			margin: 0;
+			padding: 0.75rem 1.35rem 1.05rem;
+		}
+		.wc-cell.is-beside .wc-levels {
+			font-size: min(1.75rem, 7.9cqi);
+		}
+		.wc-cell.is-beside .wc-levels > span {
+			gap: 0.5rem;
+		}
+		.wc-cell.is-beside .wc-levels i {
+			font-size: 0.8rem;
+		}
+	}
+	/* Narrower than any phone upright: one at 200 percent zoom. The picture goes back above the words, and
+	   everything may wrap, so nothing is cut down to a 180px screen. */
+	@container listing (width < 18rem) {
+		.wc-cell,
+		.wc-row {
+			--wall-h: 9rem;
+		}
+		.wc-words,
+		.wc-wall {
+			padding-inline: 1rem;
+		}
+		.wc-title {
+			--room: calc(100cqi - 2.1rem);
+			line-height: 1.25;
+			white-space: normal;
+			overflow: visible;
+		}
+		.wc-title,
+		.wc-row .wc-title {
+			font-size: min(1.3rem, var(--room) / (var(--word-em) * 1.02));
+		}
+	}
+
+	/* ── Where nothing hovers ── the arrow home's log uses (D218), and only on a card whose words are cut. It
+	   lies on the card's last line, and goes down with the card's foot as the card grows past its place. */
+	.wc-more {
+		display: none;
+	}
+	@media (hover: none) {
+		.wc-cell.is-cut .wc-go {
+			padding-right: 2.2rem;
+		}
+		.is-cut > .wc-more {
+			--focus-ring: var(--tx, var(--pf-accent));
+			display: grid;
+			place-items: center;
+			position: absolute;
+			z-index: 2;
+			right: 0.7rem;
+			bottom: calc(var(--foot) - 22px);
+			width: 44px;
+			height: 44px;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			border-radius: 10px;
+			appearance: none;
+			background: none;
+			color: color-mix(in oklab, var(--sl-color-text) 80%, transparent);
+			cursor: pointer;
+			touch-action: manipulation;
+			transition: translate var(--pi-slide);
+		}
+		.is-open > .wc-more {
+			translate: 0 var(--grown, 0px);
+		}
+		/* A 24px square round the glyph, on its own line, as in home's log. */
+		.wc-more:focus-visible {
+			outline-offset: -10px;
+		}
+		.wc-more svg {
+			width: 13px;
+			height: 9px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+			transition: rotate var(--pi-slide);
+		}
+		.is-open > .wc-more svg {
+			rotate: 180deg;
+		}
+	}
+
+	/* A contrast theme forces the wash to the page's own colour, over the picture. */
+	@media (forced-colors: active) {
+		.wc-shot::after {
+			display: none;
+		}
+	}
+
+	/* --pi-slide is 0s too (pages.css), so a card opens and the others move at once. */
+	@media (prefers-reduced-motion: reduce) {
+		.wc-card,
+		.wc-card::after,
+		.wc-all,
+		.wc-cut,
+		.wc-shot img,
+		.wc-sticker {
+			transition: none;
+		}
+		html :is(.is-open > .wc-card, .wc-card:focus-visible, .wc-card:hover) .wc-sticker {
+			transform: none;
+		}
+	}
+</style>
+
+<script>
+	/* Opening a card in place. Rest on one for REST, or focus it with a key, and its description opens in full.
+	   Beside other cards it grows past its own place, and what lies under it in its column slides down by as
+	   much, so its neighbours stay, nothing is covered and the page's height never changes. In one column it
+	   takes the room it needs. Where nothing hovers an arrow does it, on a card whose words are cut.
+
+	   Opening and closing write a few styles, once each, and CSS moves everything: no frame writes one
+	   (.claude/rules/spec/css.md, "No frame writes an attribute"). */
+	const REST = 220; // ms: a pointer passing through opens nothing, as in home's log
+	const noHover = window.matchMedia('(hover: none)');
+	const pager = document.querySelector('.pagination-links') as HTMLElement | null;
+
+	interface Card {
+		cell: HTMLElement;
+		link: HTMLAnchorElement;
+		more: HTMLButtonElement;
+		/** The whole description, clipped to two lines until the card opens. */
+		all: HTMLElement;
+	}
+	const cards = (Array.from(document.querySelectorAll('.wc-cell')) as HTMLElement[]).flatMap((cell): Card[] => {
+		const link = cell.querySelector('.wc-card') as HTMLAnchorElement | null;
+		const more = cell.querySelector('.wc-more') as HTMLButtonElement | null;
+		const all = cell.querySelector('.wc-all') as HTMLElement | null;
+		return link && more && all ? [{ cell, link, more, all }] : [];
+	});
+	const isOpen = ({ cell }: Card): boolean => cell.classList.contains('is-open');
+	const columns = ({ cell }: Card): number => Number(getComputedStyle(cell).getPropertyValue('--cols'));
+	/** How tall the lines are that two lines leave out. */
+	const hiddenIn = ({ all }: Card): number => Math.round(all.scrollHeight - 2 * parseFloat(getComputedStyle(all).lineHeight));
+
+	/* Where an element lies in the page, whatever is still sliding. Nothing is measured where it is, or a
+	   pointer moving down a column would throw every sum off. */
+	const lies = (el: HTMLElement): number => {
+		let y = 0;
+		for (let at: HTMLElement | null = el; at; at = at.offsetParent as HTMLElement | null) y += at.offsetTop;
+		return y;
+	};
+
+	/* What gives way goes at once and comes back a moment after the card starts to close (--pi-lag, pages.css). */
+	const pushed = new Set<HTMLElement>();
+	const push = (el: HTMLElement, by: number): void => {
+		el.style.translate = `0 ${by}px`;
+		el.style.transitionDelay = '0s';
+		pushed.add(el);
+	};
+	const letBack = (): void => {
+		for (const el of pushed) el.style.translate = el.style.transitionDelay = '';
+		pushed.clear();
+	};
+
+	/* What a card asks of the page as it grows past its place: how far it grows, the cards under it in its
+	   column, which slide down by as much, and what follows its grid, the next wargames and the pager, which
+	   gives way only by what it has to. */
+	function asks(card: Card): { grown: number; under: HTMLElement[]; after: HTMLElement[]; short: number } {
+		const { cell } = card;
+		const grown = Math.max(0, hiddenIn(card));
+		const grid = cell.parentElement as HTMLElement;
+		const end = cell.offsetLeft + cell.offsetWidth;
+		const under = (Array.from(grid.children) as HTMLElement[]).filter(
+			(el) => !el.hidden && el.offsetTop > cell.offsetTop && el.offsetLeft < end && el.offsetLeft + el.offsetWidth > cell.offsetLeft
+		);
+		const after: HTMLElement[] = [];
+		for (let el = (grid.closest('section') ?? grid).nextElementSibling; el; el = el.nextElementSibling) after.push(el as HTMLElement);
+		if (pager) after.push(pager);
+		const last = under.at(-1) ?? cell;
+		const foot = lies(last) + last.offsetHeight + grown + parseFloat(getComputedStyle(grid).rowGap);
+		return { grown, under, after, short: after.length > 0 ? Math.max(0, Math.ceil(foot - lies(after[0]))) : 0 };
+	}
+	function makeRoom(card: Card): void {
+		const { cell } = card;
+		const { grown, under, after, short } = asks(card);
+		if (grown === 0) return;
+		if (!cell.style.height) cell.style.height = `${cell.getBoundingClientRect().height}px`;
+		cell.style.setProperty('--grown', `${grown}px`);
+		for (const el of under) push(el, grown);
+		if (short > 0) for (const el of after) push(el, short);
+	}
+	/* The pager goes down into room that is there from the start, as much as any card will ask for, so opening
+	   one never makes the page longer. */
+	function reserve(): void {
+		if (!pager) return;
+		const beside = cards.length > 0 && columns(cards[0]) > 1;
+		const most = beside ? Math.max(0, ...cards.filter(({ cell }) => !cell.hidden).map((card) => asks(card).short)) : 0;
+		pager.style.marginBottom = most > 0 ? `${most}px` : '';
+	}
+
+	function open(card: Card): void {
+		if (columns(card) > 1) makeRoom(card);
+		card.cell.classList.add('is-open');
+		card.more.setAttribute('aria-expanded', 'true');
+	}
+	function close(card: Card): void {
+		card.cell.classList.remove('is-open');
+		card.more.setAttribute('aria-expanded', 'false');
+	}
+	const closeAll = (): void => {
+		cards.filter(isOpen).forEach(close);
+		letBack();
+	};
+
+	/* The card a pointer rests on and the one a key has focused. The later of the two is open, and once it is
+	   left, the other. */
+	let rested: Card | null = null;
+	let focused: Card | null = null;
+	/* A key that moves the focus scrolls the page under a pointer that lies still, and a card that comes to lie
+	   under it was never rested on. So this is where the pointer lay when a key last moved the focus, and until
+	   the pointer moves from there, only the focus opens a card. */
+	let keyed: [number, number] | null = null;
+	let pointer: [number, number] = [0, 0];
+	const show = (): void => {
+		const card = keyed ? (focused ?? rested) : (rested ?? focused);
+		if (card && isOpen(card)) return;
+		closeAll();
+		if (card) open(card);
+	};
+
+	let resting = 0;
+	const restOn = (card: Card): void => {
+		window.clearTimeout(resting);
+		resting = window.setTimeout(() => {
+			rested = card;
+			show();
+		}, REST);
+	};
+	const focusOn = (card: Card): void => {
+		if (noHover.matches || !card.link.matches(':focus-visible')) return;
+		window.clearTimeout(resting);
+		keyed = pointer;
+		focused = card;
+		show();
+	};
+	/* The card the pointer lies on already, where no pointerenter will say so. */
+	const restUnder = (): void => {
+		const under = cards.find(({ link }) => link.matches(':hover'));
+		if (under && !keyed && !noHover.matches) restOn(under);
+	};
+	const reset = (): void => {
+		window.clearTimeout(resting);
+		rested = focused = null;
+		closeAll();
+	};
+	window.addEventListener('pointermove', (e) => {
+		pointer = [e.screenX, e.screenY];
+		if (!keyed || (keyed[0] === pointer[0] && keyed[1] === pointer[1])) return;
+		keyed = null;
+		if (e.pointerType !== 'touch') restUnder();
+	});
+
+	for (const card of cards) {
+		const { link, more } = card;
+		link.addEventListener('pointerenter', (e) => {
+			if (!keyed && !noHover.matches && e.pointerType !== 'touch') restOn(card);
+		});
+		link.addEventListener('pointerleave', () => {
+			window.clearTimeout(resting);
+			if (rested !== card) return;
+			rested = null;
+			show();
+		});
+		link.addEventListener('focus', () => focusOn(card));
+		link.addEventListener('blur', (e) => {
+			if (focused !== card) return;
+			focused = null;
+			// On to another card, its own focus says what opens.
+			if (!(e.relatedTarget as Element | null)?.matches('.wc-card')) show();
+		});
+		// Beside each other, one at a time. In one column each opens and closes by itself, as in home's log.
+		more.addEventListener('click', () => {
+			const opening = !isOpen(card);
+			if (columns(card) > 1) closeAll();
+			else close(card);
+			if (opening) open(card);
+		});
+	}
+	noHover.addEventListener('change', reset);
+	/* Back to a page the browser kept: the pointer is somewhere else by now, and the focus is where it was. */
+	window.addEventListener('pageshow', (e) => {
+		if (!e.persisted) return;
+		reset();
+		cards.filter(({ link }) => link === document.activeElement).forEach(focusOn);
+	});
+
+	/* Marks the cards whose words are cut, which the arrow needs: once the description's font is in, and again
+	   when a card changes width, which it also does as a filter hides it and brings it back. What was open was
+	   measured for the page before, so beside other cards it closes, and opens again where the focus or the
+	   pointer still is: on a slow machine the pointer can come to rest on a card before this has run. */
+	const widths = new Map<Element, number>();
+	const measure = (entries: ResizeObserverEntry[]): void => {
+		const first = widths.size === 0;
+		const changed = new Set(entries.filter(({ target, contentRect }) => widths.get(target) !== contentRect.width).map(({ target }) => target));
+		if (changed.size === 0) return;
+		for (const { target, contentRect } of entries) widths.set(target, contentRect.width);
+		const again = cards.filter(({ cell }) => changed.has(cell));
+		for (const card of again) {
+			if (!first) card.cell.style.height = '';
+			card.cell.classList.toggle('is-cut', hiddenIn(card) > 1);
+		}
+		const beside = columns(cards[0]) > 1;
+		reserve();
+		if (!first && beside) {
+			closeAll();
+			rested = null;
+			show();
+			restUnder();
+		} else if (beside) {
+			// Opened before the font was in, so measured in another face.
+			const early = cards.find(isOpen);
+			letBack();
+			if (early) makeRoom(early);
+		} else again.filter((card) => isOpen(card) && !card.cell.classList.contains('is-cut')).forEach(close);
+	};
+	if (cards.length > 0) {
+		// A frame later, since what it writes can change the very boxes it watches.
+		const seen = new ResizeObserver((entries) => window.requestAnimationFrame(() => measure(entries)));
+		const { fontWeight, fontSize, fontFamily } = getComputedStyle(cards[0].all);
+		document.fonts
+			.load(`${fontWeight} ${fontSize} ${fontFamily}`)
+			.catch(() => undefined)
+			.then(() => cards.forEach(({ cell }) => seen.observe(cell)));
+	}
+</script>

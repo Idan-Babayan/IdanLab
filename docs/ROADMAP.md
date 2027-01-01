@@ -95,9 +95,6 @@
     `style`, `href` or `aria-current` write would not walk at all. On its own this fixes nothing: the
     strip's label rewrite walks regardless.
 
-- [ENG] **PlatformIndex's tilt writes inline styles on every pointer move,** against
-  `.claude/rules/spec/css.md`, "No frame writes an attribute". Verify a fix with a performance trace of a
-  pointer sweep.
 - [ENG] **The phone strip's open panel sums the safe-area inset and its rows' padding**
   (`.claude/rules/spec/chrome.md`, "Safe areas and a phone held sideways"). Verify with emulated insets.
 

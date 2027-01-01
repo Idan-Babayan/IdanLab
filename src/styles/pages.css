@@ -1,14 +1,14 @@
 @layer starlight, tokens, base, prose, chrome, components, pages, utilities;
-/* Pages: whole-page treatments (the platform index and its reveal infrastructure, the 404's panels).
+/* Pages: whole-page treatments (the platform index, the 404's panels).
    Layer order, not file order, decides precedence. */
 @layer pages {
 /* ══════════════════════════════════════════════
-   PLATFORM INDEX PAGES: animated hero + writeup grid
-   (src/components/PlatformIndex.astro + WriteupCard.astro)
+   PLATFORM INDEX PAGES: hero + writeup cards
+   (src/components/PlatformIndex.astro, WallCard.astro + WriteupCard.astro)
    The components own their visuals via scoped styles; these
-   global rules cover the shared reveal infra, the per-platform
-   accent token, and the Starlight-chrome overrides a scoped
-   component style cannot reach.
+   global rules cover the per-platform accent token and the
+   Starlight-chrome overrides a scoped component style cannot
+   reach.
    ══════════════════════════════════════════════ */
 
 /* Per-platform accent token, theme-aware. Any index element tagged .pf-{platform}
@@ -94,6 +94,14 @@ body:has(.pi-index.pf-overthewire) { --pf-landing-accent: #f2e300; }
   --focus-ring: var(--pf-landing-accent, var(--sl-color-text-accent));
 }
 
+/* A landing's pager gives way to a card that opens in the last row, and only by what it has to: how far, and
+   the room it goes down into, are the script's to measure (src/components/WallCard.astro). It reads the clock
+   off <body>, set on a landing alone, for the reason above: keyed on the panel that holds the landing, this
+   rule restyled every element in it each time a card opened. */
+.pagination-links {
+  transition: translate var(--pi-slide, 0s) var(--pi-lag, 0s);
+}
+
 /* No sideways scroll on a landing. The hero glow (.pi-glow) is MEANT to spill past its box and fade
    out beyond the screen edge, and nothing clipped that spill. Measured on the built pages at 1280 and
    640, when the glow reached 12% and 10% of the hero past its sides: the only element overflowing the
@@ -142,27 +150,7 @@ body:has(.pi-index) { overflow-x: clip; }
 
 } /* @layer pages */
 
-/* Focus ring: a landing card rings in its GROUP's hue (owner decision 2026-09-07), the same hue as its
-   bar, hover border, glare, pips and rail pill: the card root carries .tx-<slug>, which sets --tx, and
-   the shared :where(a,...):focus-visible rule draws the ring. Against the page the arc and the ring
-   read 7.38 or better dark and 6.15 or better light. The platform accent is the fallback for a slug
-   with no .tx-* rule. */
 @layer pages {
-.wc-card { --focus-ring: var(--tx, var(--pf-accent)); }
-
-/* Scroll-reveal infra (shared by hero + cards; the component script toggles .in).
-   Same easing as index.astro / about.astro so the motion feels identical. */
-.pi-index .reveal {
-  opacity: 0;
-  transform: translateY(26px);
-}
-} /* @layer pages */
-@layer pages {
-.pi-index .reveal.in {
-  opacity: 1;
-  transform: none;
-}
-
 /* These pages render their own visual hero, so hide Starlight's frontmatter-driven
    page title (kept for the browser tab + SEO) to avoid a duplicate heading. Keyed on the title's own
    ContentPanel, the one just before the panel that holds the landing, never on <body> (the accent
@@ -212,6 +200,12 @@ body:has(.pi-index) { overflow-x: clip; }
    widen and the 100% lift. */
 body:has(.pi-index) {
   --sl-content-width: 80rem;
+  /* How long a card takes to open, and how everything that gives way to it slides (WallCard.astro): one
+     clock for the card, the cards under it, a wargame after it and the pager, so none runs into another.
+     What comes back waits --pi-lag first, two frames or so: a browser starts a slide a frame before the
+     shrinking of the card above it, which would otherwise be run into. */
+  --pi-slide: 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pi-lag: 0.04s;
 }
 
 /* The hero panel is the SECOND ContentPanel (the first holds the hidden PageTitle; Starlight renders a
@@ -231,9 +225,9 @@ body:has(.pi-index) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pi-index .reveal {
-    opacity: 1;
-    transform: none;
+  body:has(.pi-index) {
+    --pi-slide: 0s;
+    --pi-lag: 0s;
   }
 }
 } /* @layer pages */

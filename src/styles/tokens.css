@@ -12,10 +12,10 @@
    Every keyboard focus ring reads its COLOR from --focus-ring, which defaults to the theme-aware site
    accent (--sl-color-text-accent: lime #b6ff3c dark / #4d7c0f light). Identity-bearing elements set
    --focus-ring to their own accent so the ring echoes the color they already express (matching hover):
-   platform cards (--pf-accent), platform sidebar groups, the flag/password reveals (gold/amber), the
-   badge chips (--wm-c, hooked for rollout), and the ToggleAll control (--pf-accent-2 cyan, assigned in its
-   own component style). Everything else inherits the lime default. Same
-   intentional-color idea as the badges: the ring tells the truth about what the element is, and never
+   a landing's cards and rail pills (--tx, their group's hue), platform sidebar groups, the flag/password
+   reveals (gold/amber), the badge chips (--wm-c, hooked for rollout), and the ToggleAll control
+   (--pf-accent-2 cyan, assigned in its own component style). Everything else inherits the lime default.
+   Same intentional-color idea as the badges: the ring tells the truth about what the element is, and never
    invents an identity that is not there.
 
    This unifies the ring COLOR only, not how it is DRAWN. Rectangular elements use the shared outline
@@ -111,8 +111,9 @@ html[data-theme="dark"] {
    July chip on that row (4.37 to 4.48 under a dot).
    The arc, measured on Hard and Insane fixtures on 2026-09-07: dark pill labels 6.46 to 9.55 at rest
    and 5.43 to 7.44 pressed, light 5.18 to 5.92 on the 12% fill with floors 4.71 to 5.37, rings on the
-   page 7.38 to 11.58 dark and 6.18 to 7.15 light, pips on the card 7.02 to 11.01 dark and 6.87 to 7.96
-   light, and under the card glare 3.86 to 6.05 dark and 5.19 to 6.01 light, every one above its bar. */
+   page 7.38 to 11.58 dark and 6.18 to 7.15 light. On a landing's cards, measured on the same two tiers on
+   2027-01-01, at rest and under the pointer: pips 4.02 to 10.74 dark and 4.79 to 7.88 light, the low ends
+   on a wall in their own hue. Every one is above its bar. */
 @layer tokens {
 :root,
 :root[data-theme='dark'] {
@@ -152,15 +153,16 @@ html[data-theme="dark"] {
    design tokens, the framework-blessed way.
    ══════════════════════════════════════════════ */
 
-/* ── Typography: Syne for display, JetBrains Mono for code + chrome, Geist for writeup prose ── */
+/* ── Typography: Syne for display, JetBrains Mono for code + chrome, Geist for prose ── */
 @layer tokens {
 :root {
   --sl-font: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
   --sl-font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
   --tp-display: 'Syne', 'Syne Fallback', 'Syne Glyph Fallback', sans-serif;
 
-  /* Writeup PROSE face. Geist sets running prose only (see the prose/chrome split just below); all code,
-     badges, and chrome stay JetBrains Mono because --sl-font / --sl-font-mono are left untouched.
+  /* The PROSE face. Geist sets a writeup's running prose (see the prose/chrome split just below) and a landing
+     card's description (WallCard.astro), and nothing else; all code, badges, and chrome stay JetBrains Mono
+     because --sl-font / --sl-font-mono are left untouched.
      'Geist Fallback' is the metric-matched, shift-free fallback declared in fonts.css (roman + italic). */
   --body-face: 'Geist', 'Geist Fallback', system-ui, sans-serif;
 

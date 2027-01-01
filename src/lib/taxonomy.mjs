@@ -25,6 +25,7 @@
  * @property {'difficulty' | 'category' | null} axis what its middle directory means; null, a wargame
  * @property {string} holds what its landing lists, in the page's own words: the landing's sidebar entry
  * @property {[string, string]} unit what one writeup is called where home and About count them, singular then plural
+ * @property {'screenshot' | 'sticker' | 'levels'} picture what hangs on a writeup's card: its first screenshot, its sticker, or its level numbers
  * @property {string} tagline one line
  * @property {string} icon its mark in public/icons/, on its landing and on About
  * @property {string} chip its chip's class on the badge row
@@ -42,6 +43,7 @@ export const PLATFORMS = [
     axis: 'difficulty',
     holds: 'Machines',
     unit: ['machine', 'machines'],
+    picture: 'screenshot',
     tagline: 'Retired machines, owned and documented.',
     icon: '/icons/htb.svg',
     chip: 'pf-htb',
@@ -52,6 +54,7 @@ export const PLATFORMS = [
     axis: 'difficulty',
     holds: 'VMs',
     unit: ['machine', 'machines'],
+    picture: 'screenshot',
     tagline: 'Vulnerable VMs, pulled apart in my home lab.',
     icon: '/icons/vulnhub.svg',
     chip: 'pf-vh',
@@ -62,6 +65,7 @@ export const PLATFORMS = [
     axis: 'category',
     holds: 'Challenges',
     unit: ['challenge', 'challenges'],
+    picture: 'sticker',
     tagline: 'Where I built my CTF fundamentals.',
     icon: '/icons/picoctf.svg',
     chip: 'pf-pico',
@@ -72,6 +76,7 @@ export const PLATFORMS = [
     axis: null,
     holds: 'Wargames',
     unit: ['level', 'levels'],
+    picture: 'levels',
     tagline: 'Wargames that taught me Linux the hard way.',
     icon: '/icons/overthewire.svg',
     chip: 'pf-otw',
