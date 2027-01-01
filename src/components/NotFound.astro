@@ -9,7 +9,8 @@
  *
  * THE PAGES IT KNOWS are built here, never listed by hand: every docs entry with a route in this build
  * (./writeups.ts, so never a draft), less this page, and the marketing pages, which are the files of
- * src/pages. The script reads them from a data attribute as [path, title].
+ * src/pages. The script reads them from a data attribute as [path, title]. What it says about a status code is
+ * in ./status-codes.ts.
  *
  * WITHOUT JAVASCRIPT this is a finished, plain 404: the markup below, with no field. The inline script marks
  * the root before any of it is painted, so with JavaScript the plain version never shows.
@@ -352,7 +353,12 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		display: none;
 		pointer-events: none;
 	}
-	.nf-word :global(:is(button, .nf-gap)) {
+	/* A 410's letters hang straight until they drop. */
+	.nf-word :global(.nf-gone > .nf-fall) {
+		color: inherit;
+		rotate: none;
+	}
+	.nf-word[data-mends] :global(:is(.nf-loose, .nf-gap)) {
 		cursor: pointer;
 	}
 	/* At least 44px each way, whatever the size of the letter, and over the letters beside it. */
@@ -469,7 +475,7 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		}
 		.nf-word :global(.nf-fall) {
 			display: block;
-			animation: nf-fall 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+			animation: nf-fall 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) var(--after) forwards;
 		}
 		.nf-word :global(.nf-mended > .nf-want) {
 			animation: nf-up 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
@@ -501,10 +507,17 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 </style>
 
 <script>
-	/** A page: its path without the outer slashes, and its title. */
-	type Page = [path: string, title: string];
-	/** One place on the sign: the letter the visitor has there, and the one the real page has. */
-	type Cell = { state: 'held' | 'loose' | 'gap' | 'mended' | 'out'; have: string; want: string };
+	import { STATUS_CODES } from './status-codes';
+
+	/** A page: its path without the outer slashes, its title, its folders, and its last part, whole and in letters. */
+	type Page = { path: string; title: string; folders: string[]; last: string; letters: string[] };
+	/** A letter of a page's name, and its place there. */
+	type Spelled = { letter: string; at: number };
+	/** A word of an address, how many folders come before its part, and the letters of that part it takes. */
+	type Word = { text: string; depth: number; from: number; to: number };
+	/** One place on the sign: the letter the visitor has there, and the one the real page has. Of two swapped
+	    neighbours, each knows on which side the other is. Gone is out, but keeps its room. */
+	type Cell = { state: 'held' | 'loose' | 'gap' | 'mended' | 'out' | 'gone'; have: string; want: string; swap?: 1 | -1 };
 	type Answer = {
 		head: string;
 		line: string;
@@ -512,9 +525,10 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		/** Where the first button goes and what it says. Without them it goes home. */
 		to?: string;
 		label?: string;
-		/** The page its loose letters and gaps mend into, and whether one tap mends them all. */
+		/** The page its loose letters and gaps mend into. */
 		mends?: Page;
-		all?: boolean;
+		/** One tap mends them all, and this is what its button is called. */
+		all?: string;
 		/** It leads to /secret. */
 		gold?: boolean;
 	};
@@ -533,11 +547,6 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	const first = find('.nf-first') as HTMLAnchorElement;
 	const github = find('.nf-github') as HTMLAnchorElement;
 	const second = find('.nf-way:last-child') as HTMLAnchorElement;
-
-	/** Home has no last part to compare, so it is counted in the hint and never matched. */
-	const pages = (JSON.parse(root.dataset.pages ?? '[]') as Page[]).filter(([path]) => path);
-	const ROBOTS: Page = ['robots.txt', 'robots.txt'];
-	const lastOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 	/* ── Reading an address. It is a stranger's text on this site: it is only ever written as text, and what
 	   shows as a blank stays encoded, so no link can hang a sentence on the page. ── */
@@ -568,21 +577,45 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	};
 	/** A blank is judged by the letter: many a letter has an invisible character inside it, and there it stays. */
 	const shown = (plain: string): string => lettersOf(plain).map((letter) => (BLANK.test(letter) ? encodeURIComponent(letter) : letter)).join('');
+	const partsOf = (plain: string): string[] => shown(plain).split('/').filter(Boolean);
 	/** As much of it as the field holds, never ending inside a letter. */
 	const cut = (text: string): string => {
 		let size = 0;
 		return lettersOf(text).filter((letter) => (size += letter.length) <= LIMIT).join('');
 	};
 
+	/* ── The pages it knows. Home has no last part to compare, so the hint counts it and no rule matches it.
+	   robots.txt is the other way round: a page to every rule, and not one of the hint's. ── */
+	const built = JSON.parse(root.dataset.pages ?? '[]') as [path: string, title: string][];
+	const pages = [...built.filter(([path]) => path), ['robots.txt', 'robots.txt']].map(([path, title]): Page => {
+		const folders = path.split('/');
+		const last = folders.pop() ?? '';
+		return { path, title, folders, last, letters: lettersOf(last) };
+	});
+	const robots = pages[pages.length - 1];
+	const secret = ({ path }: Page): boolean => path === 'secret';
+	/** A writeup sits two folders down. */
+	const writeups = pages.filter(({ folders }) => folders.length > 1);
+
 	/* ── What it says ── */
-	const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-	const count = (n: number): string => NUMBERS[n] ?? String(n);
+	const UNITS = [
+		'No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen',
+		'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen',
+	];
+	const TENS = ['Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+	/** A count opens its sentence, so it is a word up to ninety-nine. */
+	const count = (n: number): string => {
+		if (n > 99) return String(n);
+		if (n < 20) return UNITS[n];
+		return TENS[Math.floor(n / 10) - 2] + (n % 10 ? `-${UNITS[n % 10].toLowerCase()}` : '');
+	};
 	const start = (n: number): string => (n === 1 ? 'One page starts like that.' : `${count(n)} pages start like that.`);
 	const off = (n: number): string => `${count(n)} ${n === 1 ? 'letter' : 'letters'} off`;
 	/** A title at the end of a sentence. */
-	const stop = (title: string): string => (/[.!?]$/.test(title) ? title : `${title}.`);
-	const open = ([path, title]: Page): Pick<Answer, 'to' | 'label'> => ({
-		to: path === ROBOTS[0] ? `/${path}` : `/${path}/`,
+	const ends = (title: string): boolean => /[.!?]$/.test(title);
+	const stop = (title: string): string => (ends(title) ? title : `${title}.`);
+	const open = ({ path, title }: Page): Pick<Answer, 'to' | 'label'> => ({
+		to: path === robots.path ? `/${path}` : `/${path}/`,
 		label: `Open ${title.length > 14 ? 'it' : title}`,
 	});
 
@@ -592,7 +625,7 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		[/(?:^|\/)\.git/, 'No need to dump it.', 'The whole repo is public. Have a look around.', github.href],
 		[/(?:^|\/)robots\.txt\/?$/, 'Always worth a look.', "It's real, and there's a comment in it for people like you.", '/robots.txt', 'Read robots.txt'],
 		[/(?:^|\/)wp-|wordpress|xmlrpc/, 'Wrong tree.', "No WordPress here. The site is static files, so there's nothing to log in to."],
-		[/(?:^|\/)(?:admin|login|signin|dashboard|panel)(?:\.\w+)?(?:\/|$)/, 'No login here.', 'Plain files, no accounts, no admin. Checking was the right instinct, though.'],
+		[/(?:^|\/)(?:admin|administrator|login|signin|dashboard|panel)(?:\.\w+)?(?:\/|$)/, 'No login here.', 'Plain files, no accounts, no admin. Checking was the right instinct, though.'],
 		[/(?:^|\/)(?:flag|user|root)(?:\.txt)?\/?$/, 'If only.', "Flags don't sit in the web root. There's one hidden on this site, but you'll have to earn it."],
 		[/(?:^|[/\\])\.\.(?:[/\\]|$)|etc\/passwd/, "Can't go up from here.", 'Path traversal needs a server that opens files for you. This one only hands out what is on the shelf.'],
 		[/<|\bscript\b|javascript:/, "That won't run.", 'Whatever you type here is treated as text, so it stays text.'],
@@ -604,47 +637,217 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		[/id_rsa|(?:^|\/)\.ssh/, 'Definitely not.', 'If that ever loads for you on a real site, tell them. Quickly.'],
 		[/(?:^|\/)404(?:\.html)?\/?$/, 'You are here.', 'Technically, you found it.'],
 		[/(?:^|\/)idan\/?$/, "That's him.", 'He built this, writeups and all.', '/about/', 'Read About'],
+		[/^(?:contact|cv|resume|hire|hire-me|email)\/?$/, 'Right this way.', 'About has the story, and every way to reach Idan.', '/about/', 'Read About'],
+		[/^(?:writeups?|blog|posts|articles)\/?$/, 'Sorted by platform.', 'Every writeup lives under the platform it came from.', '/hackthebox/', 'Browse writeups'],
+		[/^sitemap(?:\.xml)?\/?$/, 'Recon first.', 'The map is real, and it goes by sitemap-index.xml here.', '/sitemap-index.xml', 'Open the map'],
 	];
 
 	/* ── The judge ── */
 	const hold = (letter: string): Cell => ({ state: 'held', have: letter, want: letter });
+	const gap = (letter: string): Cell => ({ state: 'gap', have: '', want: letter });
+	const extra = (letter: string): Cell => ({ state: 'loose', have: letter, want: '' });
 	const broken = ({ state }: Cell): boolean => state === 'loose' || state === 'gap';
+	/** Two neighbours that changed places are one slip. */
+	const slips = (cells: Cell[]): number => cells.filter((cell) => broken(cell) && cell.swap !== -1).length;
 
-	/** Lays the visitor's letters along a page's with the fewest of them wrong, extra or missing. */
-	const align = (have: string[], want: string[]): Cell[] => {
-		const same = (i: number, j: number): boolean => i < have.length && have[i].toLowerCase() === want[j];
-		/** cost[i][j]: the fewest repairs from have[i] and want[j] to the end. */
+	/** Lays the visitor's letters along a page's with the fewest slips: a letter wrong, extra or missing, or two
+	    neighbours swapped. The cells are made only for the page that wins. */
+	const align = (have: string[], want: string[]): { wrong: number; cells: () => Cell[] } => {
+		const theirs = have.map((letter) => letter.toLowerCase());
+		const same = (i: number, j: number): boolean => i < theirs.length && theirs[i] === want[j];
+		const swapped = (i: number, j: number): boolean => same(i, j + 1) && same(i + 1, j);
+		/** cost[i][j]: the fewest slips from have[i] and want[j] to the end. */
 		const cost: number[][] = [];
-		for (let i = have.length; i >= 0; i--) {
+		for (let i = theirs.length; i >= 0; i--) {
 			cost[i] = [];
 			for (let j = want.length; j >= 0; j--) {
-				if (i === have.length || j === want.length) cost[i][j] = have.length - i + want.length - j;
-				else cost[i][j] = same(i, j) ? cost[i + 1][j + 1] : 1 + Math.min(cost[i + 1][j + 1], cost[i + 1][j], cost[i][j + 1]);
+				if (i === theirs.length || j === want.length) cost[i][j] = theirs.length - i + want.length - j;
+				else if (same(i, j)) cost[i][j] = cost[i + 1][j + 1];
+				else cost[i][j] = 1 + Math.min(cost[i + 1][j + 1], cost[i + 1][j], cost[i][j + 1], swapped(i, j) ? cost[i + 2][j + 2] : Infinity);
 			}
 		}
+		const cells = (): Cell[] => {
+			const laid: Cell[] = [];
+			let i = 0;
+			let j = 0;
+			while (i < have.length || j < want.length) {
+				const left = cost[i][j] - 1;
+				if (same(i, j)) {
+					laid.push(hold(have[i++]));
+					j++;
+				} else if (swapped(i, j) && left === cost[i + 2][j + 2]) {
+					laid.push({ state: 'loose', have: have[i++], want: want[j++], swap: 1 }, { state: 'loose', have: have[i++], want: want[j++], swap: -1 });
+				} else if (i < have.length && left === cost[i + 1][j + 1]) laid.push({ state: 'loose', have: have[i++], want: want[j++] });
+				else if (left === cost[i][j + 1]) laid.push(gap(want[j++]));
+				else laid.push(extra(have[i++]));
+			}
+			return laid;
+		};
+		return { wrong: cost[0][0], cells };
+	};
+
+	const SWAP = 'Swap the two letters back';
+	/** What a near miss says about the slips still on the sign. It is said again after each one is mended. */
+	const miss = (page: Page, cells: Cell[]): Pick<Answer, 'head' | 'line' | 'all'> => {
+		const wrong = slips(cells);
+		const loose = cells.filter(({ state }) => state === 'loose').length;
+		const gaps = cells.filter(({ state }) => state === 'gap').length;
+		const swap = wrong === 1 && loose > 1;
+		const how = swap ? 'Two letters changed places, so give them a tap.'
+			: loose && gaps ? 'Give the loose letters and the gaps a tap.'
+			: loose > 1 ? 'Give the loose letters a tap.'
+			: gaps > 1 ? 'Some letters fell out, so give the gaps a tap.'
+			: loose ? 'One of these letters has come loose, so give it a tap.'
+			: 'A letter fell out, so give the gap a tap.';
+		return {
+			head: swap ? 'Swapped.' : `${off(wrong)}.`,
+			line: `You were probably after ${stop(page.title)} ${how}`,
+			all: swap ? SWAP : undefined,
+		};
+	};
+
+	/* ── Reading an address again, word by word, for the names people bring from memory: htb-busqueda, bandit5,
+	   phantom-intruder. ── */
+	/** What stands between two words. A space in an address shows encoded. */
+	const BREAK = /^(?:[-_.+~]|%20)$/;
+	/** Words that say what a page is, not which one. */
+	const FILLERS = ['writeup', 'writeups', 'walkthrough', 'level', 'levels', 'lvl', 'htm', 'html'];
+	/** The digits people write for letters. */
+	const LEET: Record<string, string> = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' };
+	const isNumber = (text = ''): boolean => /^\d+$/.test(text);
+
+	/** A platform's initials, htb for HackTheBox: the capitals of a title that has at least three. */
+	const initials = new Map(
+		pages
+			.filter(({ path, folders }) => !folders.length && pages.some((page) => page.folders[0] === path))
+			.map((page): [string, Page] => [(page.title.match(/\p{Lu}/gu) ?? []).join('').toLowerCase(), page])
+			.filter(([capitals]) => capitals.length > 2),
+	);
+
+	/** Every name as it is said: its digits as the letters they stand for, and no separator but the one between
+	    two numbers. A number on its own stays one. /secret is left out, so it is never found this way. */
+	const spelled = pages.filter((page) => !secret(page)).map((page) => {
+		const parts = page.last.split(/([-_.+~])/);
+		let at = 0;
+		const said = parts.flatMap((part, i): Spelled[] => {
+			const from = at;
+			at += part.length;
+			if (i % 2) return isNumber(parts[i - 1]) && isNumber(parts[i + 1]) ? [{ letter: '-', at: from }] : [];
+			return [...part].map((letter, k) => ({ letter: isNumber(part) ? letter : (LEET[letter] ?? letter), at: from + k }));
+		});
+		return { page, said, homes: page.folders.map((folder) => folder.replaceAll('-', '')) };
+	});
+
+	/** One part of an address in words, letters and numbers apart. */
+	const wordsOf = (part: string[], depth: number): Word[] => {
+		const words: Word[] = [];
+		part.forEach((letter, i) => {
+			if (BREAK.test(letter)) return;
+			const before = words[words.length - 1];
+			if (before?.to === i && isNumber(before.text) === isNumber(letter)) {
+				before.text += letter.toLowerCase();
+				before.to++;
+			} else words.push({ text: letter.toLowerCase(), depth, from: i, to: i + 1 });
+		});
+		return words;
+	};
+
+	/** The sign for an address read again: its letters in the places found for them in the name, and a separator
+	    in place of the name's own. Whatever found no place hangs. */
+	const lay = (letters: string[], places: Map<number, number>, want: string[]): Cell[] => {
 		const cells: Cell[] = [];
-		let i = 0;
 		let j = 0;
-		while (i < have.length || j < want.length) {
-			const left = cost[i][j] - 1;
-			if (same(i, j)) {
-				cells.push(hold(have[i++]));
-				j++;
-			} else if (i < have.length && left === cost[i + 1][j + 1]) cells.push({ state: 'loose', have: have[i++], want: want[j++] });
-			else if (left === cost[i][j + 1]) cells.push({ state: 'gap', have: '', want: want[j++] });
-			else cells.push({ state: 'loose', have: have[i++], want: '' });
-		}
-		return cells;
+		letters.forEach((have, i) => {
+			const stands = BREAK.test(have) && places.has(i - 1) && BREAK.test(want[j] ?? '');
+			const to = places.get(i) ?? (stands ? j : -1);
+			if (to < j) {
+				cells.push(extra(have));
+				return;
+			}
+			while (j < to) cells.push(gap(want[j++]));
+			cells.push(have.toLowerCase() === want[j] ? hold(have) : { state: 'loose', have, want: want[j] });
+			j++;
+		});
+		return [...cells, ...want.slice(j).map(gap)];
+	};
+
+	/** The page whose name the words spell, or begin once a word was dropped. The words that may go name the
+	    page's own folders or a platform by its initials, or are fillers. Initials alone mean their platform. */
+	const reread = (folders: string[], letters: string[], shared: (page: Page) => number): { page: Page; cells: Cell[] } | undefined => {
+		type Found = { word: Word; places: number[] };
+		const words = [...folders.map(lettersOf), letters].flatMap(wordsOf);
+		const run = words.map(({ text }) => text).join('');
+		/** Where each word starts in that run, and where the run ends. */
+		const starts = [0];
+		for (const { text } of words) starts.push(starts[starts.length - 1] + text.length);
+		const readings = spelled.flatMap(({ page, said, homes }) => {
+			// The folders an address shares with the page are where it is, not words of its name.
+			const above = shared(page);
+			const skip = words.filter(({ depth }) => depth < above).length;
+			/** Where the words that name a folder of the page end, from the i-th on, or 0. Three do in hack-the-box. */
+			const own = (i: number): number => {
+				const { text } = words[i];
+				const ends = homes.map((home) => (run.startsWith(home, starts[i]) ? starts.indexOf(starts[i] + home.length) : 0));
+				const part = page.folders.some((folder) => folder === initials.get(text)?.path || folder.split('-').includes(text));
+				return Math.max(part ? i + 1 : 0, ...ends);
+			};
+			/** The same for any words that may go. */
+			const goes = (i: number): number => own(i) || (FILLERS.includes(words[i].text) || initials.has(words[i].text) ? i + 1 : 0);
+
+			/** Reads the words from the i-th on, from place p of the name. Each goes, or fits where the last one ended. */
+			const follow = (i: number, p: number, found: Found[]): Found[] | undefined => {
+				const word = words[i];
+				if (!word) return p === said.length || (p && found.length < i - skip) ? found : undefined;
+				const next = goes(i);
+				const without = next ? follow(next, p, found) : undefined;
+				if (without) return without;
+				const from = said[p]?.letter === '-' ? p + 1 : p;
+				const place = said.slice(from, from + word.text.length);
+				// Two numbers never run together into one.
+				const runsOn = from === p && isNumber(`${said[p - 1]?.letter}${said[p]?.letter}`);
+				if (runsOn || place.length < word.text.length || !place.every(({ letter }, k) => letter === word.text[k] || letter === LEET[word.text[k]])) return undefined;
+				return follow(i + 1, from + place.length, [...found, { word, places: place.map(({ at }) => at) }]);
+			};
+			const theirs = words.slice(skip);
+			const short = theirs.find(({ text }) => initials.get(text) === page);
+			let at = -1;
+			const alone = short && theirs.every((_, i) => goes(skip + i)) && [{ word: short, places: [...short.text].map((letter) => (at = page.letters.indexOf(letter, at + 1))) }];
+			const found = follow(skip, 0, []) ?? alone;
+			if (!found) return [];
+			const spoken = found.flatMap(({ places }) => places);
+			const places = new Map(found.filter(({ word }) => word.depth === folders.length).flatMap(({ word, places }) => places.map((place, k): [number, number] => [word.from + k, place])));
+			return [{
+				page,
+				cells: lay(letters, places, page.letters),
+				whole: spoken[spoken.length - 1] === page.letters.length - 1,
+				named: theirs.some((word, i) => own(skip + i) && !found.some((kept) => kept.word === word)),
+			}];
+		});
+		// A whole name first, then a page where the address says it is, then the shortest name.
+		return readings.sort((a, b) => Number(b.whole) - Number(a.whole) || Number(b.named) - Number(a.named) || a.page.letters.length - b.page.letters.length)[0];
+	};
+
+	/** A status code answers with what the sign can already do: a 2xx goes up in the colour of a mended name, a 5xx
+	    hangs loose, a 410 drops off, and the rest hold. */
+	const signal = (code: string) => (letter: string): Cell => {
+		if (/^2\d\d$/.test(code)) return { state: 'mended', have: '', want: letter };
+		if (/^5\d\d$/.test(code)) return extra(letter);
+		return code === '410' ? { state: 'gone', have: letter, want: '' } : hold(letter);
 	};
 
 	/** The first rule that fits wins. While someone types, letters that fit simply hold: a folder or the
 	    beginning of a page is called out only when they press Go. */
 	const judge = (address: string, typing: boolean): Answer => {
-		const plain = read(address);
-		const folders = shown(plain).split('/').filter(Boolean);
-		const last = folders.pop() ?? '';
-		const name = last.toLowerCase();
-		const whole = [...folders, last].join('/').toLowerCase();
+		const asked = read(address);
+		// What follows the ? or # after a real page is not part of its address.
+		const [bare] = asked.split(/[?#]/, 1);
+		const path = partsOf(bare).join('/').toLowerCase();
+		const plain = pages.some((page) => page.path === path) ? bare : asked;
+
+		const folders = partsOf(plain).map((part) => part.toLowerCase());
+		const last = partsOf(plain).pop() ?? '';
+		const name = folders.pop() ?? '';
+		const whole = [...folders, name].join('/');
 		const letters = lettersOf(last).slice(0, LIMIT);
 		const cells = letters.map(hold);
 		if (!last) {
@@ -661,34 +864,47 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 				: 'One letter at a time, from nothing but yes and no. Old IIS servers leak file names in much the same way.';
 			return { head: 'You guessed it.', line, cells, to: '/secret/', label: 'Go to /secret', gold: true };
 		}
-		const real = pages.find(([path]) => path === whole);
-		if (real) return { head: "That one's real.", line: `${real[1]}, and it's still standing.`, cells, ...open(real) };
-		const reply = REPLIES.find(([asked]) => asked.test(plain.toLowerCase()));
+		// robots.txt is real too, and a stock reply has more to say about it.
+		const real = pages.find((page) => page.path === whole && page !== robots);
+		if (real) return { head: "That one's real.", line: `${real.title}, and it's still standing.`, cells, ...open(real) };
+		const reply = REPLIES.find(([asks]) => asks.test(plain.toLowerCase()));
 		if (reply) return { head: reply[1], line: reply[2], cells, to: reply[3], label: reply[4] };
+		const row = STATUS_CODES.find(([code]) => String(code) === whole);
+		if (row || /^[1-5]\d\d$/.test(whole)) {
+			const [, head, line] = row ?? [0, 'Unassigned.', `Nobody has claimed ${whole} yet.`];
+			const { path: anywhere } = writeups[Math.floor(Math.random() * writeups.length)];
+			return { head, line, cells: letters.map(signal(whole)), ...(/^30[12378]$/.test(whole) && { to: `/${anywhere}/`, label: 'Follow it' }) };
+		}
 
-		/** Every page, the closest first. /secret loses a tie to a page that can be named. */
-		const near = [...pages, ROBOTS]
-			.map((page) => {
-				const theirs = page[0].split('/');
-				const laid = align(letters, lettersOf(lastOf(page[0])));
-				let shared = 0;
-				while (shared < folders.length && folders[shared].toLowerCase() === theirs[shared]) shared++;
-				return { page, laid, wrong: laid.filter(broken).length, secret: Number(page[0] === 'secret'), shared };
-			})
-			.sort((a, b) => a.wrong - b.wrong || a.secret - b.secret || b.shared - a.shared);
-		const [best] = near;
-		if (!best.wrong) return { head: 'Wrong folder.', line: `${best.page[1]} exists. It just lives somewhere else.`, cells, ...open(best.page) };
+		/** How many of a page's folders the address starts with. */
+		const shared = (page: Page): number => {
+			const other = page.folders.findIndex((folder, i) => folder !== folders[i]);
+			return other < 0 ? page.folders.length : other;
+		};
+		const [twin] = pages.filter((page) => page.last === name).sort((a, b) => shared(b) - shared(a));
+		if (twin) return { head: 'Wrong folder.', line: `${twin.title} exists. It just lives somewhere else.`, cells, ...open(twin) };
+
+		const under = (folder: string): Page[] => pages.filter((page) => page.path.startsWith(`${folder}/`));
+		/** What is in the folder they asked for, where there is one. */
+		const there = folders.length ? under(folders.join('/')) : [];
+		const begins = (page: Page): boolean => page.last.startsWith(name);
+		/** How many slips still point to a page: one for every four letters of the shorter name, and three at most.
+		    Under four letters it is one, once they are done typing, for a page in the folder they asked for. */
+		const allowed = (page: Page): number => {
+			const shorter = Math.min(letters.length, page.letters.length);
+			return shorter > 3 ? Math.min(3, Math.ceil(shorter / 4)) : Number(!typing && there.includes(page));
+		};
 
 		/** The pages a beginning fits: by the whole address when folders came with it, else by the last part. */
 		const fits = (beginning: string): Page[] => {
 			const through = [...folders, beginning].join('/').toLowerCase();
-			const found = folders.length ? pages.filter(([path]) => path.startsWith(through)) : [];
-			return found.length ? found : pages.filter(([path]) => lastOf(path).startsWith(beginning.toLowerCase()));
+			const found = folders.length ? pages.filter((page) => page.path.startsWith(through)) : [];
+			return found.length ? found : pages.filter((page) => page.last.startsWith(beginning.toLowerCase()));
 		};
 		const going = fits(last);
 		const keepGoing = (): Answer => {
 			const alone = going.length === 1;
-			const gold = going.some(([path]) => path === 'secret');
+			const gold = going.some(secret);
 			return {
 				head: gold ? 'Interesting.' : alone ? 'Nearly there.' : 'Keep going.',
 				line: start(going.length) + (gold ? ` Nothing links to ${alone ? 'it' : 'one of them'}.` : ''),
@@ -697,9 +913,9 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 			};
 		};
 		/** Close to /secret, which is never named: its letters hang, and nothing offers to mend them. */
-		const warm = ({ laid, wrong }: (typeof near)[number]): Answer => ({
+		const warm = (laid: Cell[]): Answer => ({
 			head: 'Warm.',
-			line: `You're ${off(wrong).toLowerCase()} something.`,
+			line: `You're ${off(slips(laid)).toLowerCase()} something.`,
 			cells: laid.filter(({ state }) => state !== 'gap').map((cell) => ({ ...cell, want: '' })),
 			gold: true,
 		});
@@ -707,50 +923,65 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		if (typing) {
 			if (going.length) return keepGoing();
 		} else {
-			const inside = pages.filter(([path]) => path.startsWith(`${whole}/`)).length;
-			const lister = pages.filter(([path]) => whole.startsWith(`${path}/`)).pop();
+			const inside = under(whole).length;
+			const lister = pages.filter((page) => whole.startsWith(`${page.path}/`)).pop();
 			if (inside && lister) {
 				const line = inside === 1
-					? `One page lives in there, and ${lister[1]} lists it.`
-					: `${count(inside)} pages live in there, and ${lister[1]} lists them.`;
+					? `One page lives in there, and ${lister.title} lists it.`
+					: `${count(inside)} pages live in there, and ${lister.title} lists them.`;
 				return { head: "That's a folder.", line, cells, ...open(lister) };
 			}
-			const begun = near.filter(({ page }) => page !== ROBOTS && lastOf(page[0]).startsWith(name));
-			if (letters.length > 2 && begun.length) {
-				const closest = begun.find(({ secret }) => !secret);
-				if (!closest) return warm(begun[0]);
+			/** A beginning is three letters, or any in a folder that exists. The closest page comes first. */
+			const begun = pages
+				.filter((page) => begins(page) && (letters.length > 2 || there.includes(page)))
+				.sort((a, b) => Number(secret(a)) - Number(secret(b)) || a.letters.length - b.letters.length || shared(b) - shared(a));
+			const [closest] = begun;
+			if (closest) {
+				const laid = [...cells, ...closest.letters.slice(letters.length).map(gap)];
+				if (secret(closest)) return warm(laid);
 				// One letter short of the only page it can be is a near miss, not a beginning.
-				if (begun.length > 1 || closest.wrong > 1) {
+				if (begun.length > 1 || slips(laid) > 1 || !allowed(closest)) {
 					const line = begun.length > 1
-						? `${start(begun.length)} ${closest.page[1]} is the closest.`
-						: `You were probably after ${stop(closest.page[1])} The end of the address went missing.`;
-					return { head: 'Cut short.', line, cells: closest.laid, mends: closest.page, all: true, ...open(closest.page) };
+						? `${start(begun.length)} ${closest.title} is the closest.`
+						: `You were probably after ${stop(closest.title)} The end of the address went missing.`;
+					return { head: 'Cut short.', line, cells: laid, mends: closest, all: 'Add the missing letters', ...open(closest) };
 				}
 			}
 		}
 
-		if (letters.length > 3 && best.wrong <= Math.min(3, Math.ceil(letters.length / 4))) {
-			if (best.secret) return warm(best);
-			const loose = best.laid.filter(({ state }) => state === 'loose').length;
-			const gaps = best.wrong - loose;
-			const how = loose && gaps ? 'Give the loose letters and the gaps a tap.'
-				: loose > 1 ? 'Give the loose letters a tap.'
-				: gaps > 1 ? 'Some letters fell out, so give the gaps a tap.'
-				: loose ? 'One of these letters has come loose, so give it a tap.'
-				: 'A letter fell out, so give the gap a tap.';
+		const again = reread(folders, letters, shared);
+		if (again) {
+			const { title } = again.page;
 			return {
-				head: `${off(best.wrong)}.`,
-				line: `You were probably after ${stop(best.page[1])} ${how}`,
-				cells: best.laid,
-				mends: best.page,
-				...open(best.page),
+				head: 'Close enough.',
+				line: ends(title) ? `That's ${title} Give or take a few letters.` : `That's ${title}, give or take a few letters.`,
+				cells: again.cells,
+				mends: again.page,
+				all: 'Put the address right',
+				...open(again.page),
 			};
+		}
+
+		// A name more than three letters longer or shorter can't be three slips away, so it is never compared.
+		const [near] = pages
+			.filter((page) => Math.abs(page.letters.length - letters.length) < 4 && allowed(page))
+			.map((page) => ({ page, laid: align(letters, page.letters) }))
+			.filter(({ page, laid }) => laid.wrong <= allowed(page))
+			.sort((a, b) =>
+				a.laid.wrong - b.laid.wrong
+				|| Number(secret(a.page)) - Number(secret(b.page))
+				|| Number(begins(b.page)) - Number(begins(a.page))
+				|| shared(b.page) - shared(a.page));
+		if (near) {
+			const laid = near.laid.cells();
+			if (secret(near.page)) return warm(laid);
+			return { ...miss(near.page, laid), cells: laid, mends: near.page, ...open(near.page) };
 		}
 		if (going.length) return keepGoing();
 
 		let kept = letters.length;
 		while (kept && !fits(letters.slice(0, kept).join('')).length) kept--;
-		const fallen = letters.map((letter, i): Cell => (i < kept ? hold(letter) : { state: 'loose', have: letter, want: '' }));
+		const fallen = letters.map((letter, i) => (i < kept ? hold(letter) : extra(letter)));
 		if (field.value.length >= LIMIT || field.value === clipped) {
 			return {
 				head: 'The sign is full.',
@@ -975,7 +1206,8 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	/** What tapping a loose letter or a gap does. One that nothing mends has no name, and is no button. */
 	const nameOf = (cell: Cell): string => {
 		if (!answer.mends || !broken(cell)) return '';
-		if (answer.all) return cell === answer.cells.find(broken) ? 'Add the missing letters' : '';
+		if (answer.all) return cell === answer.cells.find(broken) ? answer.all : '';
+		if (cell.swap) return cell.swap > 0 ? SWAP : '';
 		const [have, want] = [cell.have, cell.want].map((letter) => MARKS[letter] ?? letter);
 		return !want ? `Take out the extra ${have}` : have ? `Swap ${have} for ${want}` : `Add the missing ${want}`;
 	};
@@ -1010,10 +1242,11 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	const hang = (after = 0): void => {
 		const now = performance.now();
 		let loose = 0;
+		word.toggleAttribute('data-mends', Boolean(answer.mends));
 		hung = drawn.map((cell, i) => {
 			const key = [cell.state, cell.have, cell.want, nameOf(cell)].join();
 			if (hung[i]?.key === key) return hung[i];
-			return { key, since: now + after + (cell.state === 'loose' ? 35 * loose++ : 0) };
+			return { key, since: now + after + (cell.state === 'loose' || cell.state === 'gone' ? 35 * loose++ : 0) };
 		});
 		const placeOf = (cell: Cell): { key: string; since: number } => hung[drawn.indexOf(cell)];
 		const build = (cell: Cell): HTMLElement => {
@@ -1083,12 +1316,15 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	};
 
 	let explained = false;
-	/** Drops the wrong letters and puts the right ones up. The sign keeps its size. */
+	/** Drops the wrong letters and puts the right ones up, and the headline counts down. The sign keeps its size. */
 	const mend = (cells: Cell[]): void => {
 		for (const cell of cells) cell.state = cell.want ? 'mended' : 'out';
 		set(word, { lean: lean() });
-		if (answer.mends && !answer.cells.some(broken)) {
-			const [path, title] = answer.mends;
+		if (answer.mends && answer.cells.some(broken)) {
+			answer = { ...answer, ...miss(answer.mends, answer.cells) };
+			say();
+		} else if (answer.mends) {
+			const { path, title } = answer.mends;
 			const rest = explained ? '' : ' This sign takes other addresses too: type one, and letters hold as long as a real page starts that way.';
 			answer = { ...answer, mends: undefined, head: "That's the one.", line: `${title} is up again.${rest}` };
 			explained = true;
@@ -1103,7 +1339,9 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	word.addEventListener('click', ({ target, detail }) => {
 		const cell = drawn[nodes.indexOf((target as Element).closest('.nf-cell') as HTMLElement)];
 		if (!answer.mends || !cell || !broken(cell)) return;
-		mend(answer.all ? answer.cells.filter(broken) : [cell]);
+		// Of two swapped letters, either mends both.
+		const pair = cell.swap ? [cell, answer.cells[answer.cells.indexOf(cell) + cell.swap]] : [cell];
+		mend(answer.all ? answer.cells.filter(broken) : pair);
 		// From the keyboard: on to the next letter to mend, then to the page.
 		if (!detail) (word.querySelector('button') ?? first).focus();
 	});
