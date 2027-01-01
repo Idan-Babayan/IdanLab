@@ -506,6 +506,42 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		}
 	}
 
+	/* ── A phone held sideways, whose keyboard leaves about 70px of the page. The hint and the live answer stand
+	   beside the field, in a row that fits there and never grows, and their column is wide enough for the longest
+	   answer in three lines. With no height to spare, the sign keeps the room its largest letters need, even while
+	   it is empty, so nothing below it moves. A small phone held upright can be as short, but is too narrow. ── */
+	@media (height <= 30rem) and (hover: none) and (width >= 35rem) {
+		/* Starlight's scroll padding, the room it keeps for the bar, is more than that, and Chrome would scroll the
+		   line being typed out of sight to keep clear of it. */
+		html:has(.nf-address:focus) {
+			scroll-padding-top: 0;
+		}
+		.nf[data-live] {
+			display: grid;
+			grid-template: 3.75rem / minmax(0, 1fr) minmax(19.25rem, 1fr);
+			align-items: center;
+			column-gap: 1.25rem;
+		}
+		.nf[data-live] > :is(.nf-sign, .nf-say, .nf-ways) {
+			grid-column: 1 / -1;
+		}
+		.nf[data-live] > .nf-under {
+			min-height: 0;
+			margin-top: 0;
+			align-items: center;
+		}
+		.nf-live {
+			font-size: 0.875rem;
+			line-height: 1.35;
+		}
+		.nf[data-live] > .nf-sign {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			min-height: calc(var(--nf-tall) + 0.5rem);
+		}
+	}
+
 	/* Every loose letter shares one swing, about the angle it comes to rest at (--rest). No script moves them
 	   (.claude/rules/spec/css.md, "No frame writes an attribute"), and without motion they start at rest. The
 	   script leaves room for the whole swing, whose ends it repeats as BACK and PAST: change them together. */
