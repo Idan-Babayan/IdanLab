@@ -42,7 +42,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D037 | 2026-07-04 | components | Principle: a closing epigraph component for writeups (centered italic mono maxim) | active |
 | D038 | 2026-07-04 | code | Decisive-line focus highlighting for Expressive Code {n} markers | amended by D139 |
 | D039 | 2026-07-04 | content | Principle coda auto-appends from frontmatter; JetBrains Mono italic loaded | amended by D107 |
-| D040 | 2026-07-04 | design | Self-hosted fonts (subset WOFF2 + metric-matched fallbacks), Google Fonts removed | amended by D047, D131 |
+| D040 | 2026-07-04 | design | Self-hosted fonts (subset WOFF2 + metric-matched fallbacks), Google Fonts removed | amended by D047, D131, D241 |
 | D041 | 2026-07-05 | components | PasswordReveal: a dedicated amber component for wargame passwords (not a FlagCapture reuse) | amended by D127, D174 |
 | D042 | 2026-07-05 | content | Remark plugin auto-injects the PasswordReveal import (no per-file import needed) | active |
 | D043 | 2026-07-05 | components | Spoiler-toggle open border derives from summary color via --spoiler-color (fixes a masked light-mode bug) | superseded by D085 |
@@ -242,4 +242,6 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D237 | 2026-12-31 | chrome | An open picture has `touch-action: none` on iPhones and iPads only | active |
 | D238 | 2026-12-31 | chrome | Search opens without asking Safari to scroll the page | active |
 | D239 | 2026-12-31 | marketing | Safari's strip over Home and About is the page colour, and their glow fades in from it | active |
-| D240 | 2026-12-31 | components | The 404 hangs the visitor's address as a sign | active |
+| D240 | 2026-12-31 | components | The 404 hangs the visitor's address as a sign | amended by D241, D242 |
+| D241 | 2027-01-01 | components | The 404's sign can always be read | active |
+| D242 | 2027-01-01 | components | The 404 finishes the names it knows, and answers status codes | active |

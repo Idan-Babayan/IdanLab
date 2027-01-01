@@ -41,6 +41,9 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	</script>
 	<form class="nf-form">
 		<label class="nf-host" for="nf-address" translate="no" aria-hidden="true"><span>idanlab.dev</span>/</label>
+		{/* The rest of a name, in grey after what is typed, whose invisible copy holds its place. The line below the
+		    sign names the page, so a screen reader needs none of it. */}
+		<span class="nf-rest" translate="no" aria-hidden="true"><span></span><span></span></span>
 		<input
 			class="nf-address"
 			id="nf-address"
@@ -57,8 +60,8 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	</form>
 	<div class="nf-under">
 		<p class="nf-hint">{pages.length} pages are live, and one isn't linked anywhere. <a href="/robots.txt">robots.txt</a> knows which.</p>
-		{/* While someone types, the answer shows here, above a phone's keyboard. It repeats the headline and
-		    the line below, which stay where they are for a screen reader. */}
+		{/* On a touch screen the answer shows here while someone types, because the keyboard covers the headline
+		    and the line below. A screen reader has those. */}
 		<p class="nf-live" aria-hidden="true"><b></b> <span></span></p>
 	</div>
 	{/* A browser that translates the page would rewrite the sign's letters one by one. */}
@@ -72,7 +75,7 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		<p class="nf-line"></p>
 	</div>
 	<div class="nf-ways">
-		<a class="nf-way nf-first" href="/">Take me home</a>
+		<a class="nf-way nf-first" href="/"><span>Take me home</span></a>
 		<a
 			class:list={['nf-way', 'nf-first', 'nf-github', EXTERNAL_CLASS]}
 			href="https://github.com/Idan-Babayan/IdanLab"
@@ -103,8 +106,12 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		--nf-link: var(--tp-cyan);
 		--nf-quiet: color-mix(in oklab, var(--sl-color-text) 68%, transparent);
 		--nf-max: 15rem;
-		/* What the first screen has left for the sign once everything round it is in, about 26rem. */
-		--nf-tall: clamp(7rem, 97svh - 26rem, 46svh);
+		/* The room kept for the hint, and for the headline with the longest line an answer has, so nothing moves
+		   when the words change. */
+		--nf-under: 3.2rem;
+		--nf-say: 8.25rem;
+		/* What the first screen has left for the sign once everything round it is in. */
+		--nf-tall: clamp(7rem, 97svh - 16.25rem - var(--nf-under) - var(--nf-say), 46svh);
 		display: flex;
 		flex-direction: column;
 		/* The first screen, less the bar, the room above, the panel's foot (chrome.css) and main's 3vh. */
@@ -129,11 +136,12 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	/* ── The address. Its border and caret show focus, as in the search field, so the shared ring is clear:
 	   a contrast theme still draws it (D236). ── */
 	.nf-form {
-		display: flex;
-		align-items: center;
+		display: grid;
+		/* The copy of what is typed can be longer than the field, and must not stretch it. */
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: baseline;
 		box-sizing: border-box;
 		max-width: 46rem;
-		height: 3.25rem;
 		padding-inline: 1rem 0.25rem;
 		font-family: var(--sl-font-mono);
 		font-size: 1rem;
@@ -147,11 +155,28 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	.nf-host {
 		color: var(--tp-hud-muted);
 	}
+	.nf-rest {
+		grid-area: 1 / 2;
+		overflow: hidden;
+		white-space: pre;
+		color: var(--tp-hud-muted);
+	}
+	.nf-rest > :first-child,
+	.nf:not([data-typing]) .nf-rest {
+		visibility: hidden;
+	}
+	/* A contrast theme would draw it as if it had been typed. */
+	@media (forced-colors: active) {
+		.nf-rest {
+			color: GrayText;
+		}
+	}
 	.nf-address {
 		--focus-ring: transparent;
-		flex: 1;
+		grid-area: 1 / 2;
 		min-width: 0;
-		height: 100%;
+		/* 3.25rem with the form's border. Firefox lines the texts up before it works out a percentage. */
+		height: calc(3.25rem - 2px);
 		margin: 0;
 		padding: 0;
 		font: inherit;
@@ -163,6 +188,7 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		appearance: none;
 	}
 	.nf-go {
+		align-self: center;
 		min-width: 3.25rem;
 		height: 2.75rem;
 		font: 700 0.9rem var(--sl-font-mono);
@@ -176,11 +202,10 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		background: color-mix(in srgb, var(--sl-color-text) 8%, transparent);
 	}
 
-	/* ── The hint, and the live answer in its place: two lines of room, and an answer of three takes its third
-	   from the sign's, so nothing below the sign moves. ── */
+	/* ── The hint, and on a touch screen the live answer in its place, which can take three lines. ── */
 	.nf-under {
 		display: grid;
-		min-height: 3.2rem;
+		min-height: var(--nf-under);
 		margin-top: 0.9rem;
 	}
 	.nf-under > p {
@@ -200,6 +225,7 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		text-underline-offset: 0.25em;
 	}
 	.nf-live {
+		display: none;
 		font-family: var(--body-face);
 		font-size: 0.9375rem;
 		color: var(--sl-color-text);
@@ -208,16 +234,24 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		font-family: var(--tp-display);
 		font-weight: 700;
 	}
-	.nf:not([data-typing]) .nf-live,
-	.nf[data-typing] .nf-hint {
-		visibility: hidden;
+	@media (hover: none) {
+		.nf[data-typing] {
+			--nf-under: 4.5rem;
+		}
+		.nf[data-typing] .nf-live {
+			display: block;
+		}
+		.nf[data-typing] .nf-hint {
+			visibility: hidden;
+		}
 	}
 
 	/* ── The sign. Only the browser knows the address, so the script measures it in em: the narrowest column that
 	   holds it on one line, on two and so on (--w1 to --w6), how far its letters reach above the first line and
 	   below the last (--high, --low), and the room between two lines (--gap). The size is worked out here, so a
 	   resize needs no script: the largest that fits, on one line unless breaking makes the letters at least half
-	   as large again. Before it is measured, the sign is a plain 404. ── */
+	   as large again. Where even half a rem is too large, the sign grows, so it never covers the headline. Before
+	   it is measured, it is a plain 404. ── */
 	.nf-sign {
 		position: relative;
 		margin-block: auto;
@@ -254,7 +288,6 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		display: flex;
 		flex-wrap: wrap;
 		row-gap: calc(var(--gap, 0.08) * 1em);
-		max-height: var(--nf-tall);
 		padding: calc(var(--high, 0) * 1em) 0 calc(var(--low, 0) * 1em) calc(var(--lean, 0) * 1em);
 		font-size: max(0.5rem, var(--s1), min(var(--most), var(--pays)));
 		color: var(--sl-color-text);
@@ -375,6 +408,9 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	}
 
 	/* ── What it says, and the ways on. Whatever leads to /secret wears the flag gold. ── */
+	.nf[data-live] .nf-say {
+		min-height: var(--nf-say);
+	}
 	.nf-head {
 		margin: 0.75rem 0 0;
 		font: 700 clamp(1.75rem, calc(4 * var(--tp-safe-vw)), 3rem) / 1.1 var(--tp-display);
@@ -408,8 +444,6 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		padding-inline: 1.5rem;
 		font: 500 0.9rem var(--sl-font-mono);
 		letter-spacing: 0.03em;
-		/* A level's arrow splits its button's words into flex items, which would lose the spaces round it. */
-		white-space: pre;
 		color: var(--sl-color-text);
 		text-decoration: none;
 		background: color-mix(in srgb, var(--sl-color-text) 3%, transparent);
@@ -454,6 +488,7 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	@media (width < 50rem), (height <= 30rem) and (hover: none) {
 		.nf {
 			--nf-max: 9rem;
+			--nf-say: 8.75rem;
 		}
 		.nf-host span {
 			display: none;
@@ -461,8 +496,13 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		.nf-line {
 			font-size: 1rem;
 		}
+		/* The longest pair of buttons shares a row from 360px up: their padding gives way first. */
+		.nf-ways {
+			column-gap: 0.5rem;
+		}
 		.nf-way {
-			padding-inline: 1.15rem;
+			padding-inline: clamp(0.65rem, 25% - 4.4rem, 1.15rem);
+			letter-spacing: normal;
 		}
 	}
 
@@ -531,6 +571,8 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		all?: string;
 		/** It leads to /secret. */
 		gold?: boolean;
+		/** What the field shows in grey after the typing: the letters that every page left goes on with. */
+		rest?: string;
 	};
 	/** How far a letter's ink reaches out of its slot, in em: to the left, above its line and below it. */
 	type Reach = { left: number; high: number; low: number };
@@ -614,9 +656,11 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	/** A title at the end of a sentence. */
 	const ends = (title: string): boolean => /[.!?]$/.test(title);
 	const stop = (title: string): string => (ends(title) ? title : `${title}.`);
+	/** Too long for a button, and for a phone to fit the line that explains the sign after it. */
+	const lengthy = (title: string): boolean => title.length > 14;
 	const open = ({ path, title }: Page): Pick<Answer, 'to' | 'label'> => ({
 		to: path === robots.path ? `/${path}` : `/${path}/`,
-		label: `Open ${title.length > 14 ? 'it' : title}`,
+		label: `Open ${lengthy(title) ? 'it' : title}`,
 	});
 
 	/** What scanners and curious people ask for, in the order they are tried, on the decoded address. */
@@ -902,15 +946,23 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 			return found.length ? found : pages.filter((page) => page.last.startsWith(beginning.toLowerCase()));
 		};
 		const going = fits(last);
+		/** The letters that every page left goes on with. What ends in a blank or in a slash of its own has none. */
+		const ahead = (): string => {
+			const through = folders.length && going.every((page) => page.path.startsWith(whole));
+			const ends = going.map((page) => (through ? page.path.slice(whole.length) : page.last.slice(name.length)));
+			let [common] = ends;
+			for (const end of ends) while (!end.startsWith(common)) common = common.slice(0, -1);
+			if (/\s$/.test(address) || address.length + common.length > LIMIT) return '';
+			if (!asked.endsWith('/')) return common;
+			return common.startsWith('/') ? common.slice(1) : '';
+		};
 		const keepGoing = (): Answer => {
-			const alone = going.length === 1;
-			const gold = going.some(secret);
-			return {
-				head: gold ? 'Interesting.' : alone ? 'Nearly there.' : 'Keep going.',
-				line: start(going.length) + (gold ? ` Nothing links to ${alone ? 'it' : 'one of them'}.` : ''),
-				cells,
-				gold,
-			};
+			const [only, other] = going;
+			// /secret is never named, and never in grey.
+			if (going.some(secret)) return { head: 'Interesting.', line: `${start(going.length)} Nothing links to ${other ? 'one of them' : 'it'}.`, cells, gold: true };
+			const rest = typing ? ahead() : '';
+			if (other) return { head: 'Keep going.', line: start(going.length), cells, rest };
+			return { head: 'Nearly there.', line: `One page starts like that: ${stop(only.title)}`, cells, rest, ...open(only) };
 		};
 		/** Close to /secret, which is never named: its letters hang, and nothing offers to mend them. */
 		const warm = (laid: Cell[]): Answer => ({
@@ -1286,8 +1338,13 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 			}),
 		);
 	};
+	const [typed, grey] = root.querySelectorAll('.nf-rest > span');
+	/** The grey scrolls with the field. */
+	const follow = (): void => {
+		find('.nf-rest').scrollLeft = field.scrollLeft;
+	};
 	const say = (): void => {
-		const { head, line, to, label, gold } = answer;
+		const { head, line, to, label, gold, rest = '' } = answer;
 		root.toggleAttribute('data-gold', Boolean(gold));
 		write(find('.nf-head > :last-child'), head);
 		write(find('.nf-line'), line);
@@ -1297,9 +1354,11 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		github.hidden = !away;
 		first.hidden = away;
 		first.href = away ? '/' : (to ?? '/');
-		write(first, label ?? 'Take me home');
+		write(find('.nf-first > span'), label ?? 'Take me home');
 		second.href = to ? '/' : '/hackthebox/';
 		second.textContent = to ? 'Take me home' : 'Browse writeups';
+		typed.textContent = rest && field.value;
+		grey.textContent = rest;
 	};
 	/** For a screen reader: the answer as it stands. */
 	const speak = (): void => {
@@ -1310,11 +1369,15 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 		answer = next;
 		say();
 		delete word.dataset.mended;
-		if (!lettered) return;
-		measure();
-		hang();
+		if (lettered) {
+			measure();
+			hang();
+		}
+		// Last, when the layout it asks for is due anyway.
+		follow();
 	};
 
+	/** Whoever has typed an address, or was told once, knows that the sign takes others. */
 	let explained = false;
 	/** Drops the wrong letters and puts the right ones up, and the headline counts down. The sign keeps its size. */
 	const mend = (cells: Cell[]): void => {
@@ -1325,9 +1388,9 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 			say();
 		} else if (answer.mends) {
 			const { path, title } = answer.mends;
-			const rest = explained ? '' : ' This sign takes other addresses too: type one, and letters hold as long as a real page starts that way.';
-			answer = { ...answer, mends: undefined, head: "That's the one.", line: `${title} is up again.${rest}` };
-			explained = true;
+			const more = explained || lengthy(title) ? '' : ' This sign takes other addresses too: type one, and letters hold as long as a real page starts that way.';
+			answer = { ...answer, mends: undefined, head: "That's the one.", line: `${title} is up again.${more}` };
+			explained ||= Boolean(more);
 			field.value = path;
 			word.dataset.mended = '';
 			say();
@@ -1348,13 +1411,54 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 
 	/* ── The field ── */
 	let pause = 0;
-	field.addEventListener('input', () => {
+	const type = (): void => {
 		root.dataset.typing = '';
+		explained = true;
 		show(judge(field.value, true));
 		clearTimeout(pause);
 		pause = window.setTimeout(speak, 900);
+	};
+	field.addEventListener('input', (event) => {
+		// In Firefox an input method can write past the limit.
+		if (field.value.length > LIMIT && !(event as InputEvent).isComposing) field.value = cut(field.value);
+		type();
 	});
+	field.addEventListener('scroll', follow);
 	field.addEventListener('blur', () => delete root.dataset.typing);
+
+	/** At the end of the text the right arrow takes the grey, as in a shell. With one page left it fills in the
+	    whole address. */
+	field.addEventListener('keydown', (event) => {
+		const { rest, to } = answer;
+		if (event.key !== 'ArrowRight' || event.isComposing || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+		if (!rest || !('typing' in root.dataset) || field.selectionStart !== field.value.length) return;
+		event.preventDefault();
+		field.value = to ? to.replace(/^\/|\/$/g, '') : field.value + rest;
+		field.scrollLeft = field.scrollWidth;
+		type();
+	});
+
+	/* As in an address bar, the first click or tap takes the whole address, and the next one places the caret. A
+	   part picked out with that first press stays picked. */
+	let entering = false;
+	const take = (): void => {
+		if (field.selectionStart === field.selectionEnd) field.select();
+	};
+	form.addEventListener('pointerdown', ({ pointerType }) => {
+		entering = document.activeElement !== field;
+		// A tap on selected text would only bring up its menu.
+		const end = field.value.length;
+		if (!entering && pointerType !== 'mouse' && field.selectionEnd! - field.selectionStart! === end) field.setSelectionRange(end, end);
+	});
+	field.addEventListener('click', () => {
+		if (!entering) return;
+		entering = false;
+		take();
+		// Where text was still selected from before, the browser puts its caret there once this event is over.
+		const { value } = field;
+		setTimeout(() => field.value === value && take());
+	});
+
 	/** Go and Enter mend a near miss first, then open what the answer names. */
 	form.addEventListener('submit', (event) => {
 		event.preventDefault();
