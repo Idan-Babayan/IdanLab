@@ -3,6 +3,7 @@ paths:
   - "src/styles/**"
   - "src/components/**"
   - "src/pages/**"
+  - "src/lib/title-fit.mjs"
   - "public/fonts/**"
 ---
 
@@ -77,7 +78,7 @@ Writeup prose is Geist; everything else on a content page stays JetBrains Mono (
 - A landing card's blurb, like home's log line, drops the `<PlatformName> <title>: ` prefix that the frontmatter description, the SEO string, keeps as authored.
 - The prose dials are tokens at the top of `tokens.css`; `--prose-measure` aliases `--sl-content-width`, one edge for prose and components. The column, `--prose-size`, `--prose-leading` and `--prose-paragraph-gap` are locked by the characters-per-line derivation on `--sl-content-width`: recompute from it, never nudge one alone, and recompute the column if the body face or the prose size changes.
 - `--heading-space-above` (one line of prose, 1.5em on the h2) and `--heading-space-below` (em) are valid only on `.sl-heading-wrapper`, where em is the heading's (`css.md`, "The context law"); `--blockquote-pad-x` is rem to align with `.cl`'s padding.
-- **A page title shrinks only as far as its longest word needs** (D232), so no line breaks inside a word. A title that fits keeps Starlight's size, and so does every heading under it. The build adds up that word's letter widths in Syne 800, a number that ends the title counted with its word (`overrides/PageTitle.astro`), and `chrome.css` divides the title's own column by the sum, with 2% to spare and never below `--prose-size`. The widths are literals read from the font: a new `syne-800` file means reading them again.
+- **A page title shrinks only as far as its longest word needs** (D232), so no line breaks inside a word. A title that fits keeps Starlight's size, and so does every heading under it. The build adds up that word's letter widths in Syne 800, a number that ends the title counted with its word (`src/lib/title-fit.mjs`), and `chrome.css` divides the title's own column by the sum, with 2% to spare and never below `--prose-size`. The widths are literals read from the font: a new `syne-800` file means reading them again.
 - The paragraph gap rule carries `:not(:where(blockquote *))`, because `.sl-markdown-content blockquote p { margin: 0 }` is (0,1,2) in the same layer and loses to its (0,2,1): without the guard the gap leaks into every blockquote. Never simplify it away.
 - **Toggle titles are one system:** `--toggle-title-face` and `--toggle-title-weight` on `details.toggle > summary` (the Toggle and PasswordReveal's block mode); no variant carries its own face or weight.
 - **A closed toggle's body stays out of the clipboard** through the `::details-content` rule in `prose.css`: `user-select: none`, never `display: none`, which would also hide the body from find-in-page (see `components.md`, "Invisible to the eye is not invisible to the clipboard"; D115).
