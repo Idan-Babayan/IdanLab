@@ -16,12 +16,12 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D011 | 2026-06-01 | design | Canonical platform palette: lime / red / purple / amber | amended by D110, D127 |
 | D012 | 2026-06-06 | infra | Rebrand domain: idanstudio.click -> idanlab.dev | active |
 | D013 | 2026-06-14 | process | Git hygiene: no Claude attribution; trailer scrubbed from history | active |
-| D014 | 2026-06-14 | landings | Platform index pages: PlatformIndex + WriteupCard components | active |
+| D014 | 2026-06-14 | landings | Platform index pages: PlatformIndex + WriteupCard components | amended by D243 |
 | D015 | 2026-06-14 | infra | robots.txt managed in-repo (public/robots.txt) | amended by D181 |
 | D016 | 2026-06-14 | design | Hidden easter-egg trail (themed 404 + /secret terminal) | amended by D240 |
 | D017 | 2026-06-14 | design | Light-mode art-direction: paper-native "risograph" | active |
 | D018 | 2026-06-14 | chrome | Sidebar: taller rows + 17rem width | active |
-| D019 | 2026-06-14 | landings | Platform-index duotone: platform color + universal cyan secondary | amended by D110 |
+| D019 | 2026-06-14 | landings | Platform-index duotone: platform color + universal cyan secondary | amended by D110, D243 |
 | D020 | 2026-06-14 | design | Code-block command highlighting by semantic category | superseded by D162 |
 | D021 | 2026-06-15 | design | Command-highlight palette rebuilt on a principled OKLCH basis (+ bold weight) | superseded by D162 |
 | D022 | 2026-06-20 | chrome | ToggleAll control: sidebar placement, scroll anchoring, native-anchor fix | amended by D030, D169 |
@@ -69,8 +69,8 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D064 | 2026-07-13 | design | Site-wide focus-ring token (--focus-ring) on content pages: one color, identity where it exists, lime default | amended by D126, D127, D236, D240 |
 | D065 | 2026-07-13 | design | Focus ring extended to TOC entries + prose links; spoiler-toggle already correct; light flag gold strengthened | amended by D161 |
 | D066 | 2026-07-13 | design | Homepage hero subline is NOT screen-reader fragmented (investigated, no change made) | active |
-| D067 | 2026-07-17 | landings | Landing stats: resting HTML holds final values, no flash | amended by D187 |
-| D068 | 2026-07-17 | landings | Gate landing-page stat count-up under prefers-reduced-motion | amended by D187 |
+| D067 | 2026-07-17 | landings | Landing stats: resting HTML holds final values, no flash | amended by D187, D243 |
+| D068 | 2026-07-17 | landings | Gate landing-page stat count-up under prefers-reduced-motion | amended by D187, D243 |
 | D069 | 2026-07-17 | components | ToggleAll keeps its cyan ring, routed through `--focus-ring` (resolves the ROADMAP item) | active |
 | D070 | 2026-07-17 | design | Toggle focus ring aligns to its tab (re-pairs Starlight's orphaned summary margin) | active |
 | D071 | 2026-07-17 | design | Code-block focus ring wraps the whole EC frame, not just the `<pre>` | active |
@@ -86,7 +86,7 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D081 | 2026-07-20 | components | AttackPath production-polish pass (connector-label rhythm, honest weight ramp, dot touch targets) + Return instance | amended by D165 |
 | D082 | 2026-07-20 | components | AttackPath edge mask overlays a GUTTER, not the endpoint nodes (one token drives band + inset) | active |
 | D083 | 2026-07-20 | components | AttackPath production-readiness audit: 8 findings fixed (2 were real WCAG AA failures) | amended by D124, D165 |
-| D084 | 2026-07-25 | design | Writeup prose moves to Geist; chrome is pinned OFF the prose scale | amended by D225 |
+| D084 | 2026-07-25 | design | Writeup prose moves to Geist; chrome is pinned OFF the prose scale | amended by D225, D243 |
 | D085 | 2026-07-25 | content | PasswordReveal gets a BLOCK mode; the one-off `.spoiler-toggle` class is retired | active |
 | D086 | 2026-07-26 | css | The theme pass moves to declared cascade layers and splits into per-layer modules | amended by D225 |
 | D087 | 2026-07-26 | design | OverTheWire amber splits into an identity accent and an AA text ink | amended by D127 |
@@ -112,16 +112,16 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D107 | 2026-09-03 | content | The Principle coda keeps the pager, and `principle:` is HackTheBox-only with a build guard | active |
 | D108 | 2026-09-03 | chrome | A component override in `astro.config.mjs` silently disables a Starlight plugin's override of the same component | active |
 | D109 | 2026-09-03 | content | WriteupMeta `os` becomes optional: a web challenge has no target operating system | active |
-| D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157, D193 |
+| D110 | 2026-09-07 | design | Two taxonomy palettes: the landing pages re-base onto the WriteupMeta chip model | amended by D119, D127, D133, D141, D157, D193, D243 |
 | D111 | 2026-09-12 | components | A writeup link is filtered by the same rule that emits its route | amended by D222 |
 | D112 | 2026-09-12 | content | Busqueda is the golden standard for HackTheBox writeups | active |
 | D113 | 2026-09-12 | content | The AttackPath ships on every HackTheBox writeup | active |
 | D114 | 2026-09-12 | components | The flag is visually hidden, not hidden: clip-rect text and a data attribute both reach the clipboard | active |
 | D115 | 2026-09-12 | components | A closed toggle leaks into the clipboard two ways, and only one is a stylesheet's problem | active |
-| D116 | 2026-09-18 | landings | The writeup card keeps its two-line description clamp at every width | amended by D122 |
+| D116 | 2026-09-18 | landings | The writeup card keeps its two-line description clamp at every width | amended by D122, D243 |
 | D117 | 2026-09-18 | landings | The landing caps at 80rem | active |
 | D118 | 2026-09-18 | components | The recon rail stacks under text scaling; a percentage cap on the chip track is rejected | amended by D123 |
-| D119 | 2026-09-18 | css | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123, D232 |
+| D119 | 2026-09-18 | css | A display floor is the rem floor evaluated at 320px, never fitted to the word | amended by D120, D123, D232, D243 |
 | D120 | 2026-09-18 | marketing | The marketing pages keep `.wrap`'s gutter, and the home headline floor is derived against the 272px column | amended by D122, D123 |
 | D121 | 2026-09-19 | css | The supported floor is a 320px viewport, and the landings' clip is the one exception | amended by D165 |
 | D122 | 2026-09-19 | css | The text-scaling backlog is retired: thirteen simulated findings, four re-filed by width | amended by D165 |
@@ -245,3 +245,5 @@ One row per entry, oldest first; new rows go at the bottom, and a row changes on
 | D240 | 2026-12-31 | components | The 404 hangs the visitor's address as a sign | amended by D241, D242 |
 | D241 | 2027-01-01 | components | The 404's sign can always be read | active |
 | D242 | 2027-01-01 | components | The 404 finishes the names it knows, and answers status codes | active |
+| D243 | 2027-01-01 | landings | A landing hangs each writeup on a wall, and a card opens in place | active |
+| D244 | 2027-01-01 | landings | Each PicoCTF card wears a sticker of its own | active |

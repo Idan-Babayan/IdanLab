@@ -99,3 +99,11 @@ A PicoCTF challenge is known by a small die-cut drawing of its own.
 - A fixed lower floor for the platform name, and `<wbr>` at its camel-case seams: rejected, the first moves the tablet band, the second splits and widens the wordmark. See D119.
 - Three lines, no clamp, or a phone-specific clamp for the card description: rejected. See D116.
 - A `max-width` on `.sl-container` for the landing cap, or a 60, 72 or 90rem cap: rejected. See D117.
+- A plain list or an index in place of the cards: rejected, it loses the warmth that makes someone open a writeup. See D243.
+- Shelves by theme, or picks: rejected, every new writeup would want an edit. See D243.
+- Publication dates on a landing: rejected, too much for a one-person site. See D243.
+- The Principle in place of a card's description: rejected, only HackTheBox has one. See D243.
+- Screenshots tinted in the platform's colour: rejected, they stop looking like themselves. See D243.
+- An open card lying over the one below it: rejected, it hides what the reader looks at next. See D243.
+- Every word at rest on touch: rejected, the page would grow with every writeup. See D243.
+- A PicoCTF card that hangs its first command, a fingerprint, a line of the writeup, a sign for its category, words alone or its title in signal flags: rejected, each is vague, uneven, shared or read by few. See D244.
