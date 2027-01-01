@@ -310,6 +310,10 @@ const limit = Math.ceil(Math.max(...pages.map(([path]) => `https://www.idanlab.d
 	.nf-word::after {
 		top: calc((var(--high, 0) + 0.325) * 1em);
 	}
+	/* Until the letters hang, the lines have no place, and one would cross the headline. */
+	.nf-word:empty {
+		visibility: hidden;
+	}
 	.nf-copy {
 		position: absolute;
 		top: 0;
