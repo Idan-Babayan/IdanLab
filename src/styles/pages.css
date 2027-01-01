@@ -174,17 +174,23 @@ body:has(.pi-index) { overflow-x: clip; }
 
 /* The 404 is its own page too: the sign's headline is its h1 (NotFound.astro), so Starlight's title goes the
    same way, with the line under it and the room both left. Its footer has nothing in it (no pager, no edit
-   link), and its margins alone would push the sign's buttons off a phone's first screen. */
+   link), and its margins alone would push the sign's buttons off a phone's first screen, so it goes as well.
+   The :has() never names that footer, the panel hands it its display: a writeup's whole article sits in such a
+   panel, and Chrome would restyle all of it for every element added there (.claude/rules/spec/css.md,
+   "`:has()` on `<html>` or `<body>` only as the subject"). Any other page's footer keeps Starlight's flex. */
 .content-panel:has(+ .content-panel .nf) {
   padding-block: 0;
 }
-.content-panel:has(+ .content-panel .nf) h1#_top,
-.content-panel:has(.nf) footer {
+.content-panel:has(+ .content-panel .nf) h1#_top {
   display: none;
 }
 .content-panel:has(.nf) {
+  --panel-footer: none;
   border-top: none;
   padding-top: 0;
+}
+.content-panel footer {
+  display: var(--panel-footer, flex);
 }
 /* ── Platform intro/landing pages: wide, immersive, capped at 80rem ───────────
    {platform}/index.mdx render <PlatformIndex/> (root .pi-index) with tableOfContents:false, so they
