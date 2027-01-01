@@ -35,7 +35,13 @@
     other colour shows under it.
   - A tap on the bar's links and on the theme button still lands, which D228 wants before `main`.
 
-  The jobs for all of it are in safari-check's history, in `jobs/` at `6d345d5`.
+  The jobs for all of it are in safari-check's history, in `jobs/` at `82e1dcb`, with the workflow that runs
+  them (`live-once.yml`). `rig/strip.mjs` there names the deployment they test, so change that first.
+- [DESIGN] **Look at the strip above Home and About on an iPad,** upright and sideways, About in both themes:
+  the strip is the page colour, no line shows where the glow begins, the strip follows About's theme button,
+  and a tap on About's bar lands (`.claude/rules/spec/marketing.md`, "The bars and the skip link"). The change
+  is drawn on iPads too, and only iPhones have been checked. safari-check makes iPhones only, so it needs an
+  iPad first.
 - [CONTENT] Import the rest of the writeup archive, each as a flat `.mdx` with images under the parallel
   `src/assets` tree (D035). The sidebar needs nothing: a tier, category or wargame shows with its first
   published writeup (`.claude/rules/spec/content.md`, "Sidebar and hidden pages").
