@@ -30,9 +30,12 @@
 # That is effectively permanent short of forking Starlight.
 #
 # Do NOT add Trusted Types (require-trusted-types-for / trusted-types). The SecretTerminal
-# (src/components/SecretTerminal.astro) renders via innerHTML; visitor input is escaped and
-# only trusted authored markup is injected raw, so it is safe, but Trusted Types blocks
-# innerHTML sinks and would break it. Standard CSP is fully compatible.
+# (src/components/SecretTerminal.astro) renders via innerHTML, and it is safe because only two
+# things reach it: markup written in the component, and what the visitor typed, escaped. Commands
+# and files are looked up in Maps, which find only what the component put in them. In a plain
+# object the inherited `constructor` would count as a command, and hand what was typed after it
+# back unescaped. Trusted Types blocks innerHTML sinks and would break the terminal. Standard CSP
+# is fully compatible.
 #
 # frame-ancestors 'none' and upgrade-insecure-requests were inert under Report-Only and are
 # now ACTIVE under enforcement: frame-ancestors adds clickjacking defense alongside the
