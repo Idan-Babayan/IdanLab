@@ -23,6 +23,22 @@
   frontmatter; this is the only piece left.
 
 ## Next (committed)
+- [DESIGN] **Check on phones how a landing's cards open** (`.claude/rules/spec/landings.md`, "Opening a card")
+  with safari-check, which D228 wants before `main`. It needs a part of its own. Android can go first, the
+  iPhones once GitHub's Macs can hold a booted simulator again (their bug:
+  [actions/runner-images 15553](https://github.com/actions/runner-images/issues/15553)). On a landing whose
+  cards have arrows, upright in one column and held sideways in two:
+  - The arrow opens its card and closes it, and a tap anywhere else on the card opens the writeup.
+  - In one column several cards stay open. In two only one does, and the arrow goes down with its card.
+  - The phone turned, a filter pressed, and Back to the page, each with a card open: no card overlaps another,
+    and every arrow still opens and closes its own.
+  - No hover colour and no tilt stays on a card after a tap.
+  - A card at the foot of the page opens without the pager ending under the browser's bar.
+- [DESIGN] **Check the 404's sign and field on iPhones** (`.claude/rules/spec/components.md`, "The 404") with
+  safari-check, which D228 wants before `main`, once GitHub's Macs can hold a booted simulator again (their
+  bug: [actions/runner-images 15553](https://github.com/actions/runner-images/issues/15553)). Its `404` part
+  passes on Android and skips an iPhone until `rig/ios.mjs` has `keys` and `languages`, as `rig/android.mjs`
+  has them. A skipped part leaves the run green: its summary says "Not asked yet".
 - [DESIGN] **Finish the iPhone check of the strip above Home and About** (`.claude/rules/spec/marketing.md`,
   "The bars and the skip link") with safari-check, once GitHub's Macs can hold a booted simulator again
   (their bug: [actions/runner-images 15553](https://github.com/actions/runner-images/issues/15553)).
