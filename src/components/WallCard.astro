@@ -99,7 +99,6 @@ const id = `card${href.replace(/\W+/g, '-').replace(/-$/, '')}`;
 	.wc-cell {
 		--foot: 1.825rem; /* from the card's foot to the middle of its last line, for the arrow */
 		position: relative;
-		transition: translate var(--pi-slide) var(--pi-lag);
 	}
 	.wc-row {
 		grid-column: 1 / -1;
@@ -598,10 +597,6 @@ const id = `card${href.replace(/\W+/g, '-').replace(/-$/, '')}`;
 			color: color-mix(in oklab, var(--sl-color-text) 80%, transparent);
 			cursor: pointer;
 			touch-action: manipulation;
-			transition: translate var(--pi-slide);
-		}
-		.is-open > .wc-more {
-			translate: 0 var(--grown, 0px);
 		}
 		/* A 24px square round the glyph, on its own line, as in home's log. */
 		.wc-more:focus-visible {
@@ -617,6 +612,21 @@ const id = `card${href.replace(/\W+/g, '-').replace(/-$/, '')}`;
 		}
 		.is-open > .wc-more svg {
 			rotate: 180deg;
+		}
+	}
+
+	/* ── Beside other cards ── the cards under one that grows past its place slide down by as much, and its arrow
+	   goes down with its foot. In one column nothing slides: a phone turned upright with a card open leaves one,
+	   and cards sliding home there would lie over each other on the way. */
+	@container listing (width >= 38.1rem) {
+		.wc-cell {
+			transition: translate var(--pi-slide) var(--pi-lag);
+		}
+		.wc-more {
+			transition: translate var(--pi-slide);
+		}
+		.is-open > .wc-more {
+			translate: 0 var(--grown, 0px);
 		}
 	}
 
@@ -828,22 +838,34 @@ const id = `card${href.replace(/\W+/g, '-').replace(/-$/, '')}`;
 	/* Marks the cards whose words are cut, which the arrow needs: once the description's font is in, and again
 	   when a card changes width, which it also does as a filter hides it and brings it back. What was open was
 	   measured for the page before, so beside other cards it closes, and opens again where the focus or the
-	   pointer still is: on a slow machine the pointer can come to rest on a card before this has run. */
+	   pointer still is: on a slow machine the pointer can come to rest on a card before this has run.
+
+	   A phone turned upright or a page zoomed in can leave one column. An open card stays open there, in place, and
+	   the rest is what it would be had the page loaded that way. The number of columns tells, never a card's
+	   width, which can be the same upright and sideways. */
 	const widths = new Map<Element, number>();
+	let across = 0; // how many columns there were, last time
 	const measure = (entries: ResizeObserverEntry[]): void => {
 		const first = widths.size === 0;
 		const changed = new Set(entries.filter(({ target, contentRect }) => widths.get(target) !== contentRect.width).map(({ target }) => target));
 		if (changed.size === 0) return;
 		for (const { target, contentRect } of entries) widths.set(target, contentRect.width);
-		const again = cards.filter(({ cell }) => changed.has(cell));
+		const was = across;
+		const now = columns(cards[0]);
+		const again = now === was ? cards.filter(({ cell }) => changed.has(cell)) : cards;
+		across = now;
 		for (const card of again) {
 			if (!first) card.cell.style.height = '';
 			card.cell.classList.toggle('is-cut', hiddenIn(card) > 1);
 		}
-		const beside = columns(cards[0]) > 1;
+		const beside = now > 1;
 		reserve();
 		if (!first && beside) {
+			const opened = cards.filter(isOpen);
 			closeAll();
+			// Out of one column they shut at once: the focus opens its card again, and one still sliding shut would be
+			// held to the height it had grown to.
+			if (was === 1) for (const { all } of opened) all.parentElement?.getAnimations().forEach((slide) => slide.finish());
 			rested = null;
 			show();
 			restUnder();
@@ -852,7 +874,13 @@ const id = `card${href.replace(/\W+/g, '-').replace(/-$/, '')}`;
 			const early = cards.find(isOpen);
 			letBack();
 			if (early) makeRoom(early);
-		} else again.filter((card) => isOpen(card) && !card.cell.classList.contains('is-cut')).forEach(close);
+		} else {
+			// All that opening a card beside others has written goes: nothing else gives a cell a style.
+			letBack();
+			for (const { cell } of cards) cell.removeAttribute('style');
+			// A card whose words fit has no arrow to close it, so it closes, unless the pointer or the focus holds it open.
+			again.filter((card) => isOpen(card) && !card.cell.classList.contains('is-cut') && card !== rested && card !== focused).forEach(close);
+		}
 	};
 	if (cards.length > 0) {
 		// A frame later, since what it writes can change the very boxes it watches.
@@ -861,6 +889,10 @@ const id = `card${href.replace(/\W+/g, '-').replace(/-$/, '')}`;
 		document.fonts
 			.load(`${fontWeight} ${fontSize} ${fontFamily}`)
 			.catch(() => undefined)
-			.then(() => cards.forEach(({ cell }) => seen.observe(cell)));
+			.then(() => {
+				// The grid as well: its width alone decides how many columns there are.
+				seen.observe(cards[0].cell.parentElement as HTMLElement);
+				cards.forEach(({ cell }) => seen.observe(cell));
+			});
 	}
 </script>
